@@ -13,7 +13,7 @@ registraStanza({
   centro:[-3.2,-24],
   doors:[],
   etichette:{},
-  viste:{insieme:[[6,11,-43],[-3.5,3,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
+  viste:{insieme:[[9.3,13.8,-51],[-3.5,3,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
   /* la piazzetta e il vicolo: spostando lì la vista, l'esterno diventa la stanza attiva */
   dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<9&&p.z>-19.6&&p.x>-0.3+0.29*(p.z+19.45)&&p.x<2.7+0.29*(p.z+19.45))),
   ombra:{left:-16,right:16,top:16,bottom:-16},
