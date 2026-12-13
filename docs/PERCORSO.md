@@ -116,7 +116,7 @@ Prima di aggiungere la stanza dei forni, `index.html` è stato diviso in due par
 - **descrizione della stanza** in `stanze/laboratorio.js`: porte, posizioni delle etichette, pezzi dello scan da sostituire o ricolorare, inquadrature, volta, binario dei faretti, tutti gli oggetti.
 
 Scelte e perché:
-- **Script classici, niente moduli né build**: la pagina continua a funzionare aperta da GitHub Pages e incorporata nel gestionale, e il file della stanza si legge come prima. Il motore carica solo lo script della stanza scelta.
+- **Script classici, niente moduli né build**: la pagina continua a funzionare aperta da GitHub Pages e incorporata nel gestionale, e il file della stanza si legge come prima. All'epoca il motore caricava solo lo script della stanza scelta; con la mappa unica li carica tutti (§14).
 - **Gli scaffali cliccabili sono un attrezzo del motore** (`ripiano()`), non più legati alla zona 8: qualunque stanza può avere ripiani con testi in `contenuti → scaffali`.
 - **Il nome nel selettore viene dal file contenuti** (`stanza.nome`), così i testi restano tutti lì.
 - **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. Superato dalla mappa unica: vedi §14.
@@ -159,7 +159,13 @@ Porte che la planimetria del patio non ha registrato, ritrovate nello scan Spazi
 - **Patio solo da vedere** (nessuna zona), zona forni interattiva con 9 zone.
 - **Muri che si dissolvono**: ora si dissolvono quando la camera guarda di lato, non quando guarda quasi dall'alto. Prima bastava che la camera fosse alta più di 20 m per tenerli pieni, e allargando la vista i muri alti del patio (6,6 m) nascondevano l'interno.
 - **Finestre e porte su muri che si dissolvono** si dissolvono con il muro (`sulMuro`), altrimenti restano sospese a mezz'aria.
-- **Muri disegnati con `parete()`** quando quelli dello scan sono incoerenti o manca l'apertura (arco tra patio e zona forni).
+- **Muri disegnati con `parete()`** quando quelli dello scan sono incoerenti o manca l'apertura (arco tra patio e zona forni), o quando lo scan spezza un muro che è unico (facciata rosa del patio).
+- **I muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva** (Francesco, dal telefono: girando attorno al Laboratorio, i muri alti del patio lo coprivano). Prima ogni stanza dissolveva i muri solo rispetto al proprio centro.
+- **Le porte e i portoni fanno parte del muro**: si dissolvono con lui (`sulMuro`), così il portone della zona forni non copre la sala quando la si guarda da fuori.
+- **Codice ripetuto raccolto in attrezzi comuni** (senza cambiare niente di visibile: 40 viste di prova, desktop e telefono, identiche pixel per pixel prima e dopo). Nel motore, in `M`: `gruppo(x,y,z,p)` (gruppo vuoto già posizionato), `tavolo(...)` (piano e quattro gambe), `selezionabile(oggetto,{k,sz})` (ogni parte apre la stessa scheda; lo usa anche `niche`). Nei file delle stanze: un materiale solo per gli oggetti uguali (secchi, pezzi, formelle, bidoni) e le coppie destra/sinistra scritte una volta. Regola: un materiale si condivide solo dentro la stessa zona o tra oggetti non cliccabili, perché l'evidenziazione colora il materiale e altrimenti si accenderebbero anche gli altri oggetti.
+- **Tutto ciò che sta su un muro si dissolve con lui**, in tutte le stanze: anche la porta bianca a doghe della zona forni e le due finestre del Laboratorio (Francesco: «sistemale»).
+- **Rimandati** (cambierebbero qualcosa di visibile): le direzioni di zoom delle zone sono scritte a mano in `direzioneZoom`; il Laboratorio ha ancora i suoi tavoli e scaffali disegnati a mano, che potrebbero passare a `tavolo()`.
+- **Ambiente cloud "mappa-ex-convento"** per le sessioni di Claude Code: uno script di preparazione installa Playwright, Pillow e three.js 0.147.0 in `/opt/three/package`, e le variabili `MAPPA_CDN_LOCALE` e `MAPPA_CHROMIUM` sono già impostate, così gli screenshot funzionano subito anche se jsDelivr è bloccato.
 
 ## 15. Come lavora Francesco (utile per le prossime sessioni)
 

@@ -70,3 +70,10 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
 - Muri dello scan sostituiti (altezze incoerenti): pareti lunghe fino all'imposta (3,3 m), testate con il profilo della volta, arco a tutto sesto 2,2 × 3,5 m verso il patio; volta a botte in intonaco chiaro con chiave a 4,7 m.
 - Forni, cabina, tavolino, scaffali, tavoli D e sgabello disegnati a mano; tavoli A e F presi dallo scan (piano grigio, gambe arancioni). Il forno blu non è nello scan: messo accanto al bianco.
 - Pavimento in lastre di pietra alla stessa quota del patio e del Laboratorio.
+- Correzioni di Francesco (13/12/2026, dai video):
+  - **portone**: si dissolve come i muri quando lo si guarda da fuori; la porticina nell'anta sinistra (vista da dentro) è aperta verso l'interno, con la luce dell'esterno;
+  - **compressore giallo** tra la cabina a spruzzo e il forno blu;
+  - **tavolino della smaltatura** spostato verso l'arco: prima si incrociava con la cabina;
+  - **scaffali dei pezzi (zona 8)**: quattro scaffali separati, 5 ripiani ciascuno, con i pezzi più grandi in cima;
+  - **scaffali degli smalti (zona 6)**: due scaffali separati, 5 ripiani più il piano in cima, pieni di secchi.
+- Codice riordinato (stesso aspetto): i tavoli usano `tavolo()` del motore, l'angolo dello smaltimento usa `selezionabile()`. La porta bianca a doghe accanto all'arco si dissolve con il suo muro, come il portone.
