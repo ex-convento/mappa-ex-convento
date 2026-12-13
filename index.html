@@ -370,12 +370,15 @@ function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();c
 /* materiali propri e trasparenti per un pezzo che si dissolve (op0: l'opacità di partenza) */
 function trasparente(o){o.material=[].concat(o.material).map(m=>{m=m.clone();m.userData.op0=m.transparent?m.opacity:1;m.transparent=true;return m});if(o.material.length===1)o.material=o.material[0]}
 function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.push({me:o,c:new THREE.Vector3(...c),appeso:true})}})}
-/* pezzi dell'esterno (facciate, tetti, terrazze): interi da lontano, si dissolvono quando la stanza che coprono è attiva
-   o la camera le si avvicina; i tetti anche nella vista dall'alto. copre = id delle stanze coperte.
-   tetto = 'muro': muro esterno addossato a una stanza, si dissolve solo quando sta tra la camera e la stanza (come i muri dello scan) */
+/* pezzi dell'esterno (facciate, tetti, terrazze): interi da lontano; avvicinando la camera (zoom) sfumano tutti insieme,
+   a poco a poco, fino a lasciar vedere dentro (vedi SFUMA); i tetti spariscono anche nella vista dall'alto.
+   copre = id delle stanze coperte: nella vista "Dentro" sparisce ciò che copre la stanza in cui si è.
+   tetto = 'muro': muro esterno addossato a una stanza, sfuma solo quando sta tra la camera e la stanza (come i muri dello scan) */
 function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=false;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
-const VICINO=11;
+/* distanza della camera dal punto che guarda: oltre lontano l'esterno è pieno, sotto vicino è quasi sparito, in mezzo sfuma */
+const SFUMA={lontano:36,vicino:24};
+function sfumaEsterno(){const d=cam.position.distanceTo(ctl.target),s=Math.max(0,Math.min(1,(d-SFUMA.vicino)/(SFUMA.lontano-SFUMA.vicino)));return 0.04+0.96*s*s*(3-2*s)}
 /* estremi orizzontali di un muro, in coordinate del mondo: servono a capire se il muro taglia la linea di vista */
 function estremi(me){me.updateMatrixWorld(true);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
@@ -517,15 +520,16 @@ function frame(t){
   /* per ogni stanza, nelle sue coordinate: le pareti tra la camera e il centro della stanza si dissolvono
      (non quando la camera guarda quasi dall'alto, come nella vista "Dall'alto") */
   /* i muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva */
-  const ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
+  const kEst=sfumaEsterno(),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;
     a.walls.forEach(w=>{
-      if(w.copre){let via;
-        if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
-          via=w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})}
-        else via=(w.tetto&&high&&!lato)||w.copre.some(id=>id===cur.id||AMB[id]&&cam.position.distanceTo(centro(AMB[id]))<VICINO);
-        fade(w.me,via?0.04:1);w.me.visible=!via||[].concat(w.me.material)[0].opacity>0.05;return}
+      if(w.copre){let op;
+        if(inside)op=w.copre.includes(cur.id)?0.04:1;
+        else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
+          op=w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?kEst:1}
+        else op=w.tetto&&high&&!lato?0.04:kEst;
+        fade(w.me,op);w.me.visible=op>0.05||[].concat(w.me.material)[0].opacity>0.05;return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
       /* un muro lungo conta per tutta la sua lunghezza, non solo per il centro: 5 punti tra i due estremi */
