@@ -53,4 +53,4 @@ Schizzo di riferimento: `docs/insieme/schizzo-francesco.jpg`; pianta ricostruita
 
 ## Facciata sul Laboratorio
 
-La facciata rosa verso il Laboratorio è quella dell'edificio del Laboratorio (terra e due piani): alta 12 m, con le finestre in colonna sopra P3 (una piccola tra la porta e il primo piano, poi una per piano), stessa pietra intonacata di rosa dell'esterno (`TX.rosa`). Le sue parti a destra e a sinistra e il tetto sono in `stanze/esterno.js`.
+La facciata rosa verso il Laboratorio è quella dell'edificio del Laboratorio (terra e due piani): alta 15 m, con le finestre in colonna sopra P3 (una piccola tra la porta e il primo piano, poi una per piano, circa 1 × 2,1 m, in fila con quelle del resto dell'edificio); sfuma con lo zoom come l'esterno, ma resta piena con la camera dentro il patio, stessa pietra intonacata di rosa dell'esterno (`TX.rosa`). Le sue parti a destra e a sinistra e il tetto sono in `stanze/esterno.js`.

@@ -34,9 +34,11 @@ registraStanza({
     const {parete}=M;
     /* muro dell'arco verso la zona forni: 20 cm, arco a tutto sesto 2,41 × 3,53 m */
     parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.0,sp:0.2,mat:'muroTufo',fori:[{u:0.255+2.43,w:2.41,h:3.53,arco:true}]});
-    /* facciata rosa verso il Laboratorio: è quella dell'edificio del Laboratorio (terra e due piani, fino a 12 m con il parapetto),
-       un unico muro con il vano del passaggio verso P3; le sue parti a destra e a sinistra e il tetto sono in stanze/esterno.js */
-    parete({da:[-2.43,3.46],a:[2.52,3.46],h:12,sp:0.16,mat:'muroRosa',fori:[{u:0.15+2.43,w:1.23,h:2.63}]});
+    /* facciata rosa verso il Laboratorio: è quella dell'edificio del Laboratorio (terra e due piani, fino a 15 m con il parapetto),
+       un unico muro con il vano del passaggio verso P3; le sue parti a destra e a sinistra e il tetto sono in stanze/esterno.js.
+       Si comporta come l'esterno: da lontano resta intera e sfuma con lo zoom solo quando sta dal lato della camera,
+       rispetto al Laboratorio o al patio (altrimenti spariva guardando il Laboratorio da sud) */
+    M.esterno(parete({da:[-2.43,3.46],a:[2.52,3.46],h:15,sp:0.16,mat:'muroRosa',fori:[{u:0.15+2.43,w:1.23,h:2.63}]}),['laboratorio','patio'],'muro');
   },
 
   oggetti(M){
@@ -124,13 +126,14 @@ registraStanza({
     B(S,.35,2.1,.04,std({color:0x8d7a64}),2.1,0,-4.55).rotation.x=-.12;
     C(S,.05,6,std({color:0x5a3a2a}),2.36,0,-4.56,10);
     B(S,.95,.01,.12,'dark',0.25,0,-3.6);
-    /* finestre in colonna sopra la porta del Laboratorio (foto dal patio): una piccola tra la porta e il primo piano,
-       una per piano; vetro scuro, telaio in legno con la croce, davanzale chiaro */
+    /* finestre in colonna sopra la porta del Laboratorio (foto dal patio e foto frontale dal drone): una piccola tra la porta
+       e il primo piano, poi una per piano, grandi e ben distanziate, in fila con quelle dell'edificio (stanze/esterno.js);
+       vetro scuro, telaio in legno con la croce, davanzale chiaro */
     {const g=gruppo(),vt=std({color:0x2e3a42}),tl=std({color:0x5b3a26}),dv=std({color:0xe8dfcc}),Z=3.37,X=0.15;
-      [[.55,.6,3.35],[.75,1.7,5.3],[.7,1.5,8.6]].forEach(([w,h,y])=>{B(g,w,h,.02,vt,X,y,Z);
+      [[.55,.6,3.35],[.95,2.15,7.75],[.95,2.15,11.4]].forEach(([w,h,y])=>{B(g,w,h,.02,vt,X,y,Z);
         [-1,1].forEach(s=>B(g,.06,h,.04,tl,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(g,w,.06,.04,tl,X,y+k*(h-.06),Z-.02));
         B(g,.04,h,.04,tl,X,y,Z-.02);if(h>1)B(g,w,.04,.04,tl,X,y+h*.6,Z-.02);B(g,w+.14,.05,.12,dv,X,y-.05,Z-.05)});
-      sulMuro(g,[0,6,3.46])}
+      M.esterno(g,['laboratorio','patio'],'muro')}
     /* scala a pioli in legno appoggiata alla facciata rosa, nell'angolo con il muro del bagno, con le piante ai piedi */
     {const g=gruppo(-2.05,0,3.05),lgn=std({color:0xb3a58c});g.rotation.x=.12;
       [-.22,.22].forEach(x=>B(g,.06,2.5,.05,lgn,x,0,0));for(let y=.3;y<2.45;y+=.29)B(g,.46,.04,.08,lgn,0,y,0);

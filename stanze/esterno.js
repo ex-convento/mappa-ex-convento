@@ -13,7 +13,7 @@ registraStanza({
   centro:[-3.2,-24],
   doors:[],
   etichette:{},
-  viste:{insieme:[[9.3,13.8,-51],[-3.5,3,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
+  viste:{insieme:[[9.3,15.3,-51],[-3.5,4.5,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
   /* la piazzetta e il vicolo: spostando lì la vista, l'esterno diventa la stanza attiva */
   dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<9&&p.z>-19.6&&p.x>-0.3+0.29*(p.z+19.45)&&p.x<2.7+0.29*(p.z+19.45))),
   ombra:{left:-16,right:16,top:16,bottom:-16},
@@ -196,7 +196,8 @@ registraStanza({
     /* --- muro lungo il vicolo, tutto dello stesso rosa: accanto ai forni alto come la facciata (con marcapiano e copertina),
        accanto al patio parapetto della terrazza, accanto al Laboratorio alto come l'edificio del Laboratorio, e prosegue dietro
        la stanza accanto al Laboratorio (quasi speculare, da disegnare), dove sfuma --- */
-    const H2=12;                       /* facciata dell'edificio del Laboratorio sul patio, cima del suo parapetto */
+    const H2=15;                       /* facciata dell'edificio del Laboratorio sul patio, cima del suo parapetto (foto frontale dal drone:
+                                          circa 8 m sopra le terrazze) */
     const lato=(z0,z1,h,copre,sf={},modo)=>muro([LO(z0)-.2,z0],[LO(z1)-.2,z1],h,.4,rosa,sf,copre,undefined,modo);
     lato(ZE,-11.95,HP,FORNI);lato(-11.95,ZT,7.5,PATIO);/* accanto al Laboratorio: resta anche con il Laboratorio attivo, sparisce solo quando sta tra la camera e la stanza */
     lato(ZT,10,H2,['laboratorio'],{x1:[0,4]},'muro');
@@ -217,17 +218,27 @@ registraStanza({
     {const x1=LO(-11.95)-.3;esterno(B(S,x1+.85,.7,.25,tufoP,(x1-.85)/2,6.6,-11.95),PATIO)}
 
     /* --- edificio del Laboratorio (terra e due piani): la facciata sul patio è in patio.js; qui il tratto sopra la terrazza
-       (porta finestra sulla terrazza, una finestra in alto) e il tratto verso destra che sfuma; tetto con il parapetto --- */
+       (porta finestra sulla terrazza, una finestra in alto) e il tratto verso destra fino alla lesena; tetto con il parapetto --- */
     {const xL=L(ZT)+.4,U2=x=>x+0.9;
-      muro([-0.9,ZT],[xL,ZT],H2,.16,rosa,{},PATIO,[{u:U2(0.9),w:.9,h:2.3,y0:6.6},{u:U2(2.7),w:.6,h:1.3,y0:9.0}]);
-      muro([-16,ZT],[-5.85,ZT],H2,.16,rosa,{x0:[0,8]},PATIO);
-      fascia([-16,ZT],[xL,ZT],H2,.07,.3,{x0:[0,8]},PATIO);
+      /* finestre come nella foto frontale dal drone: quattro colonne (sopra la terrazza dietro la scala, quella del patio in
+         patio.js, due a 1,7 m l'una dall'altra sopra il tetto a destra dei forni), due piani di finestre circa 1 × 2,1 m
+         con la cima a 9,9 e a 13,6 m; al piano basso porte finestre sulle terrazze nella prima e nella terza colonna */
+      const SX=[[1.85,1,3.3,6.6],[1.85,.95,2.15,11.4]];
+      muro([-0.9,ZT],[xL,ZT],H2,.16,rosa,{},PATIO,SX.map(([x,w,h,y])=>({u:U2(x),w,h,y0:y})));
+            const U3=x=>x-XA,DX=[[-8,1,2.6,HT],[-9.68,.95,2.15,7.75],[-8,.95,2.15,11.4],[-9.68,.95,2.15,11.4]];
+      muro([XA,ZT],[-5.85,ZT],H2,.16,rosa,{},PATIO,DX.map(([x,w,h,y])=>({u:U3(x),w,h,y0:y})));
+      fascia([XA,ZT],[xL,ZT],H2,.07,.3,{},PATIO);
       const g=gruppo(),vetro=std({color:0x2e3a42}),tel=std({color:0x5b3a26});
-      [[0.9,.9,2.3,6.6],[2.7,.6,1.3,9.0]].forEach(([x,w,h,y])=>{B(g,w,h,.03,vetro,x,y,ZT);B(g,w,.05,.05,tel,x,y+h/2,ZT-.03);B(g,.05,h,.05,tel,x,y,ZT-.03);B(g,w+.16,.06,.14,pietraChiara,x,y-.04,ZT-.08)});
+      [...SX,...DX].forEach(([x,w,h,y])=>{B(g,w,h,.03,vetro,x,y,ZT);B(g,w,.05,.05,tel,x,y+h/2,ZT-.03);B(g,.05,h,.05,tel,x,y,ZT-.03);B(g,w+.16,.06,.14,pietraChiara,x,y-.04,ZT-.08)});
       esterno(g,PATIO);
-      lastra([[-16,ZT],[xL,ZT],[L(4)+.4,4],[-16,4]],H2-.8,.2,grigie,{x0:[0,8],y0:[0,3]},['laboratorio'],true)}
+      lastra([[XA,ZT],[xL,ZT],[L(4)+.4,4],[XA,4]],H2-.8,.2,grigie,{y0:[0,3]},['laboratorio'],true)}
 
-    /* --- il tetto delle stanze a destra dei forni, fino alla lesena --- */
-    lastra([[XA,ZF],[-5.6,ZF],[-5.6,ZT],[XA,ZT]],HT-.2,.2,grigie,{y0:[0,3]},['zona-forni','patio'],true);
+    /* --- il tetto delle stanze a destra dei forni, fino alla lesena: chiuso come la terrazza dietro la scala,
+       in fondo dall'edificio del Laboratorio, verso il patio da un parapetto in tufo, a destra dal muro rosa del fianco sopra la lesena --- */
+    {const SU=['zona-forni','patio'];lastra([[XA,ZF],[-5.6,ZF],[-5.6,ZT],[XA,ZT]],HT-.2,.2,grigie,{},SU,true);
+      esterno(B(S,.25,.9,ZT+11.95,tufoP,-5.6,HT,(-11.95+ZT)/2),SU,true);
+      /* fianco verso la chiesa (che non è disegnata): muro rosa fino al rialzo, e il fianco dell'edificio del Laboratorio */
+      muro([XA+.15,ZF],[XA+.15,ZT],HT+.9,.3,rosa,{},SU);fascia([XA+.15,ZF],[XA+.15,ZT],HT+.9,.07,.42,{},SU);
+      muro([XA+.15,ZT],[XA+.15,4],H2,.3,rosa,{x1:[0,4]},['laboratorio']);fascia([XA+.15,ZT],[XA+.15,4],H2,.07,.42,{x1:[0,4]},['laboratorio'])}
   }
 });
