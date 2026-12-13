@@ -60,6 +60,7 @@ Scaffali (8): i moduli sono "sinistro, centrale, destro" guardandoli di fronte (
 - **A terra davanti al tavolo 2**: cassa audio nera.
 - **Binario faretti**: bianco, tutto intorno a 3,65 m (z = ±2,0, x da -5,7 a 4,6), sospeso alla volta con tiranti, 5 faretti (2 est, 1 nord, 1 sud, 1 ovest vicino alla finestrella di P4).
 - **Pannello OSB** imbiancato con poster rosso all'angolo ovest di P1, girato verso il tornio alto (solo estetico, non selezionabile).
+- **Finestre** (parete est e sopra P4): si dissolvono con il loro muro quando la camera guarda da fuori (13/12/2026).
 
 ## Tolti o lasciati fuori di proposito
 

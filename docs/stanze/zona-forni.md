@@ -76,4 +76,4 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
   - **tavolino della smaltatura** spostato verso l'arco: prima si incrociava con la cabina;
   - **scaffali dei pezzi (zona 8)**: quattro scaffali separati, 5 ripiani ciascuno, con i pezzi più grandi in cima;
   - **scaffali degli smalti (zona 6)**: due scaffali separati, 5 ripiani più il piano in cima, pieni di secchi.
-- Codice riordinato (stesso aspetto): i tavoli usano `tavolo()` del motore, l'angolo dello smaltimento usa `selezionabile()`. Da decidere: la porta bianca a doghe accanto all'arco non si dissolve con il suo muro (il portone sì).
+- Codice riordinato (stesso aspetto): i tavoli usano `tavolo()` del motore, l'angolo dello smaltimento usa `selezionabile()`. La porta bianca a doghe accanto all'arco si dissolve con il suo muro, come il portone.

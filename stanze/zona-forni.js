@@ -133,7 +133,9 @@ registraStanza({
       const fuori=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.2),new THREE.MeshBasicMaterial({color:0xf6eedb}));fuori.position.set(3.9,1.1,-.45);fuori.rotation.y=-Math.PI/2;pt.add(fuori);
       const luce=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.62),new THREE.MeshBasicMaterial({color:0xf3e6c4,transparent:true,opacity:.55}));luce.rotation.x=-Math.PI/2;luce.position.set(2.75,.012,-.45);pt.add(luce);
       sulMuro(pt,[3.52,2.2,0]);
-      const pb=std({map:TX.plaster,color:0xf5f2ea}),doga=std({color:0xd8d2c4});B(S,.69,2.34,.04,pb,-3.005,0,2.035);
-      for(let x=-3.3;x<-2.7;x+=.115)B(S,.008,2.3,.045,doga,x,0,2.035)}
+      /* porta bianca a doghe sul muro lungo accanto all'arco: si dissolve con il muro, come il portone */
+      const pb=std({map:TX.plaster,color:0xf5f2ea}),doga=std({color:0xd8d2c4}),pd=gruppo();B(pd,.69,2.34,.04,pb,-3.005,0,2.035);
+      for(let x=-3.3;x<-2.7;x+=.115)B(pd,.008,2.3,.045,doga,x,0,2.035);
+      sulMuro(pd,[-3.005,1.2,2.1])}
   }
 });

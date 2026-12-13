@@ -58,7 +58,7 @@ registraStanza({
 
   /* oggetti disegnati: costruiti dopo lo scan */
   oggetti(M){
-    const {S,B,C,mk,std,TX,rnd,canvasTex,zone,pick,tag,niche,ripiano,selectSlot}=M;
+    const {S,B,C,mk,std,TX,rnd,canvasTex,zone,pick,tag,niche,ripiano,selectSlot,sulMuro}=M;
   /* fogli con disegni a china (fragole, cactus) appesi al muro */
   function sketchTex(seed){return canvasTex(256,(g,s)=>{g.fillStyle='#f7f5ef';g.fillRect(0,0,s,s);const q=rnd(seed);g.strokeStyle='#2a2522';g.lineWidth=2.2;
     for(let k=0;k<3+(q()*2|0);k++){const cx=s*(.25+q()*.5),cy=s*(.25+q()*.5),r=s*(.09+q()*.1);g.beginPath();
@@ -109,8 +109,9 @@ registraStanza({
   /* ---------- oggetti stilizzati delle zone ---------- */
   function oggetti(){
     let g,q=rnd(21);
-    niche([5.08,-0.275],Math.atan2(.313,.95),-1,1.3,1.8,2.85,.2,1.0,1.1,3.82,[0x33414c,0x101820],6,'finestraEst');
-    niche([-5.95,-0.79],0,1,1.15,.88,2.72,.26,.85,.55,3.2,[0xd9c58a,0x5a4a1e],0,'finestraP4');
+    /* finestre: si dissolvono con il loro muro (punto del muro: x, quota, z) */
+    sulMuro(niche([5.08,-0.275],Math.atan2(.313,.95),-1,1.3,1.8,2.85,.2,1.0,1.1,3.82,[0x33414c,0x101820],6,'finestraEst'),[5.12,3.8,-0.275]);
+    sulMuro(niche([-5.95,-0.79],0,1,1.15,.88,2.72,.26,.85,.55,3.2,[0xd9c58a,0x5a4a1e],0,'finestraP4'),[-5.99,3.2,-0.79]);
     wallDetails();
     /* 1 torretta: telaio grigio scuro, 6 cassetti trasparenti con i nomi, aperti verso la sala (non verso il tavolo) */
     g=zone('1');{const x=-5.8,z=-2.28;
