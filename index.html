@@ -7,6 +7,10 @@
 <meta name="claude:search" content="Mappa 3D illustrata e navigabile di un laboratorio di ceramica in un ex convento, ricostruita da scan LiDAR. Si ruota e si ingrandisce il modello, si passa alla vista dall'alto o dall'interno e si toccano zone, scaffali e attrezzature per leggerne la scheda. Stile disegnato a inchiostro su carta, con volta in tufo e muri a calce.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script>
+/* ?embed=1: versione da incorporare in un'altra pagina (iframe): solo la mappa, a tutta cornice */
+const EMBED=new URLSearchParams(location.search).has('embed');if(EMBED)document.documentElement.classList.add('embed');
+</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#1c1a17);--ink:light-dark(#1d1b18,#f1ece4);--mut:light-dark(#6b6459,#a79f92);--card:light-dark(#fff,#262320);--line:light-dark(#e2dbd0,#3a3630);--acc:#d8642e;--tufo:#c9a46a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -51,7 +55,18 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 2
 #ov.show{display:block}.stage.ov .views{display:none}
 #ov .k{font-size:12px;color:#f0a070;font-weight:600}#ov h3{margin:2px 0 6px;font:700 22px "Familjen Grotesk",sans-serif}#ov p{margin:0 0 6px;font-size:14px;color:#ddd5c8}#ov p b{color:#fff}
 #ov .x{position:absolute;top:6px;right:6px;min-height:40px;width:40px;padding:0;background:transparent;border:0;color:#f1ece4;font-size:22px}
-#hint{position:absolute;top:12px;right:12px;font-size:12px;color:#d9d1c3;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none}
+#hint{position:absolute;top:12px;right:12px;max-width:calc(100% - 24px);font-size:12px;color:#d9d1c3;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none}
+/* versione incorporata: niente intestazione né colonna, la mappa riempie la cornice; stanze in alto a sinistra sopra la mappa */
+html.embed,html.embed body{height:100%;overflow:hidden}
+html.embed header,html.embed aside,html.embed .rooms span{display:none}
+html.embed main{display:block;padding:0;max-width:none;height:100%}
+html.embed .stage{height:100%;min-height:0;border-radius:0}
+html.embed .rooms{position:absolute;top:10px;left:10px;z-index:2;margin:0;gap:6px}
+html.embed .rooms button{min-height:36px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.92);color:#1d1b18;border-color:rgba(0,0,0,.12)}
+html.embed .rooms button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+html.embed #hint{top:56px;right:10px}
+html.embed #ov{max-height:60%}
+#vfull{display:none;font-size:18px;padding:0 12px}html.embed #vfull{display:block}
 </style>
 <main>
 <section class="stage" id="stage">
@@ -65,6 +80,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 2
     <button id="v3d" class="on">3D</button>
     <button id="vtop">Dall'alto</button>
     <button id="vin">Dentro</button>
+    <button id="vfull" aria-label="Apri la mappa a tutta pagina" title="Apri la mappa a tutta pagina">⤢</button>
   </div>
 </section>
 
@@ -439,7 +455,8 @@ cv.addEventListener('pointerup',e=>{
 
 /* viste */
 let anim=null,inside=false;
-function fly(pos,tgt){anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...tgt),s:performance.now()}}
+let sblocca=()=>{};   /* versione incorporata: toglie il blocco dell'inclinazione (vedi sotto) */
+function fly(pos,tgt){sblocca();anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...tgt),s:performance.now()}}
 function setOn(id){['v3d','vtop','vin'].forEach(b=>$(b).classList.toggle('on',b===id))}
 function out(){inside=false;setTimeout(size);ctl.minDistance=1.2;ctl.maxPolarAngle=Math.PI*0.49;ctl.rotateSpeed=1;ctl.enableZoom=true}
 $('v3d').onclick=()=>{setOn('v3d');out();clearSel();fly(...vista(cur,'insieme'))};
@@ -451,6 +468,25 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,fal
   cam.fov=inside?(w<560?62:50):(w<560?46:34);cam.updateProjectionMatrix()}
 
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),hintEl=$('hint');
+/* versione incorporata: la mappa non deve bloccare lo scorrimento della pagina che la contiene.
+   Telefono: un dito in verticale scorre la pagina, di lato ruota; due dita per zoom e spostamento.
+   Computer: la rotella scorre la pagina; Ctrl (⌘ su Mac) + rotella, o il pizzico sul trackpad, fa lo zoom. */
+const TOCCO=matchMedia('(pointer:coarse)').matches;let avviso='',avvisoFino=0;
+if(EMBED){cv.style.touchAction='pan-y';stage.appendChild($('rooms'));
+  stage.addEventListener('wheel',e=>{if(inside)return;ctl.enableZoom=e.ctrlKey||e.metaKey;if(!ctl.enableZoom){avviso='Tieni premuto Ctrl (⌘ su Mac) e usa la rotella per lo zoom';avvisoFino=Date.now()+1800}},{capture:true,passive:true});
+  cv.addEventListener('pointerdown',()=>{if(!inside)ctl.enableZoom=true},true);
+  /* con un dito l'inclinazione resta ferma: lo scorrimento verticale va alla pagina e non inclina la vista (per inclinarla: 3D / Dall'alto);
+     il blocco resta qualche istante dopo il gesto, finché finisce l'inerzia; se il gesto diventa uno scorrimento della pagina
+     (pointercancel), l'inerzia rimasta si azzera subito */
+  const dita=new Set();let lim=null,tS=0;
+  sblocca=()=>{clearTimeout(tS);if(lim){[ctl.minPolarAngle,ctl.maxPolarAngle]=lim;lim=null}};
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||inside)return;dita.add(e.pointerId);clearTimeout(tS);
+    if(!lim){lim=[ctl.minPolarAngle,ctl.maxPolarAngle];ctl.minPolarAngle=ctl.maxPolarAngle=ctl.getPolarAngle()}},true);
+  const via=e=>{if(!dita.delete(e.pointerId))return;
+    if(e.type==='pointercancel'){const d=ctl.enableDamping;ctl.enableDamping=false;ctl.update();ctl.enableDamping=d}
+    if(!dita.size)tS=setTimeout(sblocca,1500)};
+  cv.addEventListener('pointerup',via,true);cv.addEventListener('pointercancel',via,true);
+  $('vfull').onclick=()=>window.open(location.pathname+'?stanza='+encodeURIComponent(ID),'_blank','noopener')}
 function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??1);x.opacity+=(t-x.opacity)*0.15;x.depthWrite=x.opacity>0.9})}
 function frame(t){
   requestAnimationFrame(frame);
@@ -485,7 +521,7 @@ function frame(t){
     tmp.copy(d.v).project(cam);if(tmp.z>=1){d.el.style.display='none';return}
     if(d.cls==='z')near++;
     d.el.style.left=(tmp.x+1)/2*W+'px';d.el.style.top=(1-tmp.y)/2*H+'px';d.el.style.display='';d.el.style.opacity=op;d.el.style.pointerEvents=op>.5?'':'none'});
-  const ht=inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length?'Trascina per ruotare · pizzica per zoom':near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
+  const ht=Date.now()<avvisoFino?avviso:EMBED&&!inside&&!focus?(TOCCO?(near?'Tocca un numero per aprire la zona':'Trascina di lato per ruotare · due dita per zoom e spostamento'):(near?'Tocca un numero per aprire la zona':'Trascina per ruotare · Ctrl + rotella per lo zoom')):inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length?'Trascina per ruotare · pizzica per zoom':near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
   if(hintEl.textContent!==ht)hintEl.textContent=ht;
 }
 
@@ -496,7 +532,7 @@ function attiva(id,vola){const a=AMB[id];if(!a)return;clearSel();usa(a);ID=id;
   const rc=centro(a);sun.position.set(rc.x+3,12,rc.z+5);sun.target.position.set(rc.x,0,rc.z);
   Object.assign(sun.shadow.camera,a.def.ombra||{left:-8,right:8,top:6,bottom:-6});sun.shadow.camera.updateProjectionMatrix();
   renderTexts();renderSelettore();
-  if(vola){setOn('v3d');out();fly(...vista(a,'insieme'));history.replaceState(null,'','?stanza='+encodeURIComponent(id))}}
+  if(vola){setOn('v3d');out();fly(...vista(a,'insieme'));history.replaceState(null,'','?'+(EMBED?'embed=1&':'')+'stanza='+encodeURIComponent(id))}}
 /* spostando la vista a mano, la stanza su cui punta la camera diventa attiva (testi, zone, selettore): la mappa si naviga anche senza il selettore */
 function stanzaInVista(){if(anim||focus||inside)return;const t=ctl.target;
   const id=Object.keys(AMB).find(k=>{const a=AMB[k];if(!a.def.dentro)return false;const p=a.grp.worldToLocal(new THREE.Vector3(t.x,1,t.z));return a.def.dentro(p)});
