@@ -159,7 +159,9 @@ Porte che la planimetria del patio non ha registrato, ritrovate nello scan Spazi
 - **Patio solo da vedere** (nessuna zona), zona forni interattiva con 9 zone.
 - **Muri che si dissolvono**: ora si dissolvono quando la camera guarda di lato, non quando guarda quasi dall'alto. Prima bastava che la camera fosse alta più di 20 m per tenerli pieni, e allargando la vista i muri alti del patio (6,6 m) nascondevano l'interno.
 - **Finestre e porte su muri che si dissolvono** si dissolvono con il muro (`sulMuro`), altrimenti restano sospese a mezz'aria.
-- **Muri disegnati con `parete()`** quando quelli dello scan sono incoerenti o manca l'apertura (arco tra patio e zona forni).
+- **Muri disegnati con `parete()`** quando quelli dello scan sono incoerenti o manca l'apertura (arco tra patio e zona forni), o quando lo scan spezza un muro che è unico (facciata rosa del patio).
+- **I muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva** (Francesco, dal telefono: girando attorno al Laboratorio, i muri alti del patio lo coprivano). Prima ogni stanza dissolveva i muri solo rispetto al proprio centro.
+- **Le porte e i portoni fanno parte del muro**: si dissolvono con lui (`sulMuro`), così il portone della zona forni non copre la sala quando la si guarda da fuori.
 
 ## 15. Come lavora Francesco (utile per le prossime sessioni)
 

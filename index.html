@@ -334,7 +334,11 @@ function ripiano(zona,modulo,i){const r=((CT.scaffali||{})[modulo]||[])[i]||{};z
 /* attrezzi a disposizione dei file delle stanze: S è il gruppo della stanza (coordinate della stanza) */
 function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();const c=new THREE.Vector3();me.geometry.boundingBox.getCenter(c);c.applyMatrix4(me.matrix);a.walls.push({me,c})}
 /* oggetti appesi a un muro (finestre, porte): si dissolvono con lui; c = punto del muro nelle coordinate della stanza */
-function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{m=m.clone();m.transparent=true;return m});if(o.material.length===1)o.material=o.material[0];a.walls.push({me:o,c:new THREE.Vector3(...c)})}})}
+function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{m=m.clone();m.userData.op0=m.transparent?m.opacity:1;m.transparent=true;return m});if(o.material.length===1)o.material=o.material[0];a.walls.push({me:o,c:new THREE.Vector3(...c),appeso:true})}})}
+/* estremi orizzontali di un muro, in coordinate del mondo: servono a capire se il muro taglia la linea di vista */
+function estremi(me){me.updateMatrixWorld(true);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
+  [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
+  let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
 const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,niche,ripiano,selectSlot,volte:a.volte,sospesi:a.sospesi,
   /* muro disegnato a mano che si dissolve come quelli dello scan */
   muro:me=>registraMuro(a,me),
@@ -350,7 +354,8 @@ const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,vei
     const g=new THREE.ExtrudeGeometry(sh,{depth:sp,bevelEnabled:false,curveSegments:16});g.translate(0,0,-sp/2);
     const me=new THREE.Mesh(g,typeof mat==='string'?mk(mat):mat);me.position.set(da[0],0,da[1]);me.rotation.y=Math.atan2(-dz,dx);
     me.castShadow=me.receiveShadow=true;a.grp.add(me);registraMuro(a,me);return me}});
-const centro=a=>{const c=a.def.centro||[0,0];return a.grp.localToWorld(new THREE.Vector3(c[0],0,c[1]))};
+/* centro della stanza nel mondo: le stanze non si spostano dopo la creazione, quindi si calcola una volta sola */
+const centro=a=>a.cc||(a.cc=(c=>a.grp.localToWorld(new THREE.Vector3(c[0],0,c[1])))(a.def.centro||[0,0]));
 const vista=(a,k)=>{const v=a.def.viste[k];return[a.grp.localToWorld(new THREE.Vector3(...v[0])).toArray(),a.grp.localToWorld(new THREE.Vector3(...v[1])).toArray()]};
 
 /* etichette: porte (arancio) e zone (scure) */
@@ -418,7 +423,7 @@ cv.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
   const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(ptr,cam);
-  const targets=[...pick],muri=new Set();Object.values(AMB).forEach(a=>{a.ZONES.forEach(z=>z.objs.forEach(o=>targets.push(o)));a.walls.forEach(w=>muri.add(w.me))});
+  const targets=[...pick],muri=new Set();Object.values(AMB).forEach(a=>{a.ZONES.forEach(z=>z.objs.forEach(o=>targets.push(o)));a.walls.forEach(w=>{if(!w.appeso)muri.add(w.me)})});
   const h=ray.intersectObjects(targets,true).filter(i=>!muri.has(i.object));
   select(h.length?h[0].object:null);
 });
@@ -437,7 +442,7 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,fal
   cam.fov=inside?(w<560?62:50):(w<560?46:34);cam.updateProjectionMatrix()}
 
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),hintEl=$('hint');
-function fade(m,o){[].concat(m.material).forEach(x=>{x.opacity+=(o-x.opacity)*0.15;x.depthWrite=x.opacity>0.9})}
+function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??1);x.opacity+=(t-x.opacity)*0.15;x.depthWrite=x.opacity>0.9})}
 function frame(t){
   requestAnimationFrame(frame);
   if(anim){let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
@@ -446,9 +451,17 @@ function frame(t){
   const high=cam.position.y>20;
   /* per ogni stanza, nelle sue coordinate: le pareti tra la camera e il centro della stanza si dissolvono
      (non quando la camera guarda quasi dall'alto, come nella vista "Dall'alto") */
+  /* i muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva */
+  const ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;
-    a.walls.forEach(w=>{const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);fade(w.me,(!inside&&!within&&d>0.3&&cl>0.35*lc.y)?0.1:1)});
+    a.walls.forEach(w=>{const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
+      let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
+      /* un muro lungo conta per tutta la sua lunghezza, non solo per il centro: 5 punti tra i due estremi */
+      if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=estremi(w.me));
+        for(let k=0;k<=4&&!via;k++){const f=k/4,px=e0.x+(e1.x-e0.x)*f-cam.position.x,pz=e0.z+(e1.z-e0.z)*f-cam.position.z,t=(px*vx+pz*vz)/vl;
+          via=t>0.05&&t<0.97&&Math.hypot(px-t*vx,pz-t*vz)<1.6}}
+      fade(w.me,via?0.1:1)});
     a.volte.forEach(v=>{fade(v,inside?1:high?0.0:0.25);v.visible=v.material.opacity>0.02});
     a.sospesi.forEach(r=>r.visible=inside||!high)});
   tagBox.style.visibility=inside?'hidden':'';
