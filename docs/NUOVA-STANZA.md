@@ -1,0 +1,36 @@
+# Come aggiungere una nuova stanza
+
+Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PERCORSO.md`). La prossima stanza prevista è la **stanza dei forni**.
+
+## Cosa deve preparare Francesco
+
+1. **Scan Polycam in modalità PLANIMETRIA** (non "Spazio", non "360"), iPhone 15 Pro.
+   - Se possibile parti dal Laboratorio e attraversa la porta nello stesso scan: le stanze restano allineate.
+   - Movimenti lenti, telefono all'altezza del petto, inquadra bene porte e finestre finché l'app le riconosce.
+   - Esporta in **GLB**.
+2. **Video** della stanza: giro lento lungo il perimetro, telefono orizzontale, 2–3 secondi fermo su ogni oggetto fisso, scaffali ripiano per ripiano. 1–2 minuti, in 1080p.
+3. **Screenshot della vista dall'alto con i numeri scritti a mano** sugli oggetti da rappresentare, più una spiegazione di cosa sono (vale come la pianta annotata del Laboratorio). Le annotazioni servono a dire cosa c'è, non le misure.
+4. **Foto di dettaglio** degli oggetti principali. Per i **forni**: foto, marca e modello (con il modello si trovano le misure esatte), da che lato si aprono, se sono a carica frontale o dall'alto.
+5. **Dove portano le porte** della nuova stanza.
+
+## Cosa fa Claude Code
+
+1. Metti lo scan in `raw/<stanza>-planimetria.glb` ed esegui
+   `python3 tools/export_scan.py raw/<stanza>-planimetria.glb <stanza>.json`.
+2. Leggi le coordinate (muri, porte, finestre) dal JSON e annotale in `docs/stanze/<stanza>.md`, sullo stesso schema di `docs/stanze/laboratorio.md`.
+3. Crea `contenuti/<stanza>.json` copiando la struttura di `contenuti/laboratorio.json` (stanza, porte, zone, elementi; scaffali solo se servono).
+4. Estrai i fotogrammi dal video (`ffmpeg -i video.mov -vf fps=1/2 f_%03d.jpg`) e guardali.
+5. Costruisci gli oggetti con primitive nello stesso stile (materiali toon, texture disegnate, contorni), sulle coordinate dello scan. Gli oggetti a muro vanno qualche centimetro dentro la sala.
+6. Verifica con `tools/screenshot.py` su desktop e telefono, poi chiedi conferma a Francesco con screenshot.
+7. Aggiorna `docs/stanze/<stanza>.md` e, se sono state prese decisioni nuove, `docs/PERCORSO.md`.
+
+## Passaggio tecnico necessario prima della seconda stanza
+
+Oggi `index.html` è scritto per una sola stanza: geometria, oggetti e posizioni delle zone del Laboratorio sono nel codice (`room`, `ZPOS`, `buildZones()`, `shelves()`, `wallDetails()`). Prima di aggiungere la stanza dei forni:
+- separare il **motore** (rendering, stile, interazione, schede) dalla **descrizione di ogni stanza** (geometria, oggetti, posizioni delle etichette), un modulo o file per stanza;
+- attivare il **selettore degli ambienti** in alto (oggi mostra solo "Laboratorio");
+- decidere se le stanze si vedono **separate** (una alla volta) o **unite** nello stesso spazio, allineate tramite le porte in comune. Unite è più bello ma richiede scan allineati.
+
+## Collegare i forni al gestionale (dopo)
+
+Quando la stanza dei forni esiste: ogni forno diventa un elemento cliccabile la cui scheda legge dal gestionale delle cotture (endpoint Apps Script che restituisce JSON) cosa c'è dentro e a che punto è la cottura.

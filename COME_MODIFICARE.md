@@ -1,0 +1,58 @@
+# Come modificare i testi della mappa
+
+Guida per Francesco e per i soci. **Non serve saper programmare**: tutti i testi che si vedono nella mappa stanno in un unico file per ogni stanza.
+
+| Stanza | File dei testi |
+|---|---|
+| Laboratorio | `contenuti/laboratorio.json` |
+
+Nel file trovi:
+- **stanza**: nome, descrizione, numeri e caratteristiche nel pannello laterale;
+- **porte**: dove porta ogni porta (P1–P4) ed eventuali note;
+- **zone**: nome, descrizione e "Cosa si fa qui" di ogni zona numerata;
+- **scaffali**: cosa c'è su ogni ripiano dei tre moduli;
+- **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore e finestre.
+
+## Come si modifica (su GitHub, dal browser)
+
+1. Apri il file `contenuti/laboratorio.json` nel repository.
+2. Tocca l'icona della **matita** (Modifica).
+3. Cambia **solo il testo tra virgolette a destra** dei due punti.
+4. In fondo scrivi una riga che dica cosa hai cambiato (per esempio "Porte P1 e P2") e premi **Commit changes**.
+5. Dopo un minuto ricarica la mappa.
+
+## Esempi
+
+Dire dove porta la porta P1:
+```json
+"P1": { "collegaA": "Stanza dei forni", "note": "" },
+```
+
+Cambiare il contenuto del secondo ripiano dal basso del modulo sinistro:
+```json
+{ "titolo": "Tornietti e stecche", "descrizione": "Tornietti a mano, stecche e mirette." },
+```
+
+Correggere il "Cosa si fa qui" di una zona:
+```json
+"cosaSiFaQui": "tornire al tornio alto. Pulire la vasca a fine sessione."
+```
+
+## Regole per non rompere il file
+
+- Non cambiare i **nomi a sinistra** dei due punti (`"nome"`, `"collegaA"`, `"titolo"`…).
+- Non cambiare il **numero** delle zone (`"numero": "8"`): è quello che le collega al disegno.
+- Ogni testo sta **tra virgolette doppie** `"…"`.
+- L'apostrofo si scrive normalmente: `"l'argilla"` va bene.
+- Se ti servono le virgolette dentro un testo, scrivile così: `\"a incasso\"`.
+- Tra una voce e l'altra c'è una **virgola**, ma **non dopo l'ultima** voce di un elenco.
+- Gli scaffali sono elencati **dal ripiano più basso al più alto**, e devono restare 5 per modulo.
+
+## Se qualcosa va storto
+
+Se il file ha un errore (di solito una virgola o una virgoletta mancante), la mappa continua a funzionare ma mostra un **avviso rosso sotto la mappa** e non mostra i testi.
+Per trovare l'errore incolla il contenuto del file in un validatore JSON (cerca "JSON validator") oppure torna alla versione precedente dalla cronologia del file su GitHub (**History**).
+
+## Cosa NON si modifica qui
+
+Posizione e forma degli oggetti, nuove zone nel disegno e nuove stanze richiedono modifiche al codice: vedi `docs/NUOVA-STANZA.md` (con Claude Code).

@@ -1,0 +1,161 @@
+{
+  "_leggimi": "Testi della mappa del Laboratorio. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md",
+
+  "stanza": {
+    "nome": "Laboratorio",
+    "descrizione": "Laboratorio di ceramica · sala con volta a botte",
+    "numeri": [
+      { "valore": "56", "unita": "m²", "etichetta": "Superficie" },
+      { "valore": "4,8", "unita": "m", "etichetta": "Altezza in chiave" },
+      { "valore": "5,0", "unita": "m", "etichetta": "Larghezza" },
+      { "valore": "10,4–12", "unita": "m", "etichetta": "Lunghezza" }
+    ],
+    "caratteristiche": [
+      { "voce": "Volta", "valore": "a botte in tufo, imposta a 3,2 m" },
+      { "voce": "Porte", "valore": "4 (P1–P4)" },
+      { "voce": "Finestre", "valore": "2 in nicchia: parete est e sopra P4" },
+      { "voce": "Attrezzature", "valore": "2 torni, spianatrice, 3 scaffali" },
+      { "voce": "Tavoli da lavoro", "valore": "4, piano in marmo bianco" }
+    ]
+  },
+
+  "porte": {
+    "P1": { "collegaA": "", "note": "" },
+    "P2": { "collegaA": "", "note": "" },
+    "P3": { "collegaA": "", "note": "Ingresso, porta a vetri" },
+    "P4": { "collegaA": "", "note": "" }
+  },
+
+  "zone": [
+    {
+      "numero": "1",
+      "nome": "Torretta dei kit",
+      "descrizione": "Cassettiera con cassetti trasparenti, uno per ogni working artist con il suo kit privato. I cassetti si aprono verso la sala.",
+      "cosaSiFaQui": "prendere e riporre il proprio kit personale."
+    },
+    {
+      "numero": "2",
+      "nome": "Tavolo attrezzi",
+      "descrizione": "Pennelli, mirette, spatoline, fili e strumenti.",
+      "cosaSiFaQui": "prendere pennelli, mirette, spatoline, fili e strumenti."
+    },
+    {
+      "numero": "3–4",
+      "nome": "Zona stampi",
+      "descrizione": "Lavorazione a stampo su tavolo in legno bianco, con stampi in gesso sopra e sotto.",
+      "cosaSiFaQui": "lavorazione a stampo."
+    },
+    {
+      "numero": "5",
+      "nome": "Argilla bianca",
+      "descrizione": "Bidone dell'argilla bianca, con coperchio.",
+      "cosaSiFaQui": "prendere l'argilla bianca."
+    },
+    {
+      "numero": "6–7",
+      "nome": "Argilla bianca e grès",
+      "descrizione": "Zona di lavoro per argilla bianca e grès porcellanato: rastrelliera a doghe e tavolo in marmo bianco con gli stampi grandi.",
+      "cosaSiFaQui": "lavorare l'argilla bianca e il grès porcellanato."
+    },
+    {
+      "numero": "8",
+      "nome": "Scaffalature",
+      "descrizione": "Da sinistra: engobbi, tornietti, barbottine e materiali da pittura. Al centro: smalti a pennello e smalti in polvere. A destra: spugne, materiali per la manutenzione dello spazio, smalti in polvere nelle buste grandi e altri stampi.",
+      "cosaSiFaQui": "prendere smalti, engobbi, tornietti e materiali."
+    },
+    {
+      "numero": "9",
+      "nome": "Spianatrice",
+      "descrizione": "Spianatrice su tavolo in angolari color crema, piano in multistrato, rulli d'acciaio regolabili con i volantini neri e volantone verde a tre razze.",
+      "cosaSiFaQui": "stendere lastre d'argilla con la spianatrice."
+    },
+    {
+      "numero": "10",
+      "nome": "Zona di lavoro mista",
+      "descrizione": "Tavolo con piano in marmo grigio per lavorazioni miste.",
+      "cosaSiFaQui": "lavorazioni miste."
+    },
+    {
+      "numero": "11",
+      "nome": "Zona gesso",
+      "descrizione": "Lavorazione del gesso su tavolo in marmo grigio, con i morsetti appesi alla parete.",
+      "cosaSiFaQui": "lavorare il gesso."
+    },
+    {
+      "numero": "12",
+      "nome": "Tornio alto",
+      "descrizione": "Tornio elettrico con seduta \"a incasso\" come i vecchi torni a pedale: piano in acciaio a L con l'angolo verso P1 ritagliato per il torniante, bordi rialzati sui lati verso P4 e P3, mobile blu con anta. Pedale a terra, lampada da tavolo.",
+      "cosaSiFaQui": "tornire al tornio alto, seduti nell'incavo del piano."
+    },
+    {
+      "numero": "13",
+      "nome": "Tornio basso",
+      "descrizione": "Tornio basso su gambe nere, con grande vasca raccogli-schizzi, ciotola dell'acqua e barattolo degli attrezzi sui vassoi laterali.",
+      "cosaSiFaQui": "tornire da seduti al tornio basso."
+    },
+    {
+      "numero": "14",
+      "nome": "Tavoli da lavoro",
+      "descrizione": "Quattro tavoli con piano in marmo bianco e struttura in pino.",
+      "cosaSiFaQui": "lavorare al tavolo."
+    }
+  ],
+
+  "scaffali": {
+    "_leggimi": "Tre moduli guardandoli di fronte: sinistro, centrale, destro. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
+    "sinistro": [
+      { "titolo": "Barbottine", "descrizione": "Secchi di barbottina." },
+      { "titolo": "Tornietti", "descrizione": "Tornietti a mano per decorare e rifinire." },
+      { "titolo": "Engobbi", "descrizione": "Barattoli di engobbi colorati." },
+      { "titolo": "Materiali da pittura", "descrizione": "Vaschette e materiali vari da pittura." },
+      { "titolo": "Materiali da pittura", "descrizione": "Bombolette e flaconi." }
+    ],
+    "centrale": [
+      { "titolo": "Smalti in polvere", "descrizione": "Vaschette di smalti in polvere." },
+      { "titolo": "Smalti in polvere", "descrizione": "Vaschette di smalti in polvere." },
+      { "titolo": "Smalti a pennello", "descrizione": "Barattoli di smalti pronti da stendere a pennello." },
+      { "titolo": "Smalti a pennello", "descrizione": "Barattoli di smalti a pennello." },
+      { "titolo": "Cassette", "descrizione": "Cassette di servizio." }
+    ],
+    "destro": [
+      { "titolo": "Altri stampi", "descrizione": "Stampi in gesso." },
+      { "titolo": "Smalti in polvere in buste", "descrizione": "Buste grandi di smalti in polvere." },
+      { "titolo": "Materiali per lo spazio", "descrizione": "Stucco, pittura acrilica e materiali per la manutenzione dello spazio." },
+      { "titolo": "Spugne", "descrizione": "Spugne e pannelli." },
+      { "titolo": "Buste e flaconi", "descrizione": "Materiali vari." }
+    ]
+  },
+
+  "elementi": {
+    "bacheca": {
+      "categoria": "Avvisi",
+      "nome": "Bacheca",
+      "descrizione": "Bacheca all'ingresso, tra la porta P3 e la rastrelliera dei nastri. In futuro qui compariranno gli avvisi della bacheca del gestionale."
+    },
+    "cassa": {
+      "categoria": "Attrezzatura",
+      "nome": "Cassa audio",
+      "descrizione": "Sempre a terra davanti al tavolo attrezzi, all'ingresso."
+    },
+    "quadro": {
+      "categoria": "Impianti",
+      "nome": "Quadro elettrico",
+      "descrizione": "Sul muro sopra il tavolo dei pennelli."
+    },
+    "estintore": {
+      "categoria": "Sicurezza",
+      "nome": "Estintore",
+      "descrizione": "Sul muro sopra il tavolo dei pennelli."
+    },
+    "finestraEst": {
+      "categoria": "Finestra",
+      "nome": "Finestra della parete est",
+      "descrizione": "In nicchia, infisso in legno scuro con barre. Circa 1,00 × 1,10 m, da 3,25 a 4,35 m da terra."
+    },
+    "finestraP4": {
+      "categoria": "Finestra",
+      "nome": "Finestrella sopra P4",
+      "descrizione": "In nicchia sopra la porta P4, vetro unico. Circa 0,85 × 0,55 m, da 2,90 a 3,45 m da terra."
+    }
+  }
+}

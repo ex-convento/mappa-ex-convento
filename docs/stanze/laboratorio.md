@@ -1,0 +1,67 @@
+# Stanza: Laboratorio
+
+Specifiche tecniche della stanza così com'è oggi nella mappa. I testi visibili (nomi, descrizioni, porte, ripiani) **non stanno qui** ma in `contenuti/laboratorio.json`.
+
+- Scan: `raw/lab-planimetria.glb` (Polycam Planimetria, 12/12/2026) → `lab.json`.
+- Sala con volta a botte, circa 56 m², larga 5 m, lunga 10,4–12 m (parete est obliqua).
+
+## Coordinate
+
+Metri, `y` verso l'alto, pavimento a `y = 0`.
+- `x`: da ovest (-6,0) a est (+4,37 sul lato sud, +6,02 sul lato nord: la **parete est è obliqua**, direzione (0,313; 0,95)).
+- `z`: da sud (-2,5) a nord (+2,5).
+- Volta a botte ribassata lungo `x`: imposta 3,19 m, chiave 4,77 m, arco di raggio 2,77 con centro a `y = 2,0`.
+- Muri con spessore: gli oggetti a muro vanno a circa `z = -2,43` (parete sud), `x = -5,95` (ovest), `x ≈ 5,08` (est, all'altezza di z = -0,27).
+
+## Porte (vani già tagliati nello scan)
+
+| Porta | Parete | Centro (x ; z) | L × H (m) | Note |
+|---|---|---|---|---|
+| P1 | nord | -3,52 ; 2,5 | 1,00 × 2,21 | vicino al tornio alto; pannello OSB all'angolo ovest |
+| P2 | nord | 3,10 ; 2,5 | 1,25 × 2,21 | |
+| P3 | sud | -3,27 ; -2,5 | 1,21 × 2,15 | ingresso, porta a vetri |
+| P4 | ovest | -6,0 ; -0,79 | 1,14 × 1,91 | finestrella sopra |
+
+## Finestre (rifatte a mano: lo scan le metteva male)
+
+Entrambe in **nicchia a bassorilievo** (pannello a filo muro con lo sguincio dipinto in ombra; nessun rilievo sporgente, nessun davanzale).
+- **Est**: centro z = -0,275; infisso in legno scuro, vetro unico con barre verticali; vetro da 3,25 a 4,35 m. La nicchia copre anche il buco lasciato dallo scan fino a 4,61 m.
+- **Sopra P4**: vetro unico chiaro, da 2,90 a 3,45 m, sotto il binario dei faretti.
+
+## Zone (oggetti nel codice, testi nel file contenuti)
+
+| N. | Zona | Modello | Posizione (x ; z) |
+|---|---|---|---|
+| 1 | Torretta dei kit | cassettiera grigia, 6 cassetti trasparenti con etichetta, **aperti verso la sala** | -5,8 ; -2,28 |
+| 2 | Tavolo attrezzi | piano bianco, barattoli di pennelli, vaschetta | -4,85 ; -2,07 |
+| 3–4 | Zona stampi | tavolo in **legno bianco**, stampi in gesso sopra e sotto | -0,57 ; -2,08 |
+| 5 | Argilla bianca | bidone nero, coperchio verde | 0,84 ; -2,2 |
+| 6–7 | Argilla bianca e grès | rastrelliera a doghe (stampo ottagonale con cinghia arancione, secchio azzurro) + tavolo in **marmo bianco** con stampi grandi | 2,0 ; -1,92 |
+| 8 | Scaffalature | 3 moduli zincati lungo la parete est obliqua, 5 ripiani cliccabili ciascuno | 4,69 ; -0,6 |
+| 9 | Spianatrice | tavolo crema ad angolari, multistrato, rulli d'acciaio, volantini neri, volantone verde a 3 razze | 4,42 ; 1,65 |
+| 10 | Zona mista | tavolo in **marmo grigio** | 0,8 ; 1,9 |
+| 11 | Zona gesso | tavolo in **marmo grigio**, secchio, morsetti appesi alla parete nord | -1,24 ; 1,85 |
+| 12 | Tornio alto | piano in acciaio **a L**, angolo verso P1 ritagliato, sedile in legno fissato al telaio, bordi rialzati sui lati verso P4 e P3, mobile blu con anta, pedale, lampada | -4,95 ; 1,4 |
+| 13 | Tornio basso | corpo blu su gambe nere, vasca bianca, vassoi laterali (ciotola, barattolo attrezzi), **uno sgabello sul lato ovest**, pedale | -4,9 ; 0,3 |
+| 14 | Tavoli da lavoro | **4** tavoli in marmo bianco (il quarto aggiunto a x = 2,7) | centro sala |
+
+Scaffali (8): i moduli sono "sinistro, centrale, destro" guardandoli di fronte (sinistra = sud). I ripiani sono numerati dal basso. Contenuto nel file contenuti.
+
+## Altri elementi
+
+- **A muro sopra il tavolo 2**: quadro elettrico (bianco, sportello grigio) ed estintore rosso.
+- **A muro sopra il tavolo 3–4, verso P3**: bacheca nera (selezionabile, da collegare alla bacheca del gestionale) e rastrelliera blu dei nastri adesivi con mensolina.
+- **A muro dietro 6–7**: fogli con disegni a china (nessun quadro incorniciato).
+- **A terra davanti al tavolo 2**: cassa audio nera.
+- **Binario faretti**: bianco, tutto intorno a 3,65 m (z = ±2,0, x da -5,7 a 4,6), sospeso alla volta con tiranti, 5 faretti (2 est, 1 nord, 1 sud, 1 ovest vicino alla finestrella di P4).
+- **Pannello OSB** imbiancato con poster rosso all'angolo ovest di P1, girato verso il tornio alto (solo estetico, non selezionabile).
+
+## Tolti o lasciati fuori di proposito
+
+Foto 360°, sedia gialla dello scan, sgabello nell'incavo del tornio alto, sgabelli impilati del tornio basso, quadretto tra i disegni, kefiah sotto la finestra di P4, condizionatori, oggetti che cambiano ogni giorno sui tavoli.
+
+## Da completare (a cura di Francesco)
+
+- dove portano P1–P4 (`contenuti/laboratorio.json` → `porte`);
+- verifica dei contenuti ripiano per ripiano;
+- revisione dei testi "Cosa si fa qui".

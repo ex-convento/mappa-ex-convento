@@ -1,0 +1,117 @@
+# Il percorso: come e perché siamo arrivati qui
+
+Questo documento racconta i ragionamenti della prima sessione di lavoro (12–13 dicembre 2026, chat con Claude). Serve a non ripartire da zero: per ogni scelta c'è cosa si è provato, cosa si è scartato e perché.
+Le specifiche della singola stanza stanno in `docs/stanze/`. Il metodo per aggiungerne una nuova sta in `docs/NUOVA-STANZA.md`.
+
+---
+
+## 1. Il bisogno di partenza
+
+Francesco voleva una **mappa interattiva 3D dell'Ex Convento** da far usare ai soci, da integrare poi nel gestionale già costruito (Google Apps Script e fogli). Non ha attrezzature professionali: ha un iPhone 15 Pro.
+
+Domanda iniziale: cosa serve per costruirla? Immagini, video, planimetria o scan 3D?
+
+## 2. Scelta dei dati di partenza
+
+Opzioni considerate:
+- **Planimetria tecnica**: non disponibile, solo uno schizzo senza misure.
+- **Foto e video**: utili per i dettagli, ma non danno misure affidabili.
+- **Scan 3D con Polycam**: l'iPhone 15 Pro ha il LiDAR, quindi le misure arrivano dal telefono. Scelto.
+
+Dentro Polycam le modalità hanno usi diversi:
+- **Planimetria** (basata su Apple RoomPlan): produce un modello geometrico pulito, con pareti piatte, vani porta già tagliati, finestre e arredi come blocchi riconosciuti. Leggero, misurato e "capito" dal software. **È la base giusta per una mappa.**
+- **Spazio**: una "pellicola" fotografica continua di tutto. Bella da vedere ma pesante e irregolare, e non distingue un muro da un tavolo. Scartata come base.
+- **360**: una foto panoramica su una sfera. Inizialmente usata come vista immersiva, poi **tolta** (vedi §4).
+
+Consigli di scansione emersi: una stanza alla volta va bene, ma è meglio passare da una stanza all'altra nello stesso scan per tenerle allineate. I percorsi molto lunghi tendono a deformarsi. Il LiDAR arriva a circa 5 m, quindi le volte alte possono uscire incomplete.
+
+## 3. Primo prototipo
+
+Con lo scan del laboratorio si è costruita una pagina web in three.js:
+- muri, pavimento e arredi presi direttamente dallo scan;
+- la **volta a botte ricostruita** a partire dalla forma delle pareti di testa, che lo scan aveva preso ad arco (imposta 3,19 m, chiave 4,77 m);
+- pareti che si dissolvono quando coprono la vista;
+- tavoli e porte cliccabili con le misure.
+
+Lo scan si è rivelato più ricco del previsto: 4 vani porta già tagliati, parete est obliqua, finestra alta.
+
+## 4. Tentativo scartato: la foto 360° proiettata sul modello
+
+Idea: usare la foto 360° come texture "vera" sopra il modello.
+
+Come è stato fatto: il punto di scatto è stato ricostruito confrontando 5 elementi (4 porte e la finestra) tra foto e scan, con un errore di circa 1°. Poi la foto è stata proiettata con un test di visibilità (mappa di profondità dal punto di scatto), le persone sono state tolte dalla texture e le zone non viste ricostruite con colori plausibili.
+
+Risultato: realistico **solo dal punto di scatto**. Da qualsiasi altro punto compaiono stiramenti, oggetti non presenti nello scan "dipinti" sul pavimento e macchie dove c'erano le persone. Francesco ha bocciato l'idea ("non rende").
+
+**Lezione**: con una sola foto 360° la proiezione non funziona. Non riproporla.
+
+Più tardi Francesco ha chiesto di togliere del tutto la foto 360° dall'app. Non serviva e conteneva persone riconoscibili, un problema su una mappa condivisa. È servita solo a ricavare le misure delle finestre.
+
+## 5. Stilizzazione con materiali verosimili
+
+Direzione scelta: **modello stilizzato e pulito, ma con materiali simili a quelli veri**. Niente fotorealismo e niente oggettini sui tavoli.
+Le texture sono disegnate in codice (canvas): piastrelle, marmo, legno di pino, intonaco a calce, tufo. Francesco ha poi fornito immagini di riferimento per i marmi (bianco e grigio) e per l'intonaco. Sono state usate **solo come riferimento**, mai incollate (una aveva anche una filigrana).
+
+Sull'intonaco l'indicazione è stata precisa: deve **accennare** a muri antichi, non sembrare sporco né ripetitivo. Per questo la texture è grande e tenue.
+
+## 6. Gli oggetti: cosa, dove, quanto grande
+
+Domanda di Francesco: si possono stilizzare anche gli oggetti reali (stampi, spianatrice, forni, contenuto degli scaffali)?
+
+Risposta: sì. Disegnarli è facile, il vero lavoro è sapere **cosa c'è, quanto è grande e dove sta**. Il metodo che ha funzionato:
+1. **Pianta annotata a mano** da Francesco, cioè uno screenshot della vista dall'alto con gli oggetti numerati da 1 a 14. Le annotazioni dicono **cosa** c'è, non le misure: posizioni e dimensioni si prendono dallo scan.
+2. **Video del laboratorio**: un fotogramma ogni 2 secondi, guardati uno per uno per forme, colori e contenuti.
+3. **Foto di dettaglio** per gli oggetti principali (torni, spianatrice, cassettiera, finestre, pareti).
+
+Decisione: **oggetti fissi** (torni, spianatrice, scaffali, cassettiera) rappresentati con precisione; **oggetti che cambiano ogni giorno** (pezzi sui tavoli) solo come "postazione" generica, altrimenti la mappa diventa falsa il giorno dopo.
+
+Correzioni emerse confrontando lo scan con la realtà:
+- i tavoli centrali sono **4**, non 3;
+- la finestra est era troppo alta e "toccava la volta";
+- la sedia gialla dello scan non c'era più ed è stata tolta;
+- il tornio alto ha un **piano a L con l'angolo ritagliato** per il torniante e un piccolo sedile fissato al telaio, come i vecchi torni a pedale; andava anche specchiato rispetto alla prima versione;
+- la torretta dei kit ha i cassetti **verso la sala**, non verso il tavolo;
+- gli oggetti appesi vanno messi qualche centimetro dentro la sala, perché i muri dello scan hanno spessore (prima sono "spariti" dentro il muro).
+
+**Lezione**: lo scan è ottimo per le misure, ma va sempre confrontato con foto e con chi conosce lo spazio. Le correzioni più importanti sono arrivate dagli screenshot annotati di Francesco.
+
+## 7. Interazione e interfaccia
+
+Evoluzione delle scelte:
+- **Zone numerate e cliccabili** con elenco laterale.
+- **Zoom automatico** sulla zona toccata, e sugli scaffali **ripiani cliccabili** con etichetta.
+- L'evidenziazione arancione delle zone intere **alterava i colori** (il blu dei torni diventava viola): ora si evidenzia solo il singolo ripiano o elemento.
+- Da lontano c'erano **troppi numeri**: ora etichette e numeri compaiono **solo avvicinandosi con lo zoom**, e un suggerimento in alto spiega cosa fare.
+- Su telefono la scheda finiva sotto la mappa: ora la **scheda compare sopra la mappa** al tocco e **si chiude appena si torna a trascinare**.
+- Elementi selezionabili solo se utili: la **bacheca** sì (si collegherà alla bacheca del gestionale), il **pannello OSB** no (solo estetico).
+
+## 8. Lo stile grafico
+
+Il 3D "plasticoso" risultava freddo. Sono state renderizzate **tre anteprime sul modello vero**:
+1. illustrazione a contorni (prospettiva libera, linee a inchiostro, colori piatti);
+2. assonometria illustrata (vista da tavola d'architettura);
+3. acquerello (anteprima indicativa: pesante sui telefoni e difficile con le etichette).
+
+Scelta di Francesco: **la 1, resa più illustrata, con la qualità di colori della 2**. Da qui: materiali "toon" a tre toni, contorni a inchiostro, fondo carta, lente più stretta per ridurre la deformazione prospettica.
+
+## 9. Dove continuare il lavoro
+
+La chat è andata bene per il prototipo. Per il lungo periodo serve:
+- **codice in un repository** (versionato, di proprietà dell'associazione);
+- **Claude Code** per le sessioni successive, partendo da questi documenti;
+- **testi separati dal codice**: per questo esiste `contenuti/laboratorio.json`, che Francesco e i soci possono modificare senza toccare il resto (guida in `COME_MODIFICARE.md`).
+
+## 10. Integrazione futura con il gestionale
+
+Idee emerse, non ancora fatte:
+- **bacheca**: mostrare gli avvisi del gestionale nella scheda della bacheca;
+- **forni** (stanza in arrivo): mostrare lo stato delle cotture dal gestionale cotture;
+- **zone e tavoli**: eventuali prenotazioni degli spazi.
+Strada tecnica prevista: un endpoint Apps Script che restituisce JSON, letto dalla mappa con `fetch`. La mappa incorporata nel gestionale con un `<iframe>`.
+
+## 11. Come lavora Francesco (utile per le prossime sessioni)
+
+- Usa soprattutto il **telefono**: tutto va controllato anche su schermo stretto.
+- Dà feedback con **screenshot annotati a mano** (X per togliere, cerchi e frecce per spostare): vanno letti con attenzione all'orientamento della stanza.
+- Preferisce **controllare lui i dettagli** (contenuto dei ripiani, testi, porte) e vuole che tutto sia **facile da aggiornare**, da lui e dagli altri soci.
+- Lingua dell'interfaccia e dei documenti: **italiano**.
