@@ -32,6 +32,12 @@ Metri, `y` verso l'alto, pavimento del cortile a `y = 0`.
 ## Posizione nella mappa unica
 
 Rispetto al Laboratorio (sistema di riferimento comune, vedi `docs/PERCORSO.md` §13): **nessuna rotazione**, spostamento `x - 3,42`, `z - 7,19`.
-In pratica: punto del patio `(x, z)` → Laboratorio `(x - 3,42 ; z - 7,19)`. Il pavimento del Laboratorio potrebbe essere circa 24 cm più alto (gradino del passaggio): da verificare.
+In pratica: punto del patio `(x, z)` → Laboratorio `(x - 3,42 ; z - 7,19)`. I 24 cm dello scan nel passaggio verso il Laboratorio non sono un gradino ma una leggera pendenza (Francesco): nella mappa tutti i pavimenti sono alla stessa quota.
+
+## Come è disegnato (13/12/2026)
+
+- Solo da vedere: nessuna zona; porte Bagno e Scala (in cima, a +3 m).
+- Muro dell'arco ridisegnato (20 cm, arco 2,41 × 3,53 m); parapetto della scala ridisegnato inclinato; muro in fondo al passaggio tolto (coincide con quello del Laboratorio); passaggio abbassato a quota 0.
+- Scala di 17 gradini in tufo; muri in tufo, facciata rosa verso il Laboratorio; muri all'altezza reale (6,6 m).
 
 Schizzo di riferimento: `docs/insieme/schizzo-francesco.jpg`; pianta ricostruita: `docs/insieme/pianta-insieme.png`.

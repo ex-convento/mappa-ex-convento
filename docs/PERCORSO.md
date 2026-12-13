@@ -119,7 +119,7 @@ Scelte e perché:
 - **Script classici, niente moduli né build**: la pagina continua a funzionare aperta da GitHub Pages e incorporata nel gestionale, e il file della stanza si legge come prima. Il motore carica solo lo script della stanza scelta.
 - **Gli scaffali cliccabili sono un attrezzo del motore** (`ripiano()`), non più legati alla zona 8: qualunque stanza può avere ripiani con testi in `contenuti → scaffali`.
 - **Il nome nel selettore viene dal file contenuti** (`stanza.nome`), così i testi restano tutti lì.
-- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. È una soluzione provvisoria: vedi §12.
+- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. Superato dalla mappa unica: vedi §14.
 
 ## 12. Decisione: un'unica grande mappa (13 dicembre 2026)
 
@@ -151,7 +151,17 @@ Porte che la planimetria del patio non ha registrato, ritrovate nello scan Spazi
 
 `tools/export_scan.py` ora distingue anche porte, aperture ed elettrodomestici (nello scan dei forni un forno è stato riconosciuto come "frigorifero"); sul Laboratorio produce lo stesso `lab.json` di prima.
 
-## 14. Come lavora Francesco (utile per le prossime sessioni)
+## 14. Mappa unica realizzata (13 dicembre 2026)
+
+- **Laboratorio, patio e zona forni in un solo modello.** Ogni stanza è un gruppo con la sua posizione e rotazione rispetto al Laboratorio (§13); tutte vengono caricate insieme.
+- **Pavimenti tutti alla stessa quota.** I 24 cm misurati nel passaggio patio → Laboratorio sono una pendenza quasi impercettibile, non un gradino (Francesco): rappresentarla non aggiunge niente, quindi è stata tolta.
+- **Il selettore non ricarica più la pagina**: porta la vista sulla stanza scelta; toccare un oggetto di un'altra stanza la rende attiva. `?stanza=<id>` apre la mappa già inquadrata su una stanza.
+- **Patio solo da vedere** (nessuna zona), zona forni interattiva con 9 zone.
+- **Muri che si dissolvono**: ora si dissolvono quando la camera guarda di lato, non quando guarda quasi dall'alto. Prima bastava che la camera fosse alta più di 20 m per tenerli pieni, e allargando la vista i muri alti del patio (6,6 m) nascondevano l'interno.
+- **Finestre e porte su muri che si dissolvono** si dissolvono con il muro (`sulMuro`), altrimenti restano sospese a mezz'aria.
+- **Muri disegnati con `parete()`** quando quelli dello scan sono incoerenti o manca l'apertura (arco tra patio e zona forni).
+
+## 15. Come lavora Francesco (utile per le prossime sessioni)
 
 - Usa soprattutto il **telefono**: tutto va controllato anche su schermo stretto.
 - Dà feedback con **screenshot annotati a mano** (X per togliere, cerchi e frecce per spostare): vanno letti con attenzione all'orientamento della stanza.

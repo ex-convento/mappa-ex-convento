@@ -36,7 +36,7 @@ Lettere della pianta `docs/insieme/zona-forni-da-annotare.png`. Lungo la parete 
 
 Altro dal video: quadro delle prese industriali tra il forno blu e la cabina, cartello dell'estintore, lampade a parete, cassoni dell'argilla coperti con teli neri.
 
-## Zone (proposta, da confermare)
+## Zone (realizzate nella mappa, da confermare)
 
 | N. | Zona | Lettere |
 |---|---|---|
@@ -62,4 +62,11 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
 
 - confermare le zone numerate;
 - marca e modello del forno rosso, modelli esatti di Protec e Colorobbia (per le misure);
-- testi in `contenuti/zona-forni.json` (da creare).
+- dove porta la porta bianca a doghe accanto all'arco;
+- rileggere i testi in `contenuti/zona-forni.json` (scritti dalle sue descrizioni).
+
+## Come è disegnata (13/12/2026)
+
+- Muri dello scan sostituiti (altezze incoerenti): pareti lunghe fino all'imposta (3,3 m), testate con il profilo della volta, arco a tutto sesto 2,2 × 3,5 m verso il patio; volta a botte in intonaco chiaro con chiave a 4,7 m.
+- Forni, cabina, tavolino, scaffali, tavoli D e sgabello disegnati a mano; tavoli A e F presi dallo scan (piano grigio, gambe arancioni). Il forno blu non è nello scan: messo accanto al bianco.
+- Pavimento in lastre di pietra alla stessa quota del patio e del Laboratorio.
