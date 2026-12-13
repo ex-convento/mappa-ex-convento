@@ -7,6 +7,8 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 1. **Scan Polycam in modalità PLANIMETRIA** (non "Spazio", non "360"), iPhone 15 Pro.
    - **Parti da una stanza già scansionata** (per esempio il Laboratorio) e attraversa la porta nello stesso scan: le stanze restano allineate. Serve perché tutte le stanze finiranno in un'unica mappa.
    - Per gli **ambienti non interattivi** (solo per orientarsi) basta lo scan, senza video né foto di dettaglio.
+   - **All'aperto** (cortili) la Planimetria registra male porte e scale: fai anche uno scan in modalità **Spazio**, che serve solo come riferimento per le misure (non va nella mappa).
+   - Se lo scan non parte da una stanza già fatta, serve uno **schizzo a mano** di come sono collegate le stanze e lo spessore dei muri tra le porte in comune (esempio: `docs/insieme/schizzo-francesco.jpg`).
    - Movimenti lenti, telefono all'altezza del petto, inquadra bene porte e finestre finché l'app le riconosce.
    - Esporta in **GLB**.
 2. **Video** della stanza: giro lento lungo il perimetro, telefono orizzontale, 2–3 secondi fermo su ogni oggetto fisso, scaffali ripiano per ripiano. 1–2 minuti, in 1080p.

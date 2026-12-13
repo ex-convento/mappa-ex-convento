@@ -22,6 +22,8 @@ Oggi contiene il **Laboratorio**: forme e misure dallo scan LiDAR (Polycam, moda
 | `stanze/laboratorio.js` | **Descrizione del Laboratorio**: porte, etichette delle zone, viste, volta, oggetti disegnati |
 | `contenuti/laboratorio.json` | **Tutti i testi** del Laboratorio (modificabili senza toccare il codice) |
 | `lab.json` | Geometria del Laboratorio estratta dallo scan |
+| `forni.json`, `patio.json` | Geometria della zona forni e del patio (in preparazione: non ancora nella mappa) |
+| `docs/insieme/` | Schizzo di Francesco e pianta d'insieme ricostruita dagli scan |
 | `paper.jpg` | Grana carta sovrapposta alla mappa |
 | `raw/` | Scan originali Polycam (`.glb`) |
 | `tools/export_scan.py` | Converte uno scan Planimetria `.glb` nel JSON usato dalla pagina |
