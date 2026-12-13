@@ -1,6 +1,6 @@
 # Stanza: Zona forni
 
-Ingresso del convento (portone in legno verso l'esterno) e zona dei forni. **Interattiva** (zone e schede, come il Laboratorio). Scheda **in preparazione**: mancano le annotazioni di Francesco su `docs/insieme/zona-forni-da-annotare.png`.
+Ingresso del convento (portone in legno verso l'esterno) e zona dei forni. **Interattiva** (zone e schede, come il Laboratorio). Scheda in preparazione: oggetti annotati da Francesco, zone da confermare, modello nella mappa da costruire.
 
 - Scan Planimetria: `raw/forni-planimetria.glb` (Polycam, 13/12/2026) → `forni.json`. Lo scan è partito da solo, non dal Laboratorio: l'allineamento è ricavato dall'arco in comune con il patio.
 - Video: un giro della stanza (IMG_3683, non nel repository).
@@ -16,23 +16,41 @@ Metri, `y` verso l'alto, pavimento a `y = 0`. `x` da -3,5 a 3,5 (lungo la volta)
 | Portone in legno | parete `x = 3,5`, al centro | circa 2,4 × 3,5 m (dal video), con porticina nell'anta | **ingresso del convento**; lo scan non l'ha tagliato |
 | Porta bianca a doghe | parete `z = 2,1`, `x` da -3,35 a -2,66 | 0,69 × 2,34 m | da confermare; cartello "mantenere l'area pulita" |
 
-## Oggetti riconosciuti dallo scan (lettere della pianta da annotare)
+## Oggetti (annotazioni di Francesco, 13/12/2026)
 
-| Lettera | Pezzo dello scan | Ingombro (m) | Ipotesi dal video |
+Lettere della pianta `docs/insieme/zona-forni-da-annotare.png`. Lungo la parete `z = -2,1`, dal portone verso l'arco: forno rosso, forno bianco, forno blu, cabina a spruzzo.
+
+| Lettera | Pezzo dello scan | Ingombro (m) | Cos'è |
 |---|---|---|---|
-| A | table_dining_rect_1 | 0,88 × 0,86, h 0,84 | tavolo, piano grigio e gambe arancioni |
-| B | storage_shelf_1 | 3,48 × 0,45, h 1,87 | scaffali lunghi dei pezzi |
+| I | table_other_rect_0 | 0,82 × 1,01, h 0,7 (solo il supporto) | **Forno rosso** (si chiama così anche nel gestionale delle cotture). Carica frontale, centralina a lato, su supporto in metallo bianco; sotto, i **ripiani** (piastre) del forno |
+| J | refrigerator_0 | 0,93 × 0,87, h 1,55 | **Forno bianco**, marca **Protec**. Su supporto nero; sotto, i **rialzini**: colonnine, tasselli per le piastrelle, supporti per i piatti e altri distanziali |
+| — | non nello scan | circa x 0 … 0,9 (accanto a J), dal video | **Forno blu**, marca **Colorobbia**. Centralina nera a lato, su supporto nero; sotto, ripiani e rialzini di vario tipo |
+| G | table_other_rect_2 | 1,09 × 0,93 | **Cabina a spruzzo** blu **Magnolfi Bigalli**, con motore ed espulsore (turbina blu) sopra. Accanto/sotto, il **compressore giallo PowerX** con la pistola attaccata |
+| H | table_other_rect_1 | 0,6 × 0,64 | **Tavolino** con la spugna per smaltare |
+| E | storage_shelf_0 | 1,98 × 0,52, h 1,83 | **Scaffalature degli stampi, degli smalti e delle cristalline** di vari colori; sotto e davanti, altri **secchi di smalti** (non nello scan) |
+| D | table_other_rect_3 | 1,98 × 0,85 | **Due tavoli** di appoggio per gli oggetti da infornare o da far seccare |
 | C | chair_stool_four_no_no_0 | 0,39 × 0,4 | sgabello bianco |
-| D | table_other_rect_3 | 1,98 × 0,85 | tavolo dei pezzi rosa |
-| E | storage_shelf_0 | 1,98 × 0,52, h 1,83 | scaffale dei secchi di smalti |
-| F | table_dining_rect_0 | 0,9 × 0,93 | tavolo, piano grigio e gambe arancioni |
-| G | table_other_rect_2 | 1,09 × 0,93 | cabina di smaltatura blu (con compressore giallo) |
-| H | table_other_rect_1 | 0,6 × 0,64 | tavolino accanto alla cabina |
-| I | table_other_rect_0 | 0,82 × 1,01, h 0,7 | forno o supporto di un forno? |
-| J | refrigerator_0 | 0,93 × 0,87, h 1,55 | forno sul suo supporto? |
+| B | storage_shelf_1 | 3,48 × 0,45, h 1,87 | **Scaffalature degli oggetti da cuocere o già cotti**: pezzi non più in lavorazione (secchi o smaltati), da infornare, o già usciti dal forno |
+| A, F | table_dining_rect_1, table_dining_rect_0 | circa 0,9 × 0,9 | **Tavoli di lavorazione** per preparare le infornate (piano grigio, gambe arancioni) |
+| — | non nello scan | angolo accanto a B, verso il portone | scatole di cartone e materiale da smaltire nei secchi (cambia spesso: solo accennato, non cliccabile) |
 
-Forni visti nel video, tutti **a carica frontale** su supporti in metallo con i materiali da infornata sotto: **rosso** (centralina a lato), **bianco Protec**, **blu Colorobbia**. Posizioni, marca e modello da confermare.
-Altro dal video: quadro prese industriali, compressore giallo, cassoni dell'argilla coperti con teli neri, cartello dell'estintore, lampade a parete.
+Altro dal video: quadro delle prese industriali tra il forno blu e la cabina, cartello dell'estintore, lampade a parete, cassoni dell'argilla coperti con teli neri.
+
+## Zone (proposta, da confermare)
+
+| N. | Zona | Lettere |
+|---|---|---|
+| 1 | Forno rosso | I |
+| 2 | Forno bianco | J |
+| 3 | Forno blu | — |
+| 4 | Cabina a spruzzo e compressore | G |
+| 5 | Tavolino della smaltatura | H |
+| 6 | Smalti e stampi | E |
+| 7 | Tavoli di appoggio | D |
+| 8 | Pezzi da cuocere e cotti | B |
+| 9 | Preparazione dell'infornata | A, F |
+
+I tre forni saranno gli elementi da collegare al gestionale delle cotture (§10 di `docs/PERCORSO.md`): i nomi "forno rosso", "forno bianco", "forno blu" sono quelli del gestionale.
 
 ## Posizione nella mappa unica
 
@@ -42,6 +60,6 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
 
 ## Da completare (a cura di Francesco)
 
-- annotare `docs/insieme/zona-forni-da-annotare.png` (lettere, forni, cosa manca, oggetti cliccabili numerati);
-- marca e modello dei forni rosso e blu (e modello del Protec);
+- confermare le zone numerate;
+- marca e modello del forno rosso, modelli esatti di Protec e Colorobbia (per le misure);
 - testi in `contenuti/zona-forni.json` (da creare).
