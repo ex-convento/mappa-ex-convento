@@ -13,9 +13,9 @@ registraStanza({
   centro:[-3.2,-24],
   doors:[],
   etichette:{},
-  viste:{insieme:[[7,10,-40],[-3,4,-17]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
+  viste:{insieme:[[6,11,-43],[-3.5,3,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
   /* la piazzetta e il vicolo: spostando lì la vista, l'esterno diventa la stanza attiva */
-  dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<9&&p.z>-19.6&&p.x>0.5+0.244*(p.z+19.45)&&p.x<3.5+0.244*(p.z+19.45))),
+  dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<9&&p.z>-19.6&&p.x>-0.3+0.29*(p.z+19.45)&&p.x<2.7+0.29*(p.z+19.45))),
   ombra:{left:-16,right:16,top:16,bottom:-16},
 
   struttura(M){
@@ -25,9 +25,10 @@ registraStanza({
     const L=z=>5.08+0.3295*(z+0.275);
     const ZF=-19.13,SP=.32,ZE=ZF-SP;           /* facciata: faccia interna (dietro il portone) e faccia sulla piazzetta */
     const HT=7.3,HP=8.2;                        /* terrazza sopra i forni e cima del parapetto */
-    /* faccia esterna del muro sul vicolo: i muri antichi sono spessi, e dalle foto lo spigolo sta 2,25 m a sinistra dello stipite
-       del portone (visto da fuori); da lì il muro si raccorda con quello del Laboratorio, al quale accanto al Laboratorio è parallelo */
-    const ZT=-3.73,LO=z=>z<ZT?0.5+(z-ZE)*(L(ZT)+.4-0.5)/(ZT-ZE):L(z)+.4,XB=LO(ZE);
+    /* faccia esterna del muro sul vicolo: i muri antichi sono spessi, e dalle foto lo spigolo sta 1,5 m a sinistra della cornice
+       del portone (visto da fuori); da lì il muro si raccorda con quello del Laboratorio, al quale accanto al Laboratorio è parallelo.
+       Misure della facciata prese sulle foto dal drone, con il portone (3 m di cornice) come metro */
+    const ZT=-3.73,X0=-0.3,LO=z=>z<ZT?X0+(z-ZE)*(L(ZT)+.4-X0)/(ZT-ZE):L(z)+.4,XB=LO(ZE);
 
     /* --- materiali disegnati: texture su misura (1 texture = tutto il pezzo), con le sfumature dentro --- */
     /* tela di w × h metri (al massimo max px per metro); disegna(g,px per metro) poi sfuma: {x0:[da,a]} metri in cui l'opacità va da 0 a 1, ecc. */
@@ -70,32 +71,35 @@ registraStanza({
     /* --- a terra (non si dissolvono): sagrato lastricato davanti alla facciata, vicolo e strada in asfalto --- */
     /* sagrato: lastre chiare rettangolari in file parallele alla facciata, a giunti sfalsati, toni appena diversi;
        una fascia di lastre di traverso e la griglia davanti al portone (foto dal drone) */
-    /* profilo (foto dal drone): dallo spigolo il bordo del gradone scende verso la strada, poi corre parallelo alla facciata
-       a 1,5 m fino al pluviale, poi si allarga in diagonale con un muretto basso di pietra davanti allo spazio verso la chiesa */
-    const PX0=-16,PZ0=ZE-7.5,PZ1=ZE,BF=ZE-1.5,PG=-6.3,PD=[-9.8,ZE-6.5],SAG=[[PX0,ZE],[XB,ZE],[XB-.35,BF],[PG,BF],PD,[PX0,PZ0]];
+    /* profilo del sagrato (foto dal drone): il gradone triangolare nell'angolo, dallo spigolo allo stipite, con la punta in fuori;
+       dalla punta il bordo va in diagonale e curva fino a 6 m davanti al portone, poi corre parallelo alla facciata fino al pluviale,
+       poi un blocco di pietra basso, e verso la chiesa il sagrato continua più profondo (sfuma) */
+    const PX0=-16,PZ0=ZE-9.5,E=[[-1.0,ZE-1.7],[-2.9,ZE-4.3],[-3.5,ZE-5.3],[-4.1,ZE-5.9],[-4.8,ZE-6.2],[-6.5,ZE-6.2],[-9.0,ZE-7.8]],
+      SAG=[[PX0,ZE],[XB,ZE],...E,[PX0,PZ0]];
     const sagrato=(g,p,W,H)=>{g.fillStyle='#d8d2c6';g.fillRect(0,0,W,H);const q=rnd(5),X=x=>(x-PX0)*p,Y=z=>(z-PZ0)*p;
       let y=H;while(y>0){const h=p*(.38+q()*.12);let x=-q()*p*.6;
         while(x<W){const w=p*(.55+q()*.45),t=q();g.fillStyle=`rgba(${t<.5?'255,250,240':'150,140,125'},${.05+q()*.1})`;g.fillRect(x,y-h,w,h);
           stroke(g,[[x,y-h],[x,y]],'rgba(130,120,105,.55)',1.4);x+=w}
         stroke(g,[[0,y-h],[W,y-h]],'rgba(130,120,105,.55)',1.4);y-=h}
-      /* fascia di traverso, un po' più scura, dove il bordo cambia direzione */
-      g.fillStyle='rgba(150,140,125,.18)';g.fillRect(X(-6.75),0,.45*p,H);[X(-6.75),X(-6.3)].forEach(x=>stroke(g,[[x,0],[x,H]],'rgba(120,110,95,.6)',1.6));
+      /* fasce di lastre più scure: lungo il bordo, e due di traverso dalla facciata (al pluviale e verso la chiesa) */
+      const fascia=(pts,w)=>{g.lineCap='butt';g.lineJoin='miter';g.strokeStyle='rgba(150,140,124,.35)';g.lineWidth=w*p;g.beginPath();pts.forEach(([x,z],k)=>k?g.lineTo(X(x),Y(z)):g.moveTo(X(x),Y(z)));g.stroke();
+        g.strokeStyle='rgba(120,110,95,.55)';g.lineWidth=1.4;g.stroke()};
+      fascia(E.slice(0,-1).map(([x,z],k)=>[x+(k<2?.15:0),z+.2]),.4);fascia([[-5.9,ZE],[-6.3,ZE-6.0]],.38);fascia([[-9.1,ZE],[-10.9,ZE-7.4]],.38);
       grana(g,p,W,H,900,6,.16,.22);
       /* griglia davanti al portone */
-      g.strokeStyle='rgba(60,55,50,.85)';g.lineWidth=2.5;g.strokeRect(X(-3.6),Y(ZE-1.05),.5*p,.34*p);g.fillStyle='rgba(120,115,108,.4)';g.fillRect(X(-3.6),Y(ZE-1.05),.5*p,.34*p)};
-    lastra(SAG,0.004,0,sagrato,{x0:[0,6]},null,false,120);
-    /* cordolo in pietra sul bordo dritto e muretto basso sul bordo in diagonale */
+      g.strokeStyle='rgba(60,55,50,.85)';g.lineWidth=2.5;g.strokeRect(X(-3.45),Y(ZE-1.0),.5*p,.34*p);g.fillStyle='rgba(120,115,108,.4)';g.fillRect(X(-3.45),Y(ZE-1.0),.5*p,.34*p)};
+    lastra(SAG,0.004,0,sagrato,{x0:[0,6]},null,false,110);
+    /* bordo: cordolo basso fino al pluviale, poi il blocco di pietra */
     {const pz=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),std({map:pietraTX}));
       const tra=(a,b,h,w)=>{const m=pz.clone(),l=Math.hypot(b[0]-a[0],b[1]-a[1]);m.scale.set(l,h,w);m.position.set((a[0]+b[0])/2,h/2,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.castShadow=m.receiveShadow=true;S.add(m)};
-      tra([XB-.35,BF],[PG,BF],.05,.14);tra([PG,BF],PD,.45,.35)}
-    /* gradone triangolare all'angolo con il vicolo: pietra chiara, alto 15 cm, dallo stipite sinistro del portone (visto da fuori)
-       allo spigolo del muro, con la punta verso la strada */
-    const TRI=[[-1.75,ZE],[XB,ZE],[XB-.35,BF]];
-    {const sh=new THREE.Shape(TRI.map(([x,z])=>new THREE.Vector2(x,-z))),me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.15,bevelEnabled:false}),std({map:pietraTX}));
-      me.rotation.x=-Math.PI/2;me.receiveShadow=true;S.add(me)}
-    /* luci a terra lungo la facciata: quattro faretti incassati, dal gradone fino alla lesena */
+      const n=E.length-1;for(let k=0;k<n-1;k++)tra(E[k],E[k+1],.04,.12);tra(E[n-1],E[n],.45,.42)}
+    /* gradone triangolare nell'angolo: pietra chiara, alto 20 cm, dallo spigolo allo stipite sinistro del portone (visto da fuori) */
+    const TRI=[[XB,ZE],[-1.72,ZE],E[0]];
+    {const sh=new THREE.Shape(TRI.map(([x,z])=>new THREE.Vector2(x,-z))),me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false}),std({map:pietraTX}));
+      me.rotation.x=-Math.PI/2;me.castShadow=me.receiveShadow=true;S.add(me)}
+    /* luci a terra lungo la facciata: una sul gradone, poi verso la lesena e oltre */
     {const anello=std({color:0x6d6a66}),vetro=std({color:0xf3ead2,emissive:0x5a4a2a});
-      [[XB-.55,ZE-.38,.15],[-6.5,ZE-.55,0],[-8.4,ZE-.55,0],[-10.3,ZE-.55,0]].forEach(([x,z,y])=>{C(S,.13,.012,anello,x,y,z,20);C(S,.085,.016,vetro,x,y,z,20)})}
+      [[-1.05,ZE-.35,.2],[-6.25,ZE-.6,0],[-9.5,ZE-.75,0],[-12.75,ZE-.75,0]].forEach(([x,z,y])=>{C(S,.13,.012,anello,x,y,z,20);C(S,.085,.016,vetro,x,y,z,20)})}
     /* asfalto: scuro e caldo, rattoppi più scuri, crepe sottili, grana */
     const asfalto=seed=>(g,p,W,H)=>{g.fillStyle='#625c57';g.fillRect(0,0,W,H);const q=rnd(seed);
       for(let i=0;i<W*H/(p*p)*.08;i++){g.fillStyle=`rgba(${q()<.5?'40,36,34':'120,112,104'},${.12+q()*.12})`;g.fillRect(q()*W,q()*H,p*(.4+q()*1.4),p*(.3+q()*.9))}
@@ -104,25 +108,25 @@ registraStanza({
     /* vicolo largo 3 m lungo il muro, dalla facciata fin oltre il Laboratorio: sfuma in fondo */
     striscia(ZE,10,0,3,0.003,asfalto(9),{y1:[0,7]},80);
     /* asfalto davanti al sagrato, fino al suo bordo, dove scende il vicolo: sfuma verso destra e verso il fondo */
-    lastra([[PX0,-31],[PX0,PZ0],PD,[PG,BF],[XB-.35,BF],[XB,ZE],[XB+3,ZE],[XB+4.7,-31]],0.002,0,asfalto(19),{x0:[0,7],y1:[0,5],x1:[0,2]},null,false,60);
+    lastra([[PX0,-31],[PX0,PZ0],...E.slice().reverse(),[XB,ZE],[XB+3,ZE],[XB+4.7,-31]],0.002,0,asfalto(19),{x0:[0,7],y1:[0,5],x1:[0,2]},null,false,60);
     /* muretto basso intonacato dall'altra parte del vicolo, continuo, con la copertina: sfuma in fondo */
     {const muretto=(g,p,W,H)=>{g.fillStyle='#ece2d6';g.fillRect(0,0,W,H);grana(g,p,W,H,500,31,.12,.2);g.fillStyle='rgba(190,160,140,.25)';g.fillRect(0,H*.82,W,H*.18)};
-      const da=[XB+3.6,PZ0],a=[LO(10)+3.15,10];muro(da,a,.95,.22,muretto,{x1:[0,8]},[]);
+      const da=[XB+3.4,ZE-9],a=[LO(10)+3.15,10];muro(da,a,.95,.22,muretto,{x1:[0,8]},[]);
       muro(da,a,.08,.3,(g,p,W,H)=>{g.fillStyle='#f3ece2';g.fillRect(0,0,W,H)},{x1:[0,8]},[]).position.y=.95}
 
     /* --- facciata del convento: pietra leccese intonacata di rosa, portone ad arco con cornice in pietra chiara;
        finisce a destra con la lesena in pietra chiara oltre la finestra (dopo c'è la chiesa, non disegnata) --- */
     /* rosa: la stessa pietra intonacata della facciata del patio (TX.rosa, 2 m per piastrella), ripetuta sulla tela del pezzo */
     const rosa=(g,p,W,H)=>{const pt=g.createPattern(TX.rosa.image,'repeat'),k=2*p/TX.rosa.image.width;pt.setTransform(new DOMMatrix([k,0,0,k,0,H%(2*p)]));g.fillStyle=pt;g.fillRect(0,0,W,H)};
-    const XA=-11.8,ZC=ZF-SP/2;
+    const XA=-10.97,ZC=ZF-SP/2;
     /* u = metri dall'inizio (XA) */
-    const U=x=>x-XA,XP=-3.22,XW=-8.9;
-    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.95,h:1.45,y0:2.1}]);
+    const U=x=>x-XA,XP=-3.22,XW=-8.35;
+    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
     const pietraChiara=std({map:pietraTX});
     /* lesena a destra della finestra: dove la facciata finisce */
-    esterno(B(S,.66,HP+.35,SP+.16,pietraChiara,XA+.33,0,ZC),FORNI);
+    esterno(B(S,.75,HP+.35,SP+.16,pietraChiara,XA+.375,0,ZC),FORNI);
     /* marcapiano al livello della terrazza e copertina del parapetto: fino alla lesena e poi sul fianco del vicolo */
-    fascia([XA+.6,ZC],[XB+.12,ZC],HT-.12,.16,SP+.24,{},FORNI);fascia([XA+.6,ZC],[XB+.06,ZC],HP,.07,SP+.12,{},FORNI);
+    fascia([XA+.7,ZC],[XB+.12,ZC],HT-.12,.16,SP+.24,{},FORNI);fascia([XA+.7,ZC],[XB+.06,ZC],HP,.07,SP+.12,{},FORNI);
     /* cornice del portone: stipiti e arco in pietra chiara, imposte appena sporgenti e il concio di chiave */
     const arco=(w,h,n=24)=>{const r=w/2,pts=[[-r,0],[r,0]];for(let i=0;i<=n;i++){const t=Math.PI*i/n;pts.push([r*Math.cos(t),h-r+r*Math.sin(t)])}return pts};
     {const g=gruppo(),sh=new THREE.Shape(arco(3.0,4.25).map(([x,y])=>new THREE.Vector2(x,y)));sh.holes.push(new THREE.Path(arco(2.4,3.95).map(([x,y])=>new THREE.Vector2(x,y))));
@@ -172,15 +176,17 @@ registraStanza({
       esterno(g,FORNI)}
     /* tra il portone e il pluviale: citofono (tre pulsanti) e il cartello rosso; pluviale, vaso con la palma; finestra con l'inferriata */
     {const g=gruppo(),ferro=std({color:0x2a2724}),bianco=std({color:0xf2f0ea});
-      [0,1,2].forEach(i=>B(g,.06,.09,.025,bianco,-5.05-i*.09,1.72,ZE-.01));
-      B(g,.24,.17,.015,std({color:0xc23a34}),-5.15,1.08,ZE-.01);B(g,.2,.05,.016,bianco,-5.15,1.16,ZE-.012);
-      C(g,.055,HP-.2,std({color:0x4b3a33}),-6.2,0,ZE-.08,10);B(g,.16,.12,.16,std({color:0x4b3a33}),-6.2,HP-.25,ZE-.08);
-      B(g,.95,1.45,.04,std({color:0x30383d}),XW,2.1,ZF-.1);
-      for(let i=0;i<6;i++)C(g,.012,1.45,ferro,XW-.42+i*.17,2.1,ZE-.05,6);
-      [2.5,3.1].forEach(y=>B(g,.98,.03,.03,ferro,XW,y,ZE-.05));
-      B(g,1.15,.08,.12,pietraChiara,XW,2.03,ZE-.05);
+      [0,1,2].forEach(i=>B(g,.06,.09,.025,bianco,-5.07-i*.09,1.5,ZE-.01));
+      B(g,.24,.17,.015,std({color:0xc23a34}),-5.15,.95,ZE-.01);B(g,.2,.05,.016,bianco,-5.15,1.03,ZE-.012);
+      /* sirena rossa dell'allarme, in alto */
+      B(g,.16,.22,.1,std({color:0xc8302c}),-7.16,4.65,ZE-.05);
+      C(g,.055,HP-.2,std({color:0x4b3a33}),-6.0,0,ZE-.08,10);B(g,.16,.12,.16,std({color:0x4b3a33}),-6.0,HP-.25,ZE-.08);
+      B(g,.88,1.43,.04,std({color:0x30383d}),XW,2.03,ZF-.1);
+      for(let i=0;i<6;i++)C(g,.012,1.43,ferro,XW-.4+i*.16,2.03,ZE-.05,6);
+      [2.5,3.05].forEach(y=>B(g,.9,.03,.03,ferro,XW,y,ZE-.05));
+      B(g,1.05,.08,.12,pietraChiara,XW,1.96,ZE-.05);
       /* vaso di terracotta con una palma bassa (cycas): fronde lunghe e aperte, con le foglioline */
-      const vx=-5.6,vz=ZE-.35;C(g,.19,.34,std({color:0xb5643c}),vx,0,vz,16,.14);C(g,.21,.05,std({color:0xa65a36}),vx,.3,vz,16);
+      const vx=-5.35,vz=ZE-.32;C(g,.19,.34,std({color:0xb5643c}),vx,0,vz,16,.14);C(g,.21,.05,std({color:0xa65a36}),vx,.3,vz,16);
       const verde=std({color:0x4f6e35}),fo=new THREE.BoxGeometry(.03,.62,.01);fo.translate(0,.31,0);const fg=new THREE.BoxGeometry(.16,.018,.006);
       for(let i=0;i<13;i++){const f=new THREE.Group(),a=i*2.4,n=new THREE.Mesh(fo,verde);f.add(n);
         for(let k=1;k<9;k++){const l=new THREE.Mesh(fg,verde);l.position.y=k*.07;l.scale.x=1-k*.09;f.add(l)}
