@@ -127,9 +127,9 @@ registraStanza({
     C(S,.05,6,std({color:0x5a3a2a}),2.36,0,-4.56,10);
     B(S,.95,.01,.12,'dark',0.25,0,-3.6);
     /* finestre in colonna sopra la porta del Laboratorio (foto dal patio): una piccola tra la porta e il primo piano,
-       una per piano; vetro scuro, telaio in legno con la croce, davanzale chiaro */
+       una per piano (la più alta allineata alla fila in alto dell'edificio, foto dal drone); vetro scuro, telaio in legno con la croce, davanzale chiaro */
     {const g=gruppo(),vt=std({color:0x2e3a42}),tl=std({color:0x5b3a26}),dv=std({color:0xe8dfcc}),Z=3.37,X=0.15;
-      [[.55,.6,3.35],[.75,1.7,5.3],[.7,1.5,8.6]].forEach(([w,h,y])=>{B(g,w,h,.02,vt,X,y,Z);
+      [[.55,.6,3.35],[.75,1.7,5.3],[.7,1.5,9.9]].forEach(([w,h,y])=>{B(g,w,h,.02,vt,X,y,Z);
         [-1,1].forEach(s=>B(g,.06,h,.04,tl,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(g,w,.06,.04,tl,X,y+k*(h-.06),Z-.02));
         B(g,.04,h,.04,tl,X,y,Z-.02);if(h>1)B(g,w,.04,.04,tl,X,y+h*.6,Z-.02);B(g,w+.14,.05,.12,dv,X,y-.05,Z-.05)});
       M.esterno(g,['laboratorio','patio'],'muro')}
