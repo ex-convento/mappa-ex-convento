@@ -1,0 +1,21 @@
+{
+  "_leggimi": "Testi dell'esterno del convento (solo da vedere). Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md",
+
+  "stanza": {
+    "nome": "Esterno",
+    "descrizione": "Facciata del convento, piazzetta e vicolo · solo da vedere",
+    "numeri": [
+      { "valore": "2,4 × 3,5", "unita": "m", "etichetta": "Portone" }
+    ],
+    "caratteristiche": [
+      { "voce": "Portone", "valore": "ingresso del convento, con la porticina aperta: dentro c'è la zona forni" },
+      { "voce": "Terrazza", "valore": "sopra la zona forni, lastre scure e parapetti in tufo, con il piano alto arretrato" },
+      { "voce": "Vicolo", "valore": "in discesa lungo il fianco del convento, fino al Laboratorio" },
+      { "voce": "Accanto", "valore": "a destra del portone la chiesa" }
+    ]
+  },
+
+  "porte": {},
+  "zone": [],
+  "elementi": {}
+}

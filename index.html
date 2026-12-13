@@ -133,7 +133,7 @@ aside{display:flex;flex-direction:column;gap:14px}
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
-const AMBIENTI=['laboratorio','patio','zona-forni'];
+const AMBIENTI=['laboratorio','patio','zona-forni','esterno'];
 let ID=(q=>AMBIENTI.includes(q)?q:AMBIENTI[0])(new URLSearchParams(location.search).get('stanza'));
 const CONTENUTI=id=>`contenuti/${id}.json`;
 const DEF={},AMB={};let cur=null;   /* descrizioni registrate, stato di ogni stanza, stanza attiva */
@@ -356,7 +356,14 @@ function ripiano(zona,modulo,i){const r=((CT.scaffali||{})[modulo]||[])[i]||{};z
 /* attrezzi a disposizione dei file delle stanze: S è il gruppo della stanza (coordinate della stanza) */
 function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();const c=new THREE.Vector3();me.geometry.boundingBox.getCenter(c);c.applyMatrix4(me.matrix);a.walls.push({me,c})}
 /* oggetti appesi a un muro (finestre, porte): si dissolvono con lui; c = punto del muro nelle coordinate della stanza */
-function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){o.material=[].concat(o.material).map(m=>{m=m.clone();m.userData.op0=m.transparent?m.opacity:1;m.transparent=true;return m});if(o.material.length===1)o.material=o.material[0];a.walls.push({me:o,c:new THREE.Vector3(...c),appeso:true})}})}
+/* materiali propri e trasparenti per un pezzo che si dissolve (op0: l'opacità di partenza) */
+function trasparente(o){o.material=[].concat(o.material).map(m=>{m=m.clone();m.userData.op0=m.transparent?m.opacity:1;m.transparent=true;return m});if(o.material.length===1)o.material=o.material[0]}
+function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.push({me:o,c:new THREE.Vector3(...c),appeso:true})}})}
+/* pezzi dell'esterno (facciate, tetti, terrazze): interi da lontano, si dissolvono quando la stanza che coprono è attiva
+   o la camera le si avvicina; i tetti anche nella vista dall'alto. copre = id delle stanze coperte */
+function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=false;
+  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
+const VICINO=11;
 /* estremi orizzontali di un muro, in coordinate del mondo: servono a capire se il muro taglia la linea di vista */
 function estremi(me){me.updateMatrixWorld(true);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
@@ -368,6 +375,7 @@ const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,vei
   /* muro disegnato a mano che si dissolve come quelli dello scan */
   muro:me=>registraMuro(a,me),
   sulMuro:(obj,c)=>sulMuro(a,obj,c),
+  esterno:(obj,copre,tetto)=>esterno(a,obj,copre,tetto),
   /* muro con spessore da [x,z] a [x,z]: h è l'altezza oppure una funzione u→altezza (u = metri dall'inizio);
      fori: aperture {u: centro, w, h, y0, arco:true per la parte alta a tutto sesto} */
   parete({da,a:fine,h,sp=0.2,fori=[],mat='wall'}){
@@ -500,7 +508,10 @@ function frame(t){
   const ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;
-    a.walls.forEach(w=>{const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
+    a.walls.forEach(w=>{
+      if(w.copre){const via=(w.tetto&&high&&!lato)||w.copre.some(id=>id===cur.id||AMB[id]&&cam.position.distanceTo(centro(AMB[id]))<VICINO);
+        fade(w.me,via?0.04:1);w.me.visible=!via||[].concat(w.me.material)[0].opacity>0.05;return}
+      const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
       /* un muro lungo conta per tutta la sua lunghezza, non solo per il centro: 5 punti tra i due estremi */
       if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=estremi(w.me));
@@ -552,7 +563,7 @@ Promise.all(AMBIENTI.map(id=>carica(`stanze/${id}.js`).then(()=>DEF[id]?fetch(CO
     if(!AMB[ID])ID=Object.keys(AMB)[0];
     attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);
     size();requestAnimationFrame(frame);
-    return Promise.all(AMBIENTI.map(id=>AMB[id]?fetch(AMB[id].def.geo).then(r=>r.json()):null))})
+    return Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?fetch(AMB[id].def.geo).then(r=>r.json()):null))})
   .then(geos=>{AMBIENTI.forEach((id,i)=>{const a=AMB[id];if(!a)return;usa(a);
       if(geos[i])geos[i].parts.forEach(addPart);if(a.def.oggetti)a.def.oggetti(a.M);
       /* il numero di una zona di un'altra stanza rende attiva quella stanza */

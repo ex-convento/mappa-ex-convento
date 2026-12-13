@@ -21,6 +21,7 @@ Oggi contiene il **Laboratorio**: forme e misure dallo scan LiDAR (Polycam, moda
 | `index.html` | Pagina e **motore** della mappa: rendering, stile, interazione, schede, selettore degli ambienti |
 | `stanze/laboratorio.js` | **Descrizione del Laboratorio**: porte, etichette delle zone, viste, volta, oggetti disegnati |
 | `stanze/patio.js`, `stanze/zona-forni.js` | Descrizione del patio e della zona forni (posizione nella mappa unica, muri, oggetti) |
+| `stanze/esterno.js` | Esterno del convento disegnato a mano (senza scan): facciata col portone, terrazza e piano alto, vicolo, piazzetta |
 | `contenuti/<stanza>.json` | **Tutti i testi** di ogni stanza (modificabili senza toccare il codice) |
 | `lab.json` | Geometria del Laboratorio estratta dallo scan |
 | `forni.json`, `patio.json` | Geometria della zona forni e del patio (dagli scan) |
