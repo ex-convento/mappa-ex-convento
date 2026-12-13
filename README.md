@@ -43,4 +43,19 @@ Laboratorio, patio e zona forni sono un'unica mappa: il selettore in alto porta 
 
 ## Pubblicazione
 
-GitHub Pages (Settings → Pages → branch `main`, cartella root). La pagina si può incorporare nel gestionale con un `<iframe>`.
+GitHub Pages (Settings → Pages → branch `main`, cartella root): https://ex-convento.github.io/mappa-ex-convento/
+
+## Incorporare la mappa in un altro sito
+
+Con `?embed=1` la pagina mostra solo la mappa, a tutta cornice (senza titolo né colonna laterale): le stanze si scelgono con i pulsanti sopra la mappa, le schede si aprono sopra la mappa e il pulsante ⤢ apre la mappa completa in una nuova scheda. La mappa non blocca lo scorrimento della pagina che la contiene: al telefono un dito in verticale scorre la pagina, di lato ruota la vista, due dita fanno zoom e spostamento; al computer la rotella scorre la pagina e Ctrl (⌘ su Mac) + rotella fa lo zoom.
+
+Da incollare in un blocco HTML del sito (WordPress, Wix, Squarespace…):
+
+```html
+<iframe src="https://ex-convento.github.io/mappa-ex-convento/?embed=1"
+        title="Mappa 3D dell'Ex Convento"
+        style="width:100%;height:600px;border:0;border-radius:8px"
+        loading="lazy" allow="fullscreen"></iframe>
+```
+
+Per aprirla già su una stanza: `?embed=1&stanza=patio` (oppure `zona-forni`). La stessa cornice va bene anche per il gestionale.
