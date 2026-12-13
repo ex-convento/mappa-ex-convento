@@ -374,14 +374,16 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    a poco a poco, fino a lasciar vedere dentro (vedi SFUMA); i tetti spariscono anche nella vista dall'alto.
    copre = id delle stanze coperte: nella vista "Dentro" sparisce ciò che copre la stanza in cui si è.
    tetto = 'muro': muro esterno addossato a una stanza, sfuma solo quando sta tra la camera e la stanza (come i muri dello scan);
-   nella vista "Dentro" resta sempre pieno */
+   nella vista "Dentro" e con la camera dentro una delle stanze coperte resta pieno */
 function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=false;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
 /* distanza della camera dal punto che guarda: oltre lontano l'esterno è pieno, sotto vicino è quasi sparito, in mezzo sfuma */
 const SFUMA={lontano:36,vicino:24};
+/* la camera è dentro la stanza id (il suo riquadro "dentro")? allora i muri esterni in modo 'muro' restano pieni */
+const vD=new THREE.Vector3(),dentroDi=id=>{const r=AMB[id];return!!(r&&r.def.dentro&&r.def.dentro(r.grp.worldToLocal(vD.copy(cam.position))))};
 function sfumaEsterno(){const d=cam.position.distanceTo(ctl.target),s=Math.max(0,Math.min(1,(d-SFUMA.vicino)/(SFUMA.lontano-SFUMA.vicino)));return 0.04+0.96*s*s*(3-2*s)}
 /* estremi orizzontali di un muro, in coordinate del mondo: servono a capire se il muro taglia la linea di vista */
-function estremi(me){me.updateMatrixWorld(true);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
+function estremi(me){me.updateWorldMatrix(true,false);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
   let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
 const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
@@ -528,7 +530,7 @@ function frame(t){
       if(w.copre){let op;
         if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
         else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
-          op=w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?kEst:1}
+          op=w.copre.some(dentroDi)?1:w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?kEst:1}
         else op=w.tetto&&high&&!lato?0.04:kEst;
         fade(w.me,op);w.me.visible=op>0.05||[].concat(w.me.material)[0].opacity>0.05;return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);

@@ -13,7 +13,7 @@ registraStanza({
   centro:[-3.2,-24],
   doors:[],
   etichette:{},
-  viste:{insieme:[[9.3,13.8,-51],[-3.5,3,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
+  viste:{insieme:[[9.3,15.3,-51],[-3.5,4.5,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
   /* la piazzetta e il vicolo: spostando lì la vista, l'esterno diventa la stanza attiva */
   dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<9&&p.z>-19.6&&p.x>-0.3+0.29*(p.z+19.45)&&p.x<2.7+0.29*(p.z+19.45))),
   ombra:{left:-16,right:16,top:16,bottom:-16},
@@ -196,7 +196,8 @@ registraStanza({
     /* --- muro lungo il vicolo, tutto dello stesso rosa: accanto ai forni alto come la facciata (con marcapiano e copertina),
        accanto al patio parapetto della terrazza, accanto al Laboratorio alto come l'edificio del Laboratorio, e prosegue dietro
        la stanza accanto al Laboratorio (quasi speculare, da disegnare), dove sfuma --- */
-    const H2=12;                       /* facciata dell'edificio del Laboratorio sul patio, cima del suo parapetto */
+    const H2=15;                       /* facciata dell'edificio del Laboratorio sul patio, cima del suo parapetto (foto frontale dal drone:
+                                          circa 8 m sopra le terrazze) */
     const lato=(z0,z1,h,copre,sf={},modo)=>muro([LO(z0)-.2,z0],[LO(z1)-.2,z1],h,.4,rosa,sf,copre,undefined,modo);
     lato(ZE,-11.95,HP,FORNI);lato(-11.95,ZT,7.5,PATIO);/* accanto al Laboratorio: resta anche con il Laboratorio attivo, sparisce solo quando sta tra la camera e la stanza */
     lato(ZT,10,H2,['laboratorio'],{x1:[0,4]},'muro');
@@ -219,12 +220,12 @@ registraStanza({
     /* --- edificio del Laboratorio (terra e due piani): la facciata sul patio è in patio.js; qui il tratto sopra la terrazza
        (porta finestra sulla terrazza, una finestra in alto) e il tratto verso destra fino alla lesena; tetto con il parapetto --- */
     {const xL=L(ZT)+.4,U2=x=>x+0.9;
-      /* finestre come nelle foto dal drone: quattro colonne (sopra la terrazza dietro la scala, quella del patio in patio.js,
-         due vicine sopra il tetto a destra dei forni); in ognuna una porta finestra sulla terrazza e sopra una finestra
-         grande come quella più alta del patio (0,7 × 1,5 m) */
-      const SX=[[1.7,.9,2.2,6.6],[1.7,.7,1.5,9.9]];
+      /* finestre come nella foto frontale dal drone: quattro colonne (sopra la terrazza dietro la scala, quella del patio in
+         patio.js, due a 1,7 m l'una dall'altra sopra il tetto a destra dei forni), due piani di finestre circa 1 × 2,1 m
+         con la cima a 9,9 e a 13,6 m; al piano basso porte finestre sulle terrazze nella prima e nella terza colonna */
+      const SX=[[1.85,1,3.3,6.6],[1.85,.95,2.15,11.4]];
       muro([-0.9,ZT],[xL,ZT],H2,.16,rosa,{},PATIO,SX.map(([x,w,h,y])=>({u:U2(x),w,h,y0:y})));
-            const U3=x=>x-XA,DX=[[-7.4,.9,2.2,HT],[-8.9,.9,2.2,HT],[-7.4,.7,1.5,9.9],[-8.9,.7,1.5,9.9]];
+            const U3=x=>x-XA,DX=[[-8,1,2.6,HT],[-9.68,.95,2.15,7.75],[-8,.95,2.15,11.4],[-9.68,.95,2.15,11.4]];
       muro([XA,ZT],[-5.85,ZT],H2,.16,rosa,{},PATIO,DX.map(([x,w,h,y])=>({u:U3(x),w,h,y0:y})));
       fascia([XA,ZT],[xL,ZT],H2,.07,.3,{},PATIO);
       const g=gruppo(),vetro=std({color:0x2e3a42}),tel=std({color:0x5b3a26});
