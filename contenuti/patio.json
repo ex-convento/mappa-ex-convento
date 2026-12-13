@@ -1,0 +1,41 @@
+{
+  "_leggimi": "Testi della mappa del Patio. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md",
+
+  "stanza": {
+    "nome": "Patio",
+    "descrizione": "Cortile scoperto tra la zona forni e il laboratorio",
+    "numeri": [
+      { "valore": "39", "unita": "m²", "etichetta": "Superficie" },
+      { "valore": "6,6", "unita": "m", "etichetta": "Altezza dei muri" },
+      { "valore": "4,9", "unita": "m", "etichetta": "Larghezza" },
+      { "valore": "8,1", "unita": "m", "etichetta": "Lunghezza" }
+    ],
+    "caratteristiche": [
+      { "voce": "Ingressi", "valore": "arco dalla zona forni, porta P3 del laboratorio" },
+      { "voce": "Scala", "valore": "in tufo, verso la porta in alto" },
+      { "voce": "Bagno", "valore": "porta con finestra sopra" }
+    ]
+  },
+
+  "porte": {
+    "Bagno": { "collegaA": "Bagno", "note": "Sopra la porta c'è una finestra" },
+    "Scala": { "collegaA": "", "note": "In cima alla scala" }
+  },
+
+  "zone": [],
+
+  "scaffali": {},
+
+  "elementi": {
+    "finestraBagno": {
+      "categoria": "Finestra",
+      "nome": "Finestra sopra il bagno",
+      "descrizione": "Finestra in alto, sopra la porta del bagno."
+    },
+    "finestraScala": {
+      "categoria": "Finestra",
+      "nome": "Finestra lungo la scala",
+      "descrizione": "Finestra con cornice in pietra sul muro della scala."
+    }
+  }
+}

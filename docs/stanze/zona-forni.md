@@ -1,0 +1,72 @@
+# Stanza: Zona forni
+
+Ingresso del convento (portone in legno verso l'esterno) e zona dei forni. **Interattiva** (zone e schede, come il Laboratorio). Scheda in preparazione: oggetti annotati da Francesco, zone da confermare, modello nella mappa da costruire.
+
+- Scan Planimetria: `raw/forni-planimetria.glb` (Polycam, 13/12/2026) → `forni.json`. Lo scan è partito da solo, non dal Laboratorio: l'allineamento è ricavato dall'arco in comune con il patio.
+- Video: un giro della stanza (IMG_3683, non nel repository).
+- Sala di circa **7 × 4,2 m**, volta a botte in tufo (chiave circa 4,7 m), pareti intonacate, pavimento in lastre di pietra.
+
+## Coordinate (quelle dello scan)
+
+Metri, `y` verso l'alto, pavimento a `y = 0`. `x` da -3,5 a 3,5 (lungo la volta), `z` da -2,1 a 2,1.
+
+| Apertura | Dove | Misure | Note |
+|---|---|---|---|
+| Arco verso il patio | parete `x = -3,5`, `z` da -1,05 a 1,15 | circa 2,2 × 3,5 m | muro spesso **20 cm** (Francesco) |
+| Portone in legno | parete `x = 3,5`, al centro | circa 2,4 × 3,5 m (dal video), con porticina nell'anta | **ingresso del convento**; lo scan non l'ha tagliato |
+| Porta bianca a doghe | parete `z = 2,1`, `x` da -3,35 a -2,66 | 0,69 × 2,34 m | da confermare; cartello "mantenere l'area pulita" |
+
+## Oggetti (annotazioni di Francesco, 13/12/2026)
+
+Lettere della pianta `docs/insieme/zona-forni-da-annotare.png`. Lungo la parete `z = -2,1`, dal portone verso l'arco: forno rosso, forno bianco, forno blu, cabina a spruzzo.
+
+| Lettera | Pezzo dello scan | Ingombro (m) | Cos'è |
+|---|---|---|---|
+| I | table_other_rect_0 | 0,82 × 1,01, h 0,7 (solo il supporto) | **Forno rosso** (si chiama così anche nel gestionale delle cotture). Carica frontale, centralina a lato, su supporto in metallo bianco; sotto, i **ripiani** (piastre) del forno |
+| J | refrigerator_0 | 0,93 × 0,87, h 1,55 | **Forno bianco**, marca **Protec**. Su supporto nero; sotto, i **rialzini**: colonnine, tasselli per le piastrelle, supporti per i piatti e altri distanziali |
+| — | non nello scan | circa x 0 … 0,9 (accanto a J), dal video | **Forno blu**, marca **Colorobbia**. Centralina nera a lato, su supporto nero; sotto, ripiani e rialzini di vario tipo |
+| G | table_other_rect_2 | 1,09 × 0,93 | **Cabina a spruzzo** blu **Magnolfi Bigalli**, con motore ed espulsore (turbina blu) sopra. Accanto/sotto, il **compressore giallo PowerX** con la pistola attaccata |
+| H | table_other_rect_1 | 0,6 × 0,64 | **Tavolino** con la spugna per smaltare |
+| E | storage_shelf_0 | 1,98 × 0,52, h 1,83 | **Scaffalature degli stampi, degli smalti e delle cristalline** di vari colori; sotto e davanti, altri **secchi di smalti** (non nello scan) |
+| D | table_other_rect_3 | 1,98 × 0,85 | **Due tavoli** di appoggio per gli oggetti da infornare o da far seccare |
+| C | chair_stool_four_no_no_0 | 0,39 × 0,4 | sgabello bianco |
+| B | storage_shelf_1 | 3,48 × 0,45, h 1,87 | **Scaffalature degli oggetti da cuocere o già cotti**: pezzi non più in lavorazione (secchi o smaltati), da infornare, o già usciti dal forno |
+| A, F | table_dining_rect_1, table_dining_rect_0 | circa 0,9 × 0,9 | **Tavoli di lavorazione** per preparare le infornate (piano grigio, gambe arancioni) |
+| — | non nello scan | angolo accanto a B, verso il portone | scatole di cartone e materiale da smaltire nei secchi (cambia spesso: solo accennato, non cliccabile) |
+
+Altro dal video: quadro delle prese industriali tra il forno blu e la cabina, cartello dell'estintore, lampade a parete, cassoni dell'argilla coperti con teli neri.
+
+## Zone (realizzate nella mappa, da confermare)
+
+| N. | Zona | Lettere |
+|---|---|---|
+| 1 | Forno rosso | I |
+| 2 | Forno bianco | J |
+| 3 | Forno blu | — |
+| 4 | Cabina a spruzzo e compressore | G |
+| 5 | Tavolino della smaltatura | H |
+| 6 | Smalti e stampi | E |
+| 7 | Tavoli di appoggio | D |
+| 8 | Pezzi da cuocere e cotti | B |
+| 9 | Preparazione dell'infornata | A, F |
+
+I tre forni saranno gli elementi da collegare al gestionale delle cotture (§10 di `docs/PERCORSO.md`): i nomi "forno rosso", "forno bianco", "forno blu" sono quelli del gestionale.
+
+## Posizione nella mappa unica
+
+Rispetto al Laboratorio (vedi `docs/PERCORSO.md` §13): **rotazione di 90°** attorno all'asse verticale (`rotation.y = π/2` in three.js) e spostamento:
+punto della zona forni `(x, z)` → Laboratorio `(z - 3,22 ; -x - 15,55)`.
+Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell'arco del patio, con 20 cm di muro.
+
+## Da completare (a cura di Francesco)
+
+- confermare le zone numerate;
+- marca e modello del forno rosso, modelli esatti di Protec e Colorobbia (per le misure);
+- dove porta la porta bianca a doghe accanto all'arco;
+- rileggere i testi in `contenuti/zona-forni.json` (scritti dalle sue descrizioni).
+
+## Come è disegnata (13/12/2026)
+
+- Muri dello scan sostituiti (altezze incoerenti): pareti lunghe fino all'imposta (3,3 m), testate con il profilo della volta, arco a tutto sesto 2,2 × 3,5 m verso il patio; volta a botte in intonaco chiaro con chiave a 4,7 m.
+- Forni, cabina, tavolino, scaffali, tavoli D e sgabello disegnati a mano; tavoli A e F presi dallo scan (piano grigio, gambe arancioni). Il forno blu non è nello scan: messo accanto al bianco.
+- Pavimento in lastre di pietra alla stessa quota del patio e del Laboratorio.

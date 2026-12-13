@@ -20,8 +20,11 @@ Oggi contiene il **Laboratorio**: forme e misure dallo scan LiDAR (Polycam, moda
 |---|---|
 | `index.html` | Pagina e **motore** della mappa: rendering, stile, interazione, schede, selettore degli ambienti |
 | `stanze/laboratorio.js` | **Descrizione del Laboratorio**: porte, etichette delle zone, viste, volta, oggetti disegnati |
-| `contenuti/laboratorio.json` | **Tutti i testi** del Laboratorio (modificabili senza toccare il codice) |
+| `stanze/patio.js`, `stanze/zona-forni.js` | Descrizione del patio e della zona forni (posizione nella mappa unica, muri, oggetti) |
+| `contenuti/<stanza>.json` | **Tutti i testi** di ogni stanza (modificabili senza toccare il codice) |
 | `lab.json` | Geometria del Laboratorio estratta dallo scan |
+| `forni.json`, `patio.json` | Geometria della zona forni e del patio (dagli scan) |
+| `docs/insieme/` | Schizzo di Francesco e pianta d'insieme ricostruita dagli scan |
 | `paper.jpg` | Grana carta sovrapposta alla mappa |
 | `raw/` | Scan originali Polycam (`.glb`) |
 | `tools/export_scan.py` | Converte uno scan Planimetria `.glb` nel JSON usato dalla pagina |
@@ -36,7 +39,7 @@ python3 -m http.server 8123
 ```
 
 Nessun passaggio di build: `index.html` con three.js 0.147 da CDN, più un file JavaScript per stanza in `stanze/`.
-Si apre il Laboratorio; le altre stanze si scelgono dal selettore in alto o con `?stanza=<id>` nell'indirizzo (utile anche nell'`<iframe>` del gestionale).
+Laboratorio, patio e zona forni sono un'unica mappa: il selettore in alto porta la vista sulla stanza scelta; `?stanza=<id>` nell'indirizzo apre la mappa già inquadrata su quella stanza (utile anche nell'`<iframe>` del gestionale).
 
 ## Pubblicazione
 

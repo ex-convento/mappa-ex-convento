@@ -26,5 +26,5 @@ Guarda gli screenshot in `shots/` (desktop **e telefono**: Francesco usa sopratt
 Per un'altra stanza: `MAPPA_URL='http://localhost:8123/index.html?stanza=<id>'`. Nelle sessioni cloud jsDelivr può essere bloccato: scarica `three@0.147.0` con `npm pack`, scompattalo e indica la cartella `package` in `MAPPA_CDN_LOCALE` (e `MAPPA_CHROMIUM=/opt/pw-browsers/chromium`); vedi l'intestazione di `tools/screenshot.py`.
 
 ## Documentazione
-- Nuova stanza: segui `docs/NUOVA-STANZA.md`. Il motore è già separato dalle stanze e il selettore degli ambienti è attivo. **Decisione presa: tutte le stanze unite in un'unica mappa** (4–5 interattive, 2–4 solo da vedere), vedi `docs/PERCORSO.md` §12.
+- Nuova stanza: segui `docs/NUOVA-STANZA.md`. Il motore è già separato dalle stanze. **Tutte le stanze sono unite in un'unica mappa** (4–5 interattive, 2–4 solo da vedere), vedi `docs/PERCORSO.md` §12–14: oggi Laboratorio, patio e zona forni; ogni stanza ha `posizione` rispetto al Laboratorio e tutti i pavimenti sono alla stessa quota.
 - Quando prendi una decisione nuova, aggiungila a `docs/PERCORSO.md` (con il perché) e aggiorna la scheda della stanza.

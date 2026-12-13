@@ -119,7 +119,7 @@ Scelte e perché:
 - **Script classici, niente moduli né build**: la pagina continua a funzionare aperta da GitHub Pages e incorporata nel gestionale, e il file della stanza si legge come prima. Il motore carica solo lo script della stanza scelta.
 - **Gli scaffali cliccabili sono un attrezzo del motore** (`ripiano()`), non più legati alla zona 8: qualunque stanza può avere ripiani con testi in `contenuti → scaffali`.
 - **Il nome nel selettore viene dal file contenuti** (`stanza.nome`), così i testi restano tutti lì.
-- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. È una soluzione provvisoria: vedi §12.
+- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. Superato dalla mappa unica: vedi §14.
 
 ## 12. Decisione: un'unica grande mappa (13 dicembre 2026)
 
@@ -133,7 +133,35 @@ Conseguenze:
 - **Ambienti non interattivi**: solo muri e pavimento dallo scan, il nome e poco altro; niente zone né schede.
 - Cose da verificare quando ci saranno due stanze: pareti che si dissolvono stanza per stanza, volte e soffitti, etichette che non si affollino nella vista d'insieme, peso della pagina sul telefono.
 
-## 13. Come lavora Francesco (utile per le prossime sessioni)
+## 13. Come si collegano Laboratorio, patio e zona forni (13 dicembre 2026)
+
+Materiale ricevuto: scan Planimetria della zona forni, scan Planimetria e scan Spazio del patio (all'aperto la Planimetria funziona male, per questo c'è anche lo Spazio), un video per ciascuno, uno schizzo a mano dell'insieme (`docs/insieme/schizzo-francesco.jpg`).
+Gli scan sono stati fatti separatamente, quindi l'allineamento è stato ricostruito:
+- **zona forni ↔ patio**: si fanno coincidere i centri dei due archi (2,2 m nello scan dei forni, 2,4 m in quello del patio), con un muro di 20 cm (misura di Francesco). La zona forni è ruotata di 90°;
+- **patio ↔ Laboratorio**: la porta in fondo al patio porta alla P3; i centri coincidono (passaggio di 1,28 m, P3 di 1,21 m). Nessuna rotazione;
+- **controllo con lo schizzo**: il Laboratorio sporge molto verso sinistra e finisce a destra in linea col patio, la P4 va verso lo Studio, la scala è sul lato sinistro del patio (con l'arco in basso). Tutto torna **senza specchiare** niente (uno scan non può uscire specchiato). Francesco ha confermato;
+- attenzione nei disegni: con `y` verso l'alto, la vera vista dall'alto ha `x` a destra e `z` verso il basso. Disegnando `z` verso l'alto la pianta esce specchiata (è successo, ed è stato corretto).
+
+Il **Laboratorio è il riferimento** delle coordinate. Trasformazioni (punto della stanza → coordinate del Laboratorio):
+- patio: `(x - 3,42 ; z - 7,19)`, nessuna rotazione;
+- zona forni: `(z - 3,22 ; -x - 15,55)`, rotazione di 90° (`rotation.y = π/2`).
+Precisione stimata: qualche decina di centimetri. Da verificare: dislivello tra patio e Laboratorio (gradino di 24 cm nel passaggio).
+
+Porte che la planimetria del patio non ha registrato, ritrovate nello scan Spazio su indicazione di Francesco: porta dei bagni (con la finestra sopra) e porta in fondo alla scala, sul pianerottolo a circa 3 m. Dettagli in `docs/stanze/patio.md`.
+
+`tools/export_scan.py` ora distingue anche porte, aperture ed elettrodomestici (nello scan dei forni un forno è stato riconosciuto come "frigorifero"); sul Laboratorio produce lo stesso `lab.json` di prima.
+
+## 14. Mappa unica realizzata (13 dicembre 2026)
+
+- **Laboratorio, patio e zona forni in un solo modello.** Ogni stanza è un gruppo con la sua posizione e rotazione rispetto al Laboratorio (§13); tutte vengono caricate insieme.
+- **Pavimenti tutti alla stessa quota.** I 24 cm misurati nel passaggio patio → Laboratorio sono una pendenza quasi impercettibile, non un gradino (Francesco): rappresentarla non aggiunge niente, quindi è stata tolta.
+- **Il selettore non ricarica più la pagina**: porta la vista sulla stanza scelta; toccare un oggetto di un'altra stanza la rende attiva. `?stanza=<id>` apre la mappa già inquadrata su una stanza.
+- **Patio solo da vedere** (nessuna zona), zona forni interattiva con 9 zone.
+- **Muri che si dissolvono**: ora si dissolvono quando la camera guarda di lato, non quando guarda quasi dall'alto. Prima bastava che la camera fosse alta più di 20 m per tenerli pieni, e allargando la vista i muri alti del patio (6,6 m) nascondevano l'interno.
+- **Finestre e porte su muri che si dissolvono** si dissolvono con il muro (`sulMuro`), altrimenti restano sospese a mezz'aria.
+- **Muri disegnati con `parete()`** quando quelli dello scan sono incoerenti o manca l'apertura (arco tra patio e zona forni).
+
+## 15. Come lavora Francesco (utile per le prossime sessioni)
 
 - Usa soprattutto il **telefono**: tutto va controllato anche su schermo stretto.
 - Dà feedback con **screenshot annotati a mano** (X per togliere, cerchi e frecce per spostare): vanno letti con attenzione all'orientamento della stanza.

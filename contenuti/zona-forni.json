@@ -1,0 +1,94 @@
+{
+  "_leggimi": "Testi della mappa della Zona forni. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md",
+
+  "stanza": {
+    "nome": "Zona forni",
+    "descrizione": "Sala d'ingresso del convento · forni, smaltatura e infornate",
+    "numeri": [
+      { "valore": "29", "unita": "m²", "etichetta": "Superficie" },
+      { "valore": "4,7", "unita": "m", "etichetta": "Altezza in chiave" },
+      { "valore": "4,2", "unita": "m", "etichetta": "Larghezza" },
+      { "valore": "7,0", "unita": "m", "etichetta": "Lunghezza" }
+    ],
+    "caratteristiche": [
+      { "voce": "Volta", "valore": "a botte, imposta a 3,3 m" },
+      { "voce": "Ingresso", "valore": "portone di legno del convento" },
+      { "voce": "Verso il patio", "valore": "grande arco, muro di 20 cm" },
+      { "voce": "Forni", "valore": "3: rosso, bianco Protec, blu Colorobbia" },
+      { "voce": "Smaltatura", "valore": "cabina a spruzzo e compressore" }
+    ]
+  },
+
+  "porte": {
+    "Ingresso": { "collegaA": "Esterno · ingresso del convento", "note": "Portone di legno a due ante" },
+    "Arco": { "collegaA": "Patio", "note": "Arco a tutto sesto, sempre aperto" },
+    "Porta": { "collegaA": "", "note": "Porta bianca a doghe" }
+  },
+
+  "zone": [
+    {
+      "numero": "1",
+      "nome": "Forno rosso",
+      "descrizione": "Forno elettrico rosso su un tavolo di metallo. Sotto ci sono le lastre refrattarie (i ripiani del forno).",
+      "cosaSiFaQui": "cuocere i pezzi; prendere i ripiani per caricare il forno"
+    },
+    {
+      "numero": "2",
+      "nome": "Forno bianco Protec",
+      "descrizione": "Forno elettrico bianco Protec su un supporto nero. Sotto ci sono i rialzini: colonnine, tasselli per le piastrelle e supporti per i piatti.",
+      "cosaSiFaQui": "cuocere i pezzi; prendere i rialzini per l'infornata"
+    },
+    {
+      "numero": "3",
+      "nome": "Forno blu Colorobbia",
+      "descrizione": "Forno elettrico blu Colorobbia, accanto al forno bianco. Sotto ci sono ripiani e rialzini.",
+      "cosaSiFaQui": "cuocere i pezzi"
+    },
+    {
+      "numero": "4",
+      "nome": "Cabina a spruzzo e compressore",
+      "descrizione": "Cabina a spruzzo blu Magnolfi Bigalli con motore e turbina di aspirazione. Accanto e sotto c'è il compressore giallo PowerX con la pistola a spruzzo.",
+      "cosaSiFaQui": "smaltare a spruzzo"
+    },
+    {
+      "numero": "5",
+      "nome": "Tavolino della smaltatura",
+      "descrizione": "Tavolino con la spugna per pulire il fondo dei pezzi smaltati.",
+      "cosaSiFaQui": "spugnare i pezzi prima di infornarli"
+    },
+    {
+      "numero": "6",
+      "nome": "Smalti e stampi",
+      "descrizione": "Scaffale con stampi, smalti e cristalline. Davanti e sotto ci sono i secchi degli smalti.",
+      "cosaSiFaQui": "prendere smalti, cristalline e stampi"
+    },
+    {
+      "numero": "7",
+      "nome": "Tavoli di appoggio",
+      "descrizione": "Due tavoli di appoggio per gli oggetti da cuocere o da far asciugare.",
+      "cosaSiFaQui": "lasciare i pezzi ad asciugare o in attesa della cottura"
+    },
+    {
+      "numero": "8",
+      "nome": "Pezzi da cuocere e cotti",
+      "descrizione": "Scaffale con gli oggetti da cuocere o già cotti (non quelli in lavorazione).",
+      "cosaSiFaQui": "lasciare i pezzi da cuocere; ritirare i pezzi cotti"
+    },
+    {
+      "numero": "9",
+      "nome": "Preparazione dell'infornata",
+      "descrizione": "Due tavoli da lavoro (piano grigio, gambe arancioni) per preparare i carichi dei forni.",
+      "cosaSiFaQui": "preparare l'infornata"
+    }
+  ],
+
+  "scaffali": {},
+
+  "elementi": {
+    "smaltimento": {
+      "categoria": "Materiali",
+      "nome": "Materiale da smaltire",
+      "descrizione": "Nell'angolo accanto allo scaffale dei pezzi: cartoni e secchi con il materiale da smaltire."
+    }
+  }
+}

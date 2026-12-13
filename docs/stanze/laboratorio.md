@@ -14,14 +14,18 @@ Metri, `y` verso l'alto, pavimento a `y = 0`.
 - Volta a botte ribassata lungo `x`: imposta 3,19 m, chiave 4,77 m, arco di raggio 2,77 con centro a `y = 2,0`.
 - Muri con spessore: gli oggetti a muro vanno a circa `z = -2,43` (parete sud), `x = -5,95` (ovest), `x ≈ 5,08` (est, all'altezza di z = -0,27).
 
+## Posizione nella mappa unica
+
+Il Laboratorio è il **riferimento** delle coordinate di tutta la mappa (non si sposta). Entrando dalla P3 (dal patio) la torretta dei kit, i torni e la P4 sono a destra; scaffali e spianatrice in fondo a sinistra. Pianta d'insieme: `docs/insieme/pianta-insieme.png`.
+
 ## Porte (vani già tagliati nello scan)
 
 | Porta | Parete | Centro (x ; z) | L × H (m) | Note |
 |---|---|---|---|---|
 | P1 | nord | -3,52 ; 2,5 | 1,00 × 2,21 | vicino al tornio alto; pannello OSB all'angolo ovest |
 | P2 | nord | 3,10 ; 2,5 | 1,25 × 2,21 | |
-| P3 | sud | -3,27 ; -2,5 | 1,21 × 2,15 | ingresso, porta a vetri |
-| P4 | ovest | -6,0 ; -0,79 | 1,14 × 1,91 | finestrella sopra |
+| P3 | sud | -3,27 ; -2,5 | 1,21 × 2,15 | ingresso, porta a vetri; **dal patio** |
+| P4 | ovest | -6,0 ; -0,79 | 1,14 × 1,91 | finestrella sopra; **verso lo Studio** |
 
 ## Finestre (rifatte a mano: lo scan le metteva male)
 
@@ -63,6 +67,6 @@ Foto 360°, sedia gialla dello scan, sgabello nell'incavo del tornio alto, sgabe
 
 ## Da completare (a cura di Francesco)
 
-- dove portano P1–P4 (`contenuti/laboratorio.json` → `porte`);
+- dove portano P1 e P2 (`contenuti/laboratorio.json` → `porte`; P3 e P4 già indicate);
 - verifica dei contenuti ripiano per ripiano;
 - revisione dei testi "Cosa si fa qui".

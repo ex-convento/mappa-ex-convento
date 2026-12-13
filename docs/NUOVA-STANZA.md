@@ -7,6 +7,8 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 1. **Scan Polycam in modalità PLANIMETRIA** (non "Spazio", non "360"), iPhone 15 Pro.
    - **Parti da una stanza già scansionata** (per esempio il Laboratorio) e attraversa la porta nello stesso scan: le stanze restano allineate. Serve perché tutte le stanze finiranno in un'unica mappa.
    - Per gli **ambienti non interattivi** (solo per orientarsi) basta lo scan, senza video né foto di dettaglio.
+   - **All'aperto** (cortili) la Planimetria registra male porte e scale: fai anche uno scan in modalità **Spazio**, che serve solo come riferimento per le misure (non va nella mappa).
+   - Se lo scan non parte da una stanza già fatta, serve uno **schizzo a mano** di come sono collegate le stanze e lo spessore dei muri tra le porte in comune (esempio: `docs/insieme/schizzo-francesco.jpg`).
    - Movimenti lenti, telefono all'altezza del petto, inquadra bene porte e finestre finché l'app le riconosce.
    - Esporta in **GLB**.
 2. **Video** della stanza: giro lento lungo il perimetro, telefono orizzontale, 2–3 secondi fermo su ogni oggetto fisso, scaffali ripiano per ripiano. 1–2 minuti, in 1080p.
@@ -32,7 +34,7 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 
 - ✅ **Motore separato dalle stanze** (13/12/2026): `index.html` contiene solo il motore (rendering, stile, interazione, schede); il Laboratorio è descritto in `stanze/laboratorio.js`. Il motore carica `stanze/<id>.js` e `contenuti/<id>.json`.
 - ✅ **Selettore degli ambienti attivo**: un pulsante per ogni id in `AMBIENTI`, con il nome preso dal file contenuti. Finché c'è una sola stanza resta la scritta "altri ambienti in arrivo".
-- ✅ **Deciso: stanze unite** in un'unica mappa (4–5 ambienti interattivi e 2–4 non interattivi), allineate tramite le porte in comune. Il perché e le conseguenze sono in `docs/PERCORSO.md` §12. Oggi il selettore funziona ancora "separate" (cambiare stanza ricarica la pagina con `?stanza=<id>`): con la seconda stanza il motore dovrà caricare più stanze insieme, ognuna con la sua posizione rispetto al Laboratorio, e il selettore porterà la vista sulla stanza scelta.
+- ✅ **Deciso: stanze unite** in un'unica mappa (4–5 ambienti interattivi e 2–4 non interattivi), allineate tramite le porte in comune. Il perché e le conseguenze sono in `docs/PERCORSO.md` §12. - ✅ **Mappa unica realizzata** (13/12/2026): il motore carica tutte le stanze di `AMBIENTI` insieme, ognuna nel suo gruppo con `posizione:{x,z,rot}` rispetto al Laboratorio; il selettore porta la vista sulla stanza scelta senza ricaricare. Nel file della stanza: `centro` (punto attorno a cui si dissolvono i muri), `viste` e `dentro` nelle coordinate della stanza. Attrezzi utili in `M`: `parete({da,a,h,sp,fori,mat})` per muri con aperture (anche ad arco), `muro(mesh)` e `sulMuro(oggetto,punto)` per far dissolvere muri e cose appese. Esempi: `stanze/patio.js` (solo da vedere) e `stanze/zona-forni.js` (interattiva, ruotata di 90°).
 
 ## Collegare i forni al gestionale (dopo)
 

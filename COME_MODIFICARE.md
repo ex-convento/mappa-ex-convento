@@ -5,10 +5,12 @@ Guida per Francesco e per i soci. **Non serve saper programmare**: tutti i testi
 | Stanza | File dei testi |
 |---|---|
 | Laboratorio | `contenuti/laboratorio.json` |
+| Zona forni | `contenuti/zona-forni.json` |
+| Patio | `contenuti/patio.json` (solo da vedere: niente zone, le sezioni zone e scaffali restano vuote) |
 
 Nel file trovi:
 - **stanza**: nome, descrizione, numeri e caratteristiche nel pannello laterale;
-- **porte**: dove porta ogni porta (P1–P4) ed eventuali note;
+- **porte**: dove porta ogni porta (nel Laboratorio P1–P4; nella zona forni Ingresso, Arco, Porta; nel patio Bagno, Scala) ed eventuali note;
 - **zone**: nome, descrizione e "Cosa si fa qui" di ogni zona numerata;
 - **scaffali**: cosa c'è su ogni ripiano dei tre moduli;
 - **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore e finestre.

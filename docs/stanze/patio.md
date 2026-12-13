@@ -1,0 +1,43 @@
+# Ambiente: Patio
+
+Cortile scoperto tra la zona forni e il Laboratorio. **Non interattivo** (solo da vedere, per orientarsi), salvo decisioni diverse.
+
+- Scan Planimetria: `raw/patio-planimetria.glb` (Polycam, 13/12/2026) → `patio.json`. Poco accurato su finestre e scale, ma le misure del cortile tornano.
+- Scan Spazio: `raw/patio-spazio.glb` (mesh fotografica, 11 MB). **Non va nella mappa** (lo stile è illustrato): serve solo a leggere ciò che la Planimetria non ha registrato (porte, profondità delle aperture, scala).
+- Video: un giro del cortile (IMG_3684, non nel repository).
+
+## Coordinate (quelle dello scan Planimetria)
+
+Metri, `y` verso l'alto, pavimento del cortile a `y = 0`.
+- Cortile: `x` da -2,38 a 2,47, `z` da -4,66 (lato dell'arco) a 3,44 (lato del Laboratorio). Circa **4,85 × 8,1 m**, muri alti circa 6,6 m.
+- Facciate: muri in tufo a vista e intonaco giallo; la facciata dell'edificio "rosa" (intonaco rosso-rosato, finestre su più piani) sopra il lato del Laboratorio.
+
+## Aperture
+
+| Apertura | Dove | Misure | Fonte |
+|---|---|---|---|
+| Arco verso la zona forni | lato sud, `z = -4,66`, `x` da -0,95 a 1,46 | 2,41 × 3,53 m, arco a tutto sesto | Planimetria |
+| Porta verso il Laboratorio (P3) | lato nord, `z = 3,44`, `x` da -0,43 a 0,73 | 1,16 × circa 2,2 m; passaggio profondo 1,25 m con un gradino di 24 cm | Planimetria |
+| Porta dei bagni | lato `x = -2,38`, `z` da 1,03 a 2,13 | circa 1,1 m di larghezza, altezza da verificare | scan Spazio |
+| Finestra sopra la porta dei bagni | lato `x = -2,38`, `z` da 1,16 a 2,15 | da 3,17 a 4,51 m | Planimetria |
+| Porta in fondo alla scala | lato `x = 2,47`, `z` circa da 2,6 a 3,4, sul pianerottolo a circa **+3 m** | circa 0,8 × 2 m | scan Spazio |
+| Finestre del lato della scala | lato `x = 2,47`: `z` 1,09–1,89 (y 3,06–4,27) e `z` -2,61…-1,92 (y 3,04–4,24) | | Planimetria |
+
+## Elementi
+
+- **Scala** lungo il lato `x = 2,47`: striscia larga circa 1,1 m (`x` 1,39–2,47), da `z = -0,96` a `z = 3,44`, con muretto (parapetto) in tufo che sale; arriva al pianerottolo della porta a +3 m.
+- **Sedie rosse**: panca di 4 sedute in plastica rossa su telaio nero, davanti al muretto della scala (`x` circa 0,8–1,3, `z` da -0,6 a 1,6).
+- Dal video: cactus grande in vaso accanto alla porta del Laboratorio, bancali con vasi e un elemento in corten a forma di V vicino all'arco, secchi neri, scala a pioli appoggiata alla facciata rosa, griglia di scolo al centro, cuori in ferro sul muro.
+
+## Posizione nella mappa unica
+
+Rispetto al Laboratorio (sistema di riferimento comune, vedi `docs/PERCORSO.md` §13): **nessuna rotazione**, spostamento `x - 3,42`, `z - 7,19`.
+In pratica: punto del patio `(x, z)` → Laboratorio `(x - 3,42 ; z - 7,19)`. I 24 cm dello scan nel passaggio verso il Laboratorio non sono un gradino ma una leggera pendenza (Francesco): nella mappa tutti i pavimenti sono alla stessa quota.
+
+## Come è disegnato (13/12/2026)
+
+- Solo da vedere: nessuna zona; porte Bagno e Scala (in cima, a +3 m).
+- Muro dell'arco ridisegnato (20 cm, arco 2,41 × 3,53 m); parapetto della scala ridisegnato inclinato; muro in fondo al passaggio tolto (coincide con quello del Laboratorio); passaggio abbassato a quota 0.
+- Scala di 17 gradini in tufo; muri in tufo, facciata rosa verso il Laboratorio; muri all'altezza reale (6,6 m).
+
+Schizzo di riferimento: `docs/insieme/schizzo-francesco.jpg`; pianta ricostruita: `docs/insieme/pianta-insieme.png`.
