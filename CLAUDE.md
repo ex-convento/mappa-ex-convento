@@ -4,7 +4,7 @@ Progetto: mappa 3D illustrata dell'Ex Convento per i soci (Mena Fueco Studio / A
 
 ## Prima di tutto
 - Leggi `docs/PERCORSO.md` (perché è fatto così, cosa è stato scartato) e la scheda della stanza su cui lavori in `docs/stanze/`.
-- Non rimettere in discussione le decisioni già prese: stile illustrato a contorni su carta, niente foto proiettate sul modello, niente foto 360°, etichette solo con lo zoom, scheda sovrapposta alla mappa che si chiude trascinando, evidenziazione solo su singoli elementi.
+- Non rimettere in discussione le decisioni già prese: stile illustrato a contorni su carta, niente foto proiettate sul modello, niente foto 360°, etichette solo con lo zoom, scheda sovrapposta alla mappa che si chiude trascinando, evidenziazione solo su singoli elementi, stanze unite in un'unica mappa.
 
 ## Regole
 - Lingua: **italiano**, sia per l'interfaccia sia per i documenti.
@@ -26,5 +26,5 @@ Guarda gli screenshot in `shots/` (desktop **e telefono**: Francesco usa sopratt
 Per un'altra stanza: `MAPPA_URL='http://localhost:8123/index.html?stanza=<id>'`. Nelle sessioni cloud jsDelivr può essere bloccato: scarica `three@0.147.0` con `npm pack`, scompattalo e indica la cartella `package` in `MAPPA_CDN_LOCALE` (e `MAPPA_CHROMIUM=/opt/pw-browsers/chromium`); vedi l'intestazione di `tools/screenshot.py`.
 
 ## Documentazione
-- Nuova stanza: segui `docs/NUOVA-STANZA.md`. Il motore è già separato dalle stanze e il selettore degli ambienti è attivo: resta da decidere se le stanze si vedono separate o unite.
+- Nuova stanza: segui `docs/NUOVA-STANZA.md`. Il motore è già separato dalle stanze e il selettore degli ambienti è attivo. **Decisione presa: tutte le stanze unite in un'unica mappa** (4–5 interattive, 2–4 solo da vedere), vedi `docs/PERCORSO.md` §12.
 - Quando prendi una decisione nuova, aggiungila a `docs/PERCORSO.md` (con il perché) e aggiorna la scheda della stanza.

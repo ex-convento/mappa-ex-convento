@@ -119,9 +119,21 @@ Scelte e perché:
 - **Script classici, niente moduli né build**: la pagina continua a funzionare aperta da GitHub Pages e incorporata nel gestionale, e il file della stanza si legge come prima. Il motore carica solo lo script della stanza scelta.
 - **Gli scaffali cliccabili sono un attrezzo del motore** (`ripiano()`), non più legati alla zona 8: qualunque stanza può avere ripiani con testi in `contenuti → scaffali`.
 - **Il nome nel selettore viene dal file contenuti** (`stanza.nome`), così i testi restano tutti lì.
-- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. Non chiude la scelta tra stanze separate e unite.
+- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. È una soluzione provvisoria: vedi §12.
 
-## 12. Come lavora Francesco (utile per le prossime sessioni)
+## 12. Decisione: un'unica grande mappa (13 dicembre 2026)
+
+Francesco vuole che nella versione finale **tutte le stanze siano unite in un'unica mappa**: circa **4–5 ambienti interattivi** (con zone, schede, oggetti) e **2–4 ambienti non interattivi** (solo la forma, per orientarsi), tutti al loro posto reale.
+
+Conseguenze:
+- **Gli scan devono essere allineati.** Ogni nuovo scan parte da una stanza già scansionata e attraversa la porta in comune; in alternativa le stanze si allineano a mano facendo coincidere le porte in comune (meno preciso).
+- **Un unico sistema di coordinate per tutto l'edificio.** Proposta: si tengono le coordinate del Laboratorio come riferimento; ogni stanza dichiara nel suo file `stanze/<id>.js` dove si trova (spostamento e rotazione rispetto al Laboratorio).
+- **Il selettore cambierà funzione**: invece di ricaricare la pagina, porterà la vista sulla stanza scelta dentro la mappa unica (come lo zoom sulle zone). `?stanza=<id>` resterà, per aprire la mappa già inquadrata su una stanza (utile nel gestionale).
+- **La separazione motore/stanze resta valida**: il motore caricherà più file di stanza insieme invece di uno solo.
+- **Ambienti non interattivi**: solo muri e pavimento dallo scan, il nome e poco altro; niente zone né schede.
+- Cose da verificare quando ci saranno due stanze: pareti che si dissolvono stanza per stanza, volte e soffitti, etichette che non si affollino nella vista d'insieme, peso della pagina sul telefono.
+
+## 13. Come lavora Francesco (utile per le prossime sessioni)
 
 - Usa soprattutto il **telefono**: tutto va controllato anche su schermo stretto.
 - Dà feedback con **screenshot annotati a mano** (X per togliere, cerchi e frecce per spostare): vanno letti con attenzione all'orientamento della stanza.
