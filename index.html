@@ -176,7 +176,7 @@ const FX=new THREE.OutlineEffect(R,{defaultThickness:0.0065,defaultColor:[0.13,0
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,0.05,200);
 const ctl=new THREE.OrbitControls(cam,cv);
-ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=40;
+ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;
 S.add(new THREE.HemisphereLight(0xfff4e4,0xb59a78,0.5));
 const sun=new THREE.DirectionalLight(0xfff1dc,0.6);sun.position.set(3,12,5);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{near:1,far:30});sun.shadow.bias=-0.0006;sun.shadow.radius=4;
@@ -377,11 +377,15 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    nella vista "Dentro" e con la camera dentro una delle stanze coperte resta pieno */
 function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=false;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
-/* distanza della camera dal punto che guarda: oltre lontano l'esterno è pieno, sotto vicino è quasi sparito, in mezzo sfuma */
-const SFUMA={lontano:36,vicino:24};
+/* quanta mappa entra nello schermo (metri, sul lato corto, al punto che la camera guarda): così telefono e computer
+   si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
+   Tetti e terrazze sfumano un po' prima dei muri (tetti: metri in più), tranne quando è attivo l'esterno */
+const LIMITI=[-18,10,-34,12];   /* x min, x max, z min, z max del centro della vista: spostandola non si perde la mappa */
+const SFUMA={lontano:21,vicino:15.5,tetti:4};
 /* la camera è dentro la stanza id (il suo riquadro "dentro")? allora i muri esterni in modo 'muro' restano pieni */
 const vD=new THREE.Vector3(),dentroDi=id=>{const r=AMB[id];return!!(r&&r.def.dentro&&r.def.dentro(r.grp.worldToLocal(vD.copy(cam.position))))};
-function sfumaEsterno(){const d=cam.position.distanceTo(ctl.target),s=Math.max(0,Math.min(1,(d-SFUMA.vicino)/(SFUMA.lontano-SFUMA.vicino)));return 0.04+0.96*s*s*(3-2*s)}
+function campo(){return 2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect)}
+function sfuma(m,v,l){const s=Math.max(0,Math.min(1,(m-v)/(l-v)));return 0.04+0.96*s*s*(3-2*s)}
 /* estremi orizzontali di un muro, in coordinate del mondo: servono a capire se il muro taglia la linea di vista */
 function estremi(me){me.updateWorldMatrix(true,false);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
@@ -476,8 +480,16 @@ cv.addEventListener('pointerup',e=>{
   ray.setFromCamera(ptr,cam);
   const targets=[...pick],muri=new Set();Object.values(AMB).forEach(a=>{a.ZONES.forEach(z=>z.objs.forEach(o=>targets.push(o)));a.walls.forEach(w=>{if(!w.appeso)muri.add(w.me)})});
   const h=ray.intersectObjects(targets,true).filter(i=>!muri.has(i.object));
+  /* doppio tocco (o doppio clic) fuori dagli oggetti: la vista si avvicina al punto toccato */
+  const ora=performance.now(),doppio=!h.length&&ultimoTocco&&ora-ultimoTocco.t<350&&Math.hypot(e.clientX-ultimoTocco.x,e.clientY-ultimoTocco.y)<30;
+  ultimoTocco=doppio||h.length?null:{t:ora,x:e.clientX,y:e.clientY};
+  if(doppio&&!inside){avvicina();return}
   select(h.length?h[0].object:null);
 });
+let ultimoTocco=null;
+function avvicina(){const p=ray.intersectObject(S,true).find(i=>i.object.visible&&i.object.isMesh&&[].concat(i.object.material)[0].opacity>0.5);
+  const t=p?p.point:ctl.target.clone(),d=Math.max(ctl.minDistance*3,cam.position.distanceTo(ctl.target)*0.55),
+    v=cam.position.clone().sub(ctl.target).normalize().multiplyScalar(d).add(t);fly(v.toArray(),t.toArray())}
 
 /* viste */
 let anim=null,inside=false;
@@ -519,11 +531,14 @@ function frame(t){
   if(anim){let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
   ctl.update();
+  /* il centro della vista resta sopra il convento */
+  if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
+    if(x!==t.x||z!==t.z||y!==t.y){const d=tmp.set(x-t.x,y-t.y,z-t.z);t.add(d);cam.position.add(d)}}
   const high=cam.position.y>20;
   /* per ogni stanza, nelle sue coordinate: le pareti tra la camera e il centro della stanza si dissolvono
      (non quando la camera guarda quasi dall'alto, come nella vista "Dall'alto") */
   /* i muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva */
-  const kEst=sfumaEsterno(),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
+  const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;
     a.walls.forEach(w=>{
@@ -531,7 +546,7 @@ function frame(t){
         if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
         else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
           op=w.copre.some(dentroDi)?1:w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?kEst:1}
-        else op=w.tetto&&high&&!lato?0.04:kEst;
+        else op=w.tetto?(high&&!lato?0.04:kTet):kEst;
         fade(w.me,op);w.me.visible=op>0.05||[].concat(w.me.material)[0].opacity>0.05;return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
@@ -540,7 +555,7 @@ function frame(t){
         for(let k=0;k<=4&&!via;k++){const f=k/4,px=e0.x+(e1.x-e0.x)*f-cam.position.x,pz=e0.z+(e1.z-e0.z)*f-cam.position.z,t=(px*vx+pz*vz)/vl;
           via=t>0.05&&t<0.97&&Math.hypot(px-t*vx,pz-t*vz)<1.6}}
       fade(w.me,via?0.1:1)});
-    a.volte.forEach(v=>{fade(v,inside?1:high?0.0:0.25);v.visible=v.material.opacity>0.02});
+    a.volte.forEach(v=>{fade(v,inside?1:high?0.0:a===cur?0.25:0.1);v.visible=v.material.opacity>0.02});
     a.sospesi.forEach(r=>r.visible=inside||!high)});
   tagBox.style.visibility=inside?'hidden':'';
   FX.render(S,cam);
@@ -554,7 +569,7 @@ function frame(t){
     tmp.copy(d.v).project(cam);if(tmp.z>=1){d.el.style.display='none';return}
     if(d.cls==='z')near++;
     d.el.style.left=(tmp.x+1)/2*W+'px';d.el.style.top=(1-tmp.y)/2*H+'px';d.el.style.display='';d.el.style.opacity=op;d.el.style.pointerEvents=op>.5?'':'none'});
-  const ht=Date.now()<avvisoFino?avviso:EMBED&&!inside&&!focus?(TOCCO?(near?'Tocca un numero per aprire la zona':'Trascina di lato per ruotare · due dita per zoom e spostamento'):(near?'Tocca un numero per aprire la zona':'Trascina per ruotare · Ctrl + rotella per lo zoom')):inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length?'Trascina per ruotare · pizzica per zoom':near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
+  const ht=Date.now()<avvisoFino?avviso:EMBED&&!inside&&!focus?(TOCCO?(near?'Tocca un numero per aprire la zona':'Trascina di lato per ruotare · due dita per zoom e spostamento'):(near?'Tocca un numero per aprire la zona':'Trascina per ruotare · Ctrl + rotella per lo zoom')):inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length?(TOCCO?'Trascina per ruotare · pizzica o tocca due volte per avvicinarti':'Trascina per ruotare · rotella o doppio clic per avvicinarti'):near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
   if(hintEl.textContent!==ht)hintEl.textContent=ht;
 }
 

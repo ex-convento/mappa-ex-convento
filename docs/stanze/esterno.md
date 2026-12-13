@@ -28,7 +28,7 @@ Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 ## Come si comporta
 
 - Il muro del vicolo accanto al Laboratorio (`M.esterno(oggetto, ['laboratorio'], 'muro')`) resta anche con il Laboratorio attivo e sparisce solo quando sta tra la camera e la stanza, come i muri dello scan.
-- Ogni pezzo dichiara quali stanze copre (`M.esterno(oggetto, ['zona-forni'])`): da lontano l'esterno è pieno; avvicinando la camera (zoom) sfuma tutto insieme, da 36 m a 24 m dal punto inquadrato (`SFUMA` in `index.html`). `copre` serve per la vista "Dentro": lì sparisce solo ciò che copre la stanza in cui si è. Terrazze, tetti, piano alto e comignoli spariscono anche nella vista "Dall'alto".
+- Ogni pezzo dichiara quali stanze copre (`M.esterno(oggetto, ['zona-forni'])`): da lontano l'esterno è pieno; avvicinando la camera (zoom) sfuma tutto insieme, da quando nello schermo entrano 21 m di mappa a quando ne entrano 15,5 (`SFUMA` in `index.html`; tetti e terrazze 4 m prima, tranne con l'Esterno attivo). `copre` serve per la vista "Dentro": lì sparisce solo ciò che copre la stanza in cui si è. Terrazze, tetti, piano alto e comignoli spariscono anche nella vista "Dall'alto".
 - Piazzetta e vicolo restano sempre (sono a terra).
 - Spostando la vista sulla piazzetta o sul vicolo, "Esterno" diventa l'ambiente attivo.
 
