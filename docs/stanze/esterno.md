@@ -21,7 +21,7 @@ Quelle del mondo (del Laboratorio): metri, `y` verso l'alto, a terra `y = 0`. Gu
 | Vicolo | largo 3 m fuori dal muro, da `z = -19,45` a `z = 10` | asfalto scuro con rattoppi e crepe; dall'altra parte un muretto intonacato continuo (95 cm) con la copertina; sfumano in fondo |
 | Asfalto davanti | fino al bordo del sagrato, dove scende il vicolo | asfalto, sfuma verso destra e verso il fondo |
 | Sagrato | davanti alla facciata: profilo dalle foto dal drone. Nell'angolo il gradone triangolare (pietra chiara, 20 cm, dallo spigolo `x = -0,3` allo stipite `x = -1,72`, punta 1,7 m in fuori). Dalla punta il bordo (cordolo) va in diagonale e curva fino a **6,2 m davanti al portone**, corre parallelo alla facciata fino a `x = -6,5`, poi un blocco di pietra basso (45 cm) in diagonale verso la chiesa; il punto `E` in `esterno.js` è questo profilo. Verso destra sfuma | lastre chiare in file parallele alla facciata, giunti sfalsati, grana; una fascia di traverso, la griglia davanti al portone; **quattro luci a terra** lungo la facciata, dal gradone fino alla lesena |
-| Tetti a destra dei forni | `x` da -10,97 (lesena) a -5,6 | |
+| Tetti a destra dei forni | `x` da -10,97 (lesena) a -5,6, da `z` -19,13 a -3,73 | chiusi come la terrazza dietro la scala: parapetto in tufo verso il patio, muro rosa sul fianco verso la chiesa, in fondo l'edificio del Laboratorio (che finisce anche lui alla lesena, con il suo fianco) |
 
 Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 
