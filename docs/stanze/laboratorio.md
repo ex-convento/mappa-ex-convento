@@ -3,6 +3,7 @@
 Specifiche tecniche della stanza così com'è oggi nella mappa. I testi visibili (nomi, descrizioni, porte, ripiani) **non stanno qui** ma in `contenuti/laboratorio.json`.
 
 - Scan: `raw/lab-planimetria.glb` (Polycam Planimetria, 12/12/2026) → `lab.json`.
+- Descrizione per il motore: `stanze/laboratorio.js` (porte, etichette delle zone, pezzi dello scan sostituiti o ricolorati, viste, volta e binario, oggetti). Si apre con `index.html` o `index.html?stanza=laboratorio`.
 - Sala con volta a botte, circa 56 m², larga 5 m, lunga 10,4–12 m (parete est obliqua).
 
 ## Coordinate

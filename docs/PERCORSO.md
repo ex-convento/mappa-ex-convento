@@ -109,7 +109,19 @@ Idee emerse, non ancora fatte:
 - **zone e tavoli**: eventuali prenotazioni degli spazi.
 Strada tecnica prevista: un endpoint Apps Script che restituisce JSON, letto dalla mappa con `fetch`. La mappa incorporata nel gestionale con un `<iframe>`.
 
-## 11. Come lavora Francesco (utile per le prossime sessioni)
+## 11. Motore e stanze separati (13 dicembre 2026)
+
+Prima di aggiungere la stanza dei forni, `index.html` è stato diviso in due parti, senza cambiare niente di visibile (verificato confrontando gli screenshot prima e dopo):
+- **motore** in `index.html`: rendering, materiali, contorni, interazione, schede, selettore;
+- **descrizione della stanza** in `stanze/laboratorio.js`: porte, posizioni delle etichette, pezzi dello scan da sostituire o ricolorare, inquadrature, volta, binario dei faretti, tutti gli oggetti.
+
+Scelte e perché:
+- **Script classici, niente moduli né build**: la pagina continua a funzionare aperta da GitHub Pages e incorporata nel gestionale, e il file della stanza si legge come prima. Il motore carica solo lo script della stanza scelta.
+- **Gli scaffali cliccabili sono un attrezzo del motore** (`ripiano()`), non più legati alla zona 8: qualunque stanza può avere ripiani con testi in `contenuti → scaffali`.
+- **Il nome nel selettore viene dal file contenuti** (`stanza.nome`), così i testi restano tutti lì.
+- **Cambio stanza con `?stanza=<id>`** (ricarica la pagina): è il modo più semplice e permette di incorporare nel gestionale una stanza precisa. Non chiude la scelta tra stanze separate e unite.
+
+## 12. Come lavora Francesco (utile per le prossime sessioni)
 
 - Usa soprattutto il **telefono**: tutto va controllato anche su schermo stretto.
 - Dà feedback con **screenshot annotati a mano** (X per togliere, cerchi e frecce per spostare): vanno letti con attenzione all'orientamento della stanza.
