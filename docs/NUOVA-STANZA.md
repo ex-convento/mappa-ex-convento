@@ -5,13 +5,15 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 ## Cosa deve preparare Francesco
 
 1. **Scan Polycam in modalità PLANIMETRIA** (non "Spazio", non "360"), iPhone 15 Pro.
-   - Se possibile parti dal Laboratorio e attraversa la porta nello stesso scan: le stanze restano allineate.
+   - **Parti da una stanza già scansionata** (per esempio il Laboratorio) e attraversa la porta nello stesso scan: le stanze restano allineate. Serve perché tutte le stanze finiranno in un'unica mappa.
+   - Per gli **ambienti non interattivi** (solo per orientarsi) basta lo scan, senza video né foto di dettaglio.
    - Movimenti lenti, telefono all'altezza del petto, inquadra bene porte e finestre finché l'app le riconosce.
    - Esporta in **GLB**.
 2. **Video** della stanza: giro lento lungo il perimetro, telefono orizzontale, 2–3 secondi fermo su ogni oggetto fisso, scaffali ripiano per ripiano. 1–2 minuti, in 1080p.
 3. **Screenshot della vista dall'alto con i numeri scritti a mano** sugli oggetti da rappresentare, più una spiegazione di cosa sono (vale come la pianta annotata del Laboratorio). Le annotazioni servono a dire cosa c'è, non le misure.
 4. **Foto di dettaglio** degli oggetti principali. Per i **forni**: foto, marca e modello (con il modello si trovano le misure esatte), da che lato si aprono, se sono a carica frontale o dall'alto.
 5. **Dove portano le porte** della nuova stanza.
+6. Se la stanza è **interattiva** (zone e schede) o **solo da vedere**.
 
 ## Cosa fa Claude Code
 
@@ -20,16 +22,17 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 2. Leggi le coordinate (muri, porte, finestre) dal JSON e annotale in `docs/stanze/<stanza>.md`, sullo stesso schema di `docs/stanze/laboratorio.md`.
 3. Crea `contenuti/<stanza>.json` copiando la struttura di `contenuti/laboratorio.json` (stanza, porte, zone, elementi; scaffali solo se servono).
 4. Estrai i fotogrammi dal video (`ffmpeg -i video.mov -vf fps=1/2 f_%03d.jpg`) e guardali.
-5. Costruisci gli oggetti con primitive nello stesso stile (materiali toon, texture disegnate, contorni), sulle coordinate dello scan. Gli oggetti a muro vanno qualche centimetro dentro la sala.
-6. Verifica con `tools/screenshot.py` su desktop e telefono, poi chiedi conferma a Francesco con screenshot.
-7. Aggiorna `docs/stanze/<stanza>.md` e, se sono state prese decisioni nuove, `docs/PERCORSO.md`.
+5. Crea `stanze/<stanza>.js` copiando la struttura di `stanze/laboratorio.js` e aggiungi `'<stanza>'` all'elenco `AMBIENTI` in cima al motore in `index.html`: il selettore in alto mostrerà il nome scritto in `contenuti/<stanza>.json` → `stanza.nome`.
+   Nel file della stanza vanno: `geo` (il JSON dello scan), `doors`, `etichette` (punti dei numeri delle zone), `scan` (pezzi dello scan da assegnare alle zone, sostituire o ricolorare), `viste`, `dentro`, `ombra`, `direzioneZoom`, e due funzioni: `struttura(M)` (volta, binari, ciò che si vede prima dello scan) e `oggetti(M)` (gli oggetti disegnati). `M` contiene gli attrezzi del motore: `B`, `C`, `mk`, `std`, `TX`, `zone`, `tag`, `pick`, `niche`, `ripiano`, `volte`, `sospesi`…
+6. Costruisci gli oggetti con primitive nello stesso stile (materiali toon, texture disegnate, contorni), sulle coordinate dello scan. Gli oggetti a muro vanno qualche centimetro dentro la sala. Se un pezzo serve a più stanze, spostalo nel motore e passalo in `M`.
+7. Verifica con `tools/screenshot.py` su desktop e telefono (`MAPPA_URL='http://localhost:8123/index.html?stanza=<stanza>'`) e controlla che il Laboratorio non sia cambiato; poi chiedi conferma a Francesco con screenshot.
+8. Aggiorna `docs/stanze/<stanza>.md` e, se sono state prese decisioni nuove, `docs/PERCORSO.md`.
 
-## Passaggio tecnico necessario prima della seconda stanza
+## Passaggio tecnico prima della seconda stanza
 
-Oggi `index.html` è scritto per una sola stanza: geometria, oggetti e posizioni delle zone del Laboratorio sono nel codice (`room`, `ZPOS`, `buildZones()`, `shelves()`, `wallDetails()`). Prima di aggiungere la stanza dei forni:
-- separare il **motore** (rendering, stile, interazione, schede) dalla **descrizione di ogni stanza** (geometria, oggetti, posizioni delle etichette), un modulo o file per stanza;
-- attivare il **selettore degli ambienti** in alto (oggi mostra solo "Laboratorio");
-- decidere se le stanze si vedono **separate** (una alla volta) o **unite** nello stesso spazio, allineate tramite le porte in comune. Unite è più bello ma richiede scan allineati.
+- ✅ **Motore separato dalle stanze** (13/12/2026): `index.html` contiene solo il motore (rendering, stile, interazione, schede); il Laboratorio è descritto in `stanze/laboratorio.js`. Il motore carica `stanze/<id>.js` e `contenuti/<id>.json`.
+- ✅ **Selettore degli ambienti attivo**: un pulsante per ogni id in `AMBIENTI`, con il nome preso dal file contenuti. Finché c'è una sola stanza resta la scritta "altri ambienti in arrivo".
+- ✅ **Deciso: stanze unite** in un'unica mappa (4–5 ambienti interattivi e 2–4 non interattivi), allineate tramite le porte in comune. Il perché e le conseguenze sono in `docs/PERCORSO.md` §12. Oggi il selettore funziona ancora "separate" (cambiare stanza ricarica la pagina con `?stanza=<id>`): con la seconda stanza il motore dovrà caricare più stanze insieme, ognuna con la sua posizione rispetto al Laboratorio, e il selettore porterà la vista sulla stanza scelta.
 
 ## Collegare i forni al gestionale (dopo)
 

@@ -18,7 +18,8 @@ Oggi contiene il **Laboratorio**: forme e misure dallo scan LiDAR (Polycam, moda
 
 | Percorso | Cosa contiene |
 |---|---|
-| `index.html` | Pagina: motore 3D, stile, oggetti, interazione |
+| `index.html` | Pagina e **motore** della mappa: rendering, stile, interazione, schede, selettore degli ambienti |
+| `stanze/laboratorio.js` | **Descrizione del Laboratorio**: porte, etichette delle zone, viste, volta, oggetti disegnati |
 | `contenuti/laboratorio.json` | **Tutti i testi** del Laboratorio (modificabili senza toccare il codice) |
 | `lab.json` | Geometria del Laboratorio estratta dallo scan |
 | `paper.jpg` | Grana carta sovrapposta alla mappa |
@@ -34,7 +35,8 @@ python3 -m http.server 8123
 # poi apri http://localhost:8123
 ```
 
-Nessun passaggio di build: un solo `index.html` con three.js 0.147 da CDN.
+Nessun passaggio di build: `index.html` con three.js 0.147 da CDN, più un file JavaScript per stanza in `stanze/`.
+Si apre il Laboratorio; le altre stanze si scelgono dal selettore in alto o con `?stanza=<id>` nell'indirizzo (utile anche nell'`<iframe>` del gestionale).
 
 ## Pubblicazione
 
