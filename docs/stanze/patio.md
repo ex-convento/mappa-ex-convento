@@ -42,10 +42,11 @@ In pratica: punto del patio `(x, z)` → Laboratorio `(x - 3,42 ; z - 7,19)`. I 
 - Correzioni di Francesco (13/12/2026, dai video):
   - **facciata rosa** ridisegnata come un unico muro (nello scan era spezzata in due spessori e due altezze);
   - **muro del bagno** in intonaco giallo: porta a vetri con telaio in legno e una sola traversa orizzontale, finestra sopra, tre formelle in terracotta accanto;
-  - **due finte finestre a bassorilievo** sullo stesso muro, verso l'arco, con le macchie di umidità in alto;
+  - **due finte finestre a bassorilievo** sullo stesso muro, verso l'arco, con le macchie di umidità in alto; sono in alto, alla stessa quota della finestra sopra il bagno (Francesco, controllato sui video), tra la porta del bagno e la rete;
   - **pallet**: due bancali sovrapposti contro il muro del bagno, con tazze e ciotole sopra; accanto la V in corten, la rete metallica, i bidoni neri verso l'angolo e i cuori di ferro;
   - **sedie rosse**: panca di 4 sedute a guscio su una trave nera, allineate davanti al parapetto;
   - **scala a pioli in legno** nell'angolo tra la facciata rosa e il muro del bagno, con le piante ai piedi;
   - cactus alto tra il parapetto e la porta del Laboratorio.
+- Codice riordinato (stesso aspetto): gruppi con `gruppo()`, coppie destra/sinistra e oggetti ripetuti scritti una volta, un materiale solo per gli oggetti uguali.
 
 Schizzo di riferimento: `docs/insieme/schizzo-francesco.jpg`; pianta ricostruita: `docs/insieme/pianta-insieme.png`.

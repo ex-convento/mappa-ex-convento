@@ -296,7 +296,7 @@ function addPart(pt){const sc=room.scan||{},SCANZ=sc.zone||{};
   const sp=(sc.sposta||{})[pt.id];if(sp)me.position.set(...sp);
   cur.grp.add(me);
   if(pt.k==='window')addWindowFrame(pt);
-  if(pt.k==='wall'){g.computeBoundingBox();const c=new THREE.Vector3();g.boundingBox.getCenter(c);c.add(me.position);cur.walls.push({me,c})}
+  if(pt.k==='wall')registraMuro(cur,me);
   if(SCANZ[pt.id]){me.userData.zone=SCANZ[pt.id];zoneData(SCANZ[pt.id]).objs.push(me)}
   (sc.copie||[]).filter(k=>k.id===pt.id).forEach(k=>{const c=me.clone();c.material=mats.map(m=>m.clone());c.position.set(...k.pos);c.userData={...pt,zone:k.zona};cur.grp.add(c);zoneData(k.zona).objs.push(c);pick.push(c)});
   if(['table','chair','window'].includes(pt.k))pick.push(me);
@@ -312,9 +312,9 @@ function addWindowFrame(pt){
 }
 
 /* finestre in nicchia: imbotte in intonaco, infisso sottile, vetro unico (dalle foto) */
-function niche(p,rotY,si,nw,nh,y0,dep,ww,wh,wy,glass,bars,info){
+function niche(a,p,rotY,si,nw,nh,y0,dep,ww,wh,wy,glass,bars,info){
   /* bassorilievo: pannello a filo muro con lo sguincio dipinto in ombra, infisso appena sporgente */
-  const g=new THREE.Group();g.position.set(p[0],0,p[1]);g.rotation.y=rotY;cur.grp.add(g);
+  const g=new THREE.Group();g.position.set(p[0],0,p[1]);g.rotation.y=rotY;a.grp.add(g);
   const pm=c=>{const m=std({map:TX.plaster,color:c});m.userData.outlineParameters={visible:false};return m};
   const add=(sx,sy,sz,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o};
   const yc=y0+nh/2,b=.11;
@@ -326,8 +326,14 @@ function niche(p,rotY,si,nw,nh,y0,dep,ww,wh,wy,glass,bars,info){
   add(.01,wh,ww,gm,si*.016,wy,0);
   add(.025,.05,ww+.05,f,si*.02,wy+wh/2,0);add(.025,.05,ww+.05,f,si*.02,wy-wh/2,0);add(.025,wh,.05,f,si*.02,wy,-ww/2);add(.025,wh,.05,f,si*.02,wy,ww/2);
   for(let i=1;i<=bars;i++)add(.006,wh-.06,.015,mk('dark'),si*.022,wy,-ww/2+i*ww/(bars+1));
-  g.traverse(o=>{if(o.isMesh){o.userData={k:'window',sz:[ww,wh,.1],info};pick.push(o)}});return g;
+  selezionabile(g,{k:'window',sz:[ww,wh,.1],info});return g;
 }
+/* oggetto cliccabile come elemento: ogni sua parte apre la stessa scheda (k = chiave in contenuti → elementi) */
+function selezionabile(obj,ud){obj.traverse(o=>{if(o.isMesh){o.userData={...ud};pick.push(o)}});return obj}
+/* tavolo semplice: piano spesso 4 cm a quota h, quattro gambe di lato s agli angoli */
+function tavolo(p,x0,x1,z0,z1,h,piano,gambe=piano,s=.04){
+  B(p,x1-x0,.04,z1-z0,piano,(x0+x1)/2,h-.04,(z0+z1)/2);
+  [[x0+s,z0+s],[x1-s,z0+s],[x0+s,z1-s],[x1-s,z1-s]].forEach(([x,z])=>B(p,s,h-.04,s,gambe,x,0,z))}
 /* ripiano cliccabile di uno scaffale: titolo e descrizione da contenuti → scaffali → modulo */
 function ripiano(zona,modulo,i){const r=((CT.scaffali||{})[modulo]||[])[i]||{};zoneData(zona).slots=true;
   return{zona,modulo,i,title:r.titolo||('Ripiano '+(i+1)),desc:r.descrizione||'',meshes:[]}}
@@ -339,7 +345,10 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){o.material=[].concat(o.m
 function estremi(me){me.updateMatrixWorld(true);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
   let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
-const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,niche,ripiano,selectSlot,volte:a.volte,sospesi:a.sospesi,
+const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
+  niche:(...x)=>niche(a,...x),
+  /* gruppo vuoto, già posizionato, dentro la stanza (o dentro p) */
+  gruppo:(x=0,y=0,z=0,p=a.grp)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},
   /* muro disegnato a mano che si dissolve come quelli dello scan */
   muro:me=>registraMuro(a,me),
   sulMuro:(obj,c)=>sulMuro(a,obj,c),

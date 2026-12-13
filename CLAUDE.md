@@ -23,7 +23,7 @@ python3 tools/controlla_contenuti.py
 python3 tools/screenshot.py 8 9 12 13
 ```
 Guarda gli screenshot in `shots/` (desktop **e telefono**: Francesco usa soprattutto il telefono). Un errore JavaScript svuota la pagina: lo script stampa gli errori.
-Per un'altra stanza: `MAPPA_URL='http://localhost:8123/index.html?stanza=<id>'`. Nelle sessioni cloud jsDelivr può essere bloccato: scarica `three@0.147.0` con `npm pack`, scompattalo e indica la cartella `package` in `MAPPA_CDN_LOCALE` (e `MAPPA_CHROMIUM=/opt/pw-browsers/chromium`); vedi l'intestazione di `tools/screenshot.py`.
+Per un'altra stanza: `MAPPA_URL='http://localhost:8123/index.html?stanza=<id>'`. Nelle sessioni cloud jsDelivr può essere bloccato: scarica `three@0.147.0` con `npm pack`, scompattalo e indica la cartella `package` in `MAPPA_CDN_LOCALE` (e `MAPPA_CHROMIUM=/opt/pw-browsers/chromium`); vedi l'intestazione di `tools/screenshot.py`. Nell'ambiente cloud "mappa-ex-convento" tutto questo è già pronto (three.js in `/opt/three/package`, variabili già impostate).
 
 ## Documentazione
 - Nuova stanza: segui `docs/NUOVA-STANZA.md`. Il motore è già separato dalle stanze. **Tutte le stanze sono unite in un'unica mappa** (4–5 interattive, 2–4 solo da vedere), vedi `docs/PERCORSO.md` §12–14: oggi Laboratorio, patio e zona forni; ogni stanza ha `posizione` rispetto al Laboratorio e tutti i pavimenti sono alla stessa quota.
