@@ -77,3 +77,8 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
   - **scaffali dei pezzi (zona 8)**: quattro scaffali separati, 5 ripiani ciascuno, con i pezzi più grandi in cima;
   - **scaffali degli smalti (zona 6)**: due scaffali separati, 5 ripiani più il piano in cima, pieni di secchi.
 - Codice riordinato (stesso aspetto): i tavoli usano `tavolo()` del motore, l'angolo dello smaltimento usa `selezionabile()`. La porta bianca a doghe accanto all'arco si dissolve con il suo muro, come il portone.
+
+## Esterno
+
+La facciata con il portone, la terrazza sopra la volta e il piano alto sono disegnati in `stanze/esterno.js` (vedi `docs/stanze/esterno.md`): coprono la zona forni da lontano e si dissolvono quando la zona forni è attiva o ci si avvicina.
+- La finestrella quadrata in alto nel portone è un buco (34 × 33 cm, a 2,65 m), e la porticina arriva alla traversa a 2 m (foto del portone).
