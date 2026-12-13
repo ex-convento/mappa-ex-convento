@@ -36,8 +36,8 @@ registraStanza({
     parete({da:[-3.55,2.1],a:[3.55,2.1],h:vy(W)+.01,sp:.1});
     /* testate: verso il patio con l'arco (il muro di 20 cm è quello del patio), verso l'esterno con il portone */
     parete({da:[-3.48,-2.1],a:[-3.48,2.1],h:u=>vy(u-W),sp:.04,fori:[{u:2.15,w:2.2,h:3.5,arco:true}]});
-    /* con il vano della porticina aperta nell'anta sinistra del portone (vista da dentro) */
-    parete({da:[3.52,-2.1],a:[3.52,2.1],h:u=>vy(u-W),sp:.1,fori:[{u:1.65,w:.6,h:1.7}]});
+    /* con il vano della porticina aperta nell'anta sinistra del portone (vista da dentro) e la finestrella quadrata in alto */
+    parete({da:[3.52,-2.1],a:[3.52,2.1],h:u=>vy(u-W),sp:.1,fori:[{u:1.65,w:.6,h:2.0},{u:1.18,w:.34,h:.33,y0:2.65}]});
     const nz=24,nx=12,pos=[],idx=[],uv=[];
     for(let j=0;j<=nz;j++){const z=-W+2*W*j/nz,y=vy(z);for(let i=0;i<=nx;i++){const x=-3.5+7*i/nx;pos.push(x,y,z);uv.push(x,Math.asin(z/R)*R)}}
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,a+1,b,a+1,b+1,b)}
@@ -124,11 +124,11 @@ registraStanza({
       B(pt,.07,.12,2.56,legno,3.44,3.45,0);[-1.24,1.24].forEach(z=>B(pt,.07,3.57,.08,legno,3.44,0,z));
       /* anta destra (vista da dentro) piena; anta sinistra con il vano della porticina */
       B(pt,.05,3.45,1.18,lg,3.44,0,.6);for(let y=.4;y<3.3;y+=.72)B(pt,.02,.58,.95,sc,3.41,y,.6);
-      B(pt,.05,3.45,.45,lg,3.44,0,-.975);B(pt,.05,3.45,.15,lg,3.44,0,-.075);B(pt,.05,1.75,.6,lg,3.44,1.7,-.45);
-      for(let y=1.84;y<3.3;y+=.72)B(pt,.02,.58,.95,sc,3.41,y,-.6);
+      B(pt,.05,2.65,.45,lg,3.44,0,-.975);B(pt,.05,.47,.45,lg,3.44,2.98,-.975);B(pt,.05,.33,.11,lg,3.44,2.65,-1.145);B(pt,.05,3.45,.15,lg,3.44,0,-.075);B(pt,.05,1.45,.6,lg,3.44,2.0,-.45);
+      for(let y=2.14;y<3.3;y+=.72)B(pt,.02,.58,.55,sc,3.41,y,-.43);
       /* porticina aperta verso l'interno, come nei video */
       const cer=gruppo(3.42,0,-.75,pt);cer.rotation.y=-1.25;
-      B(cer,.045,1.68,.6,lg,0,0,.3);B(cer,.01,1.4,.45,sc,-.03,.14,.3);
+      B(cer,.045,1.98,.6,lg,0,0,.3);B(cer,.01,1.7,.45,sc,-.03,.14,.3);
       /* luce esterna dal vano */
       const fuori=new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.2),new THREE.MeshBasicMaterial({color:0xf6eedb}));fuori.position.set(3.9,1.1,-.45);fuori.rotation.y=-Math.PI/2;pt.add(fuori);
       const luce=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.62),new THREE.MeshBasicMaterial({color:0xf3e6c4,transparent:true,opacity:.55}));luce.rotation.x=-Math.PI/2;luce.position.set(2.75,.012,-.45);pt.add(luce);

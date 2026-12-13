@@ -81,3 +81,4 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
 ## Esterno
 
 La facciata con il portone, la terrazza sopra la volta e il piano alto sono disegnati in `stanze/esterno.js` (vedi `docs/stanze/esterno.md`): coprono la zona forni da lontano e si dissolvono quando la zona forni è attiva o ci si avvicina.
+- La finestrella quadrata in alto nel portone è un buco (34 × 33 cm, a 2,65 m), e la porticina arriva alla traversa a 2 m (foto del portone).

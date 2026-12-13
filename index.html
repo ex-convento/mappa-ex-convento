@@ -215,6 +215,17 @@ const TX={
   tufo:canvasTex(512,(g,s)=>{g.fillStyle='#d9b57c';g.fillRect(0,0,s,s);const q=rnd(13);
     for(let r=0;r<6;r++){const y=r*s/6;stroke(g,[[0,y],[s,y]],'rgba(170,128,72,.35)',2);for(let c=0;c<3;c++){const x=(c+(r%2)*.5)*s/3;stroke(g,[[x,y],[x,y+s/6]],'rgba(170,128,72,.3)',2)}}
     mottle(g,40,40,['#cfa86c','#e2c08b'],.3,13)},0.5),
+  /* pietra leccese (tufo) intonacata di rosa, antica: grana fitta, porosità, corsi di conci appena visibili sotto l'intonaco.
+     Una piastrella = 2 × 2 m (8 corsi da 25 cm, conci da 50 cm sfalsati); la usano la facciata del patio e tutto l'esterno */
+  rosa:canvasTex(512,(g,s)=>{g.fillStyle='#d99a86';g.fillRect(0,0,s,s);
+    clouds(g,s,71,['236,184,166','196,128,108'],14,150,.10);
+    const q=rnd(73),c=s/8;
+    for(let r=0;r<8;r++){const y=r*c;for(let k=0;k<4;k++){const x=((k+(r%2)*.5)*s/4)%s;
+        g.fillStyle=`rgba(${q()<.5?'240,200,180':'170,105,85'},${.03+q()*.05})`;g.fillRect(x,y,s/4,c);if(x+s/4>s)g.fillRect(x-s,y,s/4,c);
+        stroke(g,[[x,y],[x,y+c]],'rgba(150,90,72,.24)',1.6)}
+      stroke(g,[[0,y],[s,y]],'rgba(150,90,72,.26)',1.8)}
+    for(let i=0;i<22000;i++){const x=q()*s,y=q()*s,v=q();g.fillStyle=v<.45?`rgba(120,70,55,${.08+q()*.14})`:v<.9?`rgba(255,235,220,${.08+q()*.16})`:`rgba(90,50,40,${.2+q()*.2})`;
+      const r=v<.9?.6+q()*1.1:.8+q()*1.6;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},0.5),
   /* lastre di pietra irregolari (pavimento di zona forni e patio) */
   lastre:canvasTex(512,(g,s)=>{g.fillStyle='#cfc6b6';g.fillRect(0,0,s,s);const q=rnd(61);clouds(g,s,63,['186,176,160','222,214,200'],30,70,.35);
     let y=0;while(y<s){const h=s/5*(.8+q()*.5);let x=-q()*s/3;while(x<s){const w=s/3.2*(.7+q()*.7);stroke(g,[[x,y],[x,y+h]],'rgba(120,108,92,.55)',3);x+=w}stroke(g,[[0,y],[s,y]],'rgba(120,108,92,.55)',3);y+=h}
@@ -261,7 +272,7 @@ const MK={
   lastre:()=>std({map:TX.lastre}),
   muroTufo:()=>std({map:TX.tufo,side:THREE.DoubleSide,transparent:true}),
   muroGiallo:()=>std({map:TX.plaster,color:0xf2d9a2,side:THREE.DoubleSide,transparent:true}),
-  muroRosa:()=>std({map:TX.plaster,color:0xe0a08c,side:THREE.DoubleSide,transparent:true}),
+  muroRosa:()=>std({map:TX.rosa,side:THREE.DoubleSide,transparent:true}),
   wood:()=>std({color:0x5b3a26}),
   grigio:()=>std({color:0x9a9c9e,roughness:.7}),
   arancio:()=>std({color:0xe0782e,roughness:.5}),
@@ -360,7 +371,8 @@ function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();c
 function trasparente(o){o.material=[].concat(o.material).map(m=>{m=m.clone();m.userData.op0=m.transparent?m.opacity:1;m.transparent=true;return m});if(o.material.length===1)o.material=o.material[0]}
 function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.push({me:o,c:new THREE.Vector3(...c),appeso:true})}})}
 /* pezzi dell'esterno (facciate, tetti, terrazze): interi da lontano, si dissolvono quando la stanza che coprono è attiva
-   o la camera le si avvicina; i tetti anche nella vista dall'alto. copre = id delle stanze coperte */
+   o la camera le si avvicina; i tetti anche nella vista dall'alto. copre = id delle stanze coperte.
+   tetto = 'muro': muro esterno addossato a una stanza, si dissolve solo quando sta tra la camera e la stanza (come i muri dello scan) */
 function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=false;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
 const VICINO=11;
@@ -509,7 +521,10 @@ function frame(t){
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;
     a.walls.forEach(w=>{
-      if(w.copre){const via=(w.tetto&&high&&!lato)||w.copre.some(id=>id===cur.id||AMB[id]&&cam.position.distanceTo(centro(AMB[id]))<VICINO);
+      if(w.copre){let via;
+        if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
+          via=w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})}
+        else via=(w.tetto&&high&&!lato)||w.copre.some(id=>id===cur.id||AMB[id]&&cam.position.distanceTo(centro(AMB[id]))<VICINO);
         fade(w.me,via?0.04:1);w.me.visible=!via||[].concat(w.me.material)[0].opacity>0.05;return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
