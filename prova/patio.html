@@ -53,9 +53,13 @@ const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,200);
 const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxDistance=45;ctl.minDistance=0.3;
 
 /* ---------- luce: sole alto da sud-ovest (lato dell'arco), cielo e rimbalzo caldo dal pavimento ---------- */
-const sole=new THREE.DirectionalLight(0xfff1dc,3.2);sole.position.set(-6,14,-9);sole.target.position.set(0,0,0);
+const sole=new THREE.DirectionalLight(0xfff1dc,3.2);sole.target.position.set(0,0,-.6);
+/* direzione del sole: azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
+window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
+  sole.position.set(Math.cos(e)*Math.cos(a)*25,Math.sin(e)*25,Math.cos(e)*Math.sin(a)*25-.6)};
+window.sole(...(Q.get('sole')||'-124,52').split(',').map(Number));
 sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-0.0004;sole.shadow.normalBias=0.03;sole.shadow.radius=3;
-Object.assign(sole.shadow.camera,{left:-9,right:9,top:12,bottom:-9,near:1,far:40});
+Object.assign(sole.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:60});
 S.add(sole,sole.target);
 S.add(new THREE.HemisphereLight(0xcfe2f5,0xd9b48a,1.1));
 
@@ -68,11 +72,14 @@ function pietra(nome,metri,colore,o={}){return new THREE.MeshStandardMaterial({m
   roughnessMap:tex(nome+'_rough',metri),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide,...(o.extra||{})})}
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
 const MAT={
-  ocra:pietra('tufo',1.4,0xffc994),
-  rosa:pietra('tufo',1.4,0xf2b6a6),
+  ocra:pietra('tufo',1.4,0xffb878),
+  rosa:pietra('tufo',1.4,0xf7aa94),
+  parapetto:pietra('tufo',.7,0xb3a08a,{rilievo:3}),
+  cornice:pietra('tufo',1.4,0xf2dcbc,{rilievo:.8}),
+  passaggio:pietra('tufo',1.4,0xf4e4cc,{rilievo:.6}),
   tufo:pietra('tufo',1.4,0xe8d6b8,{rilievo:1.6}),
   chiaro:pietra('tufo',1.4,0xf6ecdc,{rilievo:.5}),
-  lastre:pietra('lastre',2.4,0xe9dcc4,{rilievo:.8}),
+  lastre:pietra('lastre',2.4,0xf0dcbc,{rilievo:.8}),
   gradino:pietra('lastre',1.2,0xeee4d2)
 };
 const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
@@ -117,22 +124,34 @@ for(const pt of scan.parts){
 parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.255+2.43,w:2.41,h:3.53,arco:true}]});
 /* facciata rosa del Laboratorio (fino a 15 m), con il vano del passaggio verso il Laboratorio */
 parete({da:[-2.43,3.46],a:[2.52,3.46],h:15,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
-/* oltre l'arco e in fondo al passaggio: fondali in ombra, perché la prova è solo il patio */
-const FONDALI=[B(S,2.6,3.6,.05,std(0x4a4038),.25,0,-5.0),B(S,1.3,2.6,.05,std(0x3c3530),.15,0,4.72)];
+/* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
+   in fondo al passaggio verso il Laboratorio un fondale in ombra. Si vedono solo da dentro il patio */
+const FONDALI=[B(S,1.3,2.6,.05,std(0x3c3530),.15,0,4.72)];
+{const P=new THREE.Group(),L=4.2,zc=-4.86-L/2,xc=.255;S.add(P);
+  B(P,2.6,.02,L,MAT.lastre,xc,-.02,zc);[-1,1].forEach(k=>B(P,.2,2.35,L,MAT.passaggio,xc+k*1.3,0,zc));
+  const v=new THREE.Mesh(uvMetri(new THREE.CylinderGeometry(1.3,1.3,L,28,1,true,0,Math.PI)),MAT.passaggio);
+  v.rotation.set(Math.PI/2,0,Math.PI/2);v.position.set(xc,2.33,zc);v.receiveShadow=v.castShadow=true;P.add(v);
+  B(P,3,.3,L,MAT.passaggio,xc,3.65,zc);
+  const fondo=parete({da:[xc-1.4,-4.86-L],a:[xc+1.4,-4.86-L],h:3.7,sp:.2,mat:MAT.passaggio,fori:[{u:1.4,w:.9,h:2.1}]});P.attach(fondo);
+  B(P,.9,2.1,.02,new THREE.MeshBasicMaterial({color:0xfff6e8}),xc,0,-4.86-L-.2);
+  P.traverse(o=>{if(o.isMesh)FONDALI.push(o)})}
 
 /* ---------- scala, parapetto, porte e finestre (misure di stanze/patio.js) ---------- */
 const Z0=-.96,ZP=2.6,Y=3.0,N=17,t=(ZP-Z0)/N;
 for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.03,t+.002,MAT.tufo,1.93,0,Z0+(i+.5)*t);B(S,1.1,.03,t+.03,MAT.gradino,1.93,(i+1)*Y/N-.03,Z0+(i+.5)*t-.015)}
 B(S,1.08,Y,3.44-ZP,MAT.tufo,1.93,0,(ZP+3.44)/2);
 const quota=z=>Math.max(0,Math.min(Y,(z-Z0)/(ZP-Z0)*Y));
-parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.9,sp:.14,mat:MAT.tufo});
+parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.9,sp:.16,mat:MAT.parapetto});
 
 const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x2a343c,{roughness:.15,metalness:.2}),davanzale=MAT.chiaro;
 /* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / -1) */
 function finestra(x,s,z,nw,nh,y0,ww,wh,wy){const g=gruppo();
   B(g,.02,nh,nw,std(0x6e5a44),x,y0,z);B(g,.03,wh,ww,vetro,x+s*.02,wy-wh/2,z);
   [-1,1].forEach(k=>B(g,.05,wh,.05,legno,x+s*.04,wy-wh/2,z+k*(ww/2-.025)));[0,1].forEach(k=>B(g,.05,.05,ww,legno,x+s*.04,wy-wh/2+k*(wh-.05),z));
-  B(g,.05,wh,.04,legno,x+s*.04,wy-wh/2,z);B(g,.14,.05,nw+.1,davanzale,x+s*.06,y0-.05,z);return g}
+  B(g,.05,wh,.04,legno,x+s*.04,wy-wh/2,z);
+  /* cornice in pietra intorno alla nicchia (larga 14 cm, sporge 5 cm) e davanzale grezzo che sporge 12 cm */
+  const c=.14;[-1,1].forEach(k=>B(g,.05,nh+c,c,MAT.cornice,x+s*.025,y0,z+k*(nw/2+c/2)));B(g,.05,c,nw+2*c,MAT.cornice,x+s*.025,y0+nh,z);
+  B(g,.12,.08,nw+2*c+.06,MAT.parapetto,x+s*.06,y0-.08,z);return g}
 finestra(2.43,-1,1.49,.86,1.27,3.03,.7,1.08,3.66);finestra(2.43,-1,-2.265,.75,1.26,3.01,.6,1.06,3.64);
 finestra(-2.33,1,1.655,1.1,1.42,3.12,.9,1.2,3.84);
 /* porta in cima alla scala */
@@ -142,7 +161,19 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
   [-1,1].forEach(s=>B(g,.05,h+.06,.06,tl,XM+.02,0,z0+s*(w/2+.03)));B(g,.05,.08,w+.12,tl,XM+.02,h,z0);
   [[0,.1],[1.05,.09],[h-.08,.08]].forEach(([y,ht])=>B(g,.04,ht,w,tl,XM+.03,y,z0));
   [[.1,.94],[1.14,.97]].forEach(([y,ht])=>B(g,.015,ht,w-.04,std(0x9fb6c0,{roughness:.1,transparent:true,opacity:.5}),XM+.03,y,z0));
-  [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35))}
+  [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35));
+  /* targa rotonda scura sopra le formelle */
+  C(g,.09,.02,std(0x2a2826,{roughness:.4,metalness:.5}),XM+.01,0,0,20).rotation.z=Math.PI/2;g.children.at(-1).position.set(XM+.01,2.35,.55)}
+/* finte finestre in rilievo sul muro giallo, con le colature scure di umidità sopra e sotto */
+{const XM=-2.32,fondo=pietra('tufo',1.4,0xe0a46c,{rilievo:1.2}),macchia=std(0x3a342c,{transparent:true,opacity:.55,depthWrite:false});
+  [[-0.9,3.2],[-2.8,3.2]].forEach(([z,y0])=>{const w=.62,h=1.0;
+    B(S,.01,h,w,fondo,XM+.005,y0,z);B(S,.02,.22,w,macchia,XM+.016,y0+h-.22,z);
+    [-1,1].forEach(s=>B(S,.07,h+.1,.09,MAT.cornice,XM+.035,y0-.05,z+s*(w/2+.045)));
+    B(S,.08,.06,w+.2,MAT.parapetto,XM+.04,y0-.06,z);B(S,.06,.08,w+.2,MAT.cornice,XM+.03,y0+h,z);
+    for(let i=0;i<5;i++){const lz=z-w/2+.06+i*.13,lh=.4+((i*37)%5)*.12;B(S,.004,lh,.03+(i%2)*.03,macchia,XM+.003,y0+h+.08,lz);
+      if(i%2)B(S,.004,lh*.6,.04,macchia,XM+.003,y0-.1-lh*.6,lz)}})}
+{const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
+  for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,1.1,-4.2+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,1.1+i*.15,-3.81)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
 {const Z=3.37,X=.15;[[.55,.6,3.35],[.95,2.15,7.75],[.95,2.15,11.4]].forEach(([w,h,y])=>{B(S,w,h,.02,vetro,X,y,Z);
   [-1,1].forEach(s=>B(S,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(S,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
@@ -152,11 +183,13 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 /* panca di 4 sedute rosse a guscio davanti al parapetto */
 {const rosso=std(0xc23a34,{roughness:.45}),ner=std(0x1e1e1e,{roughness:.5,metalness:.4}),X=1.1;
   B(S,.06,.06,1.95,ner,X+.02,.3,.52);[-.45,1.5].forEach(z=>{B(S,.05,.3,.05,ner,X+.02,0,z);B(S,.5,.03,.06,ner,X+.02,0,z)});
-  [1.35,.8,.25,-.3].forEach(z=>{const g=gruppo(X,.36,z);
-    const se=new THREE.Mesh(new THREE.BoxGeometry(.44,.04,.46),rosso);se.position.set(-.02,.08,0);se.rotation.z=-.06;
-    const sc=new THREE.Mesh(new THREE.BoxGeometry(.04,.44,.44),rosso);sc.position.set(.2,.34,0);sc.rotation.z=-.2;
-    const gm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.44,10,1,true,0,Math.PI/2),rosso);gm.rotation.x=Math.PI/2;gm.position.set(.14,.16,0);
-    [se,sc,gm].forEach(m=>{m.castShadow=m.receiveShadow=true;g.add(m)});B(g,.05,.04,.05,ner,0,0,0)})}
+  /* guscio: profilo laterale (seduta che sale nello schienale curvo), estruso per la larghezza e arrotondato sugli spigoli */
+  const prof=[[-.24,.07],[-.12,.05],[.04,.04],[.13,.07],[.19,.16],[.23,.32],[.26,.5]],sp=.028,sh=new THREE.Shape();
+  prof.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));[...prof].reverse().forEach(([x,y])=>sh.lineTo(x-sp*.7,y+sp));
+  const guscio=new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:true,bevelThickness:.02,bevelSize:.012,bevelSegments:3,curveSegments:8});guscio.translate(0,0,-.2);
+  [1.35,.8,.25,-.3].forEach(z=>{const g=gruppo(X,.33,z),m=new THREE.Mesh(guscio,rosso);m.castShadow=m.receiveShadow=true;g.add(m);B(g,.08,.04,.08,ner,0,-.02,0)});
+  /* braccioli neri tra una seduta e l'altra e alle estremità */
+  [1.62,1.07,.52,-.03,-.58].forEach(z=>{B(S,.3,.022,.022,ner,X-.04,.6,z);B(S,.022,.24,.022,ner,X-.17,.37,z);B(S,.022,.24,.022,ner,X+.1,.37,z)})}
 /* cactus in vaso, palma piccola, bidoni, pallet, V in corten, tavola e pluviale, griglia di scolo, scala a pioli */
 const terracotta=std(0xb5643c),verde=std(0x4e7a3a,{roughness:.6}),bidone=std(0x26282a,{roughness:.5});
 C(S,.2,.26,terracotta,1.12,0,3.15,16,.15);[[.07,2.3,1.12,.26,3.15],[.055,1.1,1.24,1.0,3.15],[.05,.9,1.0,1.3,3.18],[.05,.7,1.15,1.5,3.05]].forEach(([r,h,x,y,z])=>C(S,r,h,verde,x,y,z,10));
