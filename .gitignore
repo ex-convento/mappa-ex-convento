@@ -7,3 +7,6 @@ node_modules/
 data/captures-in/
 data/scans/
 data/captures/
+
+# tutto data/ resta in locale: fotogrammi dei video, texture scaricate, prove (decisione 14/12/2026)
+data/
