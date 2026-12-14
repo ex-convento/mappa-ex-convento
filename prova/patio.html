@@ -79,6 +79,7 @@ function tex(nome,metri,srgb){const t=TL.load(`texture/${nome}.jpg`);t.wrapS=t.w
   t.anisotropy=R.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 function pietra(nome,metri,colore,o={}){return new THREE.MeshStandardMaterial({map:tex(nome+'_diff',metri,true),normalMap:tex(nome+'_nor',metri),
   roughnessMap:tex(nome+'_rough',metri),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide,...(o.extra||{})})}
+const piu=(m,k)=>(m.color.multiplyScalar(k),m); /* la texture del legno è molto scura: si schiarisce moltiplicando il colore */
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
 const MAT={
   ocra:pietra('tufo',1.4,0xfacb8e),
@@ -132,6 +133,8 @@ const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o}
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
 function B(p,w,h,d,m,x,y0,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 function C(p,r,h,m,x,y0,z,seg=18,rb){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,rb??r,h,seg),m);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+/* come B, ma con UV in metri: per legno e pietra con texture */
+const Bm=(...a)=>{const o=B(...a);o.geometry=uvMetri(o.geometry);return o};
 const gruppo=(x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);S.add(g);return g};
 
 /* UV in metri: ogni faccia proiettata sul piano a cui è più parallela */
@@ -295,31 +298,31 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   for(let i=0;i<130;i++){const q=caso(),h=.04+q*q*.95,f=new THREE.Mesh(fg,mv[i%3]);f.position.set(-2.05+(caso()-.5)*(.55-h*.3),h,3.04+(caso()-.5)*.3);f.rotation.set((caso()-.5)*2.4-.5,caso()*6.3,0);f.scale.setScalar(.7+caso()*.9);f.castShadow=true;S.add(f)}}
 
 /* pallet con tazze e ciotole, V in corten, zanzariera appoggiata, lastra bianca nell'angolo */
-{const pl=std(0x6b4a38,{roughness:.95}),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
-  for(let i=0;i<3;i++)B(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>B(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
-  for(let i=0;i<7;i++)B(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
+{const pl=piu(pietra('legno',.7,0xa88672,{rilievo:1.5}),2.6),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
+  for(let i=0;i<3;i++)Bm(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>Bm(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
+  for(let i=0;i<7;i++)Bm(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
   const T=.266,tazza=std(0x3d3a36,{roughness:.4});[[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,[[.035,0],[.045,.07],[.042,.07],[.032,.005],[0,.005]],tazza,x,T,z,16));
   tornito(S,[[.03,0],[.09,.05],[.085,.05],[.025,.005],[0,.005]],std(0xe8c418,{roughness:.4}),-2.1,T,-2.3,20);
   tornito(S,[[.04,0],[.1,.05],[.095,.05],[.035,.005],[0,.005]],std(0xf2f0ea,{roughness:.4}),-1.85,T,-2.25,20);
   tornito(S,[[.03,0],[.06,.09],[.055,.09],[.025,.005],[0,.005]],std(0x1e5a6a,{roughness:.4}),-2.2,T,-2.15,16);
   B(S,.32,.01,.32,std(0xf2efe6),-1.75,T,-2.0).rotation.y=.3}
-{const corten=std(0x83462a,{roughness:.95});const v=new THREE.Shape([[-.05,0],[.05,0],[.38,1.45],[.24,1.5],[0,.32],[-.24,1.5],[-.38,1.45]].map(a=>new THREE.Vector2(...a)));
+{const corten=pietra('ruggine',.8,0x9a4e2e,{rilievo:1.2});const v=new THREE.Shape([[-.05,0],[.05,0],[.38,1.45],[.24,1.5],[0,.32],[-.24,1.5],[-.38,1.45]].map(a=>new THREE.Vector2(...a)));
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(v,{depth:.01,bevelEnabled:false}),corten);m.rotation.y=Math.PI/2;m.position.set(-2.26,.05,-2.75);m.rotateX(-.1);m.castShadow=true;S.add(m)}
 {const g=gruppo(-2.2,0,-1.3);g.rotation.z=-.22;const al=std(0xc8c8c4,{metalness:.7,roughness:.4});
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
 {const g=gruppo(-1.1,0,-4.55);g.rotation.x=.35;B(g,.45,.6,.015,std(0xeceae4,{roughness:.4}),0,0,0)}
 
 /* angolo a destra dell'arco: due tavole alte appoggiate al muro, scopa rossa e paletta, sacco bianco; pluviale; griglia di scolo */
-{const legnoT=std(0x8a6a48,{roughness:.85}),legnoC=std(0xb08a5c,{roughness:.8});
-  const t1=B(S,.5,2.4,.03,legnoT,1.95,0,-4.5);t1.rotation.x=-.14;const t2=B(S,.32,2.0,.03,legnoC,1.62,0,-4.52);t2.rotation.x=-.1;
+{const legnoT=piu(pietra('legno',.9,0xb08460,{rilievo:1}),4.5),legnoC=piu(pietra('legno',.9,0xd2a878,{rilievo:1}),5.5);
+  const t1=Bm(S,.5,2.4,.03,legnoT,1.95,0,-4.5);t1.rotation.x=-.14;const t2=Bm(S,.32,2.0,.03,legnoC,1.62,0,-4.52);t2.rotation.x=-.1;
   const g=gruppo(1.4,0,-4.35);g.rotation.z=.12;C(g,.012,1.2,std(0xc0202a,{roughness:.4}),0,.12,0,8);B(g,.25,.12,.06,std(0x222222),0,0,0);
   const p=gruppo(1.25,0,-4.3);p.rotation.y=.4;B(p,.26,.02,.24,std(0x202020,{roughness:.5}),0,0,0);C(p,.01,.7,std(0x202020),0,0,.13,6).rotation.x=.4;
   const s=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),std(0xe6e2d6,{roughness:.95}));s.scale.set(1,1.2,.8);s.position.set(1.0,.22,-4.5);s.castShadow=true;S.add(s)}
 {const pv=std(0x5a3a2a,{roughness:.5});C(S,.05,6.6,pv,2.36,0,-4.56,12);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,std(0x333333),2.4,y,-4.6)}
 {const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);for(let i=0;i<18;i++)B(g,.01,.016,.12,std(0x0c0c0c),-.45+i*.053,0,0)}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno */
-{const g=gruppo(-2.0,0,3.1),lgn=std(0x7d7060,{roughness:.95});g.rotation.x=.14;
-  [-.2,.2].forEach(x=>B(g,.07,2.55,.05,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)B(g,.4,.04,.075,lgn,0,y,0);
+{const g=gruppo(-2.0,0,3.1),lgn=piu(pietra('legno',.8,0xb8a894,{rilievo:1.3}),6);g.rotation.x=.14;
+  [-.2,.2].forEach(x=>Bm(g,.07,2.55,.05,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)Bm(g,.4,.04,.075,lgn,0,y,0);
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);for(let y=0;y<.9;y+=.05)B(g,.008,.05,.008,std(0xf2f2f0),.04+Math.sin(y*9)*.03,y,.07)}
 
 /* ---------- patina dei muri: scrostature, fascia bassa sporca, colature di umidità, macchie (disegnate, non foto) ----------

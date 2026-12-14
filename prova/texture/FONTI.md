@@ -7,3 +7,5 @@ Tutte CC0, scaricate con `.claude/skills/scan-to-threejs/scripts/fetch_textures.
 
 Tinte di partenza (dai fotogrammi del video del patio, schiarite verso il pastello su richiesta di Francesco):
 ocra `#eeba8b`, rosa `#dfa99a`. Vanno ritoccate in pagina finché la resa sotto il sole non coincide con il video.
+- `legno_*`: Poly Haven, weathered_planks (CC0). Legno vecchio di scala a pioli, pallet e tavole.
+- `ruggine_*`: Poly Haven, rust_coarse_01 (CC0). Corten della V.
