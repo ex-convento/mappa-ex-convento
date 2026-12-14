@@ -65,7 +65,7 @@ const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,200);
 const ctl=new OrbitControls(cam,R.domElement);ctl.addEventListener('change',()=>{sporco=true});ctl.enableDamping=true;ctl.maxDistance=45;ctl.minDistance=0.3;
 
 /* ---------- luce: sole alto da sud-ovest (lato dell'arco), cielo e rimbalzo caldo dal pavimento ---------- */
-const sole=new THREE.DirectionalLight(0xffdfb0,3.6);sole.target.position.set(0,0,-.6);
+const sole=new THREE.DirectionalLight(0xffe8cc,3.4);sole.target.position.set(0,0,-.6);
 /* direzione del sole (trovata confrontando le ombre dei fotogrammi 212 e 307 del video: −120°, 27°, sole basso d'inverno): azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
 window.sole=(az,alt)=>{ombre=sporco=true;const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
   sole.position.set(Math.cos(e)*Math.cos(a)*25,Math.sin(e)*25,Math.cos(e)*Math.sin(a)*25-.6)};
@@ -74,7 +74,7 @@ sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-0.0004
 Object.assign(sole.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:60});
 S.add(sole,sole.target);
 /* cielo e rimbalzo: caldi, perché in un cortile stretto la luce d'ombra arriva soprattutto dai muri ocra e rosa al sole */
-const cielo=new THREE.HemisphereLight(0xc9d9ee,0xe0a46c,Q.get('env')==='studio'?1.2:+(Q.get('emi')||.6));S.add(cielo);
+const cielo=new THREE.HemisphereLight(0xcddbee,0xdcae82,Q.get('env')==='studio'?1.2:+(Q.get('emi')||.6));S.add(cielo);
 
 /* ---------- texture CC0 in scala reale (u, v in metri) ---------- */
 let caricate=false;THREE.DefaultLoadingManager.onLoad=()=>{caricate=true};
@@ -451,10 +451,9 @@ if(MASCHERA){const bianco=new THREE.MeshLambertMaterial({color:0xffffff,side:THR
   S.environment=null;S.background=new THREE.Color(0x0000ff);R.toneMapping=THREE.NoToneMapping;sole.intensity=2.5;sole.color.set(0xffffff)}
 
 /* ---------- rendering ---------- */
-let comp=null;
 /* post-produzione "da motore di gioco": ombreggiatura negli angoli (GTAO), alone morbido sulle alte luci (bloom), poi grading caldo
    (ombre verso il bruno, luci verso l'ambra, saturazione e contrasto leggeri) e vignettatura. ?pp=0 li spegne tutti */
-const GRADING={uniforms:{tDiffuse:{value:null},sat:{value:+(Q.get('sat')||1.12)},caldo:{value:+(Q.get('caldo')||1)},vig:{value:.28}},
+const GRADING={uniforms:{tDiffuse:{value:null},sat:{value:+(Q.get('sat')||.82)},caldo:{value:+(Q.get('caldo')||.5)},vig:{value:.28}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D tDiffuse;uniform float sat,caldo,vig;varying vec2 vUv;
   void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float l=dot(x,vec3(.2126,.7152,.0722));
