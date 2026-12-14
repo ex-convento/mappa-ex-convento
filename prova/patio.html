@@ -493,7 +493,16 @@ function rendi(){
   if(ombre){LATI.forEach(l=>l.objs.forEach(o=>o.visible=true));FONDALI.forEach(o=>o.visible=true);R.shadowMap.needsUpdate=true;R.render(S,cam);ombre=false}
   spaccato();comp?comp.render():R.render(S,cam)}
 window.rendi=rendi;
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);comp&&comp.setSize(innerWidth,innerHeight);sporco=true});
+/* ridimensionamento: su iPhone la barra di Safari cambia l'altezza mentre si trascina; i buffer dei passaggi vanno rifatti alla misura vera
+   (altrimenti compaiono rettangoli azzurri o neri) e ridisegnati dopo un attimo, quando la misura si è fermata */
+let tRidim=0;
+function ridimensiona(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setPixelRatio(Math.min(devicePixelRatio,telefono?2:1.5));R.setSize(w,h);
+  if(comp){comp.setPixelRatio(R.getPixelRatio());comp.setSize(w,h)}sporco=true}
+function ridimensionaConCalma(){ridimensiona();clearTimeout(tRidim);tRidim=setTimeout(ridimensiona,250)}
+addEventListener('resize',ridimensionaConCalma);addEventListener('orientationchange',ridimensionaConCalma);
+if(window.visualViewport)visualViewport.addEventListener('resize',ridimensionaConCalma);
+R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault()});
+R.domElement.addEventListener('webglcontextrestored',()=>{ombre=sporco=true});
 R.setAnimationLoop(()=>{if(ctl.enabled)ctl.update();if(sporco){sporco=false;rendi()}});
 /* luce riflessa catturata dal patio stesso (metodo della skill): camera a 6 facce al centro del cortile, due rimbalzi;
    ?env=studio per confrontare con l'ambiente generico */
