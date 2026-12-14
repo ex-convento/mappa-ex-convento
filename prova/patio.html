@@ -83,16 +83,50 @@ function pietra(nome,metri,colore,o={}){return new THREE.MeshStandardMaterial({m
 const MAT={
   ocra:pietra('tufo',1.4,0xfacb8e),
   rosa:pietra('tufo',1.4,0xf7aa94),
-  parapetto:pietra('tufo',.7,0xb3a08a,{rilievo:3}),
+  parapetto:pietra('tufo',.7,0x8a8476,{rilievo:3}),
   cornice:pietra('tufo',1.4,0xffcf9c,{rilievo:.8}),
   passaggio:pietra('tufo',1.4,0xb8a48a,{rilievo:.6}),
   tufo:pietra('tufo',1.4,0xe8d6b8,{rilievo:1.6}),
   chiaro:pietra('tufo',1.4,0xf6ecdc,{rilievo:.5}),
   lastre:pietra('pavimento',3.0,0xeadbc4,{rilievo:1}),
-  tufoChiaro:pietra('tufo',1.0,0xf6dcb4,{rilievo:1.4}),
+  tufoChiaro:conci(1.0,0xf6dcb4,{seme:11}),
   calce:pietra('tufo',1.4,0xb8ab96,{rilievo:.5}),
   gradino:pietra('lastre',1.2,0xeee4d2)
 };
+/* muro a conci: filari da 27 cm, conci di lunghezza diversa sfalsati, giunti di malta incavati. Disegnato in canvas sopra la texture del tufo
+   (nessuna foto del progetto: la pietra è la CC0 di Poly Haven, i giunti li disegno io); tile di 2,7 m, ripetibile */
+function conci(metri,colore,o={}){
+  const T=2.7,N=10,H=T/N,PX=380,w=Math.round(T*PX),h=w,c=document.createElement('canvas'),cb=document.createElement('canvas');c.width=c.height=cb.width=cb.height=w;
+  const g=c.getContext('2d'),gb=cb.getContext('2d');let k=o.seme||7;const r=()=>{k=(k*16807)%2147483647;return k/2147483647};
+  const m=new THREE.MeshStandardMaterial({color:colore,roughness:.92,side:THREE.DoubleSide,normalMap:tex('tufo_nor',metri),roughnessMap:tex('tufo_rough',metri),
+    normalScale:new THREE.Vector2(o.rilievo??1.2,o.rilievo??1.2)});
+  m.normalMap.repeat.set(1/metri,1/metri);
+  gb.fillStyle='#fff';gb.fillRect(0,0,w,h);
+  THREE.DefaultLoadingManager.itemStart('conci');
+  new THREE.ImageLoader().load('texture/tufo_diff.jpg',im=>{
+    g.drawImage(im,0,0,w,h);
+    const G=Math.max(3,Math.round(.008*PX));
+    for(let row=0;row<N;row++){
+      const y=row*H*PX,hh=H*PX;let L=[],sum=0;while(sum<T-.3){const l=.42+r()*.4;L.push(l);sum+=l}
+      let last=T-sum;if(last<.3){L[L.length-1]+=last}else L.push(last);const tot=L.reduce((a,b)=>a+b);L=L.map(l=>l*T/tot);
+      let x=-(r()*.5)*PX;
+      L.forEach(l=>{const bw=l*PX,t=(r()-.5)*.16;
+        g.fillStyle=t>0?`rgba(255,240,215,${t*1.1})`:`rgba(70,45,25,${-t*1.4})`;g.fillRect(x,y,bw,hh);
+        /* bordo del concio un po' più chiaro in alto, giunto scuro sotto e di lato */
+        g.fillStyle='rgba(96,70,48,.5)';g.fillRect(x,y+hh-G,bw,G);g.fillRect(x+bw-G,y,G,hh);
+        g.fillStyle='rgba(255,246,228,.22)';g.fillRect(x,y,bw-G,Math.max(1,G*.4));
+        gb.fillStyle='#555';gb.fillRect(x,y+hh-G,bw,G);gb.fillRect(x+bw-G,y,G,hh);
+        x+=bw});
+    }
+    /* sbeccature e macchie scure sparse */
+    for(let i=0;i<260;i++){const x=r()*w,y=r()*h,rr=(.004+r()*.02)*PX;g.fillStyle=`rgba(80,56,36,${.06+r()*.16})`;g.beginPath();g.ellipse(x,y,rr*1.6,rr,r()*3,0,6.3);g.fill()}
+    /* il rullo copre i bordi: per la ripetizione orizzontale il tile avanza di 2,7 m, i giunti verticali non combaciano ai bordi ma sono casuali */
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/T,1/T);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+    const tb=new THREE.CanvasTexture(cb);tb.wrapS=tb.wrapT=THREE.RepeatWrapping;tb.repeat.set(1/T,1/T);
+    m.map=t;m.bumpMap=tb;m.bumpScale=o.bump??1.2;m.needsUpdate=true;sporco=true;
+    THREE.DefaultLoadingManager.itemEnd('conci')});
+  return m}
+
 const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
 
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */

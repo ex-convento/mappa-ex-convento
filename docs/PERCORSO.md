@@ -234,3 +234,6 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
   - *Passaggi*: oltre l'arco la sala a volta della zona forni; nel passaggio verso il Laboratorio la porta aperta.
   - *Cielo*: blu come nel video.
   - *Luce*: luce riflessa catturata dal patio stesso (due rimbalzi, al posto dell'ambiente generico), ombre calcolate una volta sola, disegno solo quando la vista cambia. La cattura usa 8 bit: con la mezza precisione il browser di prova dava valori non validi.
+- **Giro 4 (14 dicembre 2026).** Dal confronto del giro 3 la differenza più grande era la pietra dei muri: nelle foto la parete della scala è a conci, con filari da circa 27 cm, e il modello era liscio.
+  - *Conci*: il muro della scala ha filari da 27 cm con conci di lunghezza diversa sfalsati e giunti di malta incavati (disegnati in canvas sopra la texture CC0 del tufo, più una mappa di rilievo). Nessuna foto del progetto. Giunti sottili e poco contrastati: la prima versione, più scura, era troppo grafica.
+  - *Copertina del parapetto*: più scura e neutra, come nelle foto.
