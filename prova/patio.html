@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Prova realistica · Patio · Ex Convento</title>
+<!-- PROVA dello stile realistico (docs/PERCORSO.md §18): pagina separata, la mappa (index.html) non la usa.
+     three.js 0.186 come moduli ES dall'importmap, nessuna build. Geometria del patio dallo scan (../patio.json),
+     texture CC0 in texture/ (vedi texture/FONTI.md), tinte prese dai fotogrammi del video del patio. -->
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+}}
+</script>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#cfe0ee;font-family:system-ui,-apple-system,sans-serif}
+  canvas{display:block;touch-action:none}
+  #barra{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px}
+  #barra button{border:0;border-radius:20px;padding:10px 16px;font-size:15px;background:rgba(40,36,32,.82);color:#fff}
+  #barra button.on{background:#d8642e}
+  #nota{position:fixed;left:12px;top:12px;right:12px;font-size:13px;color:#3a332c;background:rgba(255,255,255,.75);
+    border-radius:10px;padding:8px 12px;max-width:420px}
+</style>
+</head>
+<body>
+<div id="nota">Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.</div>
+<div id="barra"><button data-v="insieme" class="on">3D</button><button data-v="alto">Dall'alto</button><button data-v="occhio">Dentro</button></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const Q=new URLSearchParams(location.search);
+const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+/* ?ao=0 spegne l'ombreggiatura negli angoli (GTAO), per confrontare o sui telefoni lenti */
+const AO=Q.get('ao')!=='0';
+
+/* ---------- renderer, scena, camera ---------- */
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,telefono?2:1.5));R.setSize(innerWidth,innerHeight);
+R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.0;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(R.domElement);
+const S=new THREE.Scene();
+S.background=new THREE.Color(0xa9c8e4);
+const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;S.environmentIntensity=0.35;
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,200);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxDistance=45;ctl.minDistance=0.3;
+
+/* ---------- luce: sole alto da sud-ovest (lato dell'arco), cielo e rimbalzo caldo dal pavimento ---------- */
+const sole=new THREE.DirectionalLight(0xfff1dc,3.2);sole.position.set(-6,14,-9);sole.target.position.set(0,0,0);
+sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-0.0004;sole.shadow.normalBias=0.03;sole.shadow.radius=3;
+Object.assign(sole.shadow.camera,{left:-9,right:9,top:12,bottom:-9,near:1,far:40});
+S.add(sole,sole.target);
+S.add(new THREE.HemisphereLight(0xcfe2f5,0xd9b48a,1.1));
+
+/* ---------- texture CC0 in scala reale (u, v in metri) ---------- */
+let caricate=false;THREE.DefaultLoadingManager.onLoad=()=>{caricate=true};
+const TL=new THREE.TextureLoader();
+function tex(nome,metri,srgb){const t=TL.load(`texture/${nome}.jpg`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,1/metri);
+  t.anisotropy=R.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
+function pietra(nome,metri,colore,o={}){return new THREE.MeshStandardMaterial({map:tex(nome+'_diff',metri,true),normalMap:tex(nome+'_nor',metri),
+  roughnessMap:tex(nome+'_rough',metri),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide,...(o.extra||{})})}
+/* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
+const MAT={
+  ocra:pietra('tufo',1.4,0xffc994),
+  rosa:pietra('tufo',1.4,0xf2b6a6),
+  tufo:pietra('tufo',1.4,0xe8d6b8,{rilievo:1.6}),
+  chiaro:pietra('tufo',1.4,0xf6ecdc,{rilievo:.5}),
+  lastre:pietra('lastre',2.4,0xe9dcc4,{rilievo:.8}),
+  gradino:pietra('lastre',1.2,0xeee4d2)
+};
+const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
+
+/* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
+function B(p,w,h,d,m,x,y0,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function C(p,r,h,m,x,y0,z,seg=18,rb){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,rb??r,h,seg),m);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const gruppo=(x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);S.add(g);return g};
+
+/* UV in metri: ogni faccia proiettata sul piano a cui è più parallela */
+function uvMetri(geo){geo=geo.index?geo.toNonIndexed():geo;const p=geo.attributes.position,uv=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);
+    n.subVectors(b,a).cross(c.clone().sub(a));const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+    [a,b,c].forEach(v=>uv.push(...(ay>=ax&&ay>=az?[v.x,v.z]:ax>az?[v.z,v.y]:[v.x,v.y])))}
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();return geo}
+
+/* muro con spessore da [x,z] a [x,z], h altezza o funzione u→altezza, fori {u,w,h,y0,arco} (come M.parete nella mappa) */
+function parete({da,a:fine,h,sp=.2,fori=[],mat}){
+  const dx=fine[0]-da[0],dz=fine[1]-da[1],L=Math.hypot(dx,dz),sh=new THREE.Shape(),alt=typeof h==='function'?h:()=>h;
+  sh.moveTo(0,0);sh.lineTo(L,0);for(let i=24;i>=0;i--)sh.lineTo(L*i/24,alt(L*i/24));sh.lineTo(0,0);
+  fori.forEach(f=>{const y0=f.y0||0,x0=f.u-f.w/2,x1=f.u+f.w/2,p=new THREE.Path();p.moveTo(x0,y0);p.lineTo(x1,y0);
+    if(f.arco){const r=f.w/2,yc=y0+f.h-r;p.lineTo(x1,yc);for(let i=1;i<=24;i++){const t=Math.PI*i/24;p.lineTo(f.u+r*Math.cos(t),yc+r*Math.sin(t))}}
+    else{p.lineTo(x1,y0+f.h);p.lineTo(x0,y0+f.h)}p.lineTo(x0,y0);sh.holes.push(p)});
+  const g=new THREE.ExtrudeGeometry(sh,{depth:sp,bevelEnabled:false,curveSegments:24});g.translate(0,0,-sp/2);
+  g.rotateY(Math.atan2(-dz,dx));g.translate(da[0],0,da[1]);
+  const me=new THREE.Mesh(uvMetri(g),mat);me.castShadow=me.receiveShadow=true;S.add(me);return me}
+
+/* ---------- scan: muri e pavimenti dal file della mappa, con le stesse sostituzioni di stanze/patio.js ---------- */
+const SOSTITUITI=['Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'];
+const MATERIALI={Wall_6:'ocra',Wall_7:'ocra',Wall_1:'chiaro',Wall_5:'chiaro'};
+const SPOSTA={Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24};
+const scan=await (await fetch('../patio.json')).json();
+for(const pt of scan.parts){
+  if(SOSTITUITI.includes(pt.id)||!['wall','floor'].includes(pt.k))continue;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
+  const me=new THREE.Mesh(uvMetri(g),MAT[MATERIALI[pt.id]||(pt.k==='floor'?'lastre':'ocra')]);
+  me.position.y=SPOSTA[pt.id]||0;me.castShadow=pt.k==='wall';me.receiveShadow=true;S.add(me);
+}
+
+/* ---------- muri ridisegnati ---------- */
+/* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,53 m */
+parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.255+2.43,w:2.41,h:3.53,arco:true}]});
+/* facciata rosa del Laboratorio (fino a 15 m), con il vano del passaggio verso il Laboratorio */
+parete({da:[-2.43,3.46],a:[2.52,3.46],h:15,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
+/* oltre l'arco e in fondo al passaggio: fondali in ombra, perché la prova è solo il patio */
+const FONDALI=[B(S,2.6,3.6,.05,std(0x4a4038),.25,0,-5.0),B(S,1.3,2.6,.05,std(0x3c3530),.15,0,4.72)];
+
+/* ---------- scala, parapetto, porte e finestre (misure di stanze/patio.js) ---------- */
+const Z0=-.96,ZP=2.6,Y=3.0,N=17,t=(ZP-Z0)/N;
+for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.03,t+.002,MAT.tufo,1.93,0,Z0+(i+.5)*t);B(S,1.1,.03,t+.03,MAT.gradino,1.93,(i+1)*Y/N-.03,Z0+(i+.5)*t-.015)}
+B(S,1.08,Y,3.44-ZP,MAT.tufo,1.93,0,(ZP+3.44)/2);
+const quota=z=>Math.max(0,Math.min(Y,(z-Z0)/(ZP-Z0)*Y));
+parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.9,sp:.14,mat:MAT.tufo});
+
+const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x2a343c,{roughness:.15,metalness:.2}),davanzale=MAT.chiaro;
+/* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / -1) */
+function finestra(x,s,z,nw,nh,y0,ww,wh,wy){const g=gruppo();
+  B(g,.02,nh,nw,std(0x6e5a44),x,y0,z);B(g,.03,wh,ww,vetro,x+s*.02,wy-wh/2,z);
+  [-1,1].forEach(k=>B(g,.05,wh,.05,legno,x+s*.04,wy-wh/2,z+k*(ww/2-.025)));[0,1].forEach(k=>B(g,.05,.05,ww,legno,x+s*.04,wy-wh/2+k*(wh-.05),z));
+  B(g,.05,wh,.04,legno,x+s*.04,wy-wh/2,z);B(g,.14,.05,nw+.1,davanzale,x+s*.06,y0-.05,z);return g}
+finestra(2.43,-1,1.49,.86,1.27,3.03,.7,1.08,3.66);finestra(2.43,-1,-2.265,.75,1.26,3.01,.6,1.06,3.64);
+finestra(-2.33,1,1.655,1.1,1.42,3.12,.9,1.2,3.84);
+/* porta in cima alla scala */
+B(S,.05,2.0,.8,legno,2.43,Y,3.0);
+/* porta a vetri del bagno (muro giallo) e le tre formelle in terracotta */
+{const XM=-2.32,tl=std(0x7a3e1c,{roughness:.6}),z0=1.58,w=1.0,h=2.2,g=gruppo();
+  [-1,1].forEach(s=>B(g,.05,h+.06,.06,tl,XM+.02,0,z0+s*(w/2+.03)));B(g,.05,.08,w+.12,tl,XM+.02,h,z0);
+  [[0,.1],[1.05,.09],[h-.08,.08]].forEach(([y,ht])=>B(g,.04,ht,w,tl,XM+.03,y,z0));
+  [[.1,.94],[1.14,.97]].forEach(([y,ht])=>B(g,.015,ht,w-.04,std(0x9fb6c0,{roughness:.1,transparent:true,opacity:.5}),XM+.03,y,z0));
+  [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35))}
+/* finestre in colonna sulla facciata rosa, sopra il passaggio */
+{const Z=3.37,X=.15;[[.55,.6,3.35],[.95,2.15,7.75],[.95,2.15,11.4]].forEach(([w,h,y])=>{B(S,w,h,.02,vetro,X,y,Z);
+  [-1,1].forEach(s=>B(S,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(S,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
+  B(S,.04,h,.04,legno,X,y,Z-.02);if(h>1)B(S,w,.04,.04,legno,X,y+h*.6,Z-.02);B(S,w+.14,.05,.12,davanzale,X,y-.05,Z-.05)})}
+
+/* ---------- oggetti ---------- */
+/* panca di 4 sedute rosse a guscio davanti al parapetto */
+{const rosso=std(0xc23a34,{roughness:.45}),ner=std(0x1e1e1e,{roughness:.5,metalness:.4}),X=1.1;
+  B(S,.06,.06,1.95,ner,X+.02,.3,.52);[-.45,1.5].forEach(z=>{B(S,.05,.3,.05,ner,X+.02,0,z);B(S,.5,.03,.06,ner,X+.02,0,z)});
+  [1.35,.8,.25,-.3].forEach(z=>{const g=gruppo(X,.36,z);
+    const se=new THREE.Mesh(new THREE.BoxGeometry(.44,.04,.46),rosso);se.position.set(-.02,.08,0);se.rotation.z=-.06;
+    const sc=new THREE.Mesh(new THREE.BoxGeometry(.04,.44,.44),rosso);sc.position.set(.2,.34,0);sc.rotation.z=-.2;
+    const gm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.44,10,1,true,0,Math.PI/2),rosso);gm.rotation.x=Math.PI/2;gm.position.set(.14,.16,0);
+    [se,sc,gm].forEach(m=>{m.castShadow=m.receiveShadow=true;g.add(m)});B(g,.05,.04,.05,ner,0,0,0)})}
+/* cactus in vaso, palma piccola, bidoni, pallet, V in corten, tavola e pluviale, griglia di scolo, scala a pioli */
+const terracotta=std(0xb5643c),verde=std(0x4e7a3a,{roughness:.6}),bidone=std(0x26282a,{roughness:.5});
+C(S,.2,.26,terracotta,1.12,0,3.15,16,.15);[[.07,2.3,1.12,.26,3.15],[.055,1.1,1.24,1.0,3.15],[.05,.9,1.0,1.3,3.18],[.05,.7,1.15,1.5,3.05]].forEach(([r,h,x,y,z])=>C(S,r,h,verde,x,y,z,10));
+C(S,.16,.21,terracotta,1.75,0,-4.35,16,.12);for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.03,.6,4),verde);f.position.set(1.75,.5,-4.35);f.rotation.set(Math.cos(i)*.6,0,Math.sin(i*1.7)*.6);f.castShadow=true;S.add(f)}
+[[.95,2.75,.2,.5],[-.85,3.2,.2,.5],[-2.0,-4.0,.26,.62],[-1.45,-4.25,.26,.62]].forEach(([x,z,r,h])=>C(S,r,h,bidone,x,0,z,16,r*.82));
+{const pl=std(0x8e4f33,{roughness:.9}),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
+  for(let i=0;i<3;i++)B(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>B(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
+  for(let i=0;i<7;i++)B(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}}
+{const corten=std(0x8a4a2a,{roughness:.9});[[-3.45,-.3],[-3.05,.32]].forEach(([z,r])=>{B(S,.03,1.5,.32,corten,-2.28,0,z).rotation.x=r})}
+B(S,.35,2.1,.04,std(0x8d7a64),2.1,0,-4.55).rotation.x=-.12;C(S,.05,6.6,std(0x5a3a2a,{roughness:.5}),2.36,0,-4.56,10);B(S,.95,.012,.12,std(0x222222),.25,0,-3.6);
+{const g=gruppo(-2.05,0,3.05),lgn=std(0xb3a58c);g.rotation.x=.12;[-.22,.22].forEach(x=>B(g,.06,2.5,.05,lgn,x,0,0));for(let y=.3;y<2.45;y+=.29)B(g,.46,.04,.08,lgn,0,y,0)}
+
+/* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ---------- */
+const LATI=[{asse:'x',piano:-2.38,s:-1},{asse:'x',piano:2.47,s:1},{asse:'z',piano:-4.72,s:-1},{asse:'z',piano:3.42,s:1}];
+LATI.forEach(l=>l.objs=[]);
+S.updateMatrixWorld(true);
+S.traverse(o=>{if(!o.isMesh)return;const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+  const l=LATI.find(l=>Math.abs(c[l.asse]-l.piano)<.16);if(l)l.objs.push(o)});
+function spaccato(){const fuori=LATI.map(l=>(cam.position[l.asse]-l.piano)*l.s>.05);
+  LATI.forEach((l,i)=>l.objs.forEach(o=>o.visible=!fuori[i]));
+  const dentro=!fuori.some(Boolean);FONDALI.forEach(o=>o.visible=dentro)}
+
+/* ---------- viste e camera ---------- */
+const VISTE={insieme:[[9,15,-11],[0,1.2,-.6]],alto:[[.05,26,-.59],[.05,0,-.6]],occhio:[[.2,1.55,-3.8],[.2,1.6,1.5]]};
+function vai(k){const [p,t]=VISTE[k];
+  /* schermo verticale (telefono): stessa direzione, camera più lontana perché il patio entri in larghezza */
+  const lontano=k==='occhio'?1:Math.max(1,1.15/Math.min(1,innerWidth/innerHeight)**.75);
+  cam.position.set(...p.map((v,i)=>t[i]+(v-t[i])*lontano));ctl.target.set(...t);cam.fov=telefono&&k!=='occhio'?60:50;cam.updateProjectionMatrix();ctl.update();
+  document.querySelectorAll('#barra button').forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
+document.querySelectorAll('#barra button').forEach(b=>b.onclick=()=>vai(b.dataset.v));
+/* posa esatta per i confronti con le foto: posizione, punto guardato, fov verticale (gradi), rollio (gradi) */
+window.posa=(p,t,fov=50,rollio=0)=>{cam.position.set(...p);ctl.target.set(...t);cam.fov=fov;cam.updateProjectionMatrix();ctl.update();
+  cam.rotateZ(THREE.MathUtils.degToRad(rollio));ctl.enabled=!rollio;rendi()};
+/* posa da matrice camera→mondo (colonne x, y, z della camera e posizione), fov verticale: per le pose ricavate dal video */
+window.posaMatrice=(m,fov)=>{const M=new THREE.Matrix4().fromArray(m);M.decompose(cam.position,cam.quaternion,new THREE.Vector3());
+  cam.fov=fov;cam.updateProjectionMatrix();ctl.enabled=false;rendi()};
+vai(Q.get('vista')||'insieme');
+
+/* ---------- rendering ---------- */
+let comp=null;
+if(AO){comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));
+  const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:.6,distanceExponent:1.5,thickness:1,scale:1.2});ao.blendIntensity=.9;comp.addPass(ao);
+  comp.addPass(new OutputPass())}
+function rendi(){spaccato();comp?comp.render():R.render(S,cam)}
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);comp&&comp.setSize(innerWidth,innerHeight)});
+R.setAnimationLoop(()=>{if(ctl.enabled)ctl.update();rendi()});
+(function attendi(){if(caricate)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}));else setTimeout(attendi,100)})();
+</script>
+</body>
+</html>
