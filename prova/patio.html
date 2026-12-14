@@ -272,6 +272,10 @@ let seme=7;const caso=()=>{seme|=0;seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^s
 /* presa d'aria tonda con griglia sul muro giallo, accanto alla scala a pioli (posizione da f00325) */
 {const g=gruppo(-2.31,2.5,2.62);const d=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.03,20),std(0x1c1a18,{roughness:.7}));d.rotation.z=Math.PI/2;g.add(d);
   const r=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,6,20),std(0x3a3632,{roughness:.6}));r.rotation.y=Math.PI/2;r.position.x=.015;g.add(r)}
+/* inventario dai fotogrammi 105 e 521: pannello di legno arancione appoggiato al muro est (z da −2,96 a −2,10, alto circa 1,7 m) e cuore di filo di ferro sul muro giallo (x −2,32, y 2,05, z −3,04) */
+{const pn=B(S,.03,1.7,.86,std(0xb85a22,{roughness:.45}),2.37,0,-2.53);pn.rotation.z=-.04}
+{const h=new THREE.Shape(),k=.07;h.moveTo(0,-k*1.1);h.bezierCurveTo(-k*1.6,k*.3,-k*.9,k*1.4,0,k*.6);h.bezierCurveTo(k*.9,k*1.4,k*1.6,k*.3,0,-k*1.1);
+  const g=new THREE.Mesh(new THREE.ExtrudeGeometry(h,{depth:.012,bevelEnabled:false}),std(0x26231f,{roughness:.5,metalness:.6}));g.rotation.y=Math.PI/2;g.position.set(-2.33,2.07,-3.04);g.castShadow=true;S.add(g)}
 /* contenitori: bidoni neri (tronco di cono con bordo e maniglie), secchio grigio, contenitore con coperchio bianco */
 const nero=std(0x1c1d1f,{roughness:.55}),dentro=std(0x0e0e0e,{roughness:.8});
 function bidone(x,z,r=.24,h=.6){const g=gruppo(x,0,z);
