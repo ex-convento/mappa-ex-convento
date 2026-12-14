@@ -54,14 +54,15 @@ const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxDist
 
 /* ---------- luce: sole alto da sud-ovest (lato dell'arco), cielo e rimbalzo caldo dal pavimento ---------- */
 const sole=new THREE.DirectionalLight(0xfff1dc,3.2);sole.target.position.set(0,0,-.6);
-/* direzione del sole: azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
+/* direzione del sole (trovata confrontando le ombre dei fotogrammi 212 e 307 del video: −120°, 27°, sole basso d'inverno): azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
 window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
   sole.position.set(Math.cos(e)*Math.cos(a)*25,Math.sin(e)*25,Math.cos(e)*Math.sin(a)*25-.6)};
-window.sole(...(Q.get('sole')||'-124,52').split(',').map(Number));
+window.sole(...(Q.get('sole')||'-120,27').split(',').map(Number));
 sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-0.0004;sole.shadow.normalBias=0.03;sole.shadow.radius=3;
 Object.assign(sole.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:60});
 S.add(sole,sole.target);
-S.add(new THREE.HemisphereLight(0xcfe2f5,0xd9b48a,1.1));
+/* cielo e rimbalzo: caldi, perché in un cortile stretto la luce d'ombra arriva soprattutto dai muri ocra e rosa al sole */
+S.add(new THREE.HemisphereLight(0xe8e2d8,0xe0a878,1.2));
 
 /* ---------- texture CC0 in scala reale (u, v in metri) ---------- */
 let caricate=false;THREE.DefaultLoadingManager.onLoad=()=>{caricate=true};
@@ -75,11 +76,11 @@ const MAT={
   ocra:pietra('tufo',1.4,0xffb878),
   rosa:pietra('tufo',1.4,0xf7aa94),
   parapetto:pietra('tufo',.7,0xb3a08a,{rilievo:3}),
-  cornice:pietra('tufo',1.4,0xf2dcbc,{rilievo:.8}),
-  passaggio:pietra('tufo',1.4,0xf4e4cc,{rilievo:.6}),
+  cornice:pietra('tufo',1.4,0xffcf9c,{rilievo:.8}),
+  passaggio:pietra('tufo',1.4,0xb8a48a,{rilievo:.6}),
   tufo:pietra('tufo',1.4,0xe8d6b8,{rilievo:1.6}),
   chiaro:pietra('tufo',1.4,0xf6ecdc,{rilievo:.5}),
-  lastre:pietra('lastre',2.4,0xf0dcbc,{rilievo:.8}),
+  lastre:pietra('lastre',2.4,0xf6d9b0,{rilievo:.8}),
   gradino:pietra('lastre',1.2,0xeee4d2)
 };
 const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
@@ -227,10 +228,16 @@ window.posa=(p,t,fov=50,rollio=0)=>{cam.position.set(...p);ctl.target.set(...t);
 window.posaMatrice=(m,fov)=>{const M=new THREE.Matrix4().fromArray(m);M.decompose(cam.position,cam.quaternion,new THREE.Vector3());
   cam.fov=fov;cam.updateProjectionMatrix();ctl.enabled=false;rendi()};
 vai(Q.get('vista')||'insieme');
+/* ?maschera=1: solo la luce diretta del sole, bianco dove batte e nero in ombra, cielo blu.
+   Serve a regolare la direzione del sole confrontando le ombre con i fotogrammi del video */
+const MASCHERA=Q.get('maschera')==='1';
+if(MASCHERA){const bianco=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
+  S.traverse(o=>{if(o.isMesh)o.material=bianco});S.traverse(o=>{if(o.isHemisphereLight)o.intensity=0});
+  S.environment=null;S.background=new THREE.Color(0x0000ff);R.toneMapping=THREE.NoToneMapping;sole.intensity=2.5;sole.color.set(0xffffff)}
 
 /* ---------- rendering ---------- */
 let comp=null;
-if(AO){comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));
+if(AO&&!MASCHERA){comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));
   const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:.6,distanceExponent:1.5,thickness:1,scale:1.2});ao.blendIntensity=.9;comp.addPass(ao);
   comp.addPass(new OutputPass())}
 function rendi(){spaccato();comp?comp.render():R.render(S,cam)}
