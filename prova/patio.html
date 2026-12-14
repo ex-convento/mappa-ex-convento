@@ -88,7 +88,7 @@ const MAT={
   passaggio:pietra('tufo',1.4,0xb8a48a,{rilievo:.6}),
   tufo:pietra('tufo',1.4,0xe8d6b8,{rilievo:1.6}),
   chiaro:pietra('tufo',1.4,0xf6ecdc,{rilievo:.5}),
-  lastre:pietra('pavimento',3.0,0xeadbc4,{rilievo:1}),
+  lastre:pietra('pavimento',3.0,0xc8bba8,{rilievo:1}),
   tufoChiaro:conci(1.0,0xf6dcb4,{seme:11}),
   calce:pietra('tufo',1.4,0xb8ab96,{rilievo:.5}),
   gradino:pietra('lastre',1.2,0xeee4d2)
@@ -274,10 +274,10 @@ tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0
 tornito(S,[[0,.05],[.28,.05],[.3,.12],[0,.12]],std(0x6b5a44,{roughness:1}),-1.6,.17,-1.7);
 
 /* vasi in terracotta, cactus colonnare a coste, palma (yucca), agave e piante basse */
-const terracotta=std(0xb4643f,{roughness:.85}),verde=std(0x4a7236,{roughness:.55}),verdeScuro=std(0x3d5c2a,{roughness:.6});
+const terracotta=std(0xb4643f,{roughness:.85}),verde=std(0x3f6330,{roughness:.55}),verdeScuro=std(0x34522a,{roughness:.6});
 const vaso=(x,z,r,h)=>tornito(S,[[r*.7,0],[r,h*.9],[r*1.08,h*.9],[r*1.08,h],[r*.95,h],[r*.92,h*.92],[0,h*.85]],terracotta,x,0,z);
-{vaso(.95,3.15,.22,.34);const g=gruppo(.95,.3,3.15);
-  [[0,0,2.25,.06],[.08,.05,1.9,.05],[-.07,.04,1.6,.05],[.03,-.08,2.0,.05],[-.05,-.06,1.3,.045],[.1,-.03,1.1,.04]].forEach(([dx,dz,h,r],i)=>{
+{vaso(.95,3.15,.27,.42);const g=gruppo(.95,.38,3.15);
+  [[0,0,2.2,.085],[.12,.07,1.85,.075],[-.11,.06,1.6,.07],[.05,-.12,1.95,.07],[-.09,-.1,1.3,.065],[.15,-.05,1.05,.06],[-.02,.13,1.4,.06]].forEach(([dx,dz,h,r],i)=>{
     const f=new THREE.Mesh(costa(r,h,4,.28),i%2?verdeScuro:verde);f.position.set(dx,h/2,dz);f.rotation.set(dz*.6,i,-dx*.6);f.castShadow=f.receiveShadow=true;g.add(f);
     const p=new THREE.Mesh(new THREE.SphereGeometry(r*.9,8,6),f.material);p.position.set(dx*1.4,h,dz*1.4);g.add(p)})}
 function palma(x,z){vaso(x,z,.17,.22);const g=gruppo(x,.2,z);C(g,.03,.35,std(0x6b5236),0,0,0,8);
@@ -290,12 +290,12 @@ function agave(x,z,r=.3){vaso(x,z,.15,.18);const g=gruppo(x,.17,z),fo=new THREE.
 agave(2.15,-1.25);
 tornito(S,[[.13,0],[.15,.26],[.155,.26],[.155,.28],[.14,.28],[.12,.02],[0,.02]],std(0xeeeeea,{roughness:.5}),1.7,0,-1.35);
 B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
-/* piante basse ai piedi della scala a pioli */
-for(let i=0;i<9;i++){const r=.07+caso()*.07,m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),i%2?verde:verdeScuro);m.scale.y=.8;
-  m.position.set(-2.05+(caso()-.5)*.5,r*.7,3.05+(caso()-.5)*.35);m.castShadow=true;S.add(m)}
+/* edera e piante basse ai piedi della scala a pioli: tante foglie piccole, anche in salita lungo i pioli */
+{const fg=new THREE.CircleGeometry(.045,7),mv=[std(0x3f6a2c,{roughness:.6,side:THREE.DoubleSide}),std(0x2f5424,{roughness:.6,side:THREE.DoubleSide}),std(0x58803a,{roughness:.6,side:THREE.DoubleSide})];
+  for(let i=0;i<130;i++){const q=caso(),h=.04+q*q*.95,f=new THREE.Mesh(fg,mv[i%3]);f.position.set(-2.05+(caso()-.5)*(.55-h*.3),h,3.04+(caso()-.5)*.3);f.rotation.set((caso()-.5)*2.4-.5,caso()*6.3,0);f.scale.setScalar(.7+caso()*.9);f.castShadow=true;S.add(f)}}
 
 /* pallet con tazze e ciotole, V in corten, zanzariera appoggiata, lastra bianca nell'angolo */
-{const pl=std(0x8e5536,{roughness:.9}),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
+{const pl=std(0x6b4a38,{roughness:.95}),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
   for(let i=0;i<3;i++)B(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>B(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
   for(let i=0;i<7;i++)B(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
   const T=.266,tazza=std(0x3d3a36,{roughness:.4});[[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,[[.035,0],[.045,.07],[.042,.07],[.032,.005],[0,.005]],tazza,x,T,z,16));
@@ -318,8 +318,9 @@ for(let i=0;i<9;i++){const r=.07+caso()*.07,m=new THREE.Mesh(new THREE.Icosahedr
 {const pv=std(0x5a3a2a,{roughness:.5});C(S,.05,6.6,pv,2.36,0,-4.56,12);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,std(0x333333),2.4,y,-4.6)}
 {const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);for(let i=0;i<18;i++)B(g,.01,.016,.12,std(0x0c0c0c),-.45+i*.053,0,0)}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno */
-{const g=gruppo(-2.0,0,3.1),lgn=std(0xbcae94,{roughness:.9});g.rotation.x=.14;
-  [-.2,.2].forEach(x=>B(g,.055,2.55,.045,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)B(g,.4,.035,.07,lgn,0,y,0)}
+{const g=gruppo(-2.0,0,3.1),lgn=std(0x7d7060,{roughness:.95});g.rotation.x=.14;
+  [-.2,.2].forEach(x=>B(g,.07,2.55,.05,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)B(g,.4,.04,.075,lgn,0,y,0);
+  B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);for(let y=0;y<.9;y+=.05)B(g,.008,.05,.008,std(0xf2f2f0),.04+Math.sin(y*9)*.03,y,.07)}
 
 /* ---------- patina dei muri: scrostature, fascia bassa sporca, colature di umidità, macchie (disegnate, non foto) ----------
    Una tela trasparente per muro, appena davanti alla faccia interna; le zone vengono dai fotogrammi del video */
