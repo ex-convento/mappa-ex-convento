@@ -232,13 +232,20 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
   [[.1,.94],[1.14,.97]].forEach(([y,ht])=>{B(g,.004,ht,w-.04,std(0x2c2824,{roughness:.9}),XM+.012,y,z0);B(g,.015,ht,w-.04,std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42}),XM+.03,y,z0)});
   [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35));
   }
-/* finte finestre sul muro giallo, rese come bassorilievi: cornice in pietra che sporge, fondo incassato e campo centrale in rilievo (senza colature) */
-{const XM=-2.32,fondo=pietra('tufo',1.4,0xd8955a,{rilievo:1.2}),campo=pietra('tufo',1.0,0xf0d0a2,{rilievo:1.6});
-  [[-0.9,3.2],[-2.8,3.2]].forEach(([z,y0])=>{const w=.62,h=1.0;
-    B(S,.01,h,w,fondo,XM+.005,y0,z);
-    B(S,.035,h-.2,w-.2,campo,XM+.012,y0+.1,z);
-    [-1,1].forEach(s=>B(S,.07,h+.1,.09,MAT.cornice,XM+.035,y0-.05,z+s*(w/2+.045)));
-    B(S,.08,.06,w+.2,MAT.parapetto,XM+.04,y0-.06,z);B(S,.06,.08,w+.2,MAT.cornice,XM+.03,y0+h,z)})}
+/* nicchie sul muro giallo (nelle foto sono vani rettangolari con davanzale e muffa scura sopra). Il muro è lo scan, non si può tagliare:
+   la nicchia è resa con piedritti, architrave e davanzale che sporgono e un fondo scuro, più muffa sul muro sopra */
+{const XM=-2.32,fondo=pietra('tufo',1.4,0xb98a5a,{rilievo:1.2}),buio=std(0x4a3a2a,{roughness:1}),
+  muf=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+    for(let i=0;i<70;i++){const x=20+rnd()*216,y=rnd()*110,q=3+rnd()*7,l=25+rnd()*90;g.fillStyle='rgba(22,20,14,'+(.12+rnd()*.3)+')';g.beginPath();g.ellipse(x,y+l/2,q,l/2,0,0,7);g.fill()}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+  [[-0.9,3.2],[-2.8,3.2]].forEach(([z,y0])=>{const w=.62,h=1.0,d=.2;
+    B(S,.012,h,w,fondo,XM+.01,y0,z);
+    B(S,.03,.5,w,buio,XM+.02,y0+h-.5,z);
+    [-1,1].forEach(s=>B(S,d,h,.07,MAT.cornice,XM+d/2,y0,z+s*(w/2+.035)));
+    B(S,d,.1,w+.14,MAT.cornice,XM+d/2,y0+h,z);
+    B(S,d+.04,.06,w+.14,MAT.parapetto,XM+d/2+.02,y0-.06,z);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.9),new THREE.MeshBasicMaterial({map:muf,transparent:true,depthWrite:false,opacity:.9}));
+    m.rotation.y=Math.PI/2;m.position.set(XM+.012,y0+h+.5,z);S.add(m)})}
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
