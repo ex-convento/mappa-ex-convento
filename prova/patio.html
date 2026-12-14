@@ -35,6 +35,8 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 
 const Q=new URLSearchParams(location.search);
 const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
@@ -44,7 +46,8 @@ const AO=Q.get('ao')!=='0';
 /* ---------- renderer, scena, camera ---------- */
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 R.setPixelRatio(Math.min(devicePixelRatio,telefono?2:1.5));R.setSize(innerWidth,innerHeight);
-R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.0;
+/* tono filmico ACES (quello di Unreal): più contrasto e colori più pieni di AgX; ?tm=agx per confrontare */
+R.toneMapping=Q.get('tm')==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||1.0);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 /* il sole non si muove: le ombre si calcolano una volta (con tutti i muri, anche quelli tolti dallo spaccato) e si ridisegna solo quando serve */
 R.shadowMap.autoUpdate=false;let ombre=true,sporco=true;
@@ -62,7 +65,7 @@ const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,200);
 const ctl=new OrbitControls(cam,R.domElement);ctl.addEventListener('change',()=>{sporco=true});ctl.enableDamping=true;ctl.maxDistance=45;ctl.minDistance=0.3;
 
 /* ---------- luce: sole alto da sud-ovest (lato dell'arco), cielo e rimbalzo caldo dal pavimento ---------- */
-const sole=new THREE.DirectionalLight(0xfff1dc,3.2);sole.target.position.set(0,0,-.6);
+const sole=new THREE.DirectionalLight(0xffdfb0,3.6);sole.target.position.set(0,0,-.6);
 /* direzione del sole (trovata confrontando le ombre dei fotogrammi 212 e 307 del video: −120°, 27°, sole basso d'inverno): azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
 window.sole=(az,alt)=>{ombre=sporco=true;const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
   sole.position.set(Math.cos(e)*Math.cos(a)*25,Math.sin(e)*25,Math.cos(e)*Math.sin(a)*25-.6)};
@@ -71,7 +74,7 @@ sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-0.0004
 Object.assign(sole.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:60});
 S.add(sole,sole.target);
 /* cielo e rimbalzo: caldi, perché in un cortile stretto la luce d'ombra arriva soprattutto dai muri ocra e rosa al sole */
-const cielo=new THREE.HemisphereLight(0xd6e2f0,0xd8a878,Q.get('env')==='studio'?1.2:+(Q.get('emi')||.6));S.add(cielo);
+const cielo=new THREE.HemisphereLight(0xc9d9ee,0xe0a46c,Q.get('env')==='studio'?1.2:+(Q.get('emi')||.6));S.add(cielo);
 
 /* ---------- texture CC0 in scala reale (u, v in metri) ---------- */
 let caricate=false;THREE.DefaultLoadingManager.onLoad=()=>{caricate=true};
@@ -161,8 +164,8 @@ function parete({da,a:fine,h,sp=.2,fori=[],mat,base=0}){
   const me=new THREE.Mesh(uvMetri(g),mat);me.castShadow=me.receiveShadow=true;S.add(me);return me}
 
 /* ---------- scan: muri e pavimenti dal file della mappa, con le stesse sostituzioni di stanze/patio.js ---------- */
-const SOSTITUITI=['Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'];
-const MATERIALI={Wall_6:'ocra',Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa'};
+const SOSTITUITI=['Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'];
+const MATERIALI={Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa'};
 const SPOSTA={Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24};
 const scan=await (await fetch('../patio.json')).json();
 for(const pt of scan.parts){
@@ -177,6 +180,11 @@ for(const pt of scan.parts){
 parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.255+2.43,w:2.41,h:3.53,arco:true}]});
 /* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
 parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
+/* muro giallo (ovest) ridisegnato per avere due nicchie davvero incassate (misure dalle foto f00400 e f00575): lastra interna spessa 22 cm con i due vani
+   e il foro della finestra, lastra esterna piena (salvo la finestra) che fa da fondo. La faccia interna resta dov'era, a x = -2,33. */
+{const NI=[{u:-.75+4.71,w:.8,h:1.45,y0:2.1},{u:-3.3+4.71,w:.8,h:1.45,y0:2.1}],FIN={u:1.655+4.71,w:.99,h:1.34,y0:3.17};
+  parete({da:[-2.44,-4.71],a:[-2.44,3.38],h:6.63,base:-.1,sp:.22,mat:MAT.ocra,fori:[FIN,...NI]});
+  parete({da:[-2.61,-4.71],a:[-2.61,3.38],h:6.63,base:-.1,sp:.12,mat:MAT.ocra,fori:[FIN]})}
 /* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
    in fondo al passaggio verso il Laboratorio un fondale in ombra. Si vedono solo da dentro il patio */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
@@ -232,20 +240,16 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
   [[.1,.94],[1.14,.97]].forEach(([y,ht])=>{B(g,.004,ht,w-.04,std(0x2c2824,{roughness:.9}),XM+.012,y,z0);B(g,.015,ht,w-.04,std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42}),XM+.03,y,z0)});
   [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35));
   }
-/* nicchie sul muro giallo (nelle foto sono vani rettangolari con davanzale e muffa scura sopra). Il muro è lo scan, non si può tagliare:
-   la nicchia è resa con piedritti, architrave e davanzale che sporgono e un fondo scuro, più muffa sul muro sopra */
-{const XM=-2.32,fondo=pietra('tufo',1.4,0xb98a5a,{rilievo:1.2}),buio=std(0x4a3a2a,{roughness:1}),
+/* nicchie sul muro giallo: il vano è nel muro (vedi sopra); qui il davanzale in pietra, l'ombra scura in alto sul fondo e la muffa sul muro sopra */
+{const XM=-2.33,XF=-2.55,buio=std(0x4a3a2a,{roughness:1}),
   muf=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
     for(let i=0;i<70;i++){const x=20+rnd()*216,y=rnd()*110,q=3+rnd()*7,l=25+rnd()*90;g.fillStyle='rgba(22,20,14,'+(.12+rnd()*.3)+')';g.beginPath();g.ellipse(x,y+l/2,q,l/2,0,0,7);g.fill()}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
-  [[-0.9,3.2],[-2.8,3.2]].forEach(([z,y0])=>{const w=.62,h=1.0,d=.2;
-    B(S,.012,h,w,fondo,XM+.01,y0,z);
-    B(S,.03,.5,w,buio,XM+.02,y0+h-.5,z);
-    [-1,1].forEach(s=>B(S,d,h,.07,MAT.cornice,XM+d/2,y0,z+s*(w/2+.035)));
-    B(S,d,.1,w+.14,MAT.cornice,XM+d/2,y0+h,z);
-    B(S,d+.04,.06,w+.14,MAT.parapetto,XM+d/2+.02,y0-.06,z);
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.9),new THREE.MeshBasicMaterial({map:muf,transparent:true,depthWrite:false,opacity:.9}));
-    m.rotation.y=Math.PI/2;m.position.set(XM+.012,y0+h+.5,z);S.add(m)})}
+  [[-0.75,2.1],[-3.3,2.1]].forEach(([z,y0])=>{const w=.8,h=1.45;
+    B(S,.012,.3,w,buio,XF+.008,y0+h-.3,z);
+    B(S,.26,.05,w+.1,MAT.parapetto,XM-.1,y0-.05,z);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.2),new THREE.MeshBasicMaterial({map:muf,transparent:true,depthWrite:false,opacity:1}));
+    m.rotation.y=Math.PI/2;m.position.set(XM+.012,y0+h+.6,z);S.add(m)})}
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
@@ -448,9 +452,23 @@ if(MASCHERA){const bianco=new THREE.MeshLambertMaterial({color:0xffffff,side:THR
 
 /* ---------- rendering ---------- */
 let comp=null;
-if(AO&&!MASCHERA){comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));
-  const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:.6,distanceExponent:1.5,thickness:1,scale:1.2});ao.blendIntensity=.9;comp.addPass(ao);
-  comp.addPass(new OutputPass())}
+/* post-produzione "da motore di gioco": ombreggiatura negli angoli (GTAO), alone morbido sulle alte luci (bloom), poi grading caldo
+   (ombre verso il bruno, luci verso l'ambra, saturazione e contrasto leggeri) e vignettatura. ?pp=0 li spegne tutti */
+const GRADING={uniforms:{tDiffuse:{value:null},sat:{value:+(Q.get('sat')||1.12)},caldo:{value:+(Q.get('caldo')||1)},vig:{value:.28}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float sat,caldo,vig;varying vec2 vUv;
+  void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float l=dot(x,vec3(.2126,.7152,.0722));
+    x=mix(vec3(l),x,sat);
+    x*=mix(vec3(1.),vec3(1.05,1.0,.9),caldo*smoothstep(.2,.9,l));      /* luci verso l'ambra */
+    x+=caldo*vec3(.022,.008,-.004)*(1.-smoothstep(0.,.45,l));          /* ombre verso il bruno caldo */
+    x=mix(x,x*x*(3.-2.*x),.22);                                       /* curva a S leggera */
+    vec2 d=vUv-.5;x*=1.-vig*smoothstep(.25,.85,dot(d,d)*2.);
+    gl_FragColor=vec4(x,c.a);}`};
+let comp=null;
+if(!MASCHERA&&Q.get('pp')!=='0'){comp=new EffectComposer(R);comp.addPass(new RenderPass(S,cam));
+  if(AO){const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:.6,distanceExponent:1.5,thickness:1,scale:1.2});ao.blendIntensity=.9;comp.addPass(ao)}
+  comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),+(Q.get('bloom')||.18),.7,.88));
+  comp.addPass(new OutputPass());comp.addPass(new ShaderPass(GRADING))}
 function rendi(){
   if(ombre){LATI.forEach(l=>l.objs.forEach(o=>o.visible=true));FONDALI.forEach(o=>o.visible=true);R.shadowMap.needsUpdate=true;R.render(S,cam);ombre=false}
   spaccato();comp?comp.render():R.render(S,cam)}
