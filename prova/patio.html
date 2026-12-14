@@ -175,8 +175,8 @@ for(const pt of scan.parts){
 /* ---------- muri ridisegnati ---------- */
 /* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,53 m */
 parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.255+2.43,w:2.41,h:3.53,arco:true}]});
-/* facciata rosa del Laboratorio (fino a 15 m), con il vano del passaggio verso il Laboratorio */
-parete({da:[-2.43,3.46],a:[2.52,3.46],h:15,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
+/* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
+parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
 /* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
    in fondo al passaggio verso il Laboratorio un fondale in ombra. Si vedono solo da dentro il patio */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
@@ -244,7 +244,7 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
-{const Z=3.37,X=.15;[[.55,.6,3.35],[.95,2.15,7.75],[.95,2.15,11.4]].forEach(([w,h,y])=>{B(S,w,h,.02,vetro,X,y,Z);
+{const Z=3.37;[[.55,.7,4.13,.2],[.95,2.0,6.55,.03],[.85,1.7,10.1,.03]].forEach(([w,h,y,X])=>{B(S,w,h,.02,vetro,X,y,Z);
   [-1,1].forEach(s=>B(S,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(S,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
   B(S,.04,h,.04,legno,X,y,Z-.02);if(h>1)B(S,w,.04,.04,legno,X,y+h*.6,Z-.02);B(S,w+.14,.05,.12,davanzale,X,y-.05,Z-.05)})}
 
@@ -381,9 +381,9 @@ posaPatina([-2.325,-4.66],[-2.325,3.38],6.63,{seme:5,zoccolo:1.1,chiaro:CREMA,sc
 posaPatina([2.415,3.44],[2.415,-4.66],6.63,{seme:9,chiaro:CREMA,scuro:TERRA,muffa:MUFFA,fascia:.8,scrost:[[.2,1.4,-.04],[3.0,6.5,.0]],
   macchie:[3.2,6.6],macchia:[200,120,104],colature:[[0,8,6.63,8,1.6]]});
 /* facciata rosa (da est a ovest): in basso chiazze bianche di scrostatura, più su intonaco rosso scuro a macchie */
-posaPatina([2.42,3.375],[-2.33,3.375],15,{seme:13,chiaro:[238,226,212],scuro:[96,62,56],muffa:'60,40,36',fascia:1.0,scrost:[[.2,2.6,.1],[4.5,6.0,-.1]],
-  macchie:[2.0,15],macchia:[168,88,78],colature:[[0,4.75,15,6,3.0]],
-  fori:[{u:2.42-.15,w:1.23,h:2.63},{u:2.42-.15,w:.55,h:.6,y0:3.35},{u:2.42-.15,w:.95,h:2.15,y0:7.75},{u:2.42-.15,w:.95,h:2.15,y0:11.4}]});
+posaPatina([2.42,3.375],[-2.33,3.375],13.85,{seme:13,chiaro:[238,226,212],scuro:[96,62,56],muffa:'60,40,36',fascia:1.0,scrost:[[.2,2.6,.1],[4.5,6.0,-.1]],
+  macchie:[2.0,13.85],macchia:[168,88,78],colature:[[0,4.75,13.85,6,3.0]],
+  fori:[{u:2.42-.15,w:1.23,h:2.63},{u:2.42-.2,w:.55,h:.7,y0:4.13},{u:2.42-.03,w:.95,h:2.0,y0:6.55},{u:2.42-.03,w:.85,h:1.7,y0:10.1}]});
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ---------- */
 const LATI=[{asse:'x',piano:-2.38,s:-1},{asse:'x',piano:2.47,s:1},{asse:'z',piano:-4.72,s:-1},{asse:'z',piano:3.42,s:1}];
