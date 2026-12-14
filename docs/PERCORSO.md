@@ -206,3 +206,7 @@ Cosa resta valido: niente foto 360° né foto proiettate sull'intera stanza (§4
 
 Come procedere: una stanza alla volta, a partire da una stanza di prova concordata con Francesco, rifatta con il metodo di `docs/METODO-SCAN.md` (meglio con un nuovo scan fatto con l'app). Le altre restano illustrate finché non vengono rifatte. Il primo passo tecnico probabilmente è aggiornare three.js dalla 0.147 a una versione con `GTAOPass` e AgX: va concordato, perché tocca il motore.
 
+
+## 17. Strumenti
+
+- **Skill `scan-to-threejs`** (Francesco, dicembre 2026): copiata in `.claude/skills/scan-to-threejs` dal repository pubblico `wesbos/3d-model-anything` (licenza MIT, vedi `PROVENIENZA.md` nella cartella), così è disponibile in ogni sessione. Se ne usa il metodo: misure dalla scansione, confronto con le foto dalla stessa inquadratura, correzione delle differenze più grandi e poi di nuovo. Il suo visualizzatore (TypeScript, Vite, three.js 0.186) non sostituisce il motore della mappa: cambiare motore sarebbe un passo da concordare.
