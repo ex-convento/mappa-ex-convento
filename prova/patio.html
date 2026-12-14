@@ -309,10 +309,16 @@ let seme=7;const caso=()=>{seme|=0;seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^s
 {const h=new THREE.Shape(),k=.07;h.moveTo(0,-k*1.1);h.bezierCurveTo(-k*1.6,k*.3,-k*.9,k*1.4,0,k*.6);h.bezierCurveTo(k*.9,k*1.4,k*1.6,k*.3,0,-k*1.1);
   const g=new THREE.Mesh(new THREE.ExtrudeGeometry(h,{depth:.012,bevelEnabled:false}),std(0x26231f,{roughness:.5,metalness:.6}));g.rotation.y=Math.PI/2;g.position.set(-2.33,2.07,-3.04);g.castShadow=true;S.add(g)}
 /* contenitori: bidoni neri (tronco di cono con bordo e maniglie), secchio grigio, contenitore con coperchio bianco */
-const nero=std(0x1c1d1f,{roughness:.55}),dentro=std(0x0e0e0e,{roughness:.8});
+const nero=new THREE.MeshPhysicalMaterial({color:0x222427,roughness:.5,clearcoat:.18,clearcoatRoughness:.5}),dentro=std(0x0e0e0e,{roughness:.8});
+/* bidone di plastica: tronco di cono con nervature verticali nella metà bassa, bordo grosso arrotondato (toro) e due maniglie ad anello */
 function bidone(x,z,r=.24,h=.6){const g=gruppo(x,0,z);
-  tornito(g,[[r*.8,0],[r*.82,.01],[r,h-.03],[r+.02,h-.02],[r+.02,h],[r-.01,h],[r*.82-.01,.02],[0,.02]],nero,0,0,0);
-  [-1,1].forEach(s=>B(g,.03,.06,.12,nero,s*(r+.01),h-.16,0));return g}
+  const prof=[[r*.78,0],[r*.8,.012],[r*.86,h*.3],[r*.95,h*.7],[r,h-.04],[r+.005,h-.02]].map(([a,b])=>new THREE.Vector2(a,b));
+  const geo=new THREE.LatheGeometry(prof,64),q=geo.attributes.position;
+  for(let i=0;i<q.count;i++){const y=q.getY(i),a=Math.atan2(q.getZ(i),q.getX(i)),k=1+.014*Math.cos(a*26)*(1-Math.min(1,y/(h*.85)));q.setX(i,q.getX(i)*k);q.setZ(i,q.getZ(i)*k)}
+  geo.computeVertexNormals();const m=new THREE.Mesh(geo,nero);m.castShadow=m.receiveShadow=true;g.add(m);
+  const bordo=new THREE.Mesh(new THREE.TorusGeometry(r+.006,.016,10,48),nero);bordo.rotation.x=Math.PI/2;bordo.position.y=h-.02;bordo.castShadow=true;g.add(bordo);
+  tornito(g,[[r-.01,h-.03],[r-.02,h-.01],[r*.8,.02],[0,.02]],dentro,0,0,0,40);
+  [-1,1].forEach(s=>{const mn=new THREE.Mesh(new THREE.TorusGeometry(.045,.011,8,16),nero);mn.position.set(s*(r+.012),h-.15,0);mn.rotation.y=Math.PI/2;mn.scale.set(1,.7,1);mn.castShadow=true;g.add(mn)});return g}
 bidone(1.02,2.55,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.3,0,3.22);B(g,.34,.38,.3,nero,0,0,0);B(g,.37,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0,.03]],std(0x5e6266,{roughness:.6}),-1.6,0,-1.7);
@@ -351,7 +357,7 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   for(let i=0;i<130;i++){const q=caso(),h=.04+q*q*.95,f=new THREE.Mesh(fg,mv[i%3]);f.position.set(-2.05+(caso()-.5)*(.55-h*.3),h,3.04+(caso()-.5)*.3);f.rotation.set((caso()-.5)*2.4-.5,caso()*6.3,0);f.scale.setScalar(.7+caso()*.9);f.castShadow=true;S.add(f)}}
 
 /* pallet con tazze e ciotole, V in corten, zanzariera appoggiata, lastra bianca nell'angolo */
-{const pl=piu(pietra('legno',.7,0xa88672,{rilievo:1.5}),2.6),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
+{const pl=piu(pietra('legno',.7,0xa88672,{rilievo:1.5}),4.2),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
   for(let i=0;i<3;i++)Bm(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>Bm(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
   for(let i=0;i<7;i++)Bm(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
   const T=.266,tazza=std(0x3d3a36,{roughness:.4});[[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,[[.035,0],[.045,.07],[.042,.07],[.032,.005],[0,.005]],tazza,x,T,z,16));
@@ -359,8 +365,8 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   tornito(S,[[.04,0],[.1,.05],[.095,.05],[.035,.005],[0,.005]],std(0xf2f0ea,{roughness:.4}),-1.85,T,-2.25,20);
   tornito(S,[[.03,0],[.06,.09],[.055,.09],[.025,.005],[0,.005]],std(0x1e5a6a,{roughness:.4}),-2.2,T,-2.15,16);
   B(S,.32,.01,.32,std(0xf2efe6),-1.75,T,-2.0).rotation.y=.3}
-{const corten=pietra('ruggine',.8,0x9a4e2e,{rilievo:1.2});const v=new THREE.Shape([[-.05,0],[.05,0],[.38,1.45],[.24,1.5],[0,.32],[-.24,1.5],[-.38,1.45]].map(a=>new THREE.Vector2(...a)));
-  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(v,{depth:.01,bevelEnabled:false}),corten);m.rotation.y=Math.PI/2;m.position.set(-2.26,.05,-2.75);m.rotateX(-.1);m.castShadow=true;S.add(m)}
+{const corten=piu(pietra('ruggine',.8,0xc88a50,{rilievo:1.2}),2.2);const v=new THREE.Shape([[-.1,0],[.1,0],[.46,1.2],[.14,1.16],[0,.4],[-.14,1.16],[-.46,1.2]].map(a=>new THREE.Vector2(...a)));
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(v,{depth:.012,bevelEnabled:false}),corten);m.rotation.y=Math.PI/2;m.position.set(-2.19,.03,-3.05);m.rotateX(-.1);m.castShadow=true;S.add(m)}
 {const g=gruppo(-2.2,0,-1.3);g.rotation.z=-.22;const al=std(0xc8c8c4,{metalness:.7,roughness:.4});
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
 /* secchio beige con coperchio e sacco di nylon grigio sul pavimento, davanti alla zanzariera (posizioni da f00450) */
