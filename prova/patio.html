@@ -232,14 +232,13 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
   [[.1,.94],[1.14,.97]].forEach(([y,ht])=>{B(g,.004,ht,w-.04,std(0x2c2824,{roughness:.9}),XM+.012,y,z0);B(g,.015,ht,w-.04,std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42}),XM+.03,y,z0)});
   [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35));
   }
-/* finte finestre in rilievo sul muro giallo, con le colature scure di umidità sopra e sotto */
-{const XM=-2.32,fondo=pietra('tufo',1.4,0xe0a46c,{rilievo:1.2}),macchia=std(0x3a342c,{transparent:true,opacity:.55,depthWrite:false});
+/* finte finestre sul muro giallo, rese come bassorilievi: cornice in pietra che sporge, fondo incassato e campo centrale in rilievo (senza colature) */
+{const XM=-2.32,fondo=pietra('tufo',1.4,0xd8955a,{rilievo:1.2}),campo=pietra('tufo',1.0,0xf0d0a2,{rilievo:1.6});
   [[-0.9,3.2],[-2.8,3.2]].forEach(([z,y0])=>{const w=.62,h=1.0;
-    B(S,.01,h,w,fondo,XM+.005,y0,z);B(S,.02,.22,w,macchia,XM+.016,y0+h-.22,z);
+    B(S,.01,h,w,fondo,XM+.005,y0,z);
+    B(S,.035,h-.2,w-.2,campo,XM+.012,y0+.1,z);
     [-1,1].forEach(s=>B(S,.07,h+.1,.09,MAT.cornice,XM+.035,y0-.05,z+s*(w/2+.045)));
-    B(S,.08,.06,w+.2,MAT.parapetto,XM+.04,y0-.06,z);B(S,.06,.08,w+.2,MAT.cornice,XM+.03,y0+h,z);
-    for(let i=0;i<5;i++){const lz=z-w/2+.06+i*.13,lh=.4+((i*37)%5)*.12;B(S,.004,lh,.03+(i%2)*.03,macchia,XM+.003,y0+h+.08,lz);
-      if(i%2)B(S,.004,lh*.6,.04,macchia,XM+.003,y0-.1-lh*.6,lz)}})}
+    B(S,.08,.06,w+.2,MAT.parapetto,XM+.04,y0-.06,z);B(S,.06,.08,w+.2,MAT.cornice,XM+.03,y0+h,z)})}
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
