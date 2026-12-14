@@ -182,7 +182,8 @@ parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.255+
 parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
 /* muro giallo (ovest) ridisegnato per avere due nicchie davvero incassate (misure dalle foto f00400 e f00575): lastra interna spessa 22 cm con i due vani
    e il foro della finestra, lastra esterna piena (salvo la finestra) che fa da fondo. La faccia interna resta dov'era, a x = -2,33. */
-{const NI=[{u:-.75+4.71,w:.8,h:1.45,y0:2.1},{u:-3.3+4.71,w:.8,h:1.45,y0:2.1}],FIN={u:1.655+4.71,w:.99,h:1.34,y0:3.17};
+const NICCHIE=[[-.83,2.08],[-4.15,2.12]];
+{const NI=NICCHIE.map(([z,y0])=>({u:z+4.71,w:.95,h:1.45,y0})),FIN={u:1.655+4.71,w:.99,h:1.34,y0:3.17};
   parete({da:[-2.44,-4.71],a:[-2.44,3.38],h:6.63,base:-.1,sp:.22,mat:MAT.ocra,fori:[FIN,...NI]});
   parete({da:[-2.61,-4.71],a:[-2.61,3.38],h:6.63,base:-.1,sp:.12,mat:MAT.ocra,fori:[FIN]})}
 /* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
@@ -240,16 +241,24 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
   [[.1,.94],[1.14,.97]].forEach(([y,ht])=>{B(g,.004,ht,w-.04,std(0x2c2824,{roughness:.9}),XM+.012,y,z0);B(g,.015,ht,w-.04,std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42}),XM+.03,y,z0)});
   [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35));
   }
-/* nicchie sul muro giallo: il vano è nel muro (vedi sopra); qui il davanzale in pietra, l'ombra scura in alto sul fondo e la muffa sul muro sopra */
-{const XM=-2.33,XF=-2.55,buio=std(0x4a3a2a,{roughness:1}),
-  muf=(()=>{const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
-    for(let i=0;i<70;i++){const x=20+rnd()*216,y=rnd()*110,q=3+rnd()*7,l=25+rnd()*90;g.fillStyle='rgba(22,20,14,'+(.12+rnd()*.3)+')';g.beginPath();g.ellipse(x,y+l/2,q,l/2,0,0,7);g.fill()}
-    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
-  [[-0.75,2.1],[-3.3,2.1]].forEach(([z,y0])=>{const w=.8,h=1.45;
-    B(S,.012,.3,w,buio,XF+.008,y0+h-.3,z);
-    B(S,.26,.05,w+.1,MAT.parapetto,XM-.1,y0-.05,z);
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.2),new THREE.MeshBasicMaterial({map:muf,transparent:true,depthWrite:false,opacity:1}));
-    m.rotation.y=Math.PI/2;m.position.set(XM+.012,y0+h+.6,z);S.add(m)})}
+/* nicchie sul muro giallo: il vano è nel muro (vedi sopra); qui solo il davanzale in pietra e l'ombra scura in alto sul fondo.
+   Muffa, intonaco e macchie vengono dalla foto del muro ricostruita dal video (vedi sotto) */
+{const XM=-2.33,XF=-2.55,buio=std(0x4a3a2a,{roughness:1});
+  NICCHIE.forEach(([z,y0])=>{const w=.95,h=1.45;
+    B(S,.012,.3,w-.1,buio,XF+.008,y0+h-.3,z);
+    B(S,.26,.05,w+.1,MAT.parapetto,XM-.1,y0-.05,z)})}
+/* foto del muro giallo: immagine ortogonale ricostruita proiettando sul piano del muro i fotogrammi del video con le loro pose
+   (tools/ricostruisci_muro.py), con trasparenza dove i fotogrammi non arrivano o dove ci sono oggetti 3D davanti al muro.
+   Ha i fori delle nicchie e della finestra, così le nicchie restano incassate. Decisione di Francesco del 14 dicembre 2026 (PERCORSO.md §18) */
+{const Z0=-4.71,Z1=3.38,YM=6.6,sh=new THREE.Shape([[Z0,0],[Z1,0],[Z1,YM],[Z0,YM]].map(([a,b])=>new THREE.Vector2(a,b)));
+  [{u:1.655,w:.99,h:1.34,y0:3.17},...NICCHIE.map(([z,y0])=>({u:z,w:.95,h:1.45,y0}))].forEach(f=>{const q=new THREE.Path();
+    q.moveTo(f.u-f.w/2,f.y0);q.lineTo(f.u+f.w/2,f.y0);q.lineTo(f.u+f.w/2,f.y0+f.h);q.lineTo(f.u-f.w/2,f.y0+f.h);q.closePath();sh.holes.push(q)});
+  const g=new THREE.ShapeGeometry(sh),q=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)-Z0)/(Z1-Z0),q.getY(i)/YM);
+  g.rotateY(-Math.PI/2);g.translate(-2.328,0,0);
+  const t=TL.load('texture/muro_giallo.png');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+  const m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.95,side:THREE.DoubleSide,color:+(Q.get('fotoc')||0xffffff),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const o=new THREE.Mesh(g,m);o.receiveShadow=true;S.add(o)}
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
