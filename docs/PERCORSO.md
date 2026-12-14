@@ -196,6 +196,17 @@ Porte che la planimetria del patio non ha registrato, ritrovate nello scan Spazi
 - Preferisce **controllare lui i dettagli** (contenuto dei ripiani, testi, porte) e vuole che tutto sia **facile da aggiornare**, da lui e dagli altri soci.
 - Lingua dell'interfaccia e dei documenti: **italiano**.
 
-## Strumenti
+## 16. Decisione: si passa allo stile realistico (14 dicembre 2026)
+
+Francesco ha provato il metodo della skill `scan-to-threejs` di Wes Bos sulla cucina di casa, in una chat con Claude: scan con l'app **3D Model Anything**, modello misurato, confronto con le foto dallo stesso punto di vista, quadri raddrizzati dalle foto, texture CC0 in scala reale e occlusione ambientale. Visto il risultato, ha scelto di **portare anche la mappa del convento al realistico** (prima: stile illustrato a contorni su carta, §8).
+
+Perché: l'app salva ogni foto con la posizione della camera, e questo permette di misurare e verificare ogni oggetto sulle foto vere. Lo stile illustrato era nato anche perché con Polycam si avevano solo le forme.
+
+Cosa resta valido: niente foto 360° né foto proiettate sull'intera stanza (§4), niente persone riconoscibili, testi in `contenuti/*.json`, mappa unica, interazione com'è.
+
+Come procedere: una stanza alla volta, a partire da una stanza di prova concordata con Francesco, rifatta con il metodo di `docs/METODO-SCAN.md` (meglio con un nuovo scan fatto con l'app). Le altre restano illustrate finché non vengono rifatte. Il primo passo tecnico probabilmente è aggiornare three.js dalla 0.147 a una versione con `GTAOPass` e AgX: va concordato, perché tocca il motore.
+
+
+## 17. Strumenti
 
 - **Skill `scan-to-threejs`** (Francesco, dicembre 2026): copiata in `.claude/skills/scan-to-threejs` dal repository pubblico `wesbos/3d-model-anything` (licenza MIT, vedi `PROVENIENZA.md` nella cartella), così è disponibile in ogni sessione. Se ne usa il metodo: misure dalla scansione, confronto con le foto dalla stessa inquadratura, correzione delle differenze più grandi e poi di nuovo. Il suo visualizzatore (TypeScript, Vite, three.js 0.186) non sostituisce il motore della mappa: cambiare motore sarebbe un passo da concordare.
