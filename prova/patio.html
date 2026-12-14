@@ -33,6 +33,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const Q=new URLSearchParams(location.search);
@@ -79,25 +80,66 @@ function tex(nome,metri,srgb){const t=TL.load(`texture/${nome}.jpg`);t.wrapS=t.w
   t.anisotropy=R.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 function pietra(nome,metri,colore,o={}){return new THREE.MeshStandardMaterial({map:tex(nome+'_diff',metri,true),normalMap:tex(nome+'_nor',metri),
   roughnessMap:tex(nome+'_rough',metri),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide,...(o.extra||{})})}
+const piu=(m,k)=>(m.color.multiplyScalar(k),m); /* la texture del legno è molto scura: si schiarisce moltiplicando il colore */
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
 const MAT={
   ocra:pietra('tufo',1.4,0xfacb8e),
   rosa:pietra('tufo',1.4,0xf7aa94),
-  parapetto:pietra('tufo',.7,0xb3a08a,{rilievo:3}),
+  parapetto:pietra('tufo',.7,0x8a8476,{rilievo:3}),
   cornice:pietra('tufo',1.4,0xffcf9c,{rilievo:.8}),
   passaggio:pietra('tufo',1.4,0xb8a48a,{rilievo:.6}),
   tufo:pietra('tufo',1.4,0xe8d6b8,{rilievo:1.6}),
   chiaro:pietra('tufo',1.4,0xf6ecdc,{rilievo:.5}),
-  lastre:pietra('pavimento',3.0,0xeadbc4,{rilievo:1}),
-  tufoChiaro:pietra('tufo',1.0,0xf6dcb4,{rilievo:1.4}),
+  lastre:pietra('pavimento',3.0,0xc8bba8,{rilievo:1}),
+  tufoChiaro:conci(1.0,0xf6dcb4,{seme:11}),
   calce:pietra('tufo',1.4,0xb8ab96,{rilievo:.5}),
   gradino:pietra('lastre',1.2,0xeee4d2)
 };
+/* muro a conci: filari da 27 cm, conci di lunghezza diversa sfalsati, giunti di malta incavati. Disegnato in canvas sopra la texture del tufo
+   (nessuna foto del progetto: la pietra è la CC0 di Poly Haven, i giunti li disegno io); tile di 2,7 m, ripetibile */
+function conci(metri,colore,o={}){
+  const T=2.7,N=10,H=T/N,PX=380,w=Math.round(T*PX),h=w,c=document.createElement('canvas'),cb=document.createElement('canvas');c.width=c.height=cb.width=cb.height=w;
+  const g=c.getContext('2d'),gb=cb.getContext('2d');let k=o.seme||7;const r=()=>{k=(k*16807)%2147483647;return k/2147483647};
+  const m=new THREE.MeshStandardMaterial({color:colore,roughness:.92,side:THREE.DoubleSide,normalMap:tex('tufo_nor',metri),roughnessMap:tex('tufo_rough',metri),
+    normalScale:new THREE.Vector2(o.rilievo??1.2,o.rilievo??1.2)});
+  m.normalMap.repeat.set(1/metri,1/metri);
+  gb.fillStyle='#fff';gb.fillRect(0,0,w,h);
+  THREE.DefaultLoadingManager.itemStart('conci');
+  new THREE.ImageLoader().load('texture/tufo_diff.jpg',im=>{
+    g.drawImage(im,0,0,w,h);
+    const G=Math.max(3,Math.round(.008*PX));
+    for(let row=0;row<N;row++){
+      const y=row*H*PX,hh=H*PX;let L=[],sum=0;while(sum<T-.3){const l=.42+r()*.4;L.push(l);sum+=l}
+      let last=T-sum;if(last<.3){L[L.length-1]+=last}else L.push(last);const tot=L.reduce((a,b)=>a+b);L=L.map(l=>l*T/tot);
+      let x=-(r()*.5)*PX;
+      L.forEach(l=>{const bw=l*PX,t=(r()-.5)*.16;
+        g.fillStyle=t>0?`rgba(255,240,215,${t*1.1})`:`rgba(70,45,25,${-t*1.4})`;g.fillRect(x,y,bw,hh);
+        /* bordo del concio un po' più chiaro in alto, giunto scuro sotto e di lato */
+        g.fillStyle='rgba(96,70,48,.5)';g.fillRect(x,y+hh-G,bw,G);g.fillRect(x+bw-G,y,G,hh);
+        g.fillStyle='rgba(255,246,228,.22)';g.fillRect(x,y,bw-G,Math.max(1,G*.4));
+        gb.fillStyle='#555';gb.fillRect(x,y+hh-G,bw,G);gb.fillRect(x+bw-G,y,G,hh);
+        x+=bw});
+    }
+    /* sbeccature e macchie scure sparse */
+    for(let i=0;i<260;i++){const x=r()*w,y=r()*h,rr=(.004+r()*.02)*PX;g.fillStyle=`rgba(80,56,36,${.06+r()*.16})`;g.beginPath();g.ellipse(x,y,rr*1.6,rr,r()*3,0,6.3);g.fill()}
+    /* il rullo copre i bordi: per la ripetizione orizzontale il tile avanza di 2,7 m, i giunti verticali non combaciano ai bordi ma sono casuali */
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/T,1/T);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+    const tb=new THREE.CanvasTexture(cb);tb.wrapS=tb.wrapT=THREE.RepeatWrapping;tb.repeat.set(1/T,1/T);
+    m.map=t;m.bumpMap=tb;m.bumpScale=o.bump??1.2;m.needsUpdate=true;sporco=true;
+    THREE.DefaultLoadingManager.itemEnd('conci')});
+  return m}
+
+/* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/), caricati dal gestore comune: la pagina aspetta che siano arrivati prima di calcolare le ombre */
+const GL=new GLTFLoader();
+function modello(nome,uso){const M=THREE.DefaultLoadingManager;M.itemStart('modello-'+nome);
+  GL.load(`modelli/${nome}/${nome}.gltf`,g=>{g.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});uso(g.scene);S.add(g.scene);ombre=sporco=true;M.itemEnd('modello-'+nome)},undefined,e=>{console.error(nome,e);M.itemEnd('modello-'+nome)})}
 const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
 
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
 function B(p,w,h,d,m,x,y0,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 function C(p,r,h,m,x,y0,z,seg=18,rb){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,rb??r,h,seg),m);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+/* come B, ma con UV in metri: per legno e pietra con texture */
+const Bm=(...a)=>{const o=B(...a);o.geometry=uvMetri(o.geometry);return o};
 const gruppo=(x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);S.add(g);return g};
 
 /* UV in metri: ogni faccia proiettata sul piano a cui è più parallela */
@@ -133,8 +175,8 @@ for(const pt of scan.parts){
 /* ---------- muri ridisegnati ---------- */
 /* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,53 m */
 parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.255+2.43,w:2.41,h:3.53,arco:true}]});
-/* facciata rosa del Laboratorio (fino a 15 m), con il vano del passaggio verso il Laboratorio */
-parete({da:[-2.43,3.46],a:[2.52,3.46],h:15,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
+/* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
+parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
 /* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
    in fondo al passaggio verso il Laboratorio un fondale in ombra. Si vedono solo da dentro il patio */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
@@ -163,14 +205,14 @@ const FONDALI=[];
   P.traverse(o=>{if(o.isMesh)FONDALI.push(o)})}
 
 /* ---------- scala, parapetto, porte e finestre (misure di stanze/patio.js) ---------- */
-const Z0=-.96,ZP=2.6,Y=3.0,N=17,t=(ZP-Z0)/N;
+const Z0=-.96,ZP=3.0,Y=2.2,N=16,t=(ZP-Z0)/N;
 for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.03,t+.002,MAT.tufo,1.93,0,Z0+(i+.5)*t);B(S,1.1,.03,t+.03,MAT.gradino,1.93,(i+1)*Y/N-.03,Z0+(i+.5)*t-.015)}
 B(S,1.08,Y,3.44-ZP,MAT.tufo,1.93,0,(ZP+3.44)/2);
 const quota=z=>Math.max(0,Math.min(Y,(z-Z0)/(ZP-Z0)*Y));
 parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoChiaro});
 parete({da:[1.42,Z0-.02],a:[1.42,3.42],base:u=>quota(Z0+u)+.8,h:u=>quota(Z0+u)+.95,sp:.2,mat:MAT.parapetto});
 
-const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x2a343c,{roughness:.15,metalness:.2}),davanzale=MAT.chiaro;
+const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x587184,{roughness:.08,metalness:.4}),davanzale=MAT.chiaro;
 /* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / -1) */
 function finestra(x,s,z,nw,nh,y0,ww,wh,wy){const g=gruppo();
   B(g,.02,nh,nw,std(0x6e5a44),x,y0,z);B(g,.03,wh,ww,vetro,x+s*.02,wy-wh/2,z);
@@ -202,7 +244,7 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
-{const Z=3.37,X=.15;[[.55,.6,3.35],[.95,2.15,7.75],[.95,2.15,11.4]].forEach(([w,h,y])=>{B(S,w,h,.02,vetro,X,y,Z);
+{const Z=3.37;[[.55,.7,4.13,.2],[.95,2.0,6.55,.03],[.85,1.7,10.1,.03]].forEach(([w,h,y,X])=>{B(S,w,h,.02,vetro,X,y,Z);
   [-1,1].forEach(s=>B(S,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(S,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
   B(S,.04,h,.04,legno,X,y,Z-.02);if(h>1)B(S,w,.04,.04,legno,X,y+h*.6,Z-.02);B(S,w+.14,.05,.12,davanzale,X,y-.05,Z-.05)})}
 
@@ -218,13 +260,13 @@ function costa(r,h,coste=6,prof=.16,seg=40){const g=new THREE.CylinderGeometry(r
 let seme=7;const caso=()=>{seme|=0;seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto (posizione dai punti del video: z da 0,4 a 2,6) */
-{const rosso=std(0xc8303a,{roughness:.38}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.12,ZS=[2.33,1.78,1.23,.68];
+{const rosso=std(0x6e2231,{roughness:.5}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.12,ZS=[2.33,1.78,1.23,.68];
   /* trave quadra e due piedi a T alle estremità */
   B(S,.05,.05,2.3,ner,X+.04,.3,1.5);[.42,2.58].forEach(z=>{B(S,.05,.3,.05,ner,X+.04,0,z);B(S,.55,.035,.07,ner,X+.04,0,z)});
   /* guscio: profilo laterale (seduta concava che sale nello schienale curvo), estruso e arrotondato */
-  const prof=[[-.24,.09],[-.2,.06],[-.1,.045],[.04,.04],[.13,.07],[.19,.16],[.23,.32],[.25,.5],[.24,.56]],sp=.022,sh=new THREE.Shape();
+  const prof=[[-.24,.09],[-.2,.06],[-.1,.045],[.04,.04],[.13,.07],[.19,.16],[.23,.32],[.255,.5],[.265,.6],[.25,.66]],sp=.04,sh=new THREE.Shape();
   prof.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));[...prof].reverse().forEach(([x,y])=>sh.lineTo(x-sp*.8,y+sp));
-  const guscio=new THREE.ExtrudeGeometry(sh,{depth:.38,bevelEnabled:true,bevelThickness:.03,bevelSize:.014,bevelSegments:4,curveSegments:8});guscio.translate(0,0,-.19);
+  const guscio=new THREE.ExtrudeGeometry(sh,{depth:.42,bevelEnabled:true,bevelThickness:.035,bevelSize:.02,bevelSegments:5,curveSegments:8});guscio.translate(0,0,-.21);
   ZS.forEach(z=>{const g=gruppo(X,.33,z),m=new THREE.Mesh(guscio,rosso);m.castShadow=m.receiveShadow=true;g.add(m);B(g,.12,.03,.12,ner,0,-.02,0)});
   /* braccioli: tubo nero piegato a U rovesciata, dalla trave al bordo della seduta e indietro allo schienale */
   [2.6,2.055,1.505,.955,.41].forEach(z=>tubo(S,[[X+.04,.33,z],[X-.1,.4,z],[X-.2,.58,z],[X-.05,.62,z],[X+.14,.6,z],[X+.2,.5,z]],.012,ner))}
@@ -234,16 +276,17 @@ const nero=std(0x1c1d1f,{roughness:.55}),dentro=std(0x0e0e0e,{roughness:.8});
 function bidone(x,z,r=.24,h=.6){const g=gruppo(x,0,z);
   tornito(g,[[r*.8,0],[r*.82,.01],[r,h-.03],[r+.02,h-.02],[r+.02,h],[r-.01,h],[r*.82-.01,.02],[0,.02]],nero,0,0,0);
   [-1,1].forEach(s=>B(g,.03,.06,.12,nero,s*(r+.01),h-.16,0));return g}
-bidone(1.0,2.72,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
+bidone(1.02,2.55,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.3,0,3.22);B(g,.34,.38,.3,nero,0,0,0);B(g,.37,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0,.03]],std(0x5e6266,{roughness:.6}),-1.6,0,-1.7);
 tornito(S,[[0,.05],[.28,.05],[.3,.12],[0,.12]],std(0x6b5a44,{roughness:1}),-1.6,.17,-1.7);
 
 /* vasi in terracotta, cactus colonnare a coste, palma (yucca), agave e piante basse */
-const terracotta=std(0xb4643f,{roughness:.85}),verde=std(0x4a7236,{roughness:.55}),verdeScuro=std(0x3d5c2a,{roughness:.6});
-const vaso=(x,z,r,h)=>tornito(S,[[r*.7,0],[r,h*.9],[r*1.08,h*.9],[r*1.08,h],[r*.95,h],[r*.92,h*.92],[0,h*.85]],terracotta,x,0,z);
-{vaso(.95,3.15,.22,.34);const g=gruppo(.95,.3,3.15);
-  [[0,0,2.25,.06],[.08,.05,1.9,.05],[-.07,.04,1.6,.05],[.03,-.08,2.0,.05],[-.05,-.06,1.3,.045],[.1,-.03,1.1,.04]].forEach(([dx,dz,h,r],i)=>{
+const terracotta=std(0xb4643f,{roughness:.85}),verde=std(0x3f6330,{roughness:.55}),verdeScuro=std(0x34522a,{roughness:.6});
+/* vaso in terracotta: modello Poly Haven (alto 22 cm, largo 27 cm) scalato alle misure della foto, con la terra dentro */
+const vaso=(x,z,r,h)=>{modello('planter_pot_clay',m=>{m.scale.set(2*r/.27,h/.222,2*r/.27);m.position.set(x,0,z)});C(S,r*.9,.01,std(0x2e2118,{roughness:1}),x,h*.8,z,14)};
+{vaso(.95,3.15,.27,.42);const g=gruppo(.95,.38,3.15);
+  [[0,0,2.2,.085],[.12,.07,1.85,.075],[-.11,.06,1.6,.07],[.05,-.12,1.95,.07],[-.09,-.1,1.3,.065],[.15,-.05,1.05,.06],[-.02,.13,1.4,.06]].forEach(([dx,dz,h,r],i)=>{
     const f=new THREE.Mesh(costa(r,h,4,.28),i%2?verdeScuro:verde);f.position.set(dx,h/2,dz);f.rotation.set(dz*.6,i,-dx*.6);f.castShadow=f.receiveShadow=true;g.add(f);
     const p=new THREE.Mesh(new THREE.SphereGeometry(r*.9,8,6),f.material);p.position.set(dx*1.4,h,dz*1.4);g.add(p)})}
 function palma(x,z){vaso(x,z,.17,.22);const g=gruppo(x,.2,z);C(g,.03,.35,std(0x6b5236),0,0,0,8);
@@ -256,36 +299,37 @@ function agave(x,z,r=.3){vaso(x,z,.15,.18);const g=gruppo(x,.17,z),fo=new THREE.
 agave(2.15,-1.25);
 tornito(S,[[.13,0],[.15,.26],[.155,.26],[.155,.28],[.14,.28],[.12,.02],[0,.02]],std(0xeeeeea,{roughness:.5}),1.7,0,-1.35);
 B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
-/* piante basse ai piedi della scala a pioli */
-for(let i=0;i<9;i++){const r=.07+caso()*.07,m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),i%2?verde:verdeScuro);m.scale.y=.8;
-  m.position.set(-2.05+(caso()-.5)*.5,r*.7,3.05+(caso()-.5)*.35);m.castShadow=true;S.add(m)}
+/* edera e piante basse ai piedi della scala a pioli: tante foglie piccole, anche in salita lungo i pioli */
+{const fg=new THREE.CircleGeometry(.045,7),mv=[std(0x3f6a2c,{roughness:.6,side:THREE.DoubleSide}),std(0x2f5424,{roughness:.6,side:THREE.DoubleSide}),std(0x58803a,{roughness:.6,side:THREE.DoubleSide})];
+  for(let i=0;i<130;i++){const q=caso(),h=.04+q*q*.95,f=new THREE.Mesh(fg,mv[i%3]);f.position.set(-2.05+(caso()-.5)*(.55-h*.3),h,3.04+(caso()-.5)*.3);f.rotation.set((caso()-.5)*2.4-.5,caso()*6.3,0);f.scale.setScalar(.7+caso()*.9);f.castShadow=true;S.add(f)}}
 
 /* pallet con tazze e ciotole, V in corten, zanzariera appoggiata, lastra bianca nell'angolo */
-{const pl=std(0x8e5536,{roughness:.9}),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
-  for(let i=0;i<3;i++)B(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>B(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
-  for(let i=0;i<7;i++)B(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
+{const pl=piu(pietra('legno',.7,0xa88672,{rilievo:1.5}),2.6),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
+  for(let i=0;i<3;i++)Bm(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>Bm(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
+  for(let i=0;i<7;i++)Bm(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
   const T=.266,tazza=std(0x3d3a36,{roughness:.4});[[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,[[.035,0],[.045,.07],[.042,.07],[.032,.005],[0,.005]],tazza,x,T,z,16));
   tornito(S,[[.03,0],[.09,.05],[.085,.05],[.025,.005],[0,.005]],std(0xe8c418,{roughness:.4}),-2.1,T,-2.3,20);
   tornito(S,[[.04,0],[.1,.05],[.095,.05],[.035,.005],[0,.005]],std(0xf2f0ea,{roughness:.4}),-1.85,T,-2.25,20);
   tornito(S,[[.03,0],[.06,.09],[.055,.09],[.025,.005],[0,.005]],std(0x1e5a6a,{roughness:.4}),-2.2,T,-2.15,16);
   B(S,.32,.01,.32,std(0xf2efe6),-1.75,T,-2.0).rotation.y=.3}
-{const corten=std(0x83462a,{roughness:.95});const v=new THREE.Shape([[-.05,0],[.05,0],[.38,1.45],[.24,1.5],[0,.32],[-.24,1.5],[-.38,1.45]].map(a=>new THREE.Vector2(...a)));
+{const corten=pietra('ruggine',.8,0x9a4e2e,{rilievo:1.2});const v=new THREE.Shape([[-.05,0],[.05,0],[.38,1.45],[.24,1.5],[0,.32],[-.24,1.5],[-.38,1.45]].map(a=>new THREE.Vector2(...a)));
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(v,{depth:.01,bevelEnabled:false}),corten);m.rotation.y=Math.PI/2;m.position.set(-2.26,.05,-2.75);m.rotateX(-.1);m.castShadow=true;S.add(m)}
 {const g=gruppo(-2.2,0,-1.3);g.rotation.z=-.22;const al=std(0xc8c8c4,{metalness:.7,roughness:.4});
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
 {const g=gruppo(-1.1,0,-4.55);g.rotation.x=.35;B(g,.45,.6,.015,std(0xeceae4,{roughness:.4}),0,0,0)}
 
 /* angolo a destra dell'arco: due tavole alte appoggiate al muro, scopa rossa e paletta, sacco bianco; pluviale; griglia di scolo */
-{const legnoT=std(0x8a6a48,{roughness:.85}),legnoC=std(0xb08a5c,{roughness:.8});
-  const t1=B(S,.5,2.4,.03,legnoT,1.95,0,-4.5);t1.rotation.x=-.14;const t2=B(S,.32,2.0,.03,legnoC,1.62,0,-4.52);t2.rotation.x=-.1;
-  const g=gruppo(1.4,0,-4.35);g.rotation.z=.12;C(g,.012,1.2,std(0xc0202a,{roughness:.4}),0,.12,0,8);B(g,.25,.12,.06,std(0x222222),0,0,0);
+{const legnoT=piu(pietra('legno',.9,0xb08460,{rilievo:1}),4.5),legnoC=piu(pietra('legno',.9,0xd2a878,{rilievo:1}),5.5);
+  const t1=Bm(S,.5,2.4,.03,legnoT,1.95,0,-4.5);t1.rotation.x=-.14;const t2=Bm(S,.32,2.0,.03,legnoC,1.62,0,-4.52);t2.rotation.x=-.1;
+  modello('plastic_broom',m=>{m.position.set(1.4,0,-4.08);m.rotation.y=.15});
   const p=gruppo(1.25,0,-4.3);p.rotation.y=.4;B(p,.26,.02,.24,std(0x202020,{roughness:.5}),0,0,0);C(p,.01,.7,std(0x202020),0,0,.13,6).rotation.x=.4;
   const s=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),std(0xe6e2d6,{roughness:.95}));s.scale.set(1,1.2,.8);s.position.set(1.0,.22,-4.5);s.castShadow=true;S.add(s)}
 {const pv=std(0x5a3a2a,{roughness:.5});C(S,.05,6.6,pv,2.36,0,-4.56,12);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,std(0x333333),2.4,y,-4.6)}
 {const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);for(let i=0;i<18;i++)B(g,.01,.016,.12,std(0x0c0c0c),-.45+i*.053,0,0)}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno */
-{const g=gruppo(-2.0,0,3.1),lgn=std(0xbcae94,{roughness:.9});g.rotation.x=.14;
-  [-.2,.2].forEach(x=>B(g,.055,2.55,.045,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)B(g,.4,.035,.07,lgn,0,y,0)}
+{const g=gruppo(-2.0,0,3.1),lgn=piu(pietra('legno',.8,0xb8a894,{rilievo:1.3}),6);g.rotation.x=.14;
+  [-.2,.2].forEach(x=>Bm(g,.07,2.55,.05,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)Bm(g,.4,.04,.075,lgn,0,y,0);
+  B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);for(let y=0;y<.9;y+=.05)B(g,.008,.05,.008,std(0xf2f2f0),.04+Math.sin(y*9)*.03,y,.07)}
 
 /* ---------- patina dei muri: scrostature, fascia bassa sporca, colature di umidità, macchie (disegnate, non foto) ----------
    Una tela trasparente per muro, appena davanti alla faccia interna; le zone vengono dai fotogrammi del video */
@@ -337,9 +381,9 @@ posaPatina([-2.325,-4.66],[-2.325,3.38],6.63,{seme:5,zoccolo:1.1,chiaro:CREMA,sc
 posaPatina([2.415,3.44],[2.415,-4.66],6.63,{seme:9,chiaro:CREMA,scuro:TERRA,muffa:MUFFA,fascia:.8,scrost:[[.2,1.4,-.04],[3.0,6.5,.0]],
   macchie:[3.2,6.6],macchia:[200,120,104],colature:[[0,8,6.63,8,1.6]]});
 /* facciata rosa (da est a ovest): in basso chiazze bianche di scrostatura, più su intonaco rosso scuro a macchie */
-posaPatina([2.42,3.375],[-2.33,3.375],15,{seme:13,chiaro:[238,226,212],scuro:[96,62,56],muffa:'60,40,36',fascia:1.0,scrost:[[.2,2.6,.1],[4.5,6.0,-.1]],
-  macchie:[2.0,15],macchia:[168,88,78],colature:[[0,4.75,15,6,3.0]],
-  fori:[{u:2.42-.15,w:1.23,h:2.63},{u:2.42-.15,w:.55,h:.6,y0:3.35},{u:2.42-.15,w:.95,h:2.15,y0:7.75},{u:2.42-.15,w:.95,h:2.15,y0:11.4}]});
+posaPatina([2.42,3.375],[-2.33,3.375],13.85,{seme:13,chiaro:[238,226,212],scuro:[96,62,56],muffa:'60,40,36',fascia:1.0,scrost:[[.2,2.6,.1],[4.5,6.0,-.1]],
+  macchie:[2.0,13.85],macchia:[168,88,78],colature:[[0,4.75,13.85,6,3.0]],
+  fori:[{u:2.42-.15,w:1.23,h:2.63},{u:2.42-.2,w:.55,h:.7,y0:4.13},{u:2.42-.03,w:.95,h:2.0,y0:6.55},{u:2.42-.03,w:.85,h:1.7,y0:10.1}]});
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ---------- */
 const LATI=[{asse:'x',piano:-2.38,s:-1},{asse:'x',piano:2.47,s:1},{asse:'z',piano:-4.72,s:-1},{asse:'z',piano:3.42,s:1}];
