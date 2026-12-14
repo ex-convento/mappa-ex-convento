@@ -2,3 +2,8 @@ shots/
 __pycache__/
 .DS_Store
 node_modules/
+
+# scan personali (contengono foto con persone): mai su GitHub
+data/captures-in/
+data/scans/
+data/captures/
