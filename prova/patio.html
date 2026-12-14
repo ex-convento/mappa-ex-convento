@@ -229,7 +229,7 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 {const XM=-2.32,tl=std(0x7a3e1c,{roughness:.6}),z0=1.58,w=1.0,h=2.2,g=gruppo();
   [-1,1].forEach(s=>B(g,.05,h+.06,.06,tl,XM+.02,0,z0+s*(w/2+.03)));B(g,.05,.08,w+.12,tl,XM+.02,h,z0);
   [[0,.1],[1.05,.09],[h-.08,.08]].forEach(([y,ht])=>B(g,.04,ht,w,tl,XM+.03,y,z0));
-  [[.1,.94],[1.14,.97]].forEach(([y,ht])=>B(g,.015,ht,w-.04,std(0x9fb6c0,{roughness:.1,transparent:true,opacity:.5}),XM+.03,y,z0));
+  [[.1,.94],[1.14,.97]].forEach(([y,ht])=>{B(g,.004,ht,w-.04,std(0x2c2824,{roughness:.9}),XM+.012,y,z0);B(g,.015,ht,w-.04,std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42}),XM+.03,y,z0)});
   [1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,std(0xb8643c),XM+.01,y,z0-w/2-.35));
   /* targa rotonda scura sopra le formelle */
   C(g,.09,.02,std(0x2a2826,{roughness:.4,metalness:.5}),XM+.01,0,0,20).rotation.z=Math.PI/2;g.children.at(-1).position.set(XM+.01,2.35,.55)}
@@ -260,7 +260,7 @@ function costa(r,h,coste=6,prof=.16,seg=40){const g=new THREE.CylinderGeometry(r
 let seme=7;const caso=()=>{seme|=0;seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto (posizione dai punti del video: z da 0,4 a 2,6) */
-{const rosso=std(0x6e2231,{roughness:.5}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.12,ZS=[2.33,1.78,1.23,.68];
+{const rosso=std(0x6e2231,{roughness:.5}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.03,ZS=[2.33,1.78,1.23,.68];
   /* trave quadra e due piedi a T alle estremità */
   B(S,.05,.05,2.3,ner,X+.04,.3,1.5);[.42,2.58].forEach(z=>{B(S,.05,.3,.05,ner,X+.04,0,z);B(S,.55,.035,.07,ner,X+.04,0,z)});
   /* guscio: profilo laterale (seduta concava che sale nello schienale curvo), estruso e arrotondato */
@@ -326,6 +326,9 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(v,{depth:.01,bevelEnabled:false}),corten);m.rotation.y=Math.PI/2;m.position.set(-2.26,.05,-2.75);m.rotateX(-.1);m.castShadow=true;S.add(m)}
 {const g=gruppo(-2.2,0,-1.3);g.rotation.z=-.22;const al=std(0xc8c8c4,{metalness:.7,roughness:.4});
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
+/* secchio beige con coperchio e sacco di nylon grigio sul pavimento, davanti alla zanzariera (posizioni da f00450) */
+{const b=std(0x9c9182,{roughness:.7});C(S,.2,.3,b,-1.99,0,-1.35,22,.17);C(S,.215,.03,std(0xb4aa9a,{roughness:.6}),-1.99,.3,-1.35,22);
+  const sacco=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),std(0x9b9890,{roughness:.55,transparent:true,opacity:.9}));sacco.scale.set(1.15,.4,.8);sacco.position.set(-1.42,.09,-1.22);sacco.rotation.y=.5;sacco.castShadow=sacco.receiveShadow=true;S.add(sacco)}
 {const g=gruppo(-1.1,0,-4.55);g.rotation.x=.35;B(g,.45,.6,.015,std(0xeceae4,{roughness:.4}),0,0,0)}
 
 /* angolo a destra dell'arco: due tavole alte appoggiate al muro, scopa rossa e paletta, sacco bianco; pluviale; griglia di scolo */
@@ -337,8 +340,8 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 {const pv=std(0x5a3a2a,{roughness:.5});C(S,.05,6.6,pv,2.36,0,-4.56,12);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,std(0x333333),2.4,y,-4.6)}
 {const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);for(let i=0;i<18;i++)B(g,.01,.016,.12,std(0x0c0c0c),-.45+i*.053,0,0)}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno */
-{const g=gruppo(-2.0,0,3.1),lgn=piu(pietra('legno',.8,0xb8a894,{rilievo:1.3}),6);g.rotation.x=.14;
-  [-.2,.2].forEach(x=>Bm(g,.07,2.55,.05,lgn,x,0,0));for(let y=.28;y<2.5;y+=.28)Bm(g,.4,.04,.075,lgn,0,y,0);
+{const g=gruppo(-2.0,0,3.1),lgn=piu(pietra('legno',.8,0xb8a894,{rilievo:1.3}),2.7);g.rotation.x=.14;
+  [-.2,.2].forEach(x=>Bm(g,.07,2.3,.05,lgn,x,0,0));for(let y=.28;y<2.25;y+=.28)Bm(g,.4,.04,.075,lgn,0,y,0);
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);for(let y=0;y<.9;y+=.05)B(g,.008,.05,.008,std(0xf2f2f0),.04+Math.sin(y*9)*.03,y,.07)}
 
 /* ---------- patina dei muri: scrostature, fascia bassa sporca, colature di umidità, macchie (disegnate, non foto) ----------
@@ -359,7 +362,7 @@ function patina(W,H,o){const PX=90,w=Math.round(W*PX),h=Math.round(H*PX),c=docum
     if(o.zoccolo){const zc=o.zoccolo*(1+(a-.5)*.35+(f-.5)*.06);if(qy<zc-.025){col=[150,118,82];al=Math.max(al,.3+.15*f)}else if(qy<zc+.02){col=[252,236,206];al=.45}}
     /* scrostature: chiazze chiare nelle bande indicate, bordo più scuro */
     for(const [y0,y1,q] of o.scrost){if(qy>y0&&qy<y1){const e=Math.min(qy-y0,y1-qy),t=v+q-.62+Math.min(.15,e*.25);
-      if(t>.05){col=chiaro;al=Math.min(.42,(t-.05)*3.5)*(.75+.25*f)}else if(t>-.015&&!col){col=scuro;al=.12}}}
+      if(t>.05){col=chiaro;al=Math.min(.42,(t-.05)*3.5)*(.75+.25*f)*Math.min(1,e/.35)}else if(t>-.015&&!col){col=scuro;al=.12}}}
     /* macchie larghe: intonaco più scuro o di altro colore */
     if(!col&&o.macchie&&qy>o.macchie[0]&&qy<o.macchie[1]&&a*.7+b*.3>.62){col=macchia;al=Math.min(.35,(a*.7+b*.3-.62)*2.5)}
     if(col){d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=al*255}}}
@@ -414,6 +417,9 @@ function vai(k){const [p,t]=VISTE[k];
   document.querySelectorAll('#barra button').forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
 document.querySelectorAll('#barra button').forEach(b=>b.onclick=()=>vai(b.dataset.v));
 /* posa esatta per i confronti con le foto: posizione, punto guardato, fov verticale (gradi), rollio (gradi) */
+/* diagnostica: window.picca(u,v) dice quale oggetto sta sotto il pixel (u,v) in coordinate 0..1 */
+window.picca=(u,v)=>{const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(u*2-1,1-v*2),cam);const h=rc.intersectObjects(S.children,true).filter(i=>i.object.visible).slice(0,4);
+  return h.map(i=>({d:+i.distance.toFixed(2),p:i.point.toArray().map(x=>+x.toFixed(2)),tipo:i.object.geometry?.type,mat:i.object.material?.map?.isCanvasTexture?'canvas':i.object.material?.color?.getHexString(),padre:i.object.parent?.type}))};
 window.posa=(p,t,fov=50,rollio=0)=>{sporco=true;cam.position.set(...p);ctl.target.set(...t);cam.fov=fov;cam.updateProjectionMatrix();ctl.update();
   cam.rotateZ(THREE.MathUtils.degToRad(rollio));ctl.enabled=!rollio;rendi()};
 /* posa da matrice camera→mondo (colonne x, y, z della camera e posizione), fov verticale: per le pose ricavate dal video */
