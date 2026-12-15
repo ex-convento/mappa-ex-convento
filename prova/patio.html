@@ -290,7 +290,7 @@ function costa(r,h,coste=6,prof=.16,seg=40){const g=new THREE.CylinderGeometry(r
 let seme=7;const caso=()=>{seme|=0;seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto (posizione dai punti del video: z da 0,4 a 2,6) */
-{const rosso=std(0x822838,{roughness:.5}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.03,ZS=[2.33,1.78,1.23,.68];
+{const rosso=new THREE.MeshPhysicalMaterial({color:0x8f3445,roughness:.38,clearcoat:.7,clearcoatRoughness:.25}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.03,ZS=[2.33,1.78,1.23,.68];
   /* trave quadra e due piedi a T alle estremità */
   B(S,.05,.05,2.3,ner,X+.04,.3,1.5);[.42,2.58].forEach(z=>{B(S,.05,.3,.05,ner,X+.04,0,z);B(S,.55,.035,.07,ner,X+.04,0,z)});
   /* guscio: profilo laterale (seduta concava che sale nello schienale curvo), estruso e arrotondato */
@@ -329,8 +329,15 @@ const terracotta=std(0xb4643f,{roughness:.85}),verde=std(0x557a42,{roughness:.6}
 /* vaso in terracotta: modello Poly Haven (alto 22 cm, largo 27 cm) scalato alle misure della foto, con la terra dentro */
 const vaso=(x,z,r,h,y=0)=>{modello('planter_pot_clay',m=>{m.scale.set(2*r/.27,h/.222,2*r/.27);m.position.set(x,y,z)});C(S,r*.9,.01,std(0x2e2118,{roughness:1}),x,y+h*.8,z,14)};
 {vaso(.95,3.15,.27,.42);const g=gruppo(.95,.38,3.15);
-  [[0,0,2.2,.075],[.13,.07,1.85,.065],[-.12,.06,1.6,.06],[.05,-.13,1.95,.062],[-.1,-.11,1.3,.055],[.16,-.05,1.05,.05],[-.02,.14,1.4,.052],[.09,.12,.8,.045],[-.16,-.02,.9,.045]].forEach(([dx,dz,h,r],i)=>{
+  const spGeo=new THREE.ConeGeometry(.0016,.03,4);spGeo.translate(0,.015,0);spGeo.rotateZ(-Math.PI/2);/* punta verso +x */
+  const spMat=std(0xe9dfc4,{roughness:.7});
+  [[0,0,2.2,.085],[.13,.07,1.85,.075],[-.12,.06,1.6,.07],[.05,-.13,1.95,.072],[-.1,-.11,1.3,.065],[.16,-.05,1.05,.06],[-.02,.14,1.4,.062],[.09,.12,.8,.055],[-.16,-.02,.9,.055],[.2,.13,1.2,.05],[-.21,.1,1.0,.05],[.0,-.22,1.1,.05]].forEach(([dx,dz,h,r],i)=>{
     const f=new THREE.Mesh(costa(r,h,5,.34),i%2?verdeScuro:verde);f.position.set(dx,h/2,dz);f.rotation.set(dz*.7+(caso()-.5)*.06,i,-dx*.7+(caso()-.5)*.06);f.castShadow=f.receiveShadow=true;g.add(f);
+    /* spine: gruppetti da 3 su ogni cresta delle 5 coste, ogni ~6 cm in altezza (istanze, leggere) */
+    {const n=Math.floor(h/.06)*5,im=new THREE.InstancedMesh(spGeo,spMat,n*3),mx=new THREE.Matrix4(),qt=new THREE.Quaternion(),eu=new THREE.Euler(),ps=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);let c=0;
+      for(let yy=-h/2+.08;yy<h/2-.05&&c<n*3-3;yy+=.06)for(let j=0;j<5;j++){const a=j*2*Math.PI/5,t=yy/h+.5,rr=r*(1-.3*t*t)*.995,off=(yy*17+j)%1*.015;
+        for(let k=0;k<3;k++){const sa=a+(k-1)*.07,up=(k-1)*.5+ .15;eu.set(0,-sa,up);qt.setFromEuler(eu);ps.set(rr*Math.cos(sa),yy+(k-1)*.006+off*0,rr*Math.sin(sa));mx.compose(ps,qt,one);im.setMatrixAt(c++,mx)}}
+      im.count=c;im.castShadow=false;f.add(im)}
     const p=new THREE.Mesh(new THREE.SphereGeometry(r*.7,8,6),f.material);p.scale.y=.6;p.position.set(dx*1.25,h-.01,dz*1.25);g.add(p)})}
 function palma(x,z){vaso(x,z,.17,.22);const g=gruppo(x,.2,z);C(g,.03,.35,std(0x6b5236),0,0,0,8);
   const foglia=new THREE.PlaneGeometry(.035,.55,1,6);foglia.translate(0,.275,0);const q=foglia.attributes.position;for(let i=0;i<q.count;i++){const t=q.getY(i)/.55;q.setZ(i,t*t*.15)}foglia.computeVertexNormals();
