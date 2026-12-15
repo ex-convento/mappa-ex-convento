@@ -299,3 +299,23 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - `muro_facciata.webp` rifatto da IMG_3755 (solo in locale): 1186×3500 px, 316 kB. Si aggancia **ribaltando** la foto (62 punti coincidenti contro 17), come il muro giallo.
 - **Coperto con muro vero** (clonato con `cv2.seamlessClone`, senza toppe visibili): bandiera, cactus, parapetto della scala, sedie, persona, secchio e anta della porta a sinistra. Come da decisione, **nessuna bandiera** nel modello.
 - **Ombra:** soglia di Otsu ×1,22 e guadagno per canale misurato ai due lati del bordo, elevato a 0,75 (`tools/muro_facciata_foto.py`). L'ombra grande a sinistra e la diagonale sono quasi sparite, restano leggeri aloni attorno alle finestre.
+
+### Giro 27 – glitch nelle nicchie (15 dicembre 2026)
+Francesco segnala difetti grafici nelle nicchie mentre si sposta l'inquadratura. Causa: il fondo della nicchia (x = −2,69) e il piano di base (y = quota della nicchia) erano sullo stesso piano delle facce della lastra del muro, quindi le due superfici si contendevano i pixel (z-fighting). Correzione: fondo spostato di 7 mm davanti alla lastra, base alzata di 4 mm, `polygonOffset` sul materiale interno. Da verificare sul telefono di Francesco dopo la pubblicazione.
+Le sette nuove immagini pulite (muri, pavimento a lastre ripetibile) sono in `data/foto-facciate/nuove/` (solo in locale); aggancio ai vecchi atlanti parziale (22–59 punti): in attesa di conferma su come usarle.
+
+### Giro 28 – foto ritoccate di Francesco al posto delle mie ricostruzioni (15 dicembre 2026)
+Francesco conferma che le 7 immagini sono **ritoccate** e chiede di adattarle. Sono frontali e pulite (niente persone, bandiera, ombre), ma non sono fedeli al pixel: proporzioni leggermente diverse (il muro giallo è schiacciato in verticale di circa il 25%) e dettagli rifatti.
+- Metodo: aggancio affine (SIFT per partire, poi ECC sui bordi) contro i vecchi atlanti, che erano già tarati sui fori del modello; controllo finale con i confronti foto/modello dai fotogrammi (`tools/muro_da_foto_ritoccata.py`). Dove la foto non arriva resta la texture precedente, con bordo sfumato.
+- Muri sostituiti: est (due finestre), giallo (nicchie, finestra; la porta a vetri è tagliata via perché c'è quella 3D), facciata rossa (finestre e porta a posto sui fori) e arco. Muro est: la terza finestra non compare nella foto ritoccata, quindi resta muro pieno come nel modello.
+- Pavimento: la texture a lastre ripetibile sostituisce la foto ricavata dal video (una tessera = 2,4 m, misura stimata, da confermare). `pavimento_*` vecchi non toccati.
+- La foto 1 (portone su strada) e la 3 (scala) non servono. La facciata arriva a 13,2 m: la fascia sopra resta liscia.
+- Limiti noti: la fascia scura attorno all'arco è l'ombra dello spessore del muro 3D; il fondo beige dentro l'arco c'era già.
+
+### Giro 29 – prova con three.js 0.187 e renderer WebGPU (15 dicembre 2026)
+Francesco chiede l'ultimo three.js e WebGPU per un rendering migliore. Fatto come **pagina parallela** `prova/patio-gpu.html` (la prova `patio.html` e la mappa originale non cambiano).
+- three.js 0.187, `WebGPURenderer` (ripiega da solo su WebGL2 se WebGPU non c'è; `?gl=1` forza il ripiego; se il dispositivo WebGPU si perde la pagina si riapre su WebGL2). La nota in alto dice quale motore è in uso.
+- Post-produzione riscritta in TSL (`RenderPipeline`): GTAO, bloom (solo desktop), tono ACES, grading caldo, vignettatura, FXAA al posto dell'antialiasing del renderer.
+- **Verificato solo il ripiego WebGL2**: nel cloud la scheda WebGPU software perde il dispositivo e non disegna. Il rendering WebGPU vero va guardato sul telefono di Francesco.
+- La luce riflessa "cotta" dal patio (cubo a 6 facce) non funziona con questo renderer (pavimento nero nella cattura, luce blu dal cielo): per ora si usa l'ambiente generico, `?bake=1` riprova la cattura. Risultato un po' più piatto e freddo della prova WebGL.
+- Da decidere dopo averla vista su iPhone: se resta, e se conviene salvare la luce cotta come file.

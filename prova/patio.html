@@ -78,7 +78,7 @@ const cielo=new THREE.HemisphereLight(0xcddbee,0xdcae82,Q.get('env')==='studio'?
 /* ---------- texture CC0 in scala reale (u, v in metri) ---------- */
 let caricate=false;THREE.DefaultLoadingManager.onLoad=()=>{caricate=true};
 /* versione delle texture delle foto: cambia a ogni pubblicazione, così Safari non riusa quelle vecchie */
-const VER='20261215b';
+const VER='20261215c';
 const TL=new THREE.TextureLoader();
 function tex(nome,metri,srgb){const t=TL.load(`texture/${nome}.jpg`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,1/metri);
   t.anisotropy=R.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -191,7 +191,7 @@ const NICCHIE=[[-.83,2.08],[-4.15,2.12]];
 /* interno delle nicchie, dalle foto di Francesco del 15 dicembre 2026 (tools/nicchia_texture.py): profonde 36 cm, spalle che si stringono verso il fondo
    (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm), cornice sopra il pannello di fondo. Atlante 1024x768: fondo, spalla sinistra, spalla destra, soffitto */
 {const T=TL.load('texture/nicchia.webp?v='+VER);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;
-  const mn=new THREE.MeshStandardMaterial({map:T,roughness:1,side:THREE.DoubleSide,color:0xf2e8dc}),XF=-2.33,XB=-2.69,w=.95,h=1.45,wb=.3,hb=1.17;
+  const mn=new THREE.MeshStandardMaterial({map:T,roughness:1,side:THREE.DoubleSide,color:0xf2e8dc,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),XF=-2.33,XB=-2.683,w=.95,h=1.45,wb=.3,hb=1.17;
   const tile=([x,y,w2,h2])=>[[x,y],[x+w2,y],[x+w2,y+h2],[x,y+h2]].map(([a,b])=>[a/1024,1-b/768]);
   const quad=(P,t)=>{const g=new THREE.BufferGeometry(),u=tile(t);g.setAttribute('position',new THREE.Float32BufferAttribute([...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]],3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute([...u[0],...u[1],...u[2],...u[0],...u[2],...u[3]],2));g.computeVertexNormals();return g};
@@ -199,7 +199,7 @@ const NICCHIE=[[-.83,2.08],[-4.15,2.12]];
     const FTL=[XF,y0+h,z+w/2],FTR=[XF,y0+h,z-w/2],FBL=[XF,y0,z+w/2],FBR=[XF,y0,z-w/2],BTL=[XB,y0+hb,z+wb],BTR=[XB,y0+hb,z-wb],BBL=[XB,y0,z+wb],BBR=[XB,y0,z-wb];
     [[[BTL,BTR,BBR,BBL],[0,0,400,520]],[[FTL,BTL,BBL,FBL],[400,0,200,520]],[[BTR,FTR,FBR,BBR],[600,0,200,520]],[[FTL,FTR,BTR,BTL],[0,520,400,200]]].forEach(([P,t])=>{
       const m=new THREE.Mesh(quad(P,t),mn);m.receiveShadow=true;S.add(m)});
-    const base=new THREE.Mesh(quad([FBL,FBR,BBR,BBL],[0,520,40,40]),MAT.parapetto);base.receiveShadow=true;S.add(base)})}
+    const base=new THREE.Mesh(quad([FBL,FBR,BBR,BBL].map(([x,y,z])=>[x,y+.004,z]),[0,520,40,40]),MAT.parapetto);base.receiveShadow=true;S.add(base)})}
 /* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
    in fondo al passaggio verso il Laboratorio un fondale in ombra. Si vedono solo da dentro il patio */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
@@ -275,11 +275,11 @@ function fotoMuro({file,asse,val,a0,a1,H,fori=[]}){
   const t=TL.load('texture/'+file+'?v='+VER);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
   const m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   const o=new THREE.Mesh(g,m);o.receiveShadow=true;S.add(o);return o}
-/* foto del pavimento: stesso metodo dei muri, sul piano y = 0 (x da −2,33 a 2,42, z da −4,66 a 3,4); trasparente dove ci sono scala, sedie e oggetti */
-{const g=new THREE.PlaneGeometry(4.75,8.06);g.rotateX(-Math.PI/2);g.translate(.045,.004,-.63);
-  const q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)+2.33)/4.75,(q.getZ(i)+4.66)/8.06);
-  const t=TL.load('texture/pavimento_foto.webp?v='+VER);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
-  const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));o.receiveShadow=true;S.add(o)}
+/* pavimento: texture a lastre ripetibile dalla foto ritoccata di Francesco (15 dicembre 2026); una tessera = PAV_M metri */
+{const PAV_M=2.4,g=new THREE.PlaneGeometry(4.75,8.06);g.rotateX(-Math.PI/2);g.translate(.045,.004,-.63);
+  const q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)/PAV_M,-q.getZ(i)/PAV_M);
+  const t=TL.load('texture/pavimento_lastre.webp?v='+VER);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();
+  const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));o.receiveShadow=true;S.add(o)}
 fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:[[1.655,.99,3.17,1.34],...NICCHIE.map(([z,y0])=>[z,.95,y0,1.45])]});
 fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:[[1.49,.86,3.03,1.27],[-2.265,.75,3.01,1.26]]});
 fotoMuro({file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:14,fori:[[.15,1.23,0,2.63],[.2,.55,4.13,.7],[.03,.95,6.55,2],[.03,.85,10.1,1.7]]});
