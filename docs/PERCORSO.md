@@ -311,3 +311,11 @@ Francesco conferma che le 7 immagini sono **ritoccate** e chiede di adattarle. S
 - Pavimento: la texture a lastre ripetibile sostituisce la foto ricavata dal video (una tessera = 2,4 m, misura stimata, da confermare). `pavimento_*` vecchi non toccati.
 - La foto 1 (portone su strada) e la 3 (scala) non servono. La facciata arriva a 13,2 m: la fascia sopra resta liscia.
 - Limiti noti: la fascia scura attorno all'arco è l'ombra dello spessore del muro 3D; il fondo beige dentro l'arco c'era già.
+
+### Giro 29 – prova con three.js 0.187 e renderer WebGPU (15 dicembre 2026)
+Francesco chiede l'ultimo three.js e WebGPU per un rendering migliore. Fatto come **pagina parallela** `prova/patio-gpu.html` (la prova `patio.html` e la mappa originale non cambiano).
+- three.js 0.187, `WebGPURenderer` (ripiega da solo su WebGL2 se WebGPU non c'è; `?gl=1` forza il ripiego; se il dispositivo WebGPU si perde la pagina si riapre su WebGL2). La nota in alto dice quale motore è in uso.
+- Post-produzione riscritta in TSL (`RenderPipeline`): GTAO, bloom (solo desktop), tono ACES, grading caldo, vignettatura, FXAA al posto dell'antialiasing del renderer.
+- **Verificato solo il ripiego WebGL2**: nel cloud la scheda WebGPU software perde il dispositivo e non disegna. Il rendering WebGPU vero va guardato sul telefono di Francesco.
+- La luce riflessa "cotta" dal patio (cubo a 6 facce) non funziona con questo renderer (pavimento nero nella cattura, luce blu dal cielo): per ora si usa l'ambiente generico, `?bake=1` riprova la cattura. Risultato un po' più piatto e freddo della prova WebGL.
+- Da decidere dopo averla vista su iPhone: se resta, e se conviene salvare la luce cotta come file.
