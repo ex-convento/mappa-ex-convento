@@ -13,7 +13,7 @@ export default {
   luce:{sole:{az:-120,alt:27,centro:[0,0,-.6],lato:13},emisfero:.8,esposizione:1.25},
   /* spaccato: piano di ogni muro e verso dell'esterno */
   lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1},{id:'facciata',asse:'z',piano:3.42,s:1}],
-  /* sopra i muri gli scorci oltre l'arco e il passaggio non si vedono */
+  /* sopra i muri lo scorcio della zona forni oltre l'arco non si vede (sbucherebbe sopra il muro) */
   tetto:6.6,
   viste:{insieme:{p:[9,15,-11],t:[0,1.2,-.6],etichetta:'3D'},alto:{p:[.05,26,-.59],t:[.05,0,-.6],etichetta:"Dall'alto"},
     occhio:{p:[.2,1.55,-3.8],t:[.2,1.6,1.5],etichetta:'Dentro',interna:true}},
@@ -78,7 +78,7 @@ const legnoPorta=std(0x7a3e1c,{roughness:.6});
     for(let j=0;j<5;j++)B(P,.36,.25,.25,scatole[(i+j)%4],xc+W/2-.27,.15+j*.36,z+((j%3)-1)*.3)}
   B(P,.7,1.1,.6,std(0x2f5f9a,{roughness:.5}),xc-W/2+.55,0,z0-1.6);B(P,.6,1.2,.6,std(0xe6e2da),xc-W/2+.55,0,z0-2.5);
   B(P,1.2,.75,.7,std(0x7a5a3e),xc+.2,0,z0-4.5);
-  fondale(P)}
+  fondale(P,true)}
 /* passaggio verso il Laboratorio: muro di fondo con la porta, anta a vetri aperta contro la parete sinistra */
 {const P=new THREE.Group();S.add(P);
   parete({da:[-.55,4.66],a:[.85,4.66],h:2.9,sp:.1,mat:MAT.calce,fori:[{u:.7,w:.9,h:2.15}],padre:P});
@@ -135,7 +135,7 @@ lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63
 
 /* ---------- oggetti ---------- */
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto (posizione dai punti del video: z da 0,4 a 2,6) */
-{const rosso=new THREE.MeshPhysicalMaterial({color:0x8f3445,roughness:.38,clearcoat:.7,clearcoatRoughness:.25}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.03,ZS=[2.33,1.78,1.23,.68];
+{const rosso=std(0x8f3445,{roughness:.3}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=1.03,ZS=[2.33,1.78,1.23,.68];
   /* trave quadra e due piedi a T alle estremità */
   B(S,.05,.05,2.3,ner,X+.04,.3,1.5);[.42,2.58].forEach(z=>{B(S,.05,.3,.05,ner,X+.04,0,z);B(S,.55,.035,.07,ner,X+.04,0,z)});
   /* guscio: profilo laterale (seduta concava che sale nello schienale curvo), estruso e arrotondato */
@@ -154,7 +154,7 @@ B(S,.03,1.7,.86,std(0xb85a22,{roughness:.45}),2.37,0,-2.53).rotation.z=-.04;
 {const h=new THREE.Shape(),k=.07;h.moveTo(0,-k*1.1);h.bezierCurveTo(-k*1.6,k*.3,-k*.9,k*1.4,0,k*.6);h.bezierCurveTo(k*.9,k*1.4,k*1.6,k*.3,0,-k*1.1);
   const g=metti(S,new THREE.ExtrudeGeometry(h,{depth:.012,bevelEnabled:false}),std(0x26231f,{roughness:.5,metalness:.6}));g.rotation.y=Math.PI/2;g.position.set(-2.33,2.07,-3.04)}
 /* contenitori: bidoni neri, secchio grigio, contenitore con coperchio bianco */
-const nero=new THREE.MeshPhysicalMaterial({color:0x222427,roughness:.5,clearcoat:.18,clearcoatRoughness:.5}),dentro=std(0x0e0e0e,{roughness:.8});
+const nero=std(0x222427,{roughness:.45}),dentro=std(0x0e0e0e,{roughness:.8});
 /* bidone di plastica: tronco di cono con nervature verticali nella metà bassa, bordo grosso arrotondato (toro) e due maniglie ad anello */
 function bidone(x,z,r,h){const g=gruppo(x,0,z);
   const prof=[[r*.78,0],[r*.8,.012],[r*.86,h*.3],[r*.95,h*.7],[r,h-.04],[r+.005,h-.02]].map(([a,b])=>new THREE.Vector2(a,b));
@@ -167,7 +167,7 @@ function bidone(x,z,r,h){const g=gruppo(x,0,z);
 bidone(1.02,2.55,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.3,0,3.22);B(g,.34,.38,.3,nero,0,0,0);B(g,.37,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 /* vasca grigia piena di fango su un sottovaso */
-{const vasca=new THREE.MeshPhysicalMaterial({color:0x585c60,roughness:.55,clearcoat:.15}),fx=-1.6,fz=-1.7;
+{const vasca=std(0x585c60,{roughness:.5}),fx=-1.6,fz=-1.7;
   tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0,.03]],vasca,fx,0,fz,48);
   anello(S,.345,.016,vasca,[fx,.325,fz],{seg:[8,48]});
   [-1,1].forEach(sg=>anello(S,.05,.011,vasca,[fx+sg*.355,.27,fz],{rot:[0,0,-sg*Math.PI/2],arco:Math.PI,seg:[6,12],ombra:false}));
@@ -237,7 +237,7 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 {const g=gruppo(-2.2,0,-1.3);g.rotation.z=-.22;const al=std(0xc8c8c4,{metalness:.7,roughness:.4});
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
 /* secchio bianco di plastica con polvere grigia dentro, maniglia di filo, nervature; dietro un barattolo grigio col coperchio; sacco di nylon grigio (posizioni da f00450) */
-{const bianco=new THREE.MeshPhysicalMaterial({color:0xe9e7e1,roughness:.45,clearcoat:.2}),X=-1.99,Z=-1.35;
+{const bianco=std(0xe9e7e1,{roughness:.42}),X=-1.99,Z=-1.35;
   C(S,.2,.3,bianco,X,0,Z,28,.17);[.08,.16,.23].forEach(h=>anello(S,.2-.03*h/.3+.003,.004,bianco,[X,h,Z],{seg:[6,28],ombra:false}));
   anello(S,.2,.012,bianco,[X,.3,Z],{seg:[8,28]});
   C(S,.185,.01,std(0x8e8b85,{roughness:1}),X,.255,Z,24);

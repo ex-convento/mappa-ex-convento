@@ -1,6 +1,6 @@
 /* Motore della prova realistica (docs/PERCORSO.md §18 e seguenti): tutto ciò che vale per ogni stanza.
    La pagina prova/index.html?stanza=<id> carica il motore e la stanza (prova/stanze/<id>.js), che riceve gli attrezzi del motore
-   nell'oggetto M, come le stanze della mappa vera. La stanza dichiara: titolo, nota, scan, luce, lati, tetto o dentro, viste, costruisci(M).
+   nell'oggetto M, come le stanze della mappa vera. La stanza dichiara: titolo, nota, scan, luce, lati, dentro, tetto, viste, costruisci(M).
    three.js 0.187 con il renderer WebGPU (ripiega da solo su WebGL2 dove WebGPU non c'è), moduli ES dall'importmap, nessuna build. */
 import * as THREE from 'three/webgpu';
 import {pass,mrt,output,normalView,renderOutput,Fn,vec3,vec4,float,uniform,mix,smoothstep,dot,screenUV} from 'three/tsl';
@@ -98,6 +98,10 @@ const FABBRICA={
   chiaro:()=>pietra('tufo',0xf6ecdc,{rilievo:.5}),
   calce:()=>pietra('tufo',0xb8ab96,{rilievo:.5}),
   gradino:()=>pietra('lastre',0xeee4d2),
+  /* per le stanze al chiuso, finché non arrivano le foto: intonaco chiaro, lastre di pietra, arredi dello scan in grigio */
+  intonaco:()=>pietra('tufo',0xf0e8dc,{rilievo:.35}),
+  lastre:()=>pietra('lastre',0xc8bba8),
+  mobili:()=>std(0x9a958e,{roughness:.7}),
   tufoChiaro:()=>conci(0xf6dcb4,{seme:11})
 };
 const MAT=new Proxy({},{get:(o,k)=>o[k]??=FABBRICA[k]?.()});
@@ -222,29 +226,41 @@ const LATI=(stanza.lati||[]).map((l,i)=>{const n=l.n?new THREE.Vector3(...l.n).n
   return {id:l.id??String(i),n,d:l.n?l.d:l.piano*l.s,banda:l.banda||[-.16,.5],objs:[]}});
 const lato=(o,...ids)=>{o.userData.lati=ids;return o};
 /* fondali: ciò che si vede solo da dentro la stanza (scorci oltre le porte) */
-const FONDALI=[];const fondale=g=>{FONDALI.push(g);g.traverse(o=>{if(o.isMesh)FONDALI.push(o)})};
+/* sottoTetto: si vede solo con la camera sotto stanza.tetto (scorci che dall'alto sbucherebbero sopra i muri); gli altri, come un passaggio
+   oltre una porta, restano anche guardando dall'alto da dentro i muri, altrimenti nel vano si vedrebbe il cielo */
+const FONDALI=[];const fondale=(g,sottoTetto=false)=>{FONDALI.push(g);g.traverse(o=>{if(o.isMesh){o.userData.sottoTetto=sottoTetto;FONDALI.push(o)}})};
 const bx=new THREE.Box3(),cc=new THREE.Vector3();
 function classifica(o){if(o.userData.cielo||o.isLight||FONDALI.includes(o))return;
   let scelti=o.userData.lati&&LATI.filter(l=>o.userData.lati.includes(l.id));
   if(!scelti){bx.setFromObject(o);if(bx.isEmpty())return;bx.getCenter(cc);scelti=LATI.filter(l=>{const d=cc.dot(l.n)-l.d;return d>l.banda[0]&&d<l.banda[1]})}
   if(!scelti.length)return;const mesh=[];o.traverse(m=>{if(m.isMesh)mesh.push(m)});scelti.forEach(l=>l.objs.push(...mesh));sporco=true}
-/* camera dentro la stanza: stanza.dentro(p) se c'è, altrimenti dentro tutti i lati e sotto stanza.tetto */
+/* camera dentro la stanza: stanza.dentro(p) se c'è, altrimenti dentro tutti i lati */
 const fuoriDa=l=>cam.position.dot(l.n)-l.d>.05;
-const dentro=()=>stanza.dentro?stanza.dentro(cam.position):!LATI.some(fuoriDa)&&cam.position.y<(stanza.tetto??Infinity);
+const dentro=()=>stanza.dentro?stanza.dentro(cam.position):!LATI.some(fuoriDa);
 const mostra=(o,si)=>o.layers.set(si?0:NASCOSTO);
 function spaccato(){const fuori=LATI.map(fuoriDa);
   LATI.forEach(l=>l.objs.forEach(o=>mostra(o,true)));LATI.forEach((l,i)=>{if(fuori[i])l.objs.forEach(o=>mostra(o,false))});
-  const d=dentro();FONDALI.forEach(o=>mostra(o,d))}
+  const d=dentro(),sotto=cam.position.y<(stanza.tetto??Infinity);FONDALI.forEach(o=>mostra(o,d&&(sotto||!o.userData.sottoTetto)))}
 
-const M={THREE,S,R,cam,Q,telefono,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale,sporca,ombre};
+/* volta a botte lungo x, da x0 a x1 (anche funzioni di z, per le pareti oblique), sezione y(z) da z = −W a W: griglia con UV in metri */
+function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:()=>x0,X1=typeof x1==='function'?x1:()=>x1,pos=[],idx=[],uv=[];
+  for(let j=0;j<=nz;j++){const z=-W+2*W*j/nz,yy=y(z);let arco=0;if(j){const zp=z-2*W/nz;arco=uv[uv.length-1]+Math.hypot(z-zp,yy-y(zp))}
+    for(let i=0;i<=nx;i++){const x=X0(z)+(X1(z)-X0(z))*i/nx;pos.push(x,yy,z);uv.push(x,arco)}}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
+
+const M={THREE,S,R,cam,Q,telefono,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB,lato,fondale,sporca,ombre};
 await stanza.costruisci(M);
 
 /* ---------- scan: muri e pavimenti dal file della mappa, tolti quelli ridisegnati (dopo la stanza, che definisce i loro materiali) ---------- */
 if(scan){const sc=stanza.scan;
   for(const pt of scan.parts){
-    if(sc.togli?.includes(pt.id)||!['wall','floor'].includes(pt.k))continue;
+    /* muri e pavimenti sempre; gli arredi (tavoli, scaffali...) solo se la stanza chiede sc.mobili, come segnaposto finché non sono ridisegnati */
+    const tipo=pt.k==='wall'||pt.k==='floor'?pt.k:sc.mobili&&!['door','window','opening'].includes(pt.k)?'mobile':null;
+    if(!tipo||sc.togli?.includes(pt.id))continue;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
-    const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||(pt.k==='floor'?sc.pavimento:sc.muro)],pt.k==='wall');
+    const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;if(sc.fondale?.includes(pt.id))fondale(me)}}
 
 
