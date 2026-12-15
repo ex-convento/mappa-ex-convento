@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mappa Ex Convento · nuova</title>
+<meta name="claude:search" content="Nuova versione realistica della mappa 3D navigabile di un laboratorio di ceramica in un ex convento, ricostruita da scan LiDAR. Si ruota e si ingrandisce il modello, si passa alla vista dall'alto o dall'interno e si toccano zone, scaffali e attrezzature per leggerne la scheda. Stile disegnato a inchiostro su carta, con volta in tufo e muri a calce.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script>
+/* ?embed=1: versione da incorporare in un'altra pagina (iframe): solo la mappa, a tutta cornice */
+const EMBED=new URLSearchParams(location.search).has('embed');if(EMBED)document.documentElement.classList.add('embed');
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#1c1a17);--ink:light-dark(#1d1b18,#f1ece4);--mut:light-dark(#6b6459,#a79f92);--card:light-dark(#fff,#262320);--line:light-dark(#e2dbd0,#3a3630);--acc:#d8642e;--tufo:#c9a46a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 20px;padding:16px 20px 12px;max-width:1400px;margin:0 auto}
+header h1{font-size:clamp(28px,5vw,44px);font-weight:700}
+header p{margin:0;color:var(--mut);font-size:14px}
+.rooms{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.rooms span{font-size:13px;color:var(--mut);align-self:center}
+</style>
+<header>
+  <div><h1>Ex Convento</h1><p>Mappa 3D degli ambienti · nuova versione realistica, in lavorazione</p></div>
+  <nav class="rooms" id="rooms"><button class="on" data-room="laboratorio" aria-current="page">Laboratorio</button><span>altri ambienti in arrivo</span></nav>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 20px 24px;max-width:1400px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 12px 20px}}
+.stage{position:relative;height:min(74vh,720px);min-height:380px;border-radius:16px;overflow:hidden;background:#6fa8dc}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.views button{background:rgba(20,18,15,.78);color:#f1ece4;border-color:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.views button.on{background:var(--acc);border-color:var(--acc)}
+.tag.z,.tag.s{pointer-events:auto;cursor:pointer;min-height:0;font-family:Inter,sans-serif;line-height:1.2}
+.tag.z{min-width:28px;min-height:28px}
+.tag.s{border:0;background:#fff;color:#1c1a17;font-weight:600;font-size:11px;padding:3px 8px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.tag.z{background:#1c1a17;border:1.5px solid #f1ece4;font-size:11px;padding:3px 7px}
+.tag{position:absolute;transform:translate(-50%,-50%);font:700 12px Inter,sans-serif;background:var(--acc);color:#fff;border-radius:99px;padding:4px 8px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;background:#6fa8dc}
+#ov{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:rgba(28,26,23,.93);color:#f1ece4;border-radius:14px;padding:14px 48px 14px 16px;max-height:48%;overflow:auto;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#ov.show{display:block}.stage.ov .views{display:none}
+#ov .k{font-size:12px;color:#f0a070;font-weight:600}#ov h3{margin:2px 0 6px;font:700 22px "Familjen Grotesk",sans-serif}#ov p{margin:0 0 6px;font-size:14px;color:#ddd5c8}#ov p b{color:#fff}
+#ov .x{position:absolute;top:6px;right:6px;min-height:40px;width:40px;padding:0;background:transparent;border:0;color:#f1ece4;font-size:22px}
+#hint{position:absolute;top:12px;right:12px;max-width:calc(100% - 24px);font-size:12px;color:#d9d1c3;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none}
+/* versione incorporata: niente intestazione né colonna, la mappa riempie la cornice; stanze in alto a sinistra sopra la mappa */
+html.embed,html.embed body{height:100%;overflow:hidden}
+html.embed header,html.embed aside,html.embed .rooms span{display:none}
+html.embed main{display:block;padding:0;max-width:none;height:100%}
+html.embed .stage{height:100%;min-height:0;border-radius:0}
+html.embed .rooms{position:absolute;top:10px;left:10px;z-index:2;margin:0;gap:6px}
+html.embed .rooms button{min-height:36px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.92);color:#1d1b18;border-color:rgba(0,0,0,.12)}
+html.embed .rooms button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+html.embed #hint{top:56px;right:10px}
+html.embed #ov{max-height:60%}
+#vfull{display:none;font-size:18px;padding:0 12px}html.embed #vfull{display:block}
+</style>
+<main>
+<section class="stage" id="stage">
+  <canvas id="c" aria-label="Modello 3D del laboratorio"></canvas>
+  <div id="tags"></div>
+  <div id="load">Caricamento del modello…</div>
+  <div id="ov" role="dialog" aria-live="polite"></div>
+  <div id="hint">Trascina per ruotare · pizzica per zoom · tocca un numero o una zona</div>
+  <div class="views">
+    <button id="v3d" class="on">3D</button>
+    <button id="vtop">Dall'alto</button>
+    <button id="vin">Dentro</button>
+    <button id="vfull" aria-label="Apri la mappa a tutta pagina" title="Apri la mappa a tutta pagina">⤢</button>
+  </div>
+</section>
+
+<style>
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:30px;font-weight:700}
+.card .uso{color:var(--mut);margin:4px 0 14px;font-size:15px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.kpi>div{border-top:2px solid var(--line);padding-top:6px}
+.kpi .num{font-size:28px;font-weight:700}
+.kpi .num small{font-size:15px;font-weight:500;color:var(--mut)}
+.kpi .l{font-size:13px;color:var(--mut)}
+.rows{margin:0;padding:0;list-style:none;font-size:15px}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rows li:last-child{border:0}
+.rows b{font-weight:600;text-align:end}
+#sel{border-color:var(--acc)}
+#sel .k{font-size:13px;color:var(--acc);font-weight:600}
+#sel h3{margin:2px 0 4px;font:700 22px "Familjen Grotesk",sans-serif}
+#sel p{margin:0;color:var(--mut);font-size:14px}
+.zh{margin:0 0 8px;font:700 20px "Familjen Grotesk",sans-serif}
+.zl{display:flex;flex-direction:column;gap:2px}
+.zl button{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:start;border:0;background:none;padding:0 6px;font-weight:500}
+.zl button:hover,.zl button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}
+.zl b{flex:none;min-width:34px;height:26px;display:grid;place-items:center;border-radius:99px;background:#1c1a17;color:#f1ece4;font-size:12px}
+.note{font-size:13px;color:var(--mut);margin:0}
+</style>
+<aside>
+  <div class="card">
+    <h2 id="rname">Laboratorio</h2>
+    <p class="uso" id="ruso">Laboratorio di ceramica · sala con volta a botte</p>
+    <div class="kpi" id="kpi"></div>
+  </div>
+  <div class="card" id="sel" hidden></div>
+  <div class="card"><h3 class="zh">Zone e attrezzature</h3><div class="zl" id="zl"></div></div>
+  <div class="card"><ul class="rows" id="rows"></ul></div>
+  <p class="note" id="cerr" hidden style="color:#c0392b"><b>Il file dei contenuti (<span id="cpath">contenuti/laboratorio.json</span>) non si legge: probabilmente c'è un errore di virgole o virgolette. La mappa funziona, ma senza testi.</b></p>
+  <p class="note">Versione in lavorazione: il patio è già realistico (foto dei muri, luce del sole); Laboratorio, zona forni ed esterno sono ancora quelli della mappa disegnata e verranno rifatti uno alla volta. Forme e misure dagli scan LiDAR (indicative, non un rilievo tecnico).</p>
+  <p class="note" id="motore"></p>
+</aside>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
+<script type="module">
+/* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
+const V='20261215n1';
+import('./motore.js?v='+V);
+</script>
+</body>
+</html>

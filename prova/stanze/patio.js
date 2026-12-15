@@ -63,7 +63,9 @@ lato(parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra
     lato(B(S,.26,.05,NW+.1,MAT.parapetto,XF-.1,y0-.05,z),'giallo')})}
 
 /* ---------- scorci oltre le porte (si vedono solo da dentro il patio) ---------- */
+/* nella mappa unica (M.mappa) non servono: oltre le porte ci sono le stanze vere */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
+if(!M.mappa){
 /* zona forni vista dall'arco: sala lunga a volta, pareti a calce, porta luminosa in fondo, scaffali a destra e il forno blu a sinistra */
 {const P=new THREE.Group(),L=9,z0=-4.86,zc=z0-L/2,xc=.25,W=4;S.add(P);
   Bm(P,W,.02,L,MAT.lastre,xc,-.02,zc);[-1,1].forEach(k=>B(P,.2,2.6,L,MAT.calce,xc+k*(W/2+.1),0,zc));
@@ -87,6 +89,7 @@ const legnoPorta=std(0x7a3e1c,{roughness:.6});
   const a=new THREE.Group();a.position.set(.72,0,4.05);P.add(a);[-.5,.5].forEach(z=>B(a,.05,2.4,.06,legnoPorta,0,0,z));B(a,.05,.07,1.06,legnoPorta,0,2.33,0);B(a,.05,.1,1.06,legnoPorta,0,0,0);
   B(a,.01,2.2,.95,std(0x9fb6c0,{roughness:.1,transparent:true,opacity:.45}),0,.1,0);
   fondale(P)}
+}
 
 /* ---------- scala, parapetto, porte e finestre (misure di stanze/patio.js) ---------- */
 const Z0=-.96,ZP=3.0,Y=2.2,N=16,t=(ZP-Z0)/N;
