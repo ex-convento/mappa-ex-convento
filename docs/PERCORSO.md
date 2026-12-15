@@ -266,3 +266,10 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - **Sedie:** guscio con vernice lucida (`MeshPhysicalMaterial`, clearcoat .7) e rosso più sbiadito e rosato, come nelle foto. Il bracciolo tra i sedili c'era già.
 - Restano semplici: secchio grigio col fango, secchio bianco con coperchio vicino al pallet, irregolarità del pallet.
 - Non pubblicato su main: aspetta l'ok di Francesco.
+
+### Giro 21 – prime foto nuove di Francesco (15 dicembre 2026)
+- Francesco ha mandato 8 foto (arco, muro con le finestre, muro giallo con le nicchie, scala, muro rosso, esterno su strada, pavimento visto dall'alto). Restano **solo in locale**, in `data/foto-facciate/` (ignorata da git): in alcune ci sono persone.
+- **Metodo:** la foto si aggancia alla texture già ricostruita con SIFT + omografia (RANSAC), poi si riproietta a doppia risoluzione sul piano del muro, si appiattisce la luce e si ritaglia dove ci sono oggetti davanti. Funziona per i muri frontali (arco: 335 punti coincidenti).
+- **Muro dell'arco rifatto** con la foto nuova (`muro_arco.webp`, 1582×2210). Ritagliati: asse e pianta a destra, secchi in basso, e tutto l'interno dell'arco (nel modello è un buco, e lì nella foto ci sono persone, che non devono finire su GitHub).
+- Il **pavimento** non si aggancia da solo (vista radente, texture sfocata): servono punti a mano (chiusino, sedie, bidoni) sul piano y=0.
+- Le foto 6 e 7 (esterno su strada) non fanno parte del patio.
