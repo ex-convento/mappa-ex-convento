@@ -2,27 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Prova realistica · Patio · Ex Convento</title>
-<!-- PROVA dello stile realistico (docs/PERCORSO.md §18): pagina separata, la mappa (index.html) non la usa.
-     Motore comune in motore.js, la stanza in stanze/patio.js. three.js 0.187 (WebGPU, con ripiego su WebGL2) dall'importmap, nessuna build. -->
-<script type="importmap">
-{"imports":{
-  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
-  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
-  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-}}
-</script>
-<link rel="stylesheet" href="prova.css">
+<title>Prova realistica · Patio</title>
+<!-- La prova ora si apre da index.html?stanza=patio: questo indirizzo resta per i link già mandati -->
+<script>const q=new URLSearchParams(location.search);q.set('stanza','patio');location.replace('./?'+q)</script>
 </head>
-<body>
-<div id="nota">Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.</div>
-<div id="barra"><button data-v="insieme" class="on">3D</button><button data-v="alto">Dall'alto</button><button data-v="occhio">Dentro</button></div>
-<script type="module">
-import {avvia} from './motore.js?v=20261215e';
-import stanza from './stanze/patio.js?v=20261215e';
-avvia(stanza);
-</script>
-</body>
+<body><a href="./?stanza=patio">Patio</a></body>
 </html>

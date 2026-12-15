@@ -2,24 +2,32 @@
    muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
 export default {
-  id:'patio',
+  id:'patio',titolo:'Patio',
+  nota:'Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
     togli:['Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
     materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
     /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
     fondale:['Floor_Room_3','Wall_1','Wall_5']},
-  /* sole basso d'inverno da sud-ovest (lato dell'arco), trovato confrontando le ombre dei fotogrammi 212 e 307 del video */
-  sole:{az:-120,alt:27,centro:[0,0,-.6],lato:13},
+  /* all'aperto: sole basso d'inverno da sud-ovest (lato dell'arco), trovato confrontando le ombre dei fotogrammi 212 e 307 del video */
+  luce:{sole:{az:-120,alt:27,centro:[0,0,-.6],lato:13},emisfero:.8,esposizione:1.25},
   /* spaccato: piano di ogni muro e verso dell'esterno */
-  lati:[{asse:'x',piano:-2.38,s:-1},{asse:'x',piano:2.47,s:1},{asse:'z',piano:-4.72,s:-1},{asse:'z',piano:3.42,s:1}],
+  lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1},{id:'facciata',asse:'z',piano:3.42,s:1}],
   /* sopra i muri gli scorci oltre l'arco e il passaggio non si vedono */
   tetto:6.6,
-  viste:{insieme:[[9,15,-11],[0,1.2,-.6]],alto:[[.05,26,-.59],[.05,0,-.6]],occhio:[[.2,1.55,-3.8],[.2,1.6,1.5]]},
+  viste:{insieme:{p:[9,15,-11],t:[0,1.2,-.6],etichetta:'3D'},alto:{p:[.05,26,-.59],t:[.05,0,-.6],etichetta:"Dall'alto"},
+    occhio:{p:[.2,1.55,-3.8],t:[.2,1.6,1.5],etichetta:'Dentro',interna:true}},
   costruisci
 };
 
 function costruisci(M){
-const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,gruppo,metti,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,fondale}=M;
+const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
+/* fori misurati sulle foto ritoccate (giro 30), in coordinate del patio: [centro lungo il muro, larghezza, quota, altezza, arco?].
+   Ogni foro si scrive una volta sola e serve al muro, alla sua foto e al telaio */
+const ARCO=[.22,2.405,0,3.58,true];
+const FIN_GIALLO=[1.536,.64,3.22,1.11],FIN_EST=[[1.481,.73,2.946,1.21],[-2.265,.73,2.946,1.21]];
+/* fori di un muro lungo z che parte da z = z0 (o lungo x da x = x0): centro spostato all'inizio del muro */
+const forati=(fori,da)=>fori.map(([c,w,y0,h,arco])=>({u:c-da,w,y0,h,arco}));
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
 MAT.ocra=pietra('tufo',0xfacb8e);
 MAT.rosa=pietra('tufo',0xf7aa94);
@@ -30,15 +38,15 @@ MAT.lastreOmbra=fotoTassello('pavimento_lastre.webp',2.4,{color:0x8a8072});
 
 /* ---------- muri ridisegnati ---------- */
 /* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,58 m */
-parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:[{u:.22+2.43,w:2.405,h:3.58,arco:true}]});
+lato(parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:forati([ARCO],-2.43)}),'arco');
 /* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
-parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]});
+lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]}),'facciata');
 /* muro giallo (ovest) con due nicchie davvero incassate: lastra interna spessa 36 cm con i due vani e il foro della finestra,
    lastra esterna piena (salvo la finestra) che fa da fondo. La faccia interna resta dov'era, a x = −2,33 */
 const NICCHIE=[[-.82,2.03],[-4.15,2.03]],NW=.95,NH=1.45;
-{const NI=NICCHIE.map(([z,y0])=>({u:z+4.71,w:NW,h:NH,y0})),FIN={u:1.536+4.71,w:.64,h:1.11,y0:3.22};
-  parete({da:[-2.51,-4.71],a:[-2.51,3.38],h:6.63,base:-.1,sp:.36,mat:MAT.ocra,fori:[FIN,...NI]});
-  parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra,fori:[FIN]})}
+const FORI_GIALLO=[FIN_GIALLO,...NICCHIE.map(([z,y0])=>[z,NW,y0,NH])];
+lato(parete({da:[-2.51,-4.71],a:[-2.51,3.38],h:6.63,base:-.1,sp:.36,mat:MAT.ocra,fori:forati(FORI_GIALLO,-4.71)}),'giallo');
+lato(parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra,fori:forati([FIN_GIALLO],-4.71)}),'giallo');
 /* interno delle nicchie, dalle foto di Francesco del 15 dicembre 2026 (tools/nicchia_texture.py): profonde 36 cm, spalle che si stringono verso il fondo
    (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm). Atlante 1024×768: fondo, spalla sinistra, spalla destra, soffitto */
 {const mn=new THREE.MeshStandardMaterial({map:foto('nicchia.webp'),roughness:1,side:THREE.DoubleSide,color:0xf2e8dc,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
@@ -49,10 +57,10 @@ const NICCHIE=[[-.82,2.03],[-4.15,2.03]],NW=.95,NH=1.45;
   NICCHIE.forEach(([z,y0])=>{
     const FTL=[XF,y0+NH,z+NW/2],FTR=[XF,y0+NH,z-NW/2],FBL=[XF,y0,z+NW/2],FBR=[XF,y0,z-NW/2],BTL=[XB,y0+hb,z+wb],BTR=[XB,y0+hb,z-wb],BBL=[XB,y0,z+wb],BBR=[XB,y0,z-wb];
     [[[BTL,BTR,BBR,BBL],[0,0,400,520]],[[FTL,BTL,BBL,FBL],[400,0,200,520]],[[BTR,FTR,FBR,BBR],[600,0,200,520]],[[FTL,FTR,BTR,BTL],[0,520,400,200]]]
-      .forEach(([P,t])=>metti(S,quad(P,t),mn,false));
-    metti(S,quad([FBL,FBR,BBR,BBL].map(([x,y,z])=>[x,y+.004,z]),[0,520,40,40]),MAT.parapetto,false);
+      .forEach(([P,t])=>lato(metti(S,quad(P,t),mn,false),'giallo'));
+    lato(metti(S,quad([FBL,FBR,BBR,BBL].map(([x,y,z])=>[x,y+.004,z]),[0,520,40,40]),MAT.parapetto,false),'giallo');
     /* davanzale in pietra che sporge dal muro */
-    B(S,.26,.05,NW+.1,MAT.parapetto,XF-.1,y0-.05,z)})}
+    lato(B(S,.26,.05,NW+.1,MAT.parapetto,XF-.1,y0-.05,z),'giallo')})}
 
 /* ---------- scorci oltre le porte (si vedono solo da dentro il patio) ---------- */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
@@ -90,18 +98,17 @@ parete({da:[1.42,Z0-.02],a:[1.42,3.42],base:u=>quota(Z0+u)+.8,h:u=>quota(Z0+u)+.
 
 const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x587184,{roughness:.08,metalness:.4});
 /* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / −1); la cornice in pietra è già nella foto del muro: qui solo il davanzale che sporge 8 cm */
-function finestra(x,s,z,nw,nh,y0,ww,wh,wy){const g=gruppo();
+function finestra(x,s,[z,nw,y0,nh],ww,wh,wy,muro){const g=lato(gruppo(),muro);
   B(g,.02,nh,nw,std(0x6e5a44),x,y0,z);B(g,.03,wh,ww,vetro,x+s*.02,wy-wh/2,z);
   [-1,1].forEach(k=>B(g,.05,wh,.05,legno,x+s*.04,wy-wh/2,z+k*(ww/2-.025)));[0,1].forEach(k=>B(g,.05,.05,ww,legno,x+s*.04,wy-wh/2+k*(wh-.05),z));
   B(g,.05,wh,.04,legno,x+s*.04,wy-wh/2,z);
   B(g,.08,.1,nw+.3,MAT.parapetto,x+s*.04,y0-.12,z)}
-/* misure dei fori prese dalle foto ritoccate (giro 30) */
-finestra(2.43,-1,1.481,.73,1.21,2.946,.6,1.03,3.55);finestra(2.43,-1,-2.265,.73,1.21,2.946,.6,1.03,3.55);
-finestra(-2.33,1,1.536,.64,1.11,3.22,.54,.97,3.775);
+FIN_EST.forEach(f=>finestra(2.43,-1,f,.6,1.03,3.55,'est'));
+finestra(-2.33,1,FIN_GIALLO,.54,.97,3.775,'giallo');
 /* porta in cima alla scala */
 B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 /* porta a vetri del bagno (muro giallo) e le tre formelle in terracotta */
-{const XM=-2.32,z0=1.58,w=.86,h=2.22,g=gruppo(),scuro=std(0x2c2824,{roughness:.9}),lastra=std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42});
+{const XM=-2.32,z0=1.58,w=.86,h=2.22,g=lato(gruppo(),'giallo'),scuro=std(0x2c2824,{roughness:.9}),lastra=std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42});
   [-1,1].forEach(s=>B(g,.05,h+.06,.06,legnoPorta,XM+.02,0,z0+s*(w/2+.03)));B(g,.05,.08,w+.12,legnoPorta,XM+.02,h,z0);
   [[0,.1],[1.05,.09],[h-.08,.08]].forEach(([y,ht])=>B(g,.04,ht,w,legnoPorta,XM+.03,y,z0));
   [[.1,.94],[1.14,.97]].forEach(([y,ht])=>{B(g,.004,ht,w-.04,scuro,XM+.012,y,z0);B(g,.015,ht,w-.04,lastra,XM+.03,y,z0)});
@@ -109,19 +116,22 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 
 /* foto dei muri e del pavimento (giro 30: foto ritoccate raddrizzate con tools/muro_da_foto_dritta.py, fori presi dalle foto) */
 {const g=new THREE.PlaneGeometry(4.75,8.06);g.rotateX(-Math.PI/2);g.translate(.045,.004,-.63);
-  const q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i),q.getZ(i));
-  metti(S,g,fotoTassello('pavimento_lastre.webp',2.4,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),false)}
-fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:[[1.536,.64,3.22,1.11],...NICCHIE.map(([z,y0])=>[z,NW,y0,NH])]});
-fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:[[1.481,.73,2.946,1.21],[-2.265,.73,2.946,1.21]]});
-fotoMuro({file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,fori:[[.15,1.23,0,2.6],[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]]});
-fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63,fori:[[.22,2.405,0,3.58,true]]});
+  metti(S,uvMetri(g),fotoTassello('pavimento_lastre.webp',2.4,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),false)}
+/* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
+const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
+lato(fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:FORI_GIALLO,alfa:true}),'giallo');
+lato(fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:FIN_EST}),'est');
+/* il vano del passaggio nella foto è alto 2,6 m, nel muro 2,63 (il muro resta un poco più alto, dietro la foto) */
+lato(fotoMuro({file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,fori:[[.15,1.23,0,2.6],...FIN_FACCIATA]}),'facciata');
+lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63,fori:[ARCO]}),'arco');
 /* grata di fili sul muro giallo, nell'angolo dell'arco */
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
-  for(let i=0;i<7;i++)B(S,.01,.9,.008,fil,XM+.01,.75,-4.55+i*.13);for(let i=0;i<7;i++)B(S,.01,.008,.8,fil,XM+.012,.75+i*.15,-4.16)}
+  const g=lato(gruppo(),'giallo'),sette=f=>Array.from({length:7},(_,i)=>f(i));
+  copieB(g,.01,.9,.008,fil,sette(i=>[XM+.01,.75,-4.55+i*.13]));copieB(g,.01,.008,.8,fil,sette(i=>[XM+.012,.75+i*.15,-4.16]))}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio */
-{const Z=3.37;[[.67,.82,4.21,.086],[1.0,2.11,6.82,-.11],[.97,2.06,10.41,-.107]].forEach(([w,h,y,X])=>{B(S,w,h,.02,vetro,X,y,Z);
-  [-1,1].forEach(s=>B(S,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(S,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
-  B(S,.04,h,.04,legno,X,y,Z-.02);if(h>1)B(S,w,.04,.04,legno,X,y+h*.6,Z-.02);B(S,w+.14,.05,.12,MAT.chiaro,X,y-.05,Z-.05)})}
+{const Z=3.37,g=lato(gruppo(),'facciata');FIN_FACCIATA.forEach(([X,w,y,h])=>{B(g,w,h,.02,vetro,X,y,Z);
+  [-1,1].forEach(s=>B(g,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(g,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
+  B(g,.04,h,.04,legno,X,y,Z-.02);if(h>1)B(g,w,.04,.04,legno,X,y+h*.6,Z-.02);B(g,w+.14,.05,.12,MAT.chiaro,X,y-.05,Z-.05)})}
 
 /* ---------- oggetti ---------- */
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto (posizione dai punti del video: z da 0,4 a 2,6) */
@@ -138,7 +148,7 @@ fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63,fori
 
 /* presa d'aria tonda con griglia sul muro giallo, accanto alla scala a pioli (posizione da f00325) */
 {const g=gruppo(-2.31,2.5,2.62);metti(g,new THREE.CylinderGeometry(.085,.085,.03,20),std(0x1c1a18,{roughness:.7})).rotation.z=Math.PI/2;
-  const r=metti(g,new THREE.TorusGeometry(.085,.012,6,20),std(0x3a3632,{roughness:.6}));r.rotation.y=Math.PI/2;r.position.x=.015}
+  anello(g,.085,.012,std(0x3a3632,{roughness:.6}),[.015,0,0],{rot:[0,Math.PI/2,0],seg:[6,20]})}
 /* inventario dai fotogrammi 105 e 521: pannello di legno arancione appoggiato al muro est e cuore di filo di ferro sul muro giallo */
 B(S,.03,1.7,.86,std(0xb85a22,{roughness:.45}),2.37,0,-2.53).rotation.z=-.04;
 {const h=new THREE.Shape(),k=.07;h.moveTo(0,-k*1.1);h.bezierCurveTo(-k*1.6,k*.3,-k*.9,k*1.4,0,k*.6);h.bezierCurveTo(k*.9,k*1.4,k*1.6,k*.3,0,-k*1.1);
@@ -151,16 +161,16 @@ function bidone(x,z,r,h){const g=gruppo(x,0,z);
   const geo=new THREE.LatheGeometry(prof,64),q=geo.attributes.position;
   for(let i=0;i<q.count;i++){const y=q.getY(i),a=Math.atan2(q.getZ(i),q.getX(i)),k=1+.014*Math.cos(a*26)*(1-Math.min(1,y/(h*.85)));q.setX(i,q.getX(i)*k);q.setZ(i,q.getZ(i)*k)}
   geo.computeVertexNormals();metti(g,geo,nero);
-  const bordo=metti(g,new THREE.TorusGeometry(r+.006,.016,10,48),nero);bordo.rotation.x=Math.PI/2;bordo.position.y=h-.02;
+  anello(g,r+.006,.016,nero,[0,h-.02,0],{seg:[10,48]});
   tornito(g,[[r-.01,h-.03],[r-.02,h-.01],[r*.8,.02],[0,.02]],dentro,0,0,0,40);
-  [-1,1].forEach(s=>{const mn=metti(g,new THREE.TorusGeometry(.045,.011,8,16),nero);mn.position.set(s*(r+.012),h-.15,0);mn.rotation.y=Math.PI/2;mn.scale.set(1,.7,1)})}
+  [-1,1].forEach(s=>anello(g,.045,.011,nero,[s*(r+.012),h-.15,0],{rot:[0,Math.PI/2,0],seg:[8,16]}).scale.set(1,.7,1))}
 bidone(1.02,2.55,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.3,0,3.22);B(g,.34,.38,.3,nero,0,0,0);B(g,.37,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 /* vasca grigia piena di fango su un sottovaso */
 {const vasca=new THREE.MeshPhysicalMaterial({color:0x585c60,roughness:.55,clearcoat:.15}),fx=-1.6,fz=-1.7;
   tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0,.03]],vasca,fx,0,fz,48);
-  const br=metti(S,new THREE.TorusGeometry(.345,.016,8,48),vasca);br.rotation.x=Math.PI/2;br.position.set(fx,.325,fz);
-  [-1,1].forEach(sg=>{const m=metti(S,new THREE.TorusGeometry(.05,.011,6,12,Math.PI),vasca,false);m.position.set(fx+sg*.355,.27,fz);m.rotation.z=-sg*Math.PI/2});
+  anello(S,.345,.016,vasca,[fx,.325,fz],{seg:[8,48]});
+  [-1,1].forEach(sg=>anello(S,.05,.011,vasca,[fx+sg*.355,.27,fz],{rot:[0,0,-sg*Math.PI/2],arco:Math.PI,seg:[6,12],ombra:false}));
   /* fango: disco irregolare con bernoccoli */
   const fg=new THREE.CircleGeometry(.315,40);fg.rotateX(-Math.PI/2);const fq=fg.attributes.position;for(let i=0;i<fq.count;i++){const x=fq.getX(i),z=fq.getZ(i);fq.setY(i,.012*Math.sin(x*23+z*11)*Math.cos(z*19-x*7)+.006*Math.sin(x*57)*Math.sin(z*49))}fg.computeVertexNormals();
   metti(S,fg,std(0xb3a58b,{roughness:.95}),false).position.set(fx,.255,fz);
@@ -215,10 +225,12 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   for(let i=0;i<7;i++){const rotta=(k===1&&i===4),Lg=rotta?.62:1.2-caso()*.05,xx=X0-.35+i*.1167+(caso()-.5)*.008,b=Bm(S,.1+(caso()-.5)*.014,.022+(caso()-.5)*.004,Lg,pl,xx,y+.1+(caso()-.5)*.004,Z+(rotta?-.28:(caso()-.5)*.03));
     b.rotation.y=(caso()-.5)*.025;if(rotta)b.rotation.x=.05;
     if(k===1)[-.55,0,.55].forEach(dz=>{if(rotta&&dz>0)return;C(S,.0045,.004,chiodo,xx+(caso()-.5)*.01,y+.122,Z+dz+(caso()-.5)*.01,6)})}}
-  const T=.266,tazza=std(0x3d3a36,{roughness:.4});[[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,[[.035,0],[.045,.07],[.042,.07],[.032,.005],[0,.005]],tazza,x,T,z,16));
-  tornito(S,[[.03,0],[.09,.05],[.085,.05],[.025,.005],[0,.005]],std(0xe8c418,{roughness:.4}),-2.1,T,-2.3,20);
-  tornito(S,[[.04,0],[.1,.05],[.095,.05],[.035,.005],[0,.005]],std(0xf2f0ea,{roughness:.4}),-1.85,T,-2.25,20);
-  tornito(S,[[.03,0],[.06,.09],[.055,.09],[.025,.005],[0,.005]],std(0x1e5a6a,{roughness:.4}),-2.2,T,-2.15,16);
+  /* tazze e ciotole: profilo [raggio del fondo, raggio del bordo, altezza, spessore] */
+  const T=.266,ciotola=(r0,r1,h,s=.005)=>[[r0,0],[r1,h],[r1-s,h],[r0-s,.005],[0,.005]],tazza=std(0x3d3a36,{roughness:.4});
+  [[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,ciotola(.035,.045,.07,.003),tazza,x,T,z,16));
+  tornito(S,ciotola(.03,.09,.05),std(0xe8c418,{roughness:.4}),-2.1,T,-2.3,20);
+  tornito(S,ciotola(.04,.1,.05),std(0xf2f0ea,{roughness:.4}),-1.85,T,-2.25,20);
+  tornito(S,ciotola(.03,.06,.09),std(0x1e5a6a,{roughness:.4}),-2.2,T,-2.15,16);
   B(S,.32,.01,.32,std(0xf2efe6),-1.75,T,-2.0).rotation.y=.3}
 {const corten=piu(pietra('ruggine',0xc88a50,{rilievo:1.2}),2.2);const v=new THREE.Shape([[-.1,0],[.1,0],[.46,1.2],[.14,1.16],[0,.4],[-.14,1.16],[-.46,1.2]].map(a=>new THREE.Vector2(...a)));
   const m=metti(S,new THREE.ExtrudeGeometry(v,{depth:.012,bevelEnabled:false}),corten);m.rotation.y=Math.PI/2;m.position.set(-2.19,.03,-3.05);m.rotateX(-.1)}
@@ -226,10 +238,10 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
 /* secchio bianco di plastica con polvere grigia dentro, maniglia di filo, nervature; dietro un barattolo grigio col coperchio; sacco di nylon grigio (posizioni da f00450) */
 {const bianco=new THREE.MeshPhysicalMaterial({color:0xe9e7e1,roughness:.45,clearcoat:.2}),X=-1.99,Z=-1.35;
-  C(S,.2,.3,bianco,X,0,Z,28,.17);[.08,.16,.23].forEach(h=>{const a=metti(S,new THREE.TorusGeometry(.2-.03*h/.3+.003,.004,6,28),bianco,false);a.rotation.x=Math.PI/2;a.position.set(X,h,Z)});
-  const bo=metti(S,new THREE.TorusGeometry(.2,.012,8,28),bianco);bo.rotation.x=Math.PI/2;bo.position.set(X,.3,Z);
+  C(S,.2,.3,bianco,X,0,Z,28,.17);[.08,.16,.23].forEach(h=>anello(S,.2-.03*h/.3+.003,.004,bianco,[X,h,Z],{seg:[6,28],ombra:false}));
+  anello(S,.2,.012,bianco,[X,.3,Z],{seg:[8,28]});
   C(S,.185,.01,std(0x8e8b85,{roughness:1}),X,.255,Z,24);
-  const ma=metti(S,new THREE.TorusGeometry(.19,.0035,6,20,Math.PI),std(0x9a9a98,{metalness:.8,roughness:.4}));ma.position.set(X,.3,Z);ma.rotation.y=.4;
+  anello(S,.19,.0035,std(0x9a9a98,{metalness:.8,roughness:.4}),[X,.3,Z],{rot:[0,.4,0],arco:Math.PI,seg:[6,20]});
   const zinco=std(0x8a8c8e,{metalness:.5,roughness:.5});C(S,.11,.2,zinco,-2.05,0,-1.65,20,.1);C(S,.115,.03,zinco,-2.05,.2,-1.65,20);
   const sacco=metti(S,new THREE.SphereGeometry(.22,14,10),std(0x9b9890,{roughness:.55,transparent:true,opacity:.9}));sacco.scale.set(1.15,.4,.8);sacco.position.set(-1.42,.09,-1.22);sacco.rotation.y=.5}
 {const g=gruppo(-1.1,0,-4.55);g.rotation.x=.35;B(g,.45,.6,.015,std(0xeceae4,{roughness:.4}),0,0,0)}
@@ -242,9 +254,9 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   const p=gruppo(1.25,0,-4.3),plastica=std(0x202020,{roughness:.5});p.rotation.y=.4;B(p,.26,.02,.24,plastica,0,0,0);C(p,.01,.7,plastica,0,0,.13,6).rotation.x=.4;
   const s=metti(S,new THREE.SphereGeometry(.2,16,12),std(0xe6e2d6,{roughness:.95}));s.scale.set(1,1.2,.8);s.position.set(1.0,.22,-4.5)}
 {C(S,.05,6.6,std(0x5a3a2a,{roughness:.5}),2.36,0,-4.56,12);const staffa=std(0x333333);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,staffa,2.4,y,-4.6)}
-{const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);const sbarra=std(0x0c0c0c);for(let i=0;i<18;i++)B(g,.01,.016,.12,sbarra,-.45+i*.053,0,0)}
+{const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);copieB(g,.01,.016,.12,std(0x0c0c0c),Array.from({length:18},(_,i)=>[-.45+i*.053,0,0]))}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno, con un cavo bianco che pende */
 {const g=gruppo(-2.0,0,3.1),lgn=piu(pietra('legno',0xb8a894,{rilievo:1.3}),2.7),cavo=std(0xf2f2f0);g.rotation.x=.14;
   [-.2,.2].forEach(x=>Bm(g,.07,2.3,.05,lgn,x,0,0));for(let y=.28;y<2.25;y+=.28)Bm(g,.4,.04,.075,lgn,0,y,0);
-  B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);for(let y=0;y<.9;y+=.05)B(g,.008,.05,.008,cavo,.04+Math.sin(y*9)*.03,y,.07)}
+  B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);const pezzi=[];for(let y=0;y<.9;y+=.05)pezzi.push([.04+Math.sin(y*9)*.03,y,.07]);copieB(g,.008,.05,.008,cavo,pezzi)}
 }

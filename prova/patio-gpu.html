@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Prova realistica · Patio</title>
-<!-- Dal 15 dicembre 2026 la versione WebGPU è diventata patio.html: questo indirizzo resta per i link già mandati -->
-<script>location.replace('patio.html'+location.search)</script>
+<!-- La prova ora si apre da index.html?stanza=patio: questo indirizzo resta per i link già mandati -->
+<script>const q=new URLSearchParams(location.search);q.set('stanza','patio');location.replace('./?'+q)</script>
 </head>
-<body><a href="patio.html">Patio</a></body>
+<body><a href="./?stanza=patio">Patio</a></body>
 </html>
