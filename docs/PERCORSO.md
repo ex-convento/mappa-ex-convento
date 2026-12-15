@@ -319,3 +319,10 @@ Francesco chiede l'ultimo three.js e WebGPU per un rendering migliore. Fatto com
 - **Verificato solo il ripiego WebGL2**: nel cloud la scheda WebGPU software perde il dispositivo e non disegna. Il rendering WebGPU vero va guardato sul telefono di Francesco.
 - La luce riflessa "cotta" dal patio (cubo a 6 facce) non funziona con questo renderer (pavimento nero nella cattura, luce blu dal cielo): per ora si usa l'ambiente generico, `?bake=1` riprova la cattura. Risultato un po' più piatto e freddo della prova WebGL.
 - Da decidere dopo averla vista su iPhone: se resta, e se conviene salvare la luce cotta come file.
+
+### Giro 30 – texture dritte, fino in cima, niente cornici di legno; WebGPU più chiaro (15 dicembre 2026)
+Francesco (dal telefono): le texture sembrano inclinate, l'arco e le finestre non combaciano, attorno alle finestre c'è una cornice "di legno", le texture non arrivano in cima; la versione WebGPU scorre molto meglio ma è scura.
+- Causa dell'inclinazione: nel giro 28 le foto erano agganciate ai vecchi atlanti con una trasformazione affine (rotazione e taglio di qualche grado). Ora **la foto non si ruota mai**: in verticale si stira in modo uniforme dal cornicione (= altezza del muro) a terra, in orizzontale a tratti tra punti di controllo (centri di finestre, porta, nicchie) e fino ai bordi del muro (`tools/muro_da_foto_dritta.py`). Così le foto coprono tutto il muro, fino in cima.
+- **I fori seguono la foto**: arco (centro 0,22, largo 2,405, alto 3,58), finestre del muro est (0,73 × 1,21 da quota 2,95), finestra del muro giallo (0,64 × 1,11), porta del bagno (0,86), finestre della facciata (misure dalla foto). Facciata alta 13,85 m come il muro.
+- La "cornice di legno" era la cornice in pietra 3D attorno alle finestre: tolta, perché la cornice ora è nella foto; resta solo il davanzale.
+- WebGPU: esposizione 1,25, cielo/rimbalzo 0,8, saturazione 0,95: ora luminoso come la prova WebGL.
