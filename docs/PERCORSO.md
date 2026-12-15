@@ -299,3 +299,7 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - `muro_facciata.webp` rifatto da IMG_3755 (solo in locale): 1186×3500 px, 316 kB. Si aggancia **ribaltando** la foto (62 punti coincidenti contro 17), come il muro giallo.
 - **Coperto con muro vero** (clonato con `cv2.seamlessClone`, senza toppe visibili): bandiera, cactus, parapetto della scala, sedie, persona, secchio e anta della porta a sinistra. Come da decisione, **nessuna bandiera** nel modello.
 - **Ombra:** soglia di Otsu ×1,22 e guadagno per canale misurato ai due lati del bordo, elevato a 0,75 (`tools/muro_facciata_foto.py`). L'ombra grande a sinistra e la diagonale sono quasi sparite, restano leggeri aloni attorno alle finestre.
+
+### Giro 27 – glitch nelle nicchie (15 dicembre 2026)
+Francesco segnala difetti grafici nelle nicchie mentre si sposta l'inquadratura. Causa: il fondo della nicchia (x = −2,69) e il piano di base (y = quota della nicchia) erano sullo stesso piano delle facce della lastra del muro, quindi le due superfici si contendevano i pixel (z-fighting). Correzione: fondo spostato di 7 mm davanti alla lastra, base alzata di 4 mm, `polygonOffset` sul materiale interno. Da verificare sul telefono di Francesco dopo la pubblicazione.
+Le sette nuove immagini pulite (muri, pavimento a lastre ripetibile) sono in `data/foto-facciate/nuove/` (solo in locale); aggancio ai vecchi atlanti parziale (22–59 punti): in attesa di conferma su come usarle.
