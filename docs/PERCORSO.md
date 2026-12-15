@@ -273,3 +273,8 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - **Muro dell'arco rifatto** con la foto nuova (`muro_arco.webp`, 1582×2210). Ritagliati: asse e pianta a destra, secchi in basso, e tutto l'interno dell'arco (nel modello è un buco, e lì nella foto ci sono persone, che non devono finire su GitHub).
 - Il **pavimento** non si aggancia da solo (vista radente, texture sfocata): servono punti a mano (chiusino, sedie, bidoni) sul piano y=0.
 - Le foto 6 e 7 (esterno su strada) non fanno parte del patio.
+
+### Giro 22 – nicchie dalle foto ravvicinate (15 dicembre 2026)
+- Francesco ha mandato 6 foto delle nicchie. Dalle foto: profonde circa 36 cm (prima 22), spalle che si stringono verso il fondo (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm), cornice sopra il pannello di fondo, davanzale che sporge.
+- Il muro giallo ora ha la lastra davanti spessa 36 cm (prima 22 + 12) e una lastra sottile dietro; l'interno di ogni nicchia è fatto di 5 facce (fondo, due spalle, soffitto, base) con le texture raddrizzate dalla foto frontale (`tools/nicchia_texture.py` → `texture/nicchia.webp`, 100 kB). La banda scura finta in alto è tolta: ora c'è la muffa vera della foto.
+- Limiti: le spalle laterali vengono dalla foto di scorcio e sono un po' strisciate; le due nicchie usano la stessa texture (la seconda è quasi uguale). Le foto restano in `data/foto-facciate/` (solo in locale).
