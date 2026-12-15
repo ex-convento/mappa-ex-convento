@@ -291,7 +291,7 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - Ritagliati: muro della scala (oggetto 3D in basso a destra), sedie, tubo a sinistra, cielo e muro rosso. La terza finestra (a destra) non esiste nel modello 3D: resta dipinta piatta sul muro.
 
 ### Giro 25 – oggetti, toppe del muro giallo, versione delle texture (15 dicembre 2026)
-- **Versione delle texture:** `VER` in `prova/patio.html` si aggiunge ai nomi dei file delle texture delle foto (`?v=…`): cambia a ogni pubblicazione, così Safari non riusa le vecchie.
+- **Versione delle texture:** `VER` in `prova/motore.js` (prima in `prova/patio.html`) si aggiunge ai nomi dei file delle texture delle foto (`?v=…`): cambia a ogni pubblicazione, così Safari non riusa le vecchie.
 - **Muro giallo senza toppe:** al posto dei ritagli (V, rete, pallet, bidoni, cornice, anta della porta) ora c'è muro vero clonato da zone pulite con `cv2.seamlessClone` (`tools/muro_giallo_foto.py`). Il cornicione con la muffa e il bordo alto ora vengono dalla foto (prima c'era una banda sfocata).
 - **Oggetti:** secchio bianco con polvere grigia, nervature e maniglia di filo; barattolo grigio col coperchio; vasca grigia con bordo spesso, due manici e fango beige a rilievo; pallet con assi non perfette (larghezza, lunghezza, quota, angolo), un'asse spezzata e chiodi.
 
@@ -317,7 +317,7 @@ Francesco chiede l'ultimo three.js e WebGPU per un rendering migliore. Fatto com
 - three.js 0.187, `WebGPURenderer` (ripiega da solo su WebGL2 se WebGPU non c'è; `?gl=1` forza il ripiego; se il dispositivo WebGPU si perde la pagina si riapre su WebGL2). La nota in alto dice quale motore è in uso.
 - Post-produzione riscritta in TSL (`RenderPipeline`): GTAO, bloom (solo desktop), tono ACES, grading caldo, vignettatura, FXAA al posto dell'antialiasing del renderer.
 - **Verificato solo il ripiego WebGL2**: nel cloud la scheda WebGPU software perde il dispositivo e non disegna. Il rendering WebGPU vero va guardato sul telefono di Francesco.
-- La luce riflessa "cotta" dal patio (cubo a 6 facce) non funziona con questo renderer (pavimento nero nella cattura, luce blu dal cielo): per ora si usa l'ambiente generico, `?bake=1` riprova la cattura. Risultato un po' più piatto e freddo della prova WebGL.
+- La luce riflessa "cotta" dal patio (cubo a 6 facce) non funziona con questo renderer (pavimento nero nella cattura, luce blu dal cielo): per ora si usa l'ambiente generico (la cattura `?bake=1` è stata tolta al giro 31). Risultato un po' più piatto e freddo della prova WebGL.
 - Da decidere dopo averla vista su iPhone: se resta, e se conviene salvare la luce cotta come file.
 
 ### Giro 30 – texture dritte, fino in cima, niente cornici di legno; WebGPU più chiaro (15 dicembre 2026)
@@ -326,3 +326,13 @@ Francesco (dal telefono): le texture sembrano inclinate, l'arco e le finestre no
 - **I fori seguono la foto**: arco (centro 0,22, largo 2,405, alto 3,58), finestre del muro est (0,73 × 1,21 da quota 2,95), finestra del muro giallo (0,64 × 1,11), porta del bagno (0,86), finestre della facciata (misure dalla foto). Facciata alta 13,85 m come il muro.
 - La "cornice di legno" era la cornice in pietra 3D attorno alle finestre: tolta, perché la cornice ora è nella foto; resta solo il davanzale.
 - WebGPU: esposizione 1,25, cielo/rimbalzo 0,8, saturazione 0,95: ora luminoso come la prova WebGL.
+
+### Giro 31: patio finalizzato, motore comune per le altre stanze (15 dicembre 2026)
+
+Francesco: WebGPU scorre meglio e la luce è migliore; le ombre spariscono quando ci si avvicina; la pagina è lenta ad aprirsi. Chiede revisione del codice (errori e duplicati) e una base per rifare allo stesso modo zona forni e Laboratorio.
+- **Una sola versione, WebGPU.** `prova/patio.html` è ora la versione WebGPU (con ripiego automatico su WebGL2); `prova/patio-gpu.html` rimanda lì, per i link già mandati. La vecchia versione WebGL (three 0.186) è tolta: due copie quasi uguali da tenere allineate erano il duplicato più grande.
+- **Motore e stanza separati anche nella prova**, come nella mappa vera: `prova/motore.js` (renderer, luce, post-produzione, materiali, primitive, foto dei muri, spaccato, viste) e `prova/stanze/patio.js` (`costruisci(M)` con muri, foto e oggetti). Stile comune in `prova/prova.css`. È la base per `forni` e `laboratorio`.
+- **Ombre che sparivano.** Il renderer WebGPU ridisegnava le ombre a ogni fotogramma con i muri nascosti dallo spaccato, che quindi non facevano più ombra. Ora lo spaccato sposta i muri su un layer che la camera non vede ma il sole sì, e le ombre si calcolano una volta sola (il sole è fermo): più stabili e più leggere.
+- **Spaccato per oggetti interi**: un gruppo sparisce tutto insieme; vicino a un angolo un oggetto può appartenere a due muri. Le lastre esterne del muro giallo (nicchie) ora spariscono con il muro; il passaggio dello scan verso il Laboratorio e gli scorci oltre l'arco si vedono solo da dentro e sotto i 6,6 m.
+- **Più leggera**: tolte le patine disegnate (erano nascoste sotto le foto dei muri), una texture per file condivisa da tutti i materiali (prima una copia per materiale nella memoria della scheda grafica), texture CC0 ridotte (legno, ruggine, lastre, vasi a 512 px), tolte quelle non più usate. Da scaricare: da 10,5 a 4,1 MB.
+- Pavimento dello scan con la stessa foto delle lastre (più scura nel passaggio, che è sempre in ombra).
