@@ -266,3 +266,26 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - **Sedie:** guscio con vernice lucida (`MeshPhysicalMaterial`, clearcoat .7) e rosso più sbiadito e rosato, come nelle foto. Il bracciolo tra i sedili c'era già.
 - Restano semplici: secchio grigio col fango, secchio bianco con coperchio vicino al pallet, irregolarità del pallet.
 - Non pubblicato su main: aspetta l'ok di Francesco.
+
+### Giro 21 – prime foto nuove di Francesco (15 dicembre 2026)
+- Francesco ha mandato 8 foto (arco, muro con le finestre, muro giallo con le nicchie, scala, muro rosso, esterno su strada, pavimento visto dall'alto). Restano **solo in locale**, in `data/foto-facciate/` (ignorata da git): in alcune ci sono persone.
+- **Metodo:** la foto si aggancia alla texture già ricostruita con SIFT + omografia (RANSAC), poi si riproietta a doppia risoluzione sul piano del muro, si appiattisce la luce e si ritaglia dove ci sono oggetti davanti. Funziona per i muri frontali (arco: 335 punti coincidenti).
+- **Muro dell'arco rifatto** con la foto nuova (`muro_arco.webp`, 1582×2210). Ritagliati: asse e pianta a destra, secchi in basso, e tutto l'interno dell'arco (nel modello è un buco, e lì nella foto ci sono persone, che non devono finire su GitHub).
+- Il **pavimento** non si aggancia da solo (vista radente, texture sfocata): servono punti a mano (chiusino, sedie, bidoni) sul piano y=0.
+- Le foto 6 e 7 (esterno su strada) non fanno parte del patio.
+
+### Giro 22 – nicchie dalle foto ravvicinate (15 dicembre 2026)
+- Francesco ha mandato 6 foto delle nicchie. Dalle foto: profonde circa 36 cm (prima 22), spalle che si stringono verso il fondo (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm), cornice sopra il pannello di fondo, davanzale che sporge.
+- Il muro giallo ora ha la lastra davanti spessa 36 cm (prima 22 + 12) e una lastra sottile dietro; l'interno di ogni nicchia è fatto di 5 facce (fondo, due spalle, soffitto, base) con le texture raddrizzate dalla foto frontale (`tools/nicchia_texture.py` → `texture/nicchia.webp`, 100 kB). La banda scura finta in alto è tolta: ora c'è la muffa vera della foto.
+- Limiti: le spalle laterali vengono dalla foto di scorcio e sono un po' strisciate; le due nicchie usano la stessa texture (la seconda è quasi uguale). Le foto restano in `data/foto-facciate/` (solo in locale).
+
+### Giro 23 – muro giallo dalla foto di Francesco (15 dicembre 2026)
+- `muro_giallo.webp` rifatto dalla foto frontale (IMG_3753, solo in locale): 2427×1980 px (prima 1618×1320), 300 kB. Sparisce la chiazza nera e il tratto sfocato; compare la muffa vera del cornicione.
+- **Scoperta sul metodo:** gli atlanti dei muri sono **specchiati** rispetto a come si guarda il muro da dentro il patio. La foto va ribaltata in orizzontale *prima* di agganciarla (senza, SIFT trova 9 punti; con il ribaltamento 225). Il muro dell'arco non ne aveva bisogno.
+- Ritagliati (restano visibili le parti 3D e la texture di riserva): V, rete, pallet, bidoni e cornice in basso a sinistra, anta della porta aperta con scala a pioli a destra, striscia di cornicione e muro rosso. Il cuore di filo di ferro nella foto è in un punto diverso (circa 30 cm) da quello 3D: ritoccato via dalla texture.
+- Da sistemare: al posto dei ritagli in basso si vede la texture procedurale, un po' più chiara.
+
+### Giro 24 – muro est (finestre) dalla foto di Francesco (15 dicembre 2026)
+- `muro_est.webp` rifatto da IMG_3752 (solo in locale), 2027×1658 px, 440 kB. Questo muro **non** è specchiato (si aggancia senza ribaltare: 180 punti; ribaltata 11).
+- **Ombra tolta** (`tools/muro_est_ombra.py`): la luminanza sfocata separa sole e ombra (soglia di Otsu); il guadagno per canale si misura su due fasce ai lati del bordo (circa 1,9×) e si applica alla zona in ombra con bordo sfumato, elevato a 0,75 per non esagerare. Con il guadagno pieno (2,4×) l'ombra veniva rosa e il sole spento. Resta un leggero segno sulla diagonale.
+- Ritagliati: muro della scala (oggetto 3D in basso a destra), sedie, tubo a sinistra, cielo e muro rosso. La terza finestra (a destra) non esiste nel modello 3D: resta dipinta piatta sul muro.

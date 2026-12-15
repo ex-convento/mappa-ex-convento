@@ -184,8 +184,20 @@ parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2
    e il foro della finestra, lastra esterna piena (salvo la finestra) che fa da fondo. La faccia interna resta dov'era, a x = -2,33. */
 const NICCHIE=[[-.83,2.08],[-4.15,2.12]];
 {const NI=NICCHIE.map(([z,y0])=>({u:z+4.71,w:.95,h:1.45,y0})),FIN={u:1.655+4.71,w:.99,h:1.34,y0:3.17};
-  parete({da:[-2.44,-4.71],a:[-2.44,3.38],h:6.63,base:-.1,sp:.22,mat:MAT.ocra,fori:[FIN,...NI]});
-  parete({da:[-2.61,-4.71],a:[-2.61,3.38],h:6.63,base:-.1,sp:.12,mat:MAT.ocra,fori:[FIN]})}
+  parete({da:[-2.51,-4.71],a:[-2.51,3.38],h:6.63,base:-.1,sp:.36,mat:MAT.ocra,fori:[FIN,...NI]});
+  parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra,fori:[FIN]})}
+/* interno delle nicchie, dalle foto di Francesco del 15 dicembre 2026 (tools/nicchia_texture.py): profonde 36 cm, spalle che si stringono verso il fondo
+   (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm), cornice sopra il pannello di fondo. Atlante 1024x768: fondo, spalla sinistra, spalla destra, soffitto */
+{const T=TL.load('texture/nicchia.webp');T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;
+  const mn=new THREE.MeshStandardMaterial({map:T,roughness:1,side:THREE.DoubleSide,color:0xf2e8dc}),XF=-2.33,XB=-2.69,w=.95,h=1.45,wb=.3,hb=1.17;
+  const tile=([x,y,w2,h2])=>[[x,y],[x+w2,y],[x+w2,y+h2],[x,y+h2]].map(([a,b])=>[a/1024,1-b/768]);
+  const quad=(P,t)=>{const g=new THREE.BufferGeometry(),u=tile(t);g.setAttribute('position',new THREE.Float32BufferAttribute([...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]],3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute([...u[0],...u[1],...u[2],...u[0],...u[2],...u[3]],2));g.computeVertexNormals();return g};
+  NICCHIE.forEach(([z,y0])=>{
+    const FTL=[XF,y0+h,z+w/2],FTR=[XF,y0+h,z-w/2],FBL=[XF,y0,z+w/2],FBR=[XF,y0,z-w/2],BTL=[XB,y0+hb,z+wb],BTR=[XB,y0+hb,z-wb],BBL=[XB,y0,z+wb],BBR=[XB,y0,z-wb];
+    [[[BTL,BTR,BBR,BBL],[0,0,400,520]],[[FTL,BTL,BBL,FBL],[400,0,200,520]],[[BTR,FTR,FBR,BBR],[600,0,200,520]],[[FTL,FTR,BTR,BTL],[0,520,400,200]]].forEach(([P,t])=>{
+      const m=new THREE.Mesh(quad(P,t),mn);m.receiveShadow=true;S.add(m)});
+    const base=new THREE.Mesh(quad([FBL,FBR,BBR,BBL],[0,520,40,40]),MAT.parapetto);base.receiveShadow=true;S.add(base)})}
 /* oltre l'arco: un breve passaggio coperto a volta verso la zona forni (pavimento che continua, porta chiara in fondo);
    in fondo al passaggio verso il Laboratorio un fondale in ombra. Si vedono solo da dentro il patio */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
@@ -245,7 +257,6 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
    Muffa, intonaco e macchie vengono dalla foto del muro ricostruita dal video (vedi sotto) */
 {const XM=-2.33,XF=-2.55,buio=std(0x4a3a2a,{roughness:1});
   NICCHIE.forEach(([z,y0])=>{const w=.95,h=1.45;
-    B(S,.012,.3,w-.1,buio,XF+.008,y0+h-.3,z);
     B(S,.26,.05,w+.1,MAT.parapetto,XM-.1,y0-.05,z)})}
 /* foto dei muri: immagini ortogonali ricostruite proiettando sul piano di ogni muro i fotogrammi del video con le loro pose
    (tools/ricostruisci_muro.py), con trasparenza dove i fotogrammi non arrivano o dove ci sono oggetti 3D davanti al muro.
