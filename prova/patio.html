@@ -77,6 +77,8 @@ const cielo=new THREE.HemisphereLight(0xcddbee,0xdcae82,Q.get('env')==='studio'?
 
 /* ---------- texture CC0 in scala reale (u, v in metri) ---------- */
 let caricate=false;THREE.DefaultLoadingManager.onLoad=()=>{caricate=true};
+/* versione delle texture delle foto: cambia a ogni pubblicazione, così Safari non riusa quelle vecchie */
+const VER='20261215b';
 const TL=new THREE.TextureLoader();
 function tex(nome,metri,srgb){const t=TL.load(`texture/${nome}.jpg`);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,1/metri);
   t.anisotropy=R.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
@@ -188,7 +190,7 @@ const NICCHIE=[[-.83,2.08],[-4.15,2.12]];
   parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra,fori:[FIN]})}
 /* interno delle nicchie, dalle foto di Francesco del 15 dicembre 2026 (tools/nicchia_texture.py): profonde 36 cm, spalle che si stringono verso il fondo
    (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm), cornice sopra il pannello di fondo. Atlante 1024x768: fondo, spalla sinistra, spalla destra, soffitto */
-{const T=TL.load('texture/nicchia.webp');T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;
+{const T=TL.load('texture/nicchia.webp?v='+VER);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;
   const mn=new THREE.MeshStandardMaterial({map:T,roughness:1,side:THREE.DoubleSide,color:0xf2e8dc}),XF=-2.33,XB=-2.69,w=.95,h=1.45,wb=.3,hb=1.17;
   const tile=([x,y,w2,h2])=>[[x,y],[x+w2,y],[x+w2,y+h2],[x,y+h2]].map(([a,b])=>[a/1024,1-b/768]);
   const quad=(P,t)=>{const g=new THREE.BufferGeometry(),u=tile(t);g.setAttribute('position',new THREE.Float32BufferAttribute([...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]],3));
@@ -270,13 +272,13 @@ function fotoMuro({file,asse,val,a0,a1,H,fori=[]}){
   const g=new THREE.ShapeGeometry(sh),q=g.attributes.position,uv=g.attributes.uv;
   for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)-a0)/(a1-a0),q.getY(i)/H);
   if(asse==='x'){g.rotateY(-Math.PI/2);g.translate(val,0,0)}else g.translate(0,0,val);
-  const t=TL.load('texture/'+file);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+  const t=TL.load('texture/'+file+'?v='+VER);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
   const m=new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   const o=new THREE.Mesh(g,m);o.receiveShadow=true;S.add(o);return o}
 /* foto del pavimento: stesso metodo dei muri, sul piano y = 0 (x da −2,33 a 2,42, z da −4,66 a 3,4); trasparente dove ci sono scala, sedie e oggetti */
 {const g=new THREE.PlaneGeometry(4.75,8.06);g.rotateX(-Math.PI/2);g.translate(.045,.004,-.63);
   const q=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)+2.33)/4.75,(q.getZ(i)+4.66)/8.06);
-  const t=TL.load('texture/pavimento_foto.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+  const t=TL.load('texture/pavimento_foto.webp?v='+VER);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
   const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));o.receiveShadow=true;S.add(o)}
 fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:[[1.655,.99,3.17,1.34],...NICCHIE.map(([z,y0])=>[z,.95,y0,1.45])]});
 fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:[[1.49,.86,3.03,1.27],[-2.265,.75,3.01,1.26]]});
@@ -332,7 +334,13 @@ function bidone(x,z,r=.24,h=.6){const g=gruppo(x,0,z);
   [-1,1].forEach(s=>{const mn=new THREE.Mesh(new THREE.TorusGeometry(.045,.011,8,16),nero);mn.position.set(s*(r+.012),h-.15,0);mn.rotation.y=Math.PI/2;mn.scale.set(1,.7,1);mn.castShadow=true;g.add(mn)});return g}
 bidone(1.02,2.55,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.3,0,3.22);B(g,.34,.38,.3,nero,0,0,0);B(g,.37,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
-tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0,.03]],std(0x5e6266,{roughness:.6}),-1.6,0,-1.7);
+{const vasca=new THREE.MeshPhysicalMaterial({color:0x585c60,roughness:.55,clearcoat:.15}),fx=-1.6,fz=-1.7;
+  tornito(S,[[.26,0],[.28,.01],[.33,.3],[.35,.31],[.35,.33],[.32,.33],[.27,.03],[0,.03]],vasca,fx,0,fz,48);
+  const br=new THREE.Mesh(new THREE.TorusGeometry(.345,.016,8,48),vasca);br.rotation.x=Math.PI/2;br.position.set(fx,.325,fz);br.castShadow=true;S.add(br);
+  [-1,1].forEach(sg=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.05,.011,6,12,Math.PI),vasca);m.position.set(fx+sg*.355,.27,fz);m.rotation.set(0,0,sg>0?-Math.PI/2:Math.PI/2);S.add(m)});
+  /* fango: disco irregolare con bernoccoli */
+  const fg=new THREE.CircleGeometry(.315,40,0,Math.PI*2);fg.rotateX(-Math.PI/2);const fq=fg.attributes.position;for(let i=0;i<fq.count;i++){const x=fq.getX(i),z=fq.getZ(i);fq.setY(i,.012*Math.sin(x*23+z*11)*Math.cos(z*19-x*7)+.006*Math.sin(x*57)*Math.sin(z*49))}fg.computeVertexNormals();
+  const fm=new THREE.Mesh(fg,std(0xb3a58b,{roughness:.95}));fm.position.set(fx,.255,fz);fm.receiveShadow=true;S.add(fm)}
 tornito(S,[[0,.05],[.28,.05],[.3,.12],[0,.12]],std(0x6b5a44,{roughness:1}),-1.6,.17,-1.7);
 
 /* vasi in terracotta, cactus colonnare a coste, palma (yucca), agave e piante basse */
@@ -377,7 +385,10 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 /* pallet con tazze e ciotole, V in corten, zanzariera appoggiata, lastra bianca nell'angolo */
 {const pl=piu(pietra('legno',.7,0xa88672,{rilievo:1.5}),4.2),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
   for(let i=0;i<3;i++)Bm(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>Bm(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));
-  for(let i=0;i<7;i++)Bm(S,.1,.022,1.2,pl,X0-.35+i*.1167,y+.1,Z)}
+  /* assi di sopra non perfette: larghezza, lunghezza, quota e angolo leggermente diversi, un'asse spezzata, chiodi alle estremità */
+  for(let i=0;i<7;i++){const rotta=(k===1&&i===4),Lg=rotta?.62:1.2-caso()*.05,xx=X0-.35+i*.1167+(caso()-.5)*.008,b=Bm(S,.1+(caso()-.5)*.014,.022+(caso()-.5)*.004,Lg,pl,xx,y+.1+(caso()-.5)*.004,Z+(rotta?-.28:(caso()-.5)*.03));
+    b.rotation.y=(caso()-.5)*.025;if(rotta)b.rotation.x=.05;
+    if(k===1)[-.55,0,.55].forEach(dz=>{if(rotta&&dz>0)return;C(S,.0045,.004,std(0x3c3a38,{metalness:.7,roughness:.5}),xx+(caso()-.5)*.01,y+.122,Z+dz+(caso()-.5)*.01,6)})}}
   const T=.266,tazza=std(0x3d3a36,{roughness:.4});[[-2.1,-2.9],[-2.0,-2.8],[-1.9,-2.95],[-2.05,-2.65],[-1.8,-2.75],[-1.95,-2.55]].forEach(([x,z])=>tornito(S,[[.035,0],[.045,.07],[.042,.07],[.032,.005],[0,.005]],tazza,x,T,z,16));
   tornito(S,[[.03,0],[.09,.05],[.085,.05],[.025,.005],[0,.005]],std(0xe8c418,{roughness:.4}),-2.1,T,-2.3,20);
   tornito(S,[[.04,0],[.1,.05],[.095,.05],[.035,.005],[0,.005]],std(0xf2f0ea,{roughness:.4}),-1.85,T,-2.25,20);
@@ -388,7 +399,14 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 {const g=gruppo(-2.2,0,-1.3);g.rotation.z=-.22;const al=std(0xc8c8c4,{metalness:.7,roughness:.4});
   [-1,1].forEach(s=>B(g,.02,.9,.02,al,0,0,s*.3));[0,.88].forEach(y=>B(g,.02,.02,.62,al,0,y,0));B(g,.005,.88,.6,std(0x2a2a2a,{transparent:true,opacity:.6}),0,.01,0)}
 /* secchio beige con coperchio e sacco di nylon grigio sul pavimento, davanti alla zanzariera (posizioni da f00450) */
-{const b=std(0x9c9182,{roughness:.7});C(S,.2,.3,b,-1.99,0,-1.35,22,.17);C(S,.215,.03,std(0xb4aa9a,{roughness:.6}),-1.99,.3,-1.35,22);
+{/* secchio bianco di plastica con polvere grigia dentro (senza coperchio), maniglia di filo, nervature; dietro un barattolo grigio col coperchio */
+  const bianco=new THREE.MeshPhysicalMaterial({color:0xe9e7e1,roughness:.45,clearcoat:.2}),pol=std(0x8e8b85,{roughness:1}),X=-1.99,Z=-1.35;
+  C(S,.2,.3,bianco,X,0,Z,28,.17);[.08,.16,.23].forEach(h=>{const a=new THREE.Mesh(new THREE.TorusGeometry(.2-.03*h/.3+.003,.004,6,28),bianco);a.rotation.x=Math.PI/2;a.position.set(X,h,Z);S.add(a)});
+  const bo=new THREE.Mesh(new THREE.TorusGeometry(.2,.012,8,28),bianco);bo.rotation.x=Math.PI/2;bo.position.set(X,.3,Z);bo.castShadow=true;S.add(bo);
+  C(S,.185,.01,pol,X,.255,Z,24);
+  const ma=new THREE.Mesh(new THREE.TorusGeometry(.19,.0035,6,20,Math.PI),std(0x9a9a98,{metalness:.8,roughness:.4}));ma.position.set(X,.3,Z);ma.rotation.y=.4;ma.castShadow=true;S.add(ma);
+  C(S,.11,.2,std(0x8a8c8e,{metalness:.5,roughness:.5}),-2.05,0,-1.65,20,.1);C(S,.115,.03,std(0x76787a,{metalness:.5,roughness:.5}),-2.05,.2,-1.65,20);
+  
   const sacco=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),std(0x9b9890,{roughness:.55,transparent:true,opacity:.9}));sacco.scale.set(1.15,.4,.8);sacco.position.set(-1.42,.09,-1.22);sacco.rotation.y=.5;sacco.castShadow=sacco.receiveShadow=true;S.add(sacco)}
 {const g=gruppo(-1.1,0,-4.55);g.rotation.x=.35;B(g,.45,.6,.015,std(0xeceae4,{roughness:.4}),0,0,0)}
 
