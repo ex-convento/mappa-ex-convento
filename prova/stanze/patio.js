@@ -5,7 +5,9 @@ export default {
   id:'patio',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
     togli:['Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
-    materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24}},
+    materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
+    /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
+    fondale:['Floor_Room_3','Wall_1','Wall_5']},
   /* sole basso d'inverno da sud-ovest (lato dell'arco), trovato confrontando le ombre dei fotogrammi 212 e 307 del video */
   sole:{az:-120,alt:27,centro:[0,0,-.6],lato:13},
   /* spaccato: piano di ogni muro e verso dell'esterno */
