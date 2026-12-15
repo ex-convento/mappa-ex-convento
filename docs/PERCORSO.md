@@ -278,3 +278,9 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - Francesco ha mandato 6 foto delle nicchie. Dalle foto: profonde circa 36 cm (prima 22), spalle che si stringono verso il fondo (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm), cornice sopra il pannello di fondo, davanzale che sporge.
 - Il muro giallo ora ha la lastra davanti spessa 36 cm (prima 22 + 12) e una lastra sottile dietro; l'interno di ogni nicchia è fatto di 5 facce (fondo, due spalle, soffitto, base) con le texture raddrizzate dalla foto frontale (`tools/nicchia_texture.py` → `texture/nicchia.webp`, 100 kB). La banda scura finta in alto è tolta: ora c'è la muffa vera della foto.
 - Limiti: le spalle laterali vengono dalla foto di scorcio e sono un po' strisciate; le due nicchie usano la stessa texture (la seconda è quasi uguale). Le foto restano in `data/foto-facciate/` (solo in locale).
+
+### Giro 23 – muro giallo dalla foto di Francesco (15 dicembre 2026)
+- `muro_giallo.webp` rifatto dalla foto frontale (IMG_3753, solo in locale): 2427×1980 px (prima 1618×1320), 300 kB. Sparisce la chiazza nera e il tratto sfocato; compare la muffa vera del cornicione.
+- **Scoperta sul metodo:** gli atlanti dei muri sono **specchiati** rispetto a come si guarda il muro da dentro il patio. La foto va ribaltata in orizzontale *prima* di agganciarla (senza, SIFT trova 9 punti; con il ribaltamento 225). Il muro dell'arco non ne aveva bisogno.
+- Ritagliati (restano visibili le parti 3D e la texture di riserva): V, rete, pallet, bidoni e cornice in basso a sinistra, anta della porta aperta con scala a pioli a destra, striscia di cornicione e muro rosso. Il cuore di filo di ferro nella foto è in un punto diverso (circa 30 cm) da quello 3D: ritoccato via dalla texture.
+- Da sistemare: al posto dei ritagli in basso si vede la texture procedurale, un po' più chiara.
