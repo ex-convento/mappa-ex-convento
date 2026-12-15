@@ -303,3 +303,11 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 ### Giro 27 – glitch nelle nicchie (15 dicembre 2026)
 Francesco segnala difetti grafici nelle nicchie mentre si sposta l'inquadratura. Causa: il fondo della nicchia (x = −2,69) e il piano di base (y = quota della nicchia) erano sullo stesso piano delle facce della lastra del muro, quindi le due superfici si contendevano i pixel (z-fighting). Correzione: fondo spostato di 7 mm davanti alla lastra, base alzata di 4 mm, `polygonOffset` sul materiale interno. Da verificare sul telefono di Francesco dopo la pubblicazione.
 Le sette nuove immagini pulite (muri, pavimento a lastre ripetibile) sono in `data/foto-facciate/nuove/` (solo in locale); aggancio ai vecchi atlanti parziale (22–59 punti): in attesa di conferma su come usarle.
+
+### Giro 28 – foto ritoccate di Francesco al posto delle mie ricostruzioni (15 dicembre 2026)
+Francesco conferma che le 7 immagini sono **ritoccate** e chiede di adattarle. Sono frontali e pulite (niente persone, bandiera, ombre), ma non sono fedeli al pixel: proporzioni leggermente diverse (il muro giallo è schiacciato in verticale di circa il 25%) e dettagli rifatti.
+- Metodo: aggancio affine (SIFT per partire, poi ECC sui bordi) contro i vecchi atlanti, che erano già tarati sui fori del modello; controllo finale con i confronti foto/modello dai fotogrammi (`tools/muro_da_foto_ritoccata.py`). Dove la foto non arriva resta la texture precedente, con bordo sfumato.
+- Muri sostituiti: est (due finestre), giallo (nicchie, finestra; la porta a vetri è tagliata via perché c'è quella 3D), facciata rossa (finestre e porta a posto sui fori) e arco. Muro est: la terza finestra non compare nella foto ritoccata, quindi resta muro pieno come nel modello.
+- Pavimento: la texture a lastre ripetibile sostituisce la foto ricavata dal video (una tessera = 2,4 m, misura stimata, da confermare). `pavimento_*` vecchi non toccati.
+- La foto 1 (portone su strada) e la 3 (scala) non servono. La facciata arriva a 13,2 m: la fascia sopra resta liscia.
+- Limiti noti: la fascia scura attorno all'arco è l'ombra dello spessore del muro 3D; il fondo beige dentro l'arco c'era già.
