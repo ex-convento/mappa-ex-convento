@@ -336,3 +336,17 @@ Francesco: WebGPU scorre meglio e la luce è migliore; le ombre spariscono quand
 - **Spaccato per oggetti interi**: un gruppo sparisce tutto insieme; vicino a un angolo un oggetto può appartenere a due muri. Le lastre esterne del muro giallo (nicchie) ora spariscono con il muro; il passaggio dello scan verso il Laboratorio e gli scorci oltre l'arco si vedono solo da dentro e sotto i 6,6 m.
 - **Più leggera**: tolte le patine disegnate (erano nascoste sotto le foto dei muri), una texture per file condivisa da tutti i materiali (prima una copia per materiale nella memoria della scheda grafica), texture CC0 ridotte (legno, ruggine, lastre, vasi a 512 px), tolte quelle non più usate. Da scaricare: da 10,5 a 4,1 MB.
 - Pavimento dello scan con la stessa foto delle lastre (più scura nel passaggio, che è sempre in ombra).
+
+### Giro 32: pulizia (simplify), base per zona forni e Laboratorio (15 dicembre 2026)
+
+- **Pagina unica** `prova/index.html?stanza=patio|forni|laboratorio`; la versione dei file (`V` nella pagina) vale per motore, stanza, foto e texture. `patio.html` e `patio-gpu.html` rimandano lì.
+- **Motore più generale**, per le stanze al chiuso: luce per stanza (`luce:{sole, cielo, emisfero, esposizione}`: all'aperto sole fermo con ombre, al chiuso niente sole e sfondo neutro); lati dello spaccato come piani (anche obliqui e la volta, `n:[0,1,0]`), con assegnazione esplicita `M.lato(oggetto,'id')` e per posizione solo come ripiego; pulsanti delle viste dichiarati dalla stanza; `M.volta()` per le volte a botte.
+- **Più veloce all'avvio** (misurato): scan chiesto in parallelo, riflessi ambientali a 64 px (a 256 bloccavano l'avvio), programmi della scheda grafica preparati in anticipo (`compileAsync`), geometrie uguali condivise (161 su 296 erano doppioni), foto dei muri opache, GTAO a metà risoluzione sul telefono. **Sul telefono le foto sono a metà risoluzione** (`*-tel.webp`, da `tools/foto_telefono.py`, da rilanciare quando cambia una foto): 2,1 MB da scaricare invece di 4,1.
+- **Cielo nel vano del passaggio** (screenshot di Francesco dal telefono, guardando dall'alto da dentro il patio): lo scorcio del passaggio verso il Laboratorio spariva sopra i 6,6 m. Ora sopra quella quota sparisce solo lo scorcio della zona forni oltre l'arco, che sbucherebbe sopra il muro.
+- Sedie, bidoni, vasca e secchio con il materiale normale invece di quello "lucido a due strati": sul telefono dava puntini chiari sulle sedute ed è più pesante.
+- **Base di lavoro per zona forni e Laboratorio** (`prova/stanze/forni.js`, `prova/stanze/laboratorio.js`): pavimento e arredi dallo scan (arredi grigi, segnaposto), muri e volta con le misure delle stanze della mappa, intonaco e lastre CC0, luce da interno. Per arrivare al livello del patio servono, per ogni stanza, le stesse foto del patio:
+  - una foto **frontale e dritta di ogni parete**, intera dal pavimento all'imposta della volta (se non entra, due o tre foto sovrapposte); per la zona forni le due pareti lunghe, la testata dell'arco e quella del portone; per il Laboratorio le pareti nord, sud, ovest ed est (obliqua);
+  - una foto della **volta** dal centro della sala, guardando in alto;
+  - una foto **del pavimento** dall'alto (un paio di metri quadrati), per la tessera ripetibile;
+  - foto ravvicinate dei **pezzi da ridisegnare** (forni, cabina, scaffali, torni, spianatrice), con un metro appoggiato se possibile;
+  - come per il patio, niente persone nelle foto (restano solo in `data/`, mai su GitHub).

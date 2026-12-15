@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Prova realistica · Ex Convento</title>
+<!-- PROVA dello stile realistico (docs/PERCORSO.md §18): pagina separata, la mappa vera (../index.html) non la usa.
+     index.html?stanza=patio | forni | laboratorio. Motore comune in motore.js, ogni stanza in stanze/<id>.js.
+     three.js 0.187 (WebGPU, con ripiego su WebGL2) dall'importmap, nessuna build. -->
+<script type="importmap">
+{"imports":{
+  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+}}
+</script>
+<link rel="stylesheet" href="prova.css">
+<!-- three.js si chiede subito, senza aspettare la catena html → motore → three -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
+</head>
+<body>
+<div id="nota">Prova dello stile realistico. La mappa vera resta quella di sempre.</div>
+<div id="barra"></div>
+<script type="module">
+/* versione: cambia a ogni pubblicazione, così Safari non riusa i file vecchi (vale per motore, stanza, foto e texture) */
+const V='20261215f';
+const id=(new URLSearchParams(location.search).get('stanza')||'patio').replace(/[^a-z-]/g,'');
+const [{avvia},{default:stanza}]=await Promise.all([import('./motore.js?v='+V),import(`./stanze/${id}.js?v=${V}`)]);
+avvia(stanza);
+</script>
+</body>
+</html>
