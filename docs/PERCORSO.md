@@ -289,3 +289,13 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - `muro_est.webp` rifatto da IMG_3752 (solo in locale), 2027×1658 px, 440 kB. Questo muro **non** è specchiato (si aggancia senza ribaltare: 180 punti; ribaltata 11).
 - **Ombra tolta** (`tools/muro_est_ombra.py`): la luminanza sfocata separa sole e ombra (soglia di Otsu); il guadagno per canale si misura su due fasce ai lati del bordo (circa 1,9×) e si applica alla zona in ombra con bordo sfumato, elevato a 0,75 per non esagerare. Con il guadagno pieno (2,4×) l'ombra veniva rosa e il sole spento. Resta un leggero segno sulla diagonale.
 - Ritagliati: muro della scala (oggetto 3D in basso a destra), sedie, tubo a sinistra, cielo e muro rosso. La terza finestra (a destra) non esiste nel modello 3D: resta dipinta piatta sul muro.
+
+### Giro 25 – oggetti, toppe del muro giallo, versione delle texture (15 dicembre 2026)
+- **Versione delle texture:** `VER` in `prova/patio.html` si aggiunge ai nomi dei file delle texture delle foto (`?v=…`): cambia a ogni pubblicazione, così Safari non riusa le vecchie.
+- **Muro giallo senza toppe:** al posto dei ritagli (V, rete, pallet, bidoni, cornice, anta della porta) ora c'è muro vero clonato da zone pulite con `cv2.seamlessClone` (`tools/muro_giallo_foto.py`). Il cornicione con la muffa e il bordo alto ora vengono dalla foto (prima c'era una banda sfocata).
+- **Oggetti:** secchio bianco con polvere grigia, nervature e maniglia di filo; barattolo grigio col coperchio; vasca grigia con bordo spesso, due manici e fango beige a rilievo; pallet con assi non perfette (larghezza, lunghezza, quota, angolo), un'asse spezzata e chiodi.
+
+### Giro 26 – muro rosso dalla foto di Francesco, senza bandiera né persone (15 dicembre 2026)
+- `muro_facciata.webp` rifatto da IMG_3755 (solo in locale): 1186×3500 px, 316 kB. Si aggancia **ribaltando** la foto (62 punti coincidenti contro 17), come il muro giallo.
+- **Coperto con muro vero** (clonato con `cv2.seamlessClone`, senza toppe visibili): bandiera, cactus, parapetto della scala, sedie, persona, secchio e anta della porta a sinistra. Come da decisione, **nessuna bandiera** nel modello.
+- **Ombra:** soglia di Otsu ×1,22 e guadagno per canale misurato ai due lati del bordo, elevato a 0,75 (`tools/muro_facciata_foto.py`). L'ombra grande a sinistra e la diagonale sono quasi sparite, restano leggeri aloni attorno alle finestre.
