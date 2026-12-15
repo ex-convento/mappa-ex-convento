@@ -284,3 +284,8 @@ Francesco ha chiesto una prova con i dati che già abbiamo, in un file separato,
 - **Scoperta sul metodo:** gli atlanti dei muri sono **specchiati** rispetto a come si guarda il muro da dentro il patio. La foto va ribaltata in orizzontale *prima* di agganciarla (senza, SIFT trova 9 punti; con il ribaltamento 225). Il muro dell'arco non ne aveva bisogno.
 - Ritagliati (restano visibili le parti 3D e la texture di riserva): V, rete, pallet, bidoni e cornice in basso a sinistra, anta della porta aperta con scala a pioli a destra, striscia di cornicione e muro rosso. Il cuore di filo di ferro nella foto è in un punto diverso (circa 30 cm) da quello 3D: ritoccato via dalla texture.
 - Da sistemare: al posto dei ritagli in basso si vede la texture procedurale, un po' più chiara.
+
+### Giro 24 – muro est (finestre) dalla foto di Francesco (15 dicembre 2026)
+- `muro_est.webp` rifatto da IMG_3752 (solo in locale), 2027×1658 px, 440 kB. Questo muro **non** è specchiato (si aggancia senza ribaltare: 180 punti; ribaltata 11).
+- **Ombra tolta** (`tools/muro_est_ombra.py`): la luminanza sfocata separa sole e ombra (soglia di Otsu); il guadagno per canale si misura su due fasce ai lati del bordo (circa 1,9×) e si applica alla zona in ombra con bordo sfumato, elevato a 0,75 per non esagerare. Con il guadagno pieno (2,4×) l'ombra veniva rosa e il sole spento. Resta un leggero segno sulla diagonale.
+- Ritagliati: muro della scala (oggetto 3D in basso a destra), sedie, tubo a sinistra, cielo e muro rosso. La terza finestra (a destra) non esiste nel modello 3D: resta dipinta piatta sul muro.
