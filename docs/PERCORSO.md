@@ -559,3 +559,14 @@ Francesco ha mandato nove schermate dall'iPhone. Cause trovate e correzioni:
   - layer comuni (`NASCOSTO`, `SOLO_OMBRA`) negli attrezzi;
   - esportazione per la cottura della luce nel repository;
   - fondo dei secchi chiuso nel modello.
+
+### Strumenti per gli screenshot della prova e della mappa nuova (18 dicembre 2026)
+Gli script usati finora per i confronti stavano solo nella cartella temporanea della sessione. Ora sono in `tools/`, così una sessione nuova li trova pronti (decisione di Francesco: si riparte da una chat nuova per i prossimi passi).
+- `tools/schermata_prova.js <pagina> <cartella> <nome> <vista|posa> [tel]`: una schermata della prova (es. `patio.html`).
+- `tools/schermate_patio.js <cartella> <prefisso> [tel]`: più viste del patio in una sola apertura (pallet, cactus, scala, finestre, griglia, vasca, giallo, facciata…; `SOLO=a,b` per sceglierne alcune).
+- `tools/schermata_nuova.js <query> <cartella> <nome> <vista|posa|-> [tel]`: una schermata della mappa nuova (es. `'?stanza=patio'`), con il tempo di caricamento.
+- `tools/ispeziona_nuova.js`: oggetti visibili della mappa nuova raggruppati per tipo di materiale (per cercare l'origine di errori WebGL/WebGPU).
+- Parti comuni in `tools/schermate_comune.js`. Serve un server locale (`python3 -m http.server 8123`, oppure `MAPPA_PORTA`). Nelle sessioni cloud three.js 0.187 si scarica con `npm pack three@0.187.0`, si scompatta e si indica la cartella `package` in `MAPPA_CDN187`.
+- Gli script stampano anche gli avvisi della console. Nella prova compare un avviso `glTexSubImage3D ... Offset overflows texture dimensions` (probabilmente il volume della luce del cielo, una texture 3D): non si vede nella resa, da controllare.
+
+**Prossimo passo:** il motore comune descritto sopra (giro 50, "Rimandato"), con screenshot prima e dopo, su desktop e telefono, della prova e della mappa nuova.
