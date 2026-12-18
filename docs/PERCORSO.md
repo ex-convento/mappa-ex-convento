@@ -583,3 +583,12 @@ Il codice del motore che serve a ogni stanza realistica è ora in fondo a `prova
 Nessun cambiamento visibile: schermate del telefono prima e dopo (patio, Laboratorio, vista "Dentro" del patio, una vista ravvicinata) uguali, a parte il rumore che c'è anche tra due riprese dello stesso codice (riflessi dei vetri ripresi in tempi diversi). Il Laboratorio, che non ha questo rumore, è identico pixel per pixel. Console pulita.
 Indicazione data in chat durante questo giro: da qui in poi si lavora e si verifica **solo sulla mappa nuova e solo sul telefono**. `prova/motore.js` resta com'è (ha ancora la sua copia di queste parti); delle pagine della prova restano in uso gli attrezzi e le stanze (`prova/stanze/`).
 Piccole aggiunte rese possibili: nella mappa nuova ora valgono anche `?tm=agx`, `?amb=`, `?solec=`, `?soli=`, `?sat=`, `?caldo=`, come nella prova.
+
+### Giro 52: slider dell'ora del giorno, dall'alba alla notte (18 dicembre 2026)
+Richiesta in chat: uno slider per controllare la luce del sole dall'alba alla notte. Nella mappa nuova c'è ora una barra **☀ ore ☾** sopra i pulsanti delle viste (dalle 6 alle 22, a passi di un quarto d'ora; `?ora=h` la sceglie dall'indirizzo). Indicazione data in chat: da ora si pubblica ogni volta che il cambiamento si può annullare.
+- Il sole fa un arco semplice: sorge a est alle 7 (verso +x, come il muro est del Laboratorio), è a sud alle 13, tramonta a ovest alle 19, altezza massima 60°. **Alle 11 è esattamente la luce di sempre** (−60°/52°, giro 50); aprendo la pagina la luce non cambia finché non si tocca lo slider.
+- Con la quota del sole cambiano insieme: colore e forza del sole, colore del cielo, luce diffusa (emisfero e riflessi d'ambiente), esposizione e il grading caldo della post-produzione (più caldo all'alba e al tramonto, spento di notte). Punti fissi: notte (−12°), crepuscolo (−4°), alba e tramonto (2°), mattino (15°), giorno (30° e oltre, i valori di sempre).
+- Sotto l'orizzonte il sole si spegne e la stessa luce fa da **luna**: fredda, da sud-ovest, debole, con le ombre.
+- Quando lo slider si ferma, i vetri che specchiano riprendono il riflesso con la luce nuova.
+- Codice: `oraDelGiorno()` in `prova/attrezzi.js` (vale per tutta la mappa), collegato in `nuova/motore.js`; lo slider è in `nuova/index.html`.
+- Da rivedere con Francesco sul telefono: quanto scura la notte, se lo slider copre troppo la vista (sta sopra i pulsanti 3D / Dall'alto / Dentro e sparisce quando è aperta una scheda).

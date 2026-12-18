@@ -69,11 +69,11 @@ ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.ma
 let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);ctl.addEventListener('end',()=>setTimeout(()=>inquadraOmbre(),300));
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
-AT.cieloAzzurro(S,{Q,raggio:180,centro:CM});
+const CIELO=AT.cieloAzzurro(S,{Q,raggio:180,centro:CM});
 /* terreno attorno al convento (sotto i pavimenti delle stanze): riceve le ombre degli edifici */
 {const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.03,CM[2]);t.receiveShadow=true;S.add(t)}
 /* luce diffusa: riflessi d'ambiente tenui, cielo sopra, rimbalzo caldo da sotto */
-AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
+const EMISFERO=AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
 /* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre non copre più tutto il convento:
    si stringe attorno al punto guardato, tanto più quanto più si è vicini, così da vicino le ombre sono nette.
    Si ridisegna solo quando la vista si ferma lontano da dove era stata disegnata. ?sole=az,alt per provarne un altro */
@@ -524,6 +524,13 @@ async function realistica(a,mod){const st=mod.default;
    ?pp=0 la spegne, ?ao=0 spegne solo il GTAO. Sul telefono, da lontano (viste d'insieme), il GTAO sporcava di grigio i muri che si dissolvono:
    lì si attenua con aoForza, ed è pieno solo da vicino (camera entro 14 m dal punto guardato, nulla oltre 22 m) ---------- */
 const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:.2,aoForza});
+/* ora del giorno (giro 52): lo slider sopra i pulsanti delle viste porta la luce dall'alba alla notte; alle 11 è la luce di sempre.
+   ?ora=h la sceglie dall'indirizzo. Quando lo slider si ferma, i vetri riprendono il riflesso con la luce nuova */
+{const ORA=AT.oraDelGiorno({R,S,sole:SOLE,cielo:CIELO,emisfero:EMISFERO,caldo:rp?.caldo}),sl=$('ora'),et=$('oratesto');let tR=0;
+  const metti=h=>{ORA.imposta(h);et.textContent=ORA.testo(h);sl.value=h;sl.setAttribute('aria-valuetext','ore '+ORA.testo(h));sporco=true};
+  window.ora=metti;et.textContent=ORA.testo(+sl.value);
+  sl.addEventListener('input',()=>{metti(+sl.value);clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.catturaRiflessi?.()),600)});
+  const q=parseFloat(Q.get('ora'));if(isFinite(q))metti(Math.max(+sl.min,Math.min(+sl.max,q)))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
 window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();inquadraOmbre();sporco=true};
