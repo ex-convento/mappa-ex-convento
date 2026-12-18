@@ -159,12 +159,19 @@ function conci(colore,o={}){
    Acceso dalle `dalle` alle `alle` (di notte: dalle 19 alle 6). Spento ha intensità 0 ma resta nella scena: accenderlo non ricompila i materiali.
    Ombre ferme come quelle del sole: si ridisegnano quando si accende e quando arriva un modello */
 const FARETTI=new Set();
-function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6}){
+/* rimbalzo: {da, verso, colore, intensita} la luce che il muro colpito dal faretto rimanda nella stanza: una luce larghissima (quasi mezza
+   sfera, che sfuma verso i bordi come una superficie opaca) sulla chiazza illuminata, rivolta verso la stanza, con ombre morbide: arriva solo
+   dove il muro "vede" (non dietro i muretti né dentro gli oggetti) e non illumina il muro da cui parte. Si accende con il faretto */
+function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo}){
   const l=new THREE.SpotLight(colore,0,0,angolo,penombra,2);l.position.set(...da);l.target.position.set(...verso);
   l.castShadow=true;l.shadow.mapSize.setScalar(telefono?1024:2048);l.shadow.bias=-.0005;l.shadow.normalBias=.02;
   l.shadow.camera.near=.05;l.shadow.camera.far=8;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
   S.add(l,l.target);FARETTI.add(l);
-  allOra(h=>{const v=h>=dalle||h<alle?intensita:0;if(l.intensity!==v){l.intensity=v;l.shadow.needsUpdate=true;sporca()}});return l}
+  let r=null;if(rimbalzo){r=new THREE.SpotLight(rimbalzo.colore??0xf0b088,0,10,1.4,1,2);r.position.set(...rimbalzo.da);r.target.position.set(...rimbalzo.verso);
+    r.castShadow=true;r.shadow.mapSize.setScalar(telefono?512:1024);r.shadow.radius=6;r.shadow.bias=-.001;r.shadow.normalBias=.03;
+    r.shadow.camera.near=.05;r.shadow.camera.far=10;r.shadow.autoUpdate=false;r.shadow.camera.layers.enableAll();S.add(r,r.target);FARETTI.add(r)}
+  allOra(h=>{const on=h>=dalle||h<alle,v=on?intensita:0;if(l.intensity!==v){l.intensity=v;l.shadow.needsUpdate=true;
+    if(r){r.intensity=on?rimbalzo.intensita:0;r.shadow.needsUpdate=true}sporca()}});return l}
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */
 const MODELLI={};
 function modello(nome,uso){GESTORE.itemStart('modello-'+nome);

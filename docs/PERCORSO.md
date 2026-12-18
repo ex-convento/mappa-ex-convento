@@ -608,3 +608,10 @@ Foto di Francesco del patio di sera: il faretto appoggiato alla scala a pioli pr
 - Le stanze sanno l'ora con `M.allOra(fn)` (o `allOra` dagli attrezzi): servirà anche per le luci delle altre stanze.
 - Provate tre direzioni: verso l'angolo a 45° con apertura stretta illuminava solo una macchia dietro la scala; troppo verso il muro giallo lasciava scura la facciata. Scelta: un po' più verso la facciata (direzione −0,42; 0,71; 0,57).
 - **Rimandato (proposto): la luce che di sera arriva dalla zona forni** attraverso l'arco (le lampade a parete della foto). Conviene farla quando si rifà la zona forni: oggi nella mappa nuova la zona forni è ancora quella disegnata, e la luce va messa insieme alle sue lampade e alla volta vera.
+
+### Giro 55: luce riflessa dal muro illuminato dal faretto (18 dicembre 2026)
+Richiesta di Francesco: di sera il faretto deve schiarire un poco anche il resto del patio, almeno dove arriverebbe davvero la luce riflessa dal muro.
+- `M.faretto({..., rimbalzo:{da, verso, colore, intensita}})`: con il faretto si accende una seconda luce sulla chiazza illuminata (sopra la scala a pioli, −2,05; 2,6; 3,3), rivolta verso il patio. È larghissima (quasi mezza sfera) e sfuma verso i bordi come una superficie opaca; ha ombre morbide (raggio 6), quindi arriva solo dove il muro "vede": il muro giallo vicino all'angolo e il pavimento davanti alla scala, non dietro il muretto della scala né dietro gli oggetti.
+- Calda come il muro (`#f0b088`), intensità 2,5: schiarisce, non illumina.
+- Prima prova scartata: una luce puntiforme davanti al muro faceva una chiazza rossa tonda sul muro stesso. La luce larga rivolta verso il patio non illumina il muro da cui parte.
+- Costo: una mappa delle ombre in più (512 px sul telefono), disegnata solo quando il faretto si accende o arriva un modello.
