@@ -85,6 +85,9 @@ Nella mappa nuova muri e volta sono le foto di Francesco (`prova/stanze/forni.js
 - Il portone (chiuso) e la porta bianca a doghe sono nella foto, piatti: niente porticina aperta. Nella foto la porta bianca sembra larga circa 0,85 m e alta 2,2 m, lo scan dice 0,69 × 2,34.
 - **Da misurare con il metro**: altezza dell'imposta e della chiave della volta, larghezza del vano del portone (dalla foto circa 2,8 m con le ante di circa 2,5 m), misure della porta bianca.
 
+- Pavimento: lo stesso del patio (texture a lastre, giro 57).
+- Applique: quattro, a circa 2,65 m sui muri lunghi, accese dalle 19 alle 6 (giro 57).
+
 ## Esterno
 
 La facciata con il portone, la terrazza sopra la volta e il piano alto sono disegnati in `stanze/esterno.js` (vedi `docs/stanze/esterno.md`): coprono la zona forni da lontano e si dissolvono quando la zona forni è attiva o ci si avvicina.
