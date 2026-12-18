@@ -599,3 +599,12 @@ Screenshot di Francesco dal telefono: listelli chiari che uscivano dalla coperti
 - Ora in quel tratto il concio si accorcia anche in lunghezza, fino al punto in cui la pendenza incontra la base del filare. Controllo automatico: nessun vertice del patio sporge più sopra la copertina.
 - Luce cotta non ricalcolata: le lastrine erano troppo piccole per contare (la regola del giro 48 vale per gli oggetti grandi).
 - La mappa nuova espone `window.scena`, come la prova, per gli strumenti di diagnostica.
+
+### Giro 54: il faretto sulla scala a pioli si accende la sera (18 dicembre 2026)
+Foto di Francesco del patio di sera: il faretto appoggiato alla scala a pioli proietta luce calda verso l'alto, a circa 45°, verso l'angolo tra la facciata e il muro giallo; la scala resta in controluce e fa ombra sul muro.
+- **Dalle 19 alle 6** (slider dell'ora, giro 52) il faretto si accende: `M.faretto({da, verso, angolo, penombra, intensita, dalle, alle})` negli attrezzi, usato in `prova/stanze/patio.js`. Luce calda `#ffc98a`, apertura ±54°, esce davanti al faro (−2; 1,03; 3,03 nella stanza).
+- Ombre ferme come quelle del sole: si ridisegnano quando si accende e quando arriva un modello (la scala è un modello). Mappa delle ombre a 1024 px sul telefono: a 512 pioli e montanti si impastavano in un triangolo nero. Il faro (la scatola nera) non fa ombra alla sua luce.
+- Spento ha intensità 0 ma resta nella scena, così accenderlo con lo slider non ricompila i materiali.
+- Le stanze sanno l'ora con `M.allOra(fn)` (o `allOra` dagli attrezzi): servirà anche per le luci delle altre stanze.
+- Provate tre direzioni: verso l'angolo a 45° con apertura stretta illuminava solo una macchia dietro la scala; troppo verso il muro giallo lasciava scura la facciata. Scelta: un po' più verso la facciata (direzione −0,42; 0,71; 0,57).
+- **Rimandato (proposto): la luce che di sera arriva dalla zona forni** attraverso l'arco (le lampade a parete della foto). Conviene farla quando si rifà la zona forni: oggi nella mappa nuova la zona forni è ancora quella disegnata, e la luce va messa insieme alle sue lampade e alla volta vera.

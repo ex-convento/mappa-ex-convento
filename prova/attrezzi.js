@@ -19,6 +19,11 @@ const DIR=new URL('./',import.meta.url).href;
 /* versione: la decide la pagina (attrezzi.js?v=…) e vale per foto e texture, così Safari non riusa i file vecchi */
 const VER=new URL(import.meta.url).searchParams.get('v')||'dev';
 
+/* ora del giorno scelta con lo slider (oraDelGiorno, in fondo al file): le stanze la ascoltano con M.allOra(fn) per accendere le loro luci.
+   fn riceve subito l'ora attuale (11 finché nessuno tocca lo slider) e poi ogni cambiamento */
+let ORA_ATTUALE=11;const ASCOLTA_ORA=new Set();
+export function allOra(fn){ASCOLTA_ORA.add(fn);fn(ORA_ATTUALE)}
+
 /* R renderer, S gruppo della stanza, telefono, sporca() chiede un nuovo fotogramma, dopoModello(m) quando arriva un modello */
 export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},smusso=true}){
 const GESTORE=THREE.DefaultLoadingManager;
@@ -150,11 +155,21 @@ function conci(colore,o={}){
     GESTORE.itemEnd('conci')},undefined,e=>{console.error('conci',e);GESTORE.itemEnd('conci')});
   return m}
 
+/* faretto (SpotLight) che si accende a una certa ora: da, verso nelle coordinate della stanza; angolo mezza apertura (radianti).
+   Acceso dalle `dalle` alle `alle` (di notte: dalle 19 alle 6). Spento ha intensità 0 ma resta nella scena: accenderlo non ricompila i materiali.
+   Ombre ferme come quelle del sole: si ridisegnano quando si accende e quando arriva un modello */
+const FARETTI=new Set();
+function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6}){
+  const l=new THREE.SpotLight(colore,0,0,angolo,penombra,2);l.position.set(...da);l.target.position.set(...verso);
+  l.castShadow=true;l.shadow.mapSize.setScalar(telefono?1024:2048);l.shadow.bias=-.0005;l.shadow.normalBias=.02;
+  l.shadow.camera.near=.05;l.shadow.camera.far=8;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
+  S.add(l,l.target);FARETTI.add(l);
+  allOra(h=>{const v=h>=dalle||h<alle?intensita:0;if(l.intensity!==v){l.intensity=v;l.shadow.needsUpdate=true;sporca()}});return l}
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */
 const MODELLI={};
 function modello(nome,uso){GESTORE.itemStart('modello-'+nome);
   (MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene}))
-    .then(sc=>{const m=sc.clone();uso(m);S.add(m);dopoModello(m)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+    .then(sc=>{const m=sc.clone();uso(m);S.add(m);dopoModello(m);FARETTI.forEach(l=>l.shadow.needsUpdate=true)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 
 /* materiale del glTF (MeshStandardMaterial) rifatto come materiale a nodi, per dargli la luce del cielo e la polvere */
 const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeMaterial();
@@ -298,7 +313,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {TSL,posStanza:PS,pezziScan,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
+return {TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================
@@ -412,7 +427,7 @@ export function oraDelGiorno({R,S,sole,cielo,emisfero,caldo={value:0}}){
     giorno];
   const LUNA=[-120,45];
   const posizione=h=>{const t=(h-7)/12;return[-180*t,60*Math.sin(Math.PI*t)]};
-  function imposta(h){const [az,alt]=posizione(h);
+  function imposta(h){ORA_ATTUALE=h;ASCOLTA_ORA.forEach(f=>f(h));const [az,alt]=posizione(h);
     let i=K.findIndex(k=>k.a>alt);if(i<0)i=K.length;const A=K[Math.max(0,i-1)],B=K[Math.min(K.length-1,i)],
       f=A===B?0:(alt-A.a)/(B.a-A.a),n=(p,q)=>p+(q-p)*f,col=(p,q,o)=>o.copy(p).lerp(q,f);
     cielo.material.color.copy(A.ci).lerp(B.ci,f);col(A.ec,B.ec,emisfero.color);col(A.et,B.et,emisfero.groundColor);

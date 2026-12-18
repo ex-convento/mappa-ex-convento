@@ -330,6 +330,10 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 /* la scala (modello) ha il piede a z 2,95 e sale verso la facciata di 34 cm su 2,3 m: il faro e il cavo seguono la stessa pendenza, davanti ai pioli */
 {const g=lato(gruppo(-2.0,0,2.95),'facciata'),cavo=std(0xf2f2f0,{roughness:.5});g.rotation.x=Math.atan(.34/2.3);
   modello('scala',m=>{lato(m,'facciata');m.position.set(-2.0,0,3.12);m.rotation.y=Math.PI});
-  B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,-.11);/* cavo: un tubo liscio che scende ondeggiando dal faro a terra */
+  B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,-.11).castShadow=false;/* il faretto non fa ombra alla sua luce */
+  /* la sua luce (foto di Francesco, sera del 18 dicembre): dalle 19 si accende, calda, verso l'alto a 45° e verso l'angolo tra facciata e muro giallo.
+     Esce davanti al faro (−2; 1; 2,99 nella stanza); i pioli fanno ombra sul muro */
+  {const da=[-2.0,1.03,3.03],d=[-.42,.707,.57];M.faretto({da,verso:da.map((v,i)=>v+d[i]*2),angolo:.95,penombra:.5,intensita:12})}
+  /* cavo: un tubo liscio che scende ondeggiando dal faro a terra */
   tubo(g,Array.from({length:10},(_,i)=>{const y=.95-i*.105;return[.04+Math.sin(y*9)*.03,Math.max(.004,y),-.1]}),.0045,cavo,48)}
 }
