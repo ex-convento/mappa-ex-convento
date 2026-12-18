@@ -141,6 +141,9 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
 /* foto dei muri e del pavimento (giro 30: foto ritoccate raddrizzate con tools/muro_da_foto_dritta.py, fori presi dalle foto) */
 /* PAV: il rettangolo del pavimento, x0, x1, z0, z1; uv1 lo copre una volta, per la luce del cielo cotta con Blender (tools/cuoci_luce.py) */
 const PAV=[-2.33,2.42,-4.66,3.40];
+/* luce del cielo per gli oggetti: volume cotto con tools/cuoci_volume.py dalla scena esportata, un punto ogni 15 cm da 5 cm a 3,35 m di quota,
+   scala 5,5 (uguale alla luce cotta del pavimento nella fetta più bassa). Va rifatto quando si spostano muri o oggetti grandi */
+M.luceCielo('patio_cielo_volume.png',{origine:[-2.4,.05,-4.75],passo:.15,n:[34,23,56]});
 {const g0=new THREE.PlaneGeometry(PAV[1]-PAV[0],PAV[3]-PAV[2]);g0.rotateX(-Math.PI/2);g0.translate((PAV[0]+PAV[1])/2,.004,(PAV[2]+PAV[3])/2);const g=uvMetri(g0);
   const p=g.attributes.position,uv1=[];for(let i=0;i<p.count;i++)uv1.push((p.getX(i)-PAV[0])/(PAV[1]-PAV[0]),(p.getZ(i)-PAV[2])/(PAV[3]-PAV[2]));
   g.setAttribute('uv1',new THREE.Float32BufferAttribute(uv1,2));
