@@ -391,3 +391,12 @@ Francesco: chiazze un po' troppe e troppo scure; aggiungerne a contatto col muro
 - Cinque chiazze attorno alla panca e una striscia irregolare lungo il piede del muro della scala, dall'inizio della scala alla facciata, un po' più marcata. Sta 3–4 cm dentro la faccia del muro, perché il muro ha spessore e coprirebbe una striscia messa sulla linea del muro.
 - La muffa che l'immagine IA ha già lungo i lati viene schiarita (pixel scuri e verdastri entro il 14% dai bordi, portati per metà verso il colore della pietra).
 - Tutto in `tools/pavimento_ia.py`, che riparte ogni volta dall'immagine originale.
+
+### Giro 38: primi ritocchi contro l'effetto "finto" (18 dicembre 2026)
+
+Francesco, guardando la mappa nuova sull'iPhone: "sembra tutto ancora troppo finto". Primi ritocchi, quelli che si vedevano di più nei suoi screenshot:
+- **Piastre arancioni delle porte**: nelle stanze realistiche restano invisibili (si toccano lo stesso, la porta si riconosce dall'etichetta). Nelle stanze ancora disegnate restano com'erano.
+- **Grana della pietra anche sulle foto dei muri** (`grana()` in `prova/attrezzi.js`, la stessa del pavimento, forza 0,6 sui muri, UV in metri del muro): da vicino sul telefono le foto a metà risoluzione sembravano sfocate.
+- **Edera**: foglie a cinque lobi con la base a cuore, appena incurvate, al posto degli ottagoni.
+- **Lastra sul tombino**: pietra con texture al posto del grigio piatto.
+- Diagnosi per i passi successivi: quello che fa più "finto" sono gli oggetti disegnati con forme semplici e un colore solo (cactus, secchi, edera, piante), le foto dei muri ritoccate (hanno un'aria dipinta) e la luce in ombra uniforme. Rimedi possibili: modelli 3D scansionati CC0 di Poly Haven (vasi, piante grasse, scala a pioli, sacchi, erbacce; ne usiamo già due), foto dei muri vere e non ritoccate, luce cotta anche sugli oggetti.

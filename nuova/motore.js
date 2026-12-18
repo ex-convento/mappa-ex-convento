@@ -335,7 +335,8 @@ const vista=(a,k)=>{const v=a.def.viste[k];return[a.grp.localToWorld(new THREE.V
 function porte(){(room.doors||[]).forEach(d=>{
   const along=d.lungoZ??(d.wall==='ovest');
   const g=new THREE.PlaneGeometry(along?0.5:d.w,along?d.w:0.5);g.rotateX(-Math.PI/2);
-  const me=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd8642e}));
+  /* nelle stanze realistiche la piastra arancione stonava: resta invisibile (si tocca lo stesso), la porta si riconosce dall'etichetta */
+  const me=new THREE.Mesh(g,REALISTICHE[cur.id]?new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}):new THREE.MeshBasicMaterial({color:0xd8642e}));
   const y0=d.y0||0;me.position.set(d.p[0],y0+0.02,d.p[2]);me.userData={k:'door',id:d.id,d};cur.grp.add(me);pick.push(me);
   tag(d.id,[d.p[0],y0+d.h*.6,d.p[2]]);
 })}

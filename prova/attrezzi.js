@@ -3,6 +3,7 @@
    S è il gruppo in cui la stanza costruisce (la scena nella prova, il gruppo della stanza nella mappa unica).
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
+import {texture as nodoTexture,uv as nodoUv,materialColor,vec4} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const DIR=new URL('./',import.meta.url).href;
@@ -132,9 +133,19 @@ function fotoMuro({file,asse,val,a0,a1,H,fori=[],alfa=false}){
   fori.forEach(([c,w,y0,h,arco])=>sh.holes.push(foro(c,w,y0,h,arco)));
   const g=new THREE.ShapeGeometry(sh),q=g.attributes.position,uv=g.attributes.uv;
   for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)-a0)/(a1-a0),q.getY(i)/H);
+  /* uv1 in metri sul muro, per la grana fine della pietra (la foto copre il muro una volta, circa 200 pixel per metro sul telefono) */
+  const m1=[];for(let i=0;i<q.count;i++)m1.push(q.getX(i),q.getY(i));g.setAttribute('uv1',new THREE.Float32BufferAttribute(m1,2));
   if(asse==='x'){g.rotateY(-Math.PI/2);g.translate(val,0,0)}else g.translate(0,0,val);
-  const m=new THREE.MeshStandardMaterial({map:foto(file),alphaTest:alfa?.5:0,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-  return metti(S,g,m,false)}
+  const m=new THREE.MeshStandardNodeMaterial({map:foto(file),alphaTest:alfa?.5:0,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  return metti(S,g,grana(m,1,.6),false)}
+
+/* grana fine della pietra (pavimento_grana.webp, dal pavimento vecchio, tools/pavimento_ia.py) moltiplicata sopra il colore del materiale:
+   da vicino le foto intere (muri, pavimento del patio) non sembrano sfocate. canale: UV in metri; forza 0,9 = ±45%. Solo materiali a nodi */
+let GRANA=null;
+function grana(m,canale=0,forza=.9,metri=2.4){
+  if(!GRANA){GRANA=foto('pavimento_grana.webp');GRANA.colorSpace=THREE.NoColorSpace;GRANA.wrapS=GRANA.wrapT=THREE.RepeatWrapping}
+  const f=nodoTexture(GRANA,nodoUv(canale).div(metri)).r.sub(.5).mul(forza).add(1);
+  m.colorNode=materialColor.mul(vec4(f,f,f,1));return m}
 
 /* pavimento da foto ripetibile (un tassello = metri), con UV in metri del mondo: va bene per i pezzi dello scan e per i box (uvMetri).
    La foto si guarda dall'alto con il nord in alto: v verso −z */
@@ -165,5 +176,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }
