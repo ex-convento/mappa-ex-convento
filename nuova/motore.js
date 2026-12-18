@@ -18,7 +18,7 @@ const Q=new URLSearchParams(location.search);
 const THREE={...T,sRGBEncoding:3001};window.THREE=THREE;
 Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){return this.colorSpace===T.SRGBColorSpace?3001:3000},set(v){if(v===3001)this.colorSpace=T.SRGBColorSpace}});
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
-const REALISTICHE={patio:'../prova/stanze/patio.js'};
+const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
@@ -510,15 +510,16 @@ const attendiCaricamenti=AT.attesaCaricamenti();
 const camL=new THREE.Vector3();
 function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
-async function realistica(a,mod){const st=mod.default;
+async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
   a.LATI=AT.preparaLati(st.lati);
   const A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});a.catturaRiflessi=A.catturaRiflessi;
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
   const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre};
-  const scanP=st.scan?fetch(st.scan.file).then(r=>r.json()):null;
+  const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;
   await st.costruisci(M);
   const scan=await scanP;if(scan)A.pezziScan(scan,st.scan);
-  a.grp.updateMatrixWorld(true);a.grp.children.forEach(o=>classificaLati(a,o))}
+  /* allo spaccato vanno solo le cose del modulo: gli oggetti disegnati che la stanza tiene seguono le loro regole */
+  a.grp.updateMatrixWorld(true);a.grp.children.forEach(o=>{if(!prima.has(o))classificaLati(a,o)})}
 
 /* ---------- post-produzione (prova/attrezzi.js): GTAO negli angoli, bloom sulle alte luci (solo computer), tono ACES, grading caldo, vignettatura, FXAA.
    ?pp=0 la spegne, ?ao=0 spegne solo il GTAO. Sul telefono, da lontano (viste d'insieme), il GTAO sporcava di grigio i muri che si dissolvono:
@@ -542,11 +543,12 @@ try{
   const cts=await Promise.all(AMBIENTI.map(id=>carica(`../stanze/${id}.js?v=${V}`).then(()=>DEF[id]?fetch(CONTENUTI(id),{cache:'no-store'}).then(r=>r.json()).catch(e=>{console.error(e);return null}):null)));
   const moduli=await Promise.all(AMBIENTI.map(id=>REALISTICHE[id]&&DEF[id]?import(REALISTICHE[id]+'?v='+V):null));
   AMBIENTI.forEach((id,i)=>{const def=DEF[id];if(!def)return;
-    /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo */
-    if(moduli[i])Object.assign(def,{geo:null,struttura:null,oggetti:null});
+    /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo,
+       salvo quelli che il modulo tiene (tieni: ['geo','oggetti'] nella zona forni, giro 56: rifatti solo muri e volta) */
+    if(moduli[i])['geo','struttura','oggetti'].forEach(k=>{if(!moduli[i].default.tieni?.includes(k))def[k]=null});
     const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i]};
     const pz=def.posizione||{};a.grp.position.set(pz.x||0,0,pz.z||0);a.grp.rotation.y=pz.rot||0;a.grp.userData.amb=id;S.add(a.grp);a.grp.updateMatrixWorld(true);
-    a.M=strumenti(a);usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
+    a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
   if(!AMB[ID])ID=Object.keys(AMB)[0];
   attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);size();
   const geos=await Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?fetch('../'+AMB[id].def.geo).then(r=>r.json()):null));

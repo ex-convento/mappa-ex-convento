@@ -615,3 +615,18 @@ Richiesta di Francesco: di sera il faretto deve schiarire un poco anche il resto
 - Calda come il muro (`#f0b088`), intensità 2,5: schiarisce, non illumina.
 - Prima prova scartata: una luce puntiforme davanti al muro faceva una chiazza rossa tonda sul muro stesso. La luce larga rivolta verso il patio non illumina il muro da cui parte.
 - Costo: una mappa delle ombre in più (512 px sul telefono), disegnata solo quando il faretto si accende o arriva un modello.
+
+### Giro 56: zona forni realistica, muri e volta dalle foto (18 dicembre 2026)
+Sei foto di Francesco: i due muri lunghi, l'arco verso il patio, il portone, la volta da sotto e un dettaglio dei conci. Richiesta: "4 mura e soffitto zona forni".
+- Nella mappa nuova la zona forni diventa una stanza realistica (`prova/stanze/forni.js`, in `REALISTICHE` di `nuova/motore.js`) **solo per muri e volta**: pavimento dello scan, forni, scaffali, zone e testi restano quelli disegnati. Il modulo lo dice con `tieni:['geo','oggetti']`; allo spaccato vanno solo le cose del modulo. Portone e porta bianca a doghe non sono più disegnati: sono nelle foto (`M.realistica` nella stanza disegnata).
+- Texture fatte con `tools/forni_da_foto.py` (le foto restano fuori da GitHub, a Francesco):
+  - **muri lunghi**: raddrizzati dai quattro angoli dell'intonaco a 7,0 × 3,0 m;
+  - **testate** (arco e portone): profilo della volta in cima (`fotoMuro({..., cima})`, nuovo negli attrezzi); la lunetta della foto si stira colonna per colonna fino al bordo della volta, così l'intonaco della foto combacia con la pietra;
+  - **volta**: foto della volta "srotolata" sulla superficie vera. La foto è un grandangolo molto deformato: la fotocamera è ricavata dai bordi delle due lunette (errore medio 13 px). La foto copre i due terzi centrali; le fasce sopra l'imposta vengono dalle foto dei muri lunghi (fotocamera ricavata dal muro, a circa 1,85 m di altezza e 3,4 m dal muro). Colori portati a quelli della volta, luce resa uniforme (la luce la fa il motore). Una giuntura leggera tra le foto si vede ancora da vicino.
+- **Misure cambiate rispetto allo scan** (stime dalle foto, da controllare con il metro):
+  - imposta della volta a **3,0 m** (non 3,3): l'intonaco dei muri lunghi è alto 3/7 della lunghezza;
+  - chiave a circa **5,2 m** (non 4,7): la lunetta della foto dell'arco, misurata con l'arco del patio (2,40 × 3,58 m); lo scan dava i muri alti 4,65–4,77 m, ma con le volte RoomPlan sbaglia l'altezza;
+  - volta **appena acuta** (due archi con i centri a ±10 cm dal mezzo): nella foto della volta la lunetta ha uno spigolo in chiave e la volta parte verticale dall'imposta;
+  - arco verso il patio 2,40 × 3,58 m come visto dal patio (prima 2,2 × 3,5).
+- La volta in pietra chiara, con la poca luce che entra, veniva bruna: il colore della foto è spinto del 40%.
+- Prossimi passi possibili: le lampade a parete e la luce della sera verso il patio (rimandata al giro 54), il portone in rilievo (oggi è piatto nella foto), il pavimento dalle foto.
