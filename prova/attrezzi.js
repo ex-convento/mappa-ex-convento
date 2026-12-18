@@ -1,10 +1,17 @@
-/* Attrezzi delle stanze realistiche: texture e materiali, primitive, muri, foto dei muri, sagome.
+/* Attrezzi delle stanze realistiche: texture e materiali, primitive, muri, foto dei muri, sagome, pezzi dello scan.
+   In fondo al file, le parti comuni del motore (renderer, cielo e luce diffusa, sole, post-produzione, spaccato, attesa dei caricamenti).
    Li usano il motore della prova (prova/motore.js) e quello della mappa nuova (nuova/motore.js): ogni stanza li riceve nell'oggetto M.
    S è il gruppo in cui la stanza costruisce (la scena nella prova, il gruppo della stanza nella mappa unica).
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
 import {texture as nodoTexture,texture3D,cubeTexture,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,max,min,positionWorld,reflectVector,normalView,positionViewDirection} from 'three/tsl';
+import {pass,mrt,output,renderOutput,Fn,dot,screenUV} from 'three/tsl';
+import {ao} from 'three/addons/tsl/display/GTAONode.js';
+import {denoise} from 'three/addons/tsl/display/DenoiseNode.js';
+import {bloom} from 'three/addons/tsl/display/BloomNode.js';
+import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -281,5 +288,108 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {TSL,posStanza:PS,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
+/* muri e pavimenti dello scan (stanza.scan: file, pavimento, muro, mobili, materiali, togli, sposta), nel gruppo S.
+   Gli arredi (tavoli, scaffali...) solo se la stanza chiede sc.mobili, come segnaposto finché non sono ridisegnati.
+   Si chiama dopo la stanza, che definisce i loro materiali; ogni pezzo passa a perOgni(mesh, pezzo) */
+function pezziScan(scan,sc,perOgni=()=>{}){
+  for(const pt of scan.parts){
+    const tipo=pt.k==='wall'||pt.k==='floor'?pt.k:sc.mobili&&!['door','window','opening'].includes(pt.k)?'mobile':null;
+    if(!tipo||sc.togli?.includes(pt.id))continue;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
+    const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
+    me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
+return {TSL,posStanza:PS,pezziScan,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
 }
+
+/* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================
+   Valgono per tutta la mappa: ogni ritocco alla luce o alla post-produzione si fa qui una volta sola. */
+
+/* layer della camera: gli oggetti nascosti dallo spaccato passano sul layer NASCOSTO, che la camera non vede ma il sole sì
+   (così le loro ombre restano anche quando il muro sparisce) */
+export const NASCOSTO=1;
+
+/* renderer WebGPU (ripiega da solo su WebGL2; ?gl=1 lo forza), tono filmico ACES (?tm=agx per confrontare), ombre PCF.
+   Se la scheda grafica perde il dispositivo WebGPU, la pagina si riapre sul ripiego WebGL2 (una volta sola).
+   pixel(): densità dei pixel, al massimo 2 sul telefono e 1,5 sul computer */
+export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
+  const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
+  if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed'&&Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q.toString()}});
+  const pixel=()=>Math.min(devicePixelRatio,telefono?2:1.5);R.setPixelRatio(pixel());
+  R.toneMapping=Q.get('tm')==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||esposizione);
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+  return {R,pixel}}
+
+/* cielo azzurro uniforme su una sfera (?cielo=0x… per provarne un altro) */
+export function cieloAzzurro(S,{Q,raggio,centro=[0,0,0]}){
+  const cielo=new THREE.Mesh(new THREE.SphereGeometry(raggio,16,8),new THREE.MeshBasicMaterial({color:+(Q.get('cielo')||0x6fa8dc),side:THREE.BackSide,fog:false,toneMapped:false}));
+  cielo.position.set(...centro);cielo.userData.cielo=true;S.add(cielo);return cielo}
+
+/* luce diffusa: riflessi d'ambiente tenui (a 64 px: a 256 bloccavano l'avvio; ?amb=…) e luce dell'emisfero (?emi=…):
+   cielo sopra azzurro freddo (le ombre tendono al blu come all'aperto), rimbalzo caldo da sotto (la luce d'ombra arriva dai muri al sole) */
+export function luceDiffusa(S,R,{Q,ambiente,emisfero}){
+  const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;
+  S.environmentIntensity=+(Q.get('amb')||ambiente);pm.dispose();
+  const emi=new THREE.HemisphereLight(0xb4cbe8,0xcfa07a,+(Q.get('emi')||emisfero));S.add(emi);return emi}
+
+/* sole fermo con ombre: la mappa delle ombre si disegna solo quando serve (autoUpdate spento) e la sua camera vede tutti i layer,
+   anche gli oggetti nascosti dallo spaccato. Direzione: azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte;
+   ?sole=az,alt, ?solec=0x… e ?soli=… per provarne altri. sole.punta(az,alt) cambia direzione (anche window.sole), poi chiama sole.cambia():
+   il motore lì decide dove mettere la luce e la camera delle ombre */
+export function creaSole({S,Q,telefono,colore,intensita,az,alt}){
+  const luce=new THREE.DirectionalLight(+(Q.get('solec')||colore),+(Q.get('soli')||intensita)),dir=new THREE.Vector3();
+  luce.castShadow=true;luce.shadow.mapSize.setScalar(telefono?2048:4096);luce.shadow.bias=-0.0003;luce.shadow.normalBias=0.02;luce.shadow.radius=1;
+  luce.shadow.autoUpdate=false;luce.shadow.camera.layers.enableAll();S.add(luce,luce.target);
+  const q=(Q.get('sole')||'').split(',').map(Number);
+  const sole={luce,dir,cambia:()=>{},iniziale:q.length===2&&q.every(isFinite)?q:[az,alt],
+    punta(az,alt){const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);dir.set(Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a));sole.cambia()}};
+  window.sole=(az,alt)=>sole.punta(az,alt);return sole}
+
+/* post-produzione "da motore di gioco" in TSL: ombreggiatura negli angoli (GTAO, ?ao=0 la spegne), alone sulle alte luci (bloom, solo computer),
+   tono filmico, poi grading caldo (ombre verso il bruno, luci verso l'ambra, saturazione e contrasto leggeri), vignettatura e FXAA.
+   ?pp=0 la spegne (restituisce null: si disegna con R.render). aoForza: uniform 0–1 per attenuare il GTAO (sul telefono da lontano) */
+export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
+  if(Q.get('pp')==='0')return null;
+  const sp=pass(S,cam);sp.setMRT(mrt({output,normal:normalView}));
+  const col=sp.getTextureNode('output');let lit=col;
+  if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.6;ap.distanceExponent.value=1.5;ap.thickness.value=1;ap.scale.value=1.2;
+    if(telefono){ap.resolutionScale=.5;ap.samples.value=8}/* sul telefono a metà risoluzione: si vede uguale, costa un quarto */
+    /* il GTAO a pochi campioni dà un'ombreggiatura a puntini: il filtro la ammorbidisce rispettando bordi e profondità */
+    const liscio=denoise(ap.getTextureNode(),sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);
+    lit=col.mul(mix(float(1),liscio.r,aoForza?aoForza.mul(.9):.9))}
+  if(!telefono)lit=lit.add(bloom(lit,+(Q.get('bloom')||.18),.7,.88));
+  const sat=uniform(+(Q.get('sat')||.95)),caldo=uniform(+(Q.get('caldo')||.5)),vig=uniform(vignetta);
+  const grading=Fn(([c])=>{const x=c.rgb.toVar();const l=dot(x,vec3(.2126,.7152,.0722)).toVar();
+    x.assign(mix(vec3(l),x,sat));
+    x.mulAssign(mix(vec3(1),vec3(1.05,1,.9),caldo.mul(smoothstep(.2,.9,l))));                     /* luci verso l'ambra */
+    x.addAssign(vec3(.022,.008,-.004).mul(caldo).mul(float(1).sub(smoothstep(0,.45,l))));          /* ombre verso il bruno caldo */
+    x.assign(mix(x,x.mul(x).mul(float(3).sub(x.mul(2))),.22));                                    /* curva a S leggera */
+    const d=screenUV.sub(.5);x.mulAssign(float(1).sub(vig.mul(smoothstep(.25,.85,dot(d,d).mul(2)))));
+    return vec4(x,1)});
+  const rp=new THREE.RenderPipeline(R);rp.outputColorTransform=false;
+  rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)));return rp}
+
+/* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
+   Un lato è un piano con la normale verso l'esterno: {id, n:[x,y,z], d} (fuori quando n·p > d), oppure per i muri dritti {id, asse:'x'|'z', piano, s:±1};
+   con n = [0,1,0] è il soffitto o la volta. Gli oggetti si assegnano a un lato in due modi:
+   - esplicito: M.lato(oggetto, 'id', ...) (muri ridisegnati, foto, cose appese: da preferire);
+   - per posizione, per tutto il resto (pezzi dello scan, oggetti di primo livello): il centro sta tra banda[0] dentro e banda[1] oltre il piano
+     (di norma 16 cm dentro e 50 cm fuori). Un gruppo sparisce intero; vicino a un angolo un oggetto può appartenere a due lati.
+   Tutto nelle coordinate della stanza (grp: il suo gruppo) */
+export const preparaLati=lati=>(lati||[]).map((l,i)=>({id:l.id??String(i),n:l.n?new THREE.Vector3(...l.n).normalize():new THREE.Vector3(l.asse==='x'?l.s:0,0,l.asse==='z'?l.s:0),
+  d:l.n?l.d:l.piano*l.s,banda:l.banda||[-.16,.5],objs:[]}));
+export const lato=(o,...ids)=>{o.userData.lati=ids;return o};
+const bxL=new THREE.Box3(),ccL=new THREE.Vector3();
+/* assegna l'oggetto ai suoi lati; true se ne ha trovato almeno uno */
+export function assegnaLati(LATI,o,grp){if(o.isLight)return false;
+  let scelti=o.userData.lati&&LATI.filter(l=>o.userData.lati.includes(l.id));
+  if(!scelti){bxL.setFromObject(o);if(bxL.isEmpty())return false;grp.worldToLocal(bxL.getCenter(ccL));scelti=LATI.filter(l=>{const d=ccL.dot(l.n)-l.d;return d>l.banda[0]&&d<l.banda[1]})}
+  if(!scelti.length)return false;const mesh=[];o.traverse(m=>{if(m.isMesh)mesh.push(m)});scelti.forEach(l=>l.objs.push(...mesh));return true}
+/* camL: la camera nelle coordinate della stanza. Prima tutto visibile, poi via i lati oltre i quali sta la camera */
+export function spaccaLati(LATI,camL){const fuori=LATI.map(l=>camL.dot(l.n)-l.d>.05);
+  LATI.forEach(l=>l.objs.forEach(o=>o.layers.set(0)));LATI.forEach((l,i)=>{if(fuori[i])l.objs.forEach(o=>o.layers.set(NASCOSTO))})}
+
+/* ---------- attesa dei caricamenti: la pagina è "pronta" quando sono arrivati tutti (texture, foto, modelli) ----------
+   Va chiamata prima che comincino; restituisce attendi(), una promessa che si risolve quando non c'è più niente in arrivo */
+export function attesaCaricamenti(){const G=THREE.DefaultLoadingManager;let fermo=true,finito=()=>{};
+  G.onStart=()=>{fermo=false};G.onLoad=()=>{fermo=true;finito()};
+  return ()=>fermo?Promise.resolve():new Promise(r=>{finito=r})}

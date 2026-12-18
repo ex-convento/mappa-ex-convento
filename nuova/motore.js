@@ -6,14 +6,12 @@
    in prova/stanze/ e ricevono gli attrezzi di prova/attrezzi.js; della stanza disegnata usano solo la descrizione per la mappa
    (posizione, porte, viste, riquadro "dentro"). */
 import * as T from 'three/webgpu';
-import {pass,mrt,output,normalView,renderOutput,Fn,vec3,vec4,float,uniform,mix,smoothstep,dot,screenUV} from 'three/tsl';
-import {ao} from 'three/addons/tsl/display/GTAONode.js';
-import {denoise} from 'three/addons/tsl/display/DenoiseNode.js';
-import {bloom} from 'three/addons/tsl/display/BloomNode.js';
-import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
+import {mrt,normalView,vec4,uniform} from 'three/tsl';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
+/* attrezzi delle stanze realistiche e parti comuni del motore (renderer, luce, sole, post-produzione, spaccato, scan, caricamenti) */
+const AT=await import('../prova/attrezzi.js?v='+V);
+const {NASCOSTO}=AT;
 const Q=new URLSearchParams(location.search);
 /* i file delle stanze disegnate sono script classici scritti per three.js 0.147: usano THREE come variabile globale
    e t.encoding = THREE.sRGBEncoding per le texture a colori (oggi colorSpace) */
@@ -21,8 +19,6 @@ const THREE={...T,sRGBEncoding:3001};window.THREE=THREE;
 Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){return this.colorSpace===T.SRGBColorSpace?3001:3000},set(v){if(v===3001)this.colorSpace=T.SRGBColorSpace}});
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
 const REALISTICHE={patio:'../prova/stanze/patio.js'};
-/* layer della camera: i muri delle stanze realistiche nascosti dallo spaccato passano qui; il sole li vede ancora (ombre ferme) */
-const NASCOSTO=1;
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
@@ -65,12 +61,7 @@ const tagBox=$('tags'),TAGS=[];
 function tag(txt,p,cls,on,zona){const t=document.createElement(on?'button':'div');t.className='tag'+(cls?' '+cls:'');t.textContent=txt;if(on){t.type='button';t.onclick=on}tagBox.appendChild(t);
   const v=new THREE.Vector3(...p);cur.grp.updateMatrixWorld(true);cur.grp.localToWorld(v);TAGS.push({el:t,v,cls:cls||'',zona,amb:cur.id})}
 const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
-/* ?gl=1 forza il ripiego WebGL2 */
-const R=new THREE.WebGPURenderer({canvas:cv,antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
-if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed'&&Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q.toString()}});
-const pixel=()=>Math.min(devicePixelRatio,telefono?2:1.5);R.setPixelRatio(pixel());
-R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||1);
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,+(Q.get("near")||0.05),400);
 const ctl=new OrbitControls(cam,cv);
@@ -78,16 +69,15 @@ ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.ma
 let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);ctl.addEventListener('end',()=>setTimeout(()=>inquadraOmbre(),300));
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
-{const cielo=new THREE.Mesh(new THREE.SphereGeometry(180,16,8),new THREE.MeshBasicMaterial({color:+(Q.get('cielo')||0x6fa8dc),side:THREE.BackSide,fog:false,toneMapped:false}));cielo.position.set(...CM);S.add(cielo)}
+AT.cieloAzzurro(S,{Q,raggio:180,centro:CM});
 /* terreno attorno al convento (sotto i pavimenti delle stanze): riceve le ombre degli edifici */
 {const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.03,CM[2]);t.receiveShadow=true;S.add(t)}
-{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;S.environmentIntensity=.25;pm.dispose()}
-/* luce diffusa: cielo sopra, rimbalzo caldo da sotto */
-S.add(new THREE.HemisphereLight(0xb4cbe8,0xcfa07a,+(Q.get('emi')||.5)));
+/* luce diffusa: riflessi d'ambiente tenui, cielo sopra, rimbalzo caldo da sotto */
+AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
 /* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre non copre più tutto il convento:
    si stringe attorno al punto guardato, tanto più quanto più si è vicini, così da vicino le ombre sono nette.
    Si ridisegna solo quando la vista si ferma lontano da dove era stata disegnata. ?sole=az,alt per provarne un altro */
-const sun=new THREE.DirectionalLight(0xffd2a0,3.2),dirSole=new THREE.Vector3(),cOmbra=new THREE.Vector3(1e9,0,0);let hOmbra=0;
+const SOLE=AT.creaSole({S,Q,telefono,colore:0xffd2a0,intensita:3.2,az:-60,alt:52}),sun=SOLE.luce,dirSole=SOLE.dir,cOmbra=new THREE.Vector3(1e9,0,0);let hOmbra=0;
 const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
 /* centro e mezzo lato della mappa delle ombre: il centro va a passi di 64 pixel della mappa, così le ombre non tremano */
 function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),h=Math.max(6,Math.min(26,Math.ceil(d*.9))),t=ctl.target,
@@ -95,13 +85,8 @@ function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),h=Math
   if(!forza&&h===hOmbra&&c.distanceTo(cOmbra)<h*.3)return;
   hOmbra=h;cOmbra.copy(c);sun.target.position.copy(c);sun.position.copy(c).addScaledVector(dirSole,40);
   Object.assign(sun.shadow.camera,{left:-h,right:h,top:h,bottom:-h});sun.shadow.camera.updateProjectionMatrix();ombre()}
-window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
-  dirSole.set(Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a));inquadraOmbre(true)};
-sun.castShadow=true;sun.shadow.mapSize.setScalar(telefono?2048:4096);sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;sun.shadow.radius=1;
-sun.shadow.autoUpdate=false;sun.shadow.camera.layers.enableAll();
 Object.assign(sun.shadow.camera,{near:1,far:90});
-{const q=(Q.get('sole')||'').split(',').map(Number);window.sole(...(q.length===2&&q.every(isFinite)?q:[-60,52]))}
-S.add(sun,sun.target);
+SOLE.cambia=()=>inquadraOmbre(true);SOLE.punta(...SOLE.iniziale);
 
 /* ---------- materiali disegnati (canvas), riferimento: foto e video ---------- */
 function rnd(seed){let x=seed;return()=>((x=Math.imul(x^x>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296}
@@ -521,58 +506,24 @@ const VUOTO=()=>({stanza:{},porte:{},zone:[],scaffali:{},elementi:{}});
 /* ---------- stanze realistiche: costruite dal loro modulo con gli attrezzi di prova/attrezzi.js, nel gruppo della stanza ----------
    Spaccato come nella prova: un muro sparisce (con ciò che vi è appeso) quando la camera, nelle coordinate della stanza, sta oltre il suo piano.
    Lati: {id, asse:'x'|'z', piano, s:±1} o {id, n:[x,y,z], d}; gli oggetti si assegnano con M.lato(oggetto,'id') o, se non lo dicono, per posizione */
-const GESTORE=THREE.DefaultLoadingManager;
-let fermo=true,finito=()=>{};GESTORE.onStart=()=>{fermo=false};GESTORE.onLoad=()=>{fermo=true;finito()};
-const bx=new THREE.Box3(),cc=new THREE.Vector3(),camL=new THREE.Vector3();
-function classificaLati(a,o){if(o.isLight)return;
-  let scelti=o.userData.lati&&a.LATI.filter(l=>o.userData.lati.includes(l.id));
-  if(!scelti){bx.setFromObject(o);if(bx.isEmpty())return;a.grp.worldToLocal(bx.getCenter(cc));scelti=a.LATI.filter(l=>{const d=cc.dot(l.n)-l.d;return d>l.banda[0]&&d<l.banda[1]})}
-  if(!scelti.length)return;const mesh=[];o.traverse(m=>{if(m.isMesh)mesh.push(m)});scelti.forEach(l=>l.objs.push(...mesh));sporco=true}
-function spaccato(){Object.values(AMB).forEach(a=>{if(!a.LATI)return;a.grp.worldToLocal(camL.copy(cam.position));
-  const fuori=a.LATI.map(l=>camL.dot(l.n)-l.d>.05);
-  a.LATI.forEach(l=>l.objs.forEach(o=>o.layers.set(0)));a.LATI.forEach((l,i)=>{if(fuori[i])l.objs.forEach(o=>o.layers.set(NASCOSTO))})})}
+const attendiCaricamenti=AT.attesaCaricamenti();
+const camL=new THREE.Vector3();
+function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
+function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 async function realistica(a,mod){const st=mod.default;
-  const {attrezzi}=await import('../prova/attrezzi.js?v='+V);
-  a.LATI=(st.lati||[]).map((l,i)=>({id:l.id??String(i),n:l.n?new THREE.Vector3(...l.n).normalize():new THREE.Vector3(l.asse==='x'?l.s:0,0,l.asse==='z'?l.s:0),d:l.n?l.d:l.piano*l.s,banda:l.banda||[-.16,.5],objs:[]}));
-  const A=attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});a.catturaRiflessi=A.catturaRiflessi;
+  a.LATI=AT.preparaLati(st.lati);
+  const A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});a.catturaRiflessi=A.catturaRiflessi;
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
-  const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:(o,...ids)=>{o.userData.lati=ids;return o},fondale:()=>{},sporca,ombre};
+  const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre};
   const scanP=st.scan?fetch(st.scan.file).then(r=>r.json()):null;
   await st.costruisci(M);
-  const scan=await scanP,sc=st.scan;
-  if(scan)for(const pt of scan.parts){
-    const tipo=pt.k==='wall'||pt.k==='floor'?pt.k:sc.mobili&&!['door','window','opening'].includes(pt.k)?'mobile':null;
-    if(!tipo||sc.togli?.includes(pt.id))continue;
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
-    const me=A.metti(a.grp,A.uvMetri(g),A.MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
-    me.position.y=sc.sposta?.[pt.id]||0}
+  const scan=await scanP;if(scan)A.pezziScan(scan,st.scan);
   a.grp.updateMatrixWorld(true);a.grp.children.forEach(o=>classificaLati(a,o))}
 
-/* ---------- post-produzione (come nella prova): GTAO negli angoli, bloom sulle alte luci (solo computer), tono ACES, grading caldo, vignettatura, FXAA.
-   ?pp=0 la spegne, ?ao=0 spegne solo il GTAO ---------- */
-let rp=null;const aoForza=uniform(1);
-if(Q.get('pp')!=='0'){
-  const sp=pass(S,cam);sp.setMRT(mrt({output,normal:normalView}));
-  const col=sp.getTextureNode('output');let lit=col;
-  if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.6;ap.distanceExponent.value=1.5;ap.thickness.value=1;ap.scale.value=1.2;
-    if(telefono){ap.resolutionScale=.5;ap.samples.value=8}
-    /* il GTAO dà un'ombreggiatura a puntini (pochi campioni per pixel): il filtro la ammorbidisce, rispettando bordi e profondità.
-       Senza, da lontano i muri e i pavimenti sembravano granulosi */
-    const liscio=denoise(ap.getTextureNode(),sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);
-    /* sul telefono, da lontano (viste d'insieme), il GTAO sporcava di grigio i muri che si dissolvono: lì si attenua,
-       ed è pieno solo da vicino (camera entro 14 m dal punto guardato, nulla oltre 22 m) */
-    lit=col.mul(mix(float(1),liscio.r,aoForza.mul(.9)))}
-  if(!telefono)lit=lit.add(bloom(lit,+(Q.get('bloom')||.18),.7,.88));
-  const sat=uniform(.95),caldo=uniform(.5),vig=uniform(.2);
-  const grading=Fn(([c])=>{const x=c.rgb.toVar();const l=dot(x,vec3(.2126,.7152,.0722)).toVar();
-    x.assign(mix(vec3(l),x,sat));
-    x.mulAssign(mix(vec3(1),vec3(1.05,1,.9),caldo.mul(smoothstep(.2,.9,l))));
-    x.addAssign(vec3(.022,.008,-.004).mul(caldo).mul(float(1).sub(smoothstep(0,.45,l))));
-    x.assign(mix(x,x.mul(x).mul(float(3).sub(x.mul(2))),.22));
-    const d=screenUV.sub(.5);x.mulAssign(float(1).sub(vig.mul(smoothstep(.25,.85,dot(d,d).mul(2)))));
-    return vec4(x,1)});
-  rp=new THREE.RenderPipeline(R);rp.outputColorTransform=false;
-  rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)))}
+/* ---------- post-produzione (prova/attrezzi.js): GTAO negli angoli, bloom sulle alte luci (solo computer), tono ACES, grading caldo, vignettatura, FXAA.
+   ?pp=0 la spegne, ?ao=0 spegne solo il GTAO. Sul telefono, da lontano (viste d'insieme), il GTAO sporcava di grigio i muri che si dissolvono:
+   lì si attenua con aoForza, ed è pieno solo da vicino (camera entro 14 m dal punto guardato, nulla oltre 22 m) ---------- */
+const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:.2,aoForza});
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
 window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();inquadraOmbre();sporco=true};
@@ -601,7 +552,7 @@ try{
   await R.compileAsync(S,cam).catch(e=>console.warn('compileAsync',e));
   $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
-  if(!fermo)await new Promise(r=>{finito=r});
+  await attendiCaricamenti();
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
   ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})
 }catch(e){$('load').textContent='Modello non disponibile';console.error(e)}
