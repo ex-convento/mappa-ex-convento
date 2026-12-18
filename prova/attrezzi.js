@@ -3,7 +3,7 @@
    S è il gruppo in cui la stanza costruisce (la scena nella prova, il gruppo della stanza nella mappa unica).
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
-import {texture as nodoTexture,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,positionWorld} from 'three/tsl';
+import {texture as nodoTexture,texture3D,uniform,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,positionWorld} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -35,7 +35,27 @@ const foto=file=>texture(perTelefono(file));
    (tutti i pavimenti sono a quota 0). Senza, gli oggetti sembrano appena usciti dal negozio */
 const POLVERE=vec3(.56,.51,.44);
 function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor,k=float(1).sub(smoothstep(float(0),float(h),positionWorld.y)).mul(forza);
-  m.colorNode=vec4(mix(c.rgb,POLVERE,k),c.a);return m}
+  m.colorNode=vec4(mix(c.rgb,POLVERE,k),c.a);m.aoNode=m.aoNode?m.aoNode.mul(CIELO_VOL):CIELO_VOL;return m}
+/* luce del cielo per gli oggetti (volume cotto con Blender, tools/cuoci_volume.py; PERCORSO.md giro 42): una texture 3D con, per ogni
+   punto della stanza, quanta luce del cielo arriva lì (1 libero, verso 0 vicino ai muri alti, sotto la scala, tra gli oggetti).
+   Ogni materiale std e pietra la legge dove si trova e la usa come aoNode: scurisce solo la luce diffusa, il sole resta dinamico.
+   Finché la stanza non chiama luceCielo() vale 1 ovunque. Il volume è nelle coordinate della stanza: la posizione nel mondo si riporta
+   nella stanza con l'inversa della matrice del gruppo S (nella mappa unica la stanza è spostata e girata) */
+const VOLUME=new THREE.Data3DTexture(new Uint8Array([255]),1,1,1);VOLUME.format=THREE.RedFormat;
+VOLUME.minFilter=VOLUME.magFilter=THREE.LinearFilter;VOLUME.needsUpdate=true;
+const STANZA_INV=new THREE.Matrix4(),VOL_O=uniform(new THREE.Vector3()),VOL_D=uniform(new THREE.Vector3(1,1,1));
+const PS=uniform(STANZA_INV).onRenderUpdate(()=>STANZA_INV.copy(S.matrixWorld).invert()).mul(vec4(positionWorld,1)).xyz;
+/* almeno 35%: nei passaggi stretti (la scala del patio) la luce rimbalzata dai muri al sole tiene chiare le pietre più di quanto dica il cielo */
+const CIELO_VOL=texture3D(VOLUME,PS.sub(VOL_O).div(VOL_D).xzy).r.mul(.65).add(.35);
+/* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
+function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
+  new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const g=c.getContext('2d');g.drawImage(img,0,0);const px=g.getImageData(0,0,c.width,c.height).data,d=new Uint8Array(nx*ny*nz);
+    for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)d[i+k*nx+j*nx*nz]=px[4*(k*c.width+j*nx+i)];
+    VOLUME.image={data:d,width:nx,height:nz,depth:ny};VOLUME.needsUpdate=true;
+    /* centri dei texel sui punti della griglia */
+    VOL_O.value.set(x0-passo/2,y0-passo/2,z0-passo/2);VOL_D.value.set(nx*passo,ny*passo,nz*passo);GESTORE.itemEnd('volume')},
+    undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')})}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
 /* la texture del legno e quella della ruggine sono molto scure: si schiariscono moltiplicando il colore */
@@ -92,8 +112,13 @@ function conci(colore,o={}){
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */
 const MODELLI={};
 function modello(nome,uso){GESTORE.itemStart('modello-'+nome);
-  (MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});return g.scene}))
+  (MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene}))
     .then(sc=>{const m=sc.clone();uso(m);S.add(m);dopoModello(m)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+
+/* materiale del glTF (MeshStandardMaterial) rifatto come materiale a nodi, per dargli la luce del cielo e la polvere */
+const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeMaterial();
+  for(const k of ['name','map','normalMap','roughnessMap','metalnessMap','aoMap','aoMapIntensity','emissiveMap','roughness','metalness','alphaTest','transparent','opacity','side','vertexColors'])n[k]=m[k];
+  n.color.copy(m.color);n.emissive.copy(m.emissive);n.normalScale.copy(m.normalScale);return n};
 
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
 /* mesh già pronta: ombre portate e ricevute, aggiunta al padre */
@@ -203,5 +228,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }
