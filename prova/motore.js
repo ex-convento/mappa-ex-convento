@@ -42,7 +42,7 @@ R.toneMappingExposure=+(Q.get('esp')||LU.esposizione||1.25);
 if(LU.cielo!==false){/* cielo: azzurro uniforme, su una sfera attorno alla stanza */
   const cielo=new THREE.Mesh(new THREE.SphereGeometry(120,16,8),new THREE.MeshBasicMaterial({color:+(Q.get('cielo')||0x6fa8dc),side:THREE.BackSide,fog:false,toneMapped:false}));cielo.userData.cielo=true;S.add(cielo)}
 else S.background=new THREE.Color(LU.sfondo??0xd8d2c8);
-{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;/* 64 px bastano: è solo un riflesso tenue, e a 256 bloccava l'avvio */S.environmentIntensity=LU.ambiente??.35;pm.dispose()}
+{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;/* 64 px bastano: è solo un riflesso tenue, e a 256 bloccava l'avvio */S.environmentIntensity=+(Q.get('amb')||LU.ambiente||.35);pm.dispose()}
 const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.05,200);
 let sporco=true;const sporca=()=>{sporco=true};
 const ctl=new OrbitControls(cam,R.domElement);ctl.addEventListener('change',sporca);ctl.enableDamping=true;ctl.maxDistance=45;ctl.minDistance=0.3;
@@ -58,10 +58,12 @@ function stringiOmbre(){const c=sole.shadow.camera;sole.updateMatrixWorld(true);
     bO.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(c.matrixWorldInverse);bS.union(bO)});
   if(bS.isEmpty())return;const m=.1;
   Object.assign(c,{left:bS.min.x-m,right:bS.max.x+m,bottom:bS.min.y-m,top:bS.max.y+m,near:Math.max(.1,-bS.max.z-1),far:-bS.min.z+1});c.updateProjectionMatrix()}
-const ombre=()=>{if(sole){stringiOmbre();sole.shadow.needsUpdate=true}sporco=true};
+/* le ombre si ridisegnano al fotogramma dopo: se arrivano più modelli insieme, la scena si attraversa e la mappa si ridisegna una volta sola */
+let ombreDaFare=false;const ombre=()=>{ombreDaFare=true;sporco=true};
+const ombreAdesso=()=>{if(ombreDaFare&&sole){stringiOmbre();sole.shadow.needsUpdate=true}ombreDaFare=false};
 window.cameraOmbre=()=>sole&&(({left,right,top,bottom,near,far})=>({left,right,top,bottom,near,far}))(sole.shadow.camera);
 if(so){const centro=so.centro||[0,0,0];
-  sole=new THREE.DirectionalLight(0xffe8cc,so.intensita??3.4);sole.target.position.set(...centro);
+  sole=new THREE.DirectionalLight(+(Q.get('solec')||so.colore||0xffe8cc),+(Q.get('soli')||so.intensita||3.4));sole.target.position.set(...centro);
   /* direzione del sole: azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
   window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
     sole.position.set(centro[0]+Math.cos(e)*Math.cos(a)*25,centro[1]+Math.sin(e)*25,centro[2]+Math.cos(e)*Math.sin(a)*25);ombre()};
@@ -69,8 +71,8 @@ if(so){const centro=so.centro||[0,0,0];
   sole.castShadow=true;sole.shadow.mapSize.setScalar(telefono?2048:4096);sole.shadow.bias=-0.0003;sole.shadow.normalBias=0.02;sole.shadow.radius=1;
   sole.shadow.autoUpdate=false;sole.shadow.camera.layers.enableAll();
   S.add(sole,sole.target)}
-/* luce diffusa: cielo sopra, rimbalzo caldo da sotto (in un ambiente stretto la luce d'ombra arriva soprattutto dai muri al sole) */
-S.add(new THREE.HemisphereLight(0xcddbee,0xdcae82,+(Q.get('emi')||LU.emisfero||.8)));
+/* luce diffusa: cielo sopra (azzurro freddo: le ombre tendono al blu come all'aperto), rimbalzo caldo da sotto (in un ambiente stretto la luce d'ombra arriva soprattutto dai muri al sole) */
+S.add(new THREE.HemisphereLight(0xb4cbe8,0xcfa07a,+(Q.get('emi')||LU.emisfero||.8)));
 
 /* ---------- caricamenti: la pagina è "pronta" quando sono arrivati tutti (texture, foto, modelli) ---------- */
 const GESTORE=THREE.DefaultLoadingManager;
@@ -78,7 +80,7 @@ let fermo=true,finito=()=>{};GESTORE.onStart=()=>{fermo=false};GESTORE.onLoad=()
 const scan=await scanP;
 
 const A=(await import('./attrezzi.js?v='+VER)).attrezzi({R,S,telefono,sporca:()=>{sporco=true},smusso:Q.get('smusso')!=='0',dopoModello:m=>{classifica(m);ombre()}});
-const {TSL,posStanza,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB}=A;
+const {catturaRiflessi,MAT,metti,uvMetri}=A;
 
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
@@ -108,7 +110,7 @@ function spaccato(){const fuori=LATI.map(fuoriDa);
   const d=dentro(),sotto=cam.position.y<(stanza.tetto??Infinity);FONDALI.forEach(o=>mostra(o,d&&(sotto||!o.userData.sottoTetto)))}
 
 
-const M={THREE,S,R,cam,Q,telefono,TSL,posStanza,muschio,rilievoFoto,riflesso,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB,lato,fondale,sporca,ombre};
+const M={THREE,...A,S,R,cam,Q,telefono,lato,fondale,sporca,ombre};
 await stanza.costruisci(M);
 
 /* ---------- scan: muri e pavimenti dal file della mappa, tolti quelli ridisegnati (dopo la stanza, che definisce i loro materiali) ---------- */
@@ -189,9 +191,9 @@ addEventListener('resize',ridimensionaConCalma);addEventListener('orientationcha
 window.visualViewport?.addEventListener('resize',ridimensionaConCalma);
 /* ripiego WebGL2: se il contesto si perde (app in secondo piano sul telefono) si aspetta che torni e si ridisegnano anche le ombre */
 R.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());R.domElement.addEventListener('webglcontextrestored',ombre);
-R.setAnimationLoop(()=>{if(ctl.enabled)ctl.update();if(sporco){sporco=false;rendi()}});
+R.setAnimationLoop(()=>{if(ctl.enabled)ctl.update();if(sporco){sporco=false;ombreAdesso();rendi()}});
 window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';document.title=stanza.titolo+' · Prova realistica · Ex Convento';document.getElementById('nota').textContent=stanza.nota+' · Motore: '+window.motore;
 /* pronta quando tutto è arrivato (window.pronto serve agli script degli screenshot) */
 if(!fermo)await new Promise(r=>{finito=r});
 /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano */
-ombre();requestAnimationFrame(()=>{catturaRiflessi();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})}
+ombre();ombreAdesso();requestAnimationFrame(()=>{catturaRiflessi();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})}

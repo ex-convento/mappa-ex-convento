@@ -69,7 +69,7 @@ const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const R=new THREE.WebGPURenderer({canvas:cv,antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
 if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed'&&Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q.toString()}});
 const pixel=()=>Math.min(devicePixelRatio,telefono?2:1.5);R.setPixelRatio(pixel());
-R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||1.25);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||1);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,+(Q.get("near")||0.05),400);
@@ -81,13 +81,13 @@ const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
 {const cielo=new THREE.Mesh(new THREE.SphereGeometry(180,16,8),new THREE.MeshBasicMaterial({color:+(Q.get('cielo')||0x6fa8dc),side:THREE.BackSide,fog:false,toneMapped:false}));cielo.position.set(...CM);S.add(cielo)}
 /* terreno attorno al convento (sotto i pavimenti delle stanze): riceve le ombre degli edifici */
 {const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.03,CM[2]);t.receiveShadow=true;S.add(t)}
-{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;S.environmentIntensity=.35;pm.dispose()}
+{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;S.environmentIntensity=.25;pm.dispose()}
 /* luce diffusa: cielo sopra, rimbalzo caldo da sotto */
-S.add(new THREE.HemisphereLight(0xcddbee,0xdcae82,+(Q.get('emi')||.8)));
-/* sole fisso (quello del patio: alto, perché entri nel cortile e gli oggetti facciano ombra). La mappa delle ombre non copre più tutto il convento:
+S.add(new THREE.HemisphereLight(0xb4cbe8,0xcfa07a,+(Q.get('emi')||.5)));
+/* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre non copre più tutto il convento:
    si stringe attorno al punto guardato, tanto più quanto più si è vicini, così da vicino le ombre sono nette.
    Si ridisegna solo quando la vista si ferma lontano da dove era stata disegnata. ?sole=az,alt per provarne un altro */
-const sun=new THREE.DirectionalLight(0xffe8cc,3.4),dirSole=new THREE.Vector3(),cOmbra=new THREE.Vector3(1e9,0,0);let hOmbra=0;
+const sun=new THREE.DirectionalLight(0xffd2a0,3.2),dirSole=new THREE.Vector3(),cOmbra=new THREE.Vector3(1e9,0,0);let hOmbra=0;
 const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
 /* centro e mezzo lato della mappa delle ombre: il centro va a passi di 64 pixel della mappa, così le ombre non tremano */
 function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),h=Math.max(6,Math.min(26,Math.ceil(d*.9))),t=ctl.target,
@@ -100,7 +100,7 @@ window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.de
 sun.castShadow=true;sun.shadow.mapSize.setScalar(telefono?2048:4096);sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;sun.shadow.radius=1;
 sun.shadow.autoUpdate=false;sun.shadow.camera.layers.enableAll();
 Object.assign(sun.shadow.camera,{near:1,far:90});
-{const q=(Q.get('sole')||'').split(',').map(Number);window.sole(...(q.length===2&&q.every(isFinite)?q:[-100,65]))}
+{const q=(Q.get('sole')||'').split(',').map(Number);window.sole(...(q.length===2&&q.every(isFinite)?q:[-60,52]))}
 S.add(sun,sun.target);
 
 /* ---------- materiali disegnati (canvas), riferimento: foto e video ---------- */
@@ -229,7 +229,7 @@ function build(pos,idx,classify,floorDiag){
   return geo;
 }
 
-const pick=[];let selKey=null;
+const pick=[];
 const top=(n,y)=>(Math.abs(n.y)>.7&&y>.6)?0:1;
 const PLAN={
   wall:{mats:['wall'],cls:()=>0},
@@ -350,9 +350,6 @@ function porte(){(room.doors||[]).forEach(d=>{
 
 
 /* selezione */
-function meshesOf(key){if(!key)return[];const out=[];
-  const objs=key.startsWith('z:')?ZBY[key.slice(2)].objs:[key.obj];
-  objs.forEach(o=>o.traverse(m=>{if(m.isMesh)out.push(m)}));return out}
 function glow(list,on,c=0x6a2408){list.forEach(o=>[].concat(o.material).forEach(m=>{if(!m.emissive)return;if(m.userData.e===undefined)m.userData.e=m.emissive.getHex();m.emissive.setHex(on?c:m.userData.e)}))}
 let selList=[];
 let focus=null;
