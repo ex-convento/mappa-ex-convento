@@ -11,3 +11,8 @@ ocra `#eeba8b`, rosa `#dfa99a`. Vanno ritoccate in pagina finché la resa sotto 
 - `ruggine_*`: Poly Haven, rust_coarse_01 (CC0). Corten della V.
 
 Modelli 3D (`prova/modelli/`, scaricati con `tools/scarica_modello.py`): Poly Haven, CC0 — `planter_pot_clay`, `weed_plant_02`.
+
+Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchfab.py`, alleggeriti con `tools/prepara_modello.py`; la fonte è anche in `FONTE.txt` dentro ogni cartella):
+- `scala`: "A wooden ladder" di G-Box (gabszf), https://sketchfab.com/3d-models/a-wooden-ladder-83dbc196405d4e9a8b332d0d504c05d5 — ridotta a 6000 triangoli, colore schiarito e desaturato (legno vecchio grigio).
+- `aloe`: "Aloe Plant" di Lassi Kaukonen (thesidekick), https://sketchfab.com/3d-models/aloe-plant-abacab4588fe48108e2edba18b5a8db0 — ridotta a 15000 triangoli.
+- `secchio`: "Pail Bucket Plastic 3D Scan" di grafi (zdenkoroman), https://sketchfab.com/3d-models/pail-bucket-plastic-3d-scan-53e3310475974512b39dc46f3a3d7dd5 — ridotto a 8000 triangoli, senza le mappe speculari, scurito in pagina.

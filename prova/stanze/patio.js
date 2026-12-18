@@ -190,17 +190,11 @@ B(S,.03,1.7,.86,std(0xb85a22,{roughness:.45}),2.37,0,-2.53).rotation.z=-.04;
 {const h=new THREE.Shape(),k=.07;h.moveTo(0,-k*1.1);h.bezierCurveTo(-k*1.6,k*.3,-k*.9,k*1.4,0,k*.6);h.bezierCurveTo(k*.9,k*1.4,k*1.6,k*.3,0,-k*1.1);
   const g=metti(S,new THREE.ExtrudeGeometry(h,{depth:.012,bevelEnabled:false}),std(0x26231f,{roughness:.5,metalness:.6}));g.rotation.y=Math.PI/2;g.position.set(-2.33,2.07,-3.04)}
 /* contenitori: bidoni neri, secchio grigio, contenitore con coperchio bianco */
-const nero=std(0x222427,{roughness:.45}),dentro=std(0x0e0e0e,{roughness:.8});
-/* bidone di plastica: tronco di cono con nervature verticali nella metà bassa, bordo grosso arrotondato (toro) e due maniglie ad anello */
-function bidone(x,z,r,h){const g=gruppo(x,0,z);
-  const prof=[[r*.78,0],[r*.8,.012],[r*.86,h*.3],[r*.95,h*.7],[r,h-.04],[r+.005,h-.02]].map(([a,b])=>new THREE.Vector2(a,b));
-  const geo=new THREE.LatheGeometry(prof,64),q=geo.attributes.position;
-  for(let i=0;i<q.count;i++){const y=q.getY(i),a=Math.atan2(q.getZ(i),q.getX(i)),k=1+.014*Math.cos(a*26)*(1-Math.min(1,y/(h*.85)));q.setX(i,q.getX(i)*k);q.setZ(i,q.getZ(i)*k)}
-  geo.computeVertexNormals();metti(g,geo,nero);
-  anello(g,r+.006,.016,nero,[0,h-.02,0],{seg:[10,48]});
-  tornito(g,[[r-.01,h-.03],[r-.02,h-.01],[r*.8,.02],[0,.02]],dentro,0,0,0,40);
-  [-1,1].forEach(s=>anello(g,.045,.011,nero,[s*(r+.012),h-.15,0],{rot:[0,Math.PI/2,0],seg:[8,16]}).scale.set(1,.7,1))}
-bidone(1.02,2.55,.25,.55);bidone(-1.5,3.0,.22,.52);bidone(-1.95,-4.05,.26,.62);bidone(-1.45,-4.3,.25,.6);
+const nero=std(0x222427,{roughness:.45});
+/* bidoni neri: secchio scansionato (Sketchfab, zdenkoroman, CC-BY; alto 55 cm, largo 45 cm) scurito, scalato alle misure della foto e girato a caso */
+const tinta=(m,c)=>m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(c)}});
+const secchio=(x,z,r,h)=>modello('secchio',m=>{tinta(m,0x2a2a2c);m.scale.set(2*r/.45,h/.55,2*r/.45);m.position.set(x,0,z);m.rotation.y=caso()*6.3});
+secchio(1.02,2.55,.25,.55);secchio(-1.5,3.0,.22,.52);secchio(-1.95,-4.05,.26,.62);secchio(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.3,0,3.22);B(g,.34,.38,.3,nero,0,0,0);B(g,.37,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 /* vasca grigia piena di fango su un sottovaso */
 {const vasca=std(0x585c60,{roughness:.5}),fx=-1.6,fz=-1.7;
@@ -234,14 +228,14 @@ const ventaglio=(g,geo,m,n,piega)=>copie(g,geo,m,Array.from({length:n},(_,i)=>[n
   const foglia=new THREE.PlaneGeometry(.035,.55,1,6);foglia.translate(0,.275,0);const q=foglia.attributes.position;for(let i=0;i<q.count;i++){const tt=q.getY(i)/.55;q.setZ(i,tt*tt*.15)}foglia.computeVertexNormals();
   copie(g,foglia,std(0x55803e,{roughness:.6,side:THREE.DoubleSide}),Array.from({length:34},()=>{const a=caso()*Math.PI*2,e=.15+caso()*.9;return[new THREE.Vector3(0,.3+caso()*.1,0),new THREE.Euler(-e,a,0,'YXZ')]}))}
 /* agave */
-{const x=2.15,z=-1.25,r=.3;vaso(x,z,.15,.18);const fo=new THREE.ConeGeometry(.04,r,3);fo.translate(0,r/2,0);fo.scale(1,1,.35);
-  ventaglio(gruppo(x,.17,z),fo,verdeScuro,14,()=>.4+caso()*.7)}
+/* aloe scansionata in vaso di terracotta (Sketchfab, thesidekick, CC-BY; alta 50 cm): qui al posto dell'agave e sul terzo gradino */
+const aloe=(x,y,z,h,giro)=>modello('aloe',m=>{m.scale.setScalar(h/.5);m.position.set(x,y,z);m.rotation.y=giro});
+aloe(2.15,0,-1.25,.5,1.2);
 /* sui gradini (posizioni dai raggi di f00190 contro i gradini del modello): vasetto bianco, aloe in vaso di terracotta, secchio bianco semitrasparente con coperchio */
 {const yg=i=>(i+1)*Y/N,bianco=std(0xeeebe4,{roughness:.55}),lattiginoso=std(0xe4e0d6,{roughness:.4,transparent:true,opacity:.92});
   const quadro=metti(S,new THREE.CylinderGeometry(.115,.095,.2,4,1,true),bianco);quadro.rotation.y=Math.PI/4;quadro.position.set(2.2,yg(2)+.1,-.46);
   C(S,.09,.01,std(0x4a3a2c),2.2,yg(2)+.01,-.46,4).rotation.y=Math.PI/4;
-  vaso(2.2,-.1,.12,.16,yg(3));{const fa=new THREE.ConeGeometry(.045,.42,4);fa.translate(0,.21,0);fa.scale(1,1,.3);
-    ventaglio(gruppo(2.2,yg(3)+.14,-.1),fa,std(0x56705a,{roughness:.55}),16,()=>.55+caso()*.9)}
+  aloe(2.2,yg(3),-.1,.55,3.6);
   copie(S,new THREE.CircleGeometry(.04,6),std(0x3f7a2e,{roughness:.6,side:THREE.DoubleSide}),
     Array.from({length:22},()=>{const p=new THREE.Vector3(2.0+caso()*.18,yg(3)+.17+caso()*.07,-.1+(caso()-.5)*.22);return[p,new THREE.Euler(-1.2+caso()*.5,caso()*6,0)]}));
   C(S,.13,.24,lattiginoso,2.34,yg(5),.28,20);C(S,.14,.025,bianco,2.34,yg(5)+.24,.28,20)}
@@ -301,7 +295,7 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 {C(S,.05,6.6,std(0x5a3a2a,{roughness:.5}),2.36,0,-4.56,12);const staffa=std(0x333333);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,staffa,2.4,y,-4.6)}
 {const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);copieB(g,.01,.016,.12,std(0x0c0c0c),Array.from({length:18},(_,i)=>[-.45+i*.053,0,0]))}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno, con un cavo bianco che pende */
-{const g=gruppo(-2.0,0,3.1),lgn=piu(pietra('legno',0xb8a894,{rilievo:1.3}),2.7),cavo=std(0xf2f2f0);g.rotation.x=.14;
-  [-.2,.2].forEach(x=>Bm(g,.07,2.3,.05,lgn,x,0,0));for(let y=.28;y<2.25;y+=.28)Bm(g,.4,.04,.075,lgn,0,y,0);
+{const g=gruppo(-2.0,0,3.1),cavo=std(0xf2f2f0);g.rotation.x=.14;
+  modello('scala',m=>{m.position.set(-2.0,0,3.12);m.rotation.y=Math.PI});
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,.07);const pezzi=[];for(let y=0;y<.9;y+=.05)pezzi.push([.04+Math.sin(y*9)*.03,y,.07]);copieB(g,.008,.05,.008,cavo,pezzi)}
 }
