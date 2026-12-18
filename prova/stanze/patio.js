@@ -5,7 +5,7 @@ export default {
   id:'patio',titolo:'Patio',
   nota:'Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
-    togli:['Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
+    togli:['Wall_7','Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
     materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
     /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
     fondale:['Floor_Room_3','Wall_1','Wall_5']},
@@ -21,11 +21,15 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,geoPietra,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
+const {THREE,S,MAT,rilievoFoto,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,geoPietra,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
 /* fori misurati sulle foto ritoccate (giro 30), in coordinate del patio: [centro lungo il muro, larghezza, quota, altezza, arco?].
    Ogni foro si scrive una volta sola e serve al muro, alla sua foto e al telaio */
 const ARCO=[.22,2.405,0,3.58,true];
 const FIN_GIALLO=[1.536,.64,3.22,1.11],FIN_EST=[[1.481,.73,2.946,1.21],[-2.265,.73,2.946,1.21]];
+/* porta a vetri in cima alla scala, sul muro est: misurata proiettando un rettangolo sui fotogrammi 238, 240 e 243 con le loro pose */
+const PORTA_SCALA=[2.52,.6,2.2,1.65];
+/* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
+const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
 /* fori di un muro lungo z che parte da z = z0 (o lungo x da x = x0): centro spostato all'inizio del muro */
 const forati=(fori,da)=>fori.map(([c,w,y0,h,arco])=>({u:c-da,w,y0,h,arco}));
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
@@ -40,7 +44,9 @@ MAT.lastreOmbra=fotoTassello('pavimento_lastre.webp',2.4,{color:0x8a8072});
 /* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,58 m */
 lato(parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:forati([ARCO],-2.43)}),'arco');
 /* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
-lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63}]}),'facciata');
+lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63},...forati(FIN_FACCIATA,-2.43)]}),'facciata');
+/* muro est (quello della scala), disegnato al posto del pezzo dello scan per avere i fori veri di finestre e porta, così vetri e porta stanno incassati */
+lato(parete({da:[2.47,-4.71],a:[2.47,3.49],h:6.63,base:-.1,sp:.1,mat:MAT.ocra,fori:forati([...FIN_EST,PORTA_SCALA],-4.71)}),'est');
 /* muro giallo (ovest) con due nicchie davvero incassate: lastra interna spessa 36 cm con i due vani e il foro della finestra,
    lastra esterna piena (salvo la finestra) che fa da fondo. La faccia interna resta dov'era, a x = −2,33 */
 const NICCHIE=[[-.82,2.03],[-4.15,2.03]],NW=.95,NH=1.45;
@@ -128,17 +134,34 @@ parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoCh
   /* malta nei giunti: una fascia continua appena più stretta e più bassa dei conci */
   parete({da:[1.42,Z0+.06],a:[1.42,3.42],base:u=>quota(Z0+.06+u)+.8,h:u=>quota(Z0+.06+u)+.9,sp:.18,mat:std(0xb8ae9c,{roughness:1})})}
 
-const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x587184,{roughness:.08,metalness:.4});
-/* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / −1); la cornice in pietra è già nella foto del muro: qui solo il davanzale che sporge 8 cm */
-function finestra(x,s,[z,nw,y0,nh],ww,wh,wy,muro){const g=lato(gruppo(),muro);
-  B(g,.02,nh,nw,std(0x6e5a44),x,y0,z);B(g,.03,wh,ww,vetro,x+s*.02,wy-wh/2,z);
-  [-1,1].forEach(k=>B(g,.05,wh,.05,legno,x+s*.04,wy-wh/2,z+k*(ww/2-.025)));[0,1].forEach(k=>B(g,.05,.05,ww,legno,x+s*.04,wy-wh/2+k*(wh-.05),z));
-  B(g,.05,wh,.04,legno,x+s*.04,wy-wh/2,z);
-  B(g,.08,.1,nw+.3,MAT.parapetto,x+s*.04,y0-.12,z)}
-FIN_EST.forEach(f=>finestra(2.43,-1,f,.6,1.03,3.55,'est'));
-finestra(-2.33,1,FIN_GIALLO,.54,.97,3.775,'giallo');
-/* porta in cima alla scala */
-B(S,.05,2.0,.8,legno,2.43,Y,3.0);
+/* finestre dalle foto dei muri (giro 44): la foto ha già la finestra vera (telaio, vetro con i riflessi, cornice in pietra, davanzale).
+   Il foro del muro è il telaio; dentro, la stessa foto su un vetro incassato 10 cm (poco lucido: con il vetro liscio il riflesso del sole faceva una macchia bianca sfocata), con le spalle del vano in pietra; la cornice
+   e il davanzale tornano fuori dal muro in rilievo, sempre con la foto sopra (rilievoFoto). Misure dalle foto, in metri sul muro */
+const FM={est:{file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,s:-1},giallo:{file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,s:1},
+  facciata:{file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,s:-1}};
+const spallaMat=pietra('tufo',0xe8d2aa,{rilievo:1.2});
+/* scatola allineata al muro m: r [centro, larghezza, quota, altezza], da/fino distanze dalla faccia verso la stanza */
+function scatolaMuro(m,[c,w,y0,h],da,fino,mat){const d=fino-da,n=m.val+m.s*(da+d/2);return m.asse==='x'?B(S,d,h,w,mat,n,y0,c):B(S,w,h,d,mat,c,y0,n)}
+function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale}={}){const m=FM[muro],t=.025;
+  lato(rilievoFoto(m,[c,w,y0,h],-incasso-.02,-incasso,.55),muro);
+  [[c-w/2+t/2,t,y0,h],[c+w/2-t/2,t,y0,h],[c,w,y0+h-t,t],[c,w,y0,t]].forEach(r=>lato(scatolaMuro(m,r,-incasso,.005,spallaMat),muro));
+  /* cornice: [da, a lungo il muro, quota di sotto, quota di sopra], sporge 5 cm */
+  if(cornice){const [u0,u1,b,tp]=cornice;
+    [[(u0+c-w/2)/2,c-w/2-u0,b,tp-b],[(c+w/2+u1)/2,u1-c-w/2,b,tp-b],[c,w,y0+h,tp-y0-h],[c,w,b,y0-b]].filter(r=>r[1]>.005&&r[3]>.005)
+      .forEach(r=>lato(rilievoFoto(m,r,-.02,.05),muro))}
+  /* davanzale: [da, a lungo il muro, quota di sotto, quota di sopra, sporgenza] */
+  if(davanzale){const [u0,u1,b,tp,sp]=davanzale;lato(rilievoFoto(m,[(u0+u1)/2,u1-u0,b,tp-b],-.02,sp),muro)}}
+finestra('est',FIN_EST[0],{cornice:[.935,2.064,2.93,4.354],davanzale:[.944,2.087,2.8,2.93,.1]});
+finestra('est',FIN_EST[1],{cornice:[-2.871,-1.715,2.935,4.354],davanzale:[-2.922,-1.733,2.81,2.935,.1]});
+finestra('giallo',FIN_GIALLO,{cornice:[1.086,2.063,2.81,4.628],davanzale:[1.086,2.08,2.65,2.81,.08]});
+[[-.262,.452,4.16,4.2],[-.643,.42,6.735,6.79],[-.64,.43,10.325,10.38]].forEach((d,i)=>finestra('facciata',FIN_FACCIATA[i],{davanzale:[...d,.06]}));
+/* porta a vetri in cima alla scala (fotogrammi 238–243): vano con le spalle in pietra, telaio in legno scuro incassato 12 cm,
+   due vetri (sopra grande, sotto più corto) divisi da un traverso, come nella foto */
+{const m=FM.est,[c,w,y0,h]=PORTA_SCALA,t=.06,vetroP=std(0x8e9ca6,{roughness:.06,metalness:.5}),lg=std(0x4a2c1e,{roughness:.6});
+  [[c-w/2+.0125,.025,y0,h],[c+w/2-.0125,.025,y0,h],[c,w,y0+h-.025,.025]].forEach(r=>lato(scatolaMuro(m,r,-.12,.005,spallaMat),'est'));
+  [[c-w/2+t/2+.025,t,y0,h-.025],[c+w/2-t/2-.025,t,y0,h-.025],[c,w-.05,y0+h-.025-t,t],[c,w-.05,y0,.1],[c,w-.05,y0+.62,.06]].forEach(r=>lato(scatolaMuro(m,r,-.16,-.12,lg),'est'));
+  [[c,w-.05-2*t,y0+.1,.52],[c,w-.05-2*t,y0+.68,h-.025-t-.68]].forEach(r=>lato(scatolaMuro(m,r,-.15,-.14,vetroP),'est'));
+  scatolaMuro(m,[c,w+.04,y0-.02,.04],-.12,.03,MAT.parapetto)}
 /* porta a vetri del bagno (muro giallo) e le tre formelle in terracotta */
 {const XM=-2.32,z0=1.58,w=.86,h=2.22,g=lato(gruppo(),'giallo'),scuro=std(0x2c2824,{roughness:.9}),lastra=std(0x7d8e98,{roughness:.06,metalness:.3,transparent:true,opacity:.42});
   [-1,1].forEach(s=>B(g,.05,h+.06,.06,legnoPorta,XM+.02,0,z0+s*(w/2+.03)));B(g,.05,.08,w+.12,legnoPorta,XM+.02,h,z0);
@@ -164,10 +187,8 @@ M.luceCielo('patio_cielo_volume.png',{origine:[-2.4,.05,-4.75],passo:.15,n:[34,2
   /* sopra, la grana fine della pietra (M.grana, sulle UV in metri): da vicino la foto intera (circa 215 pixel per metro) resta nitida */
   const mp=M.grana(new THREE.MeshStandardNodeMaterial({map:fp,aoMap:cielo,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
   const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
-/* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
-const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
 lato(fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:FORI_GIALLO,alfa:true}),'giallo');
-lato(fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:FIN_EST}),'est');
+lato(fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:[...FIN_EST,PORTA_SCALA]}),'est');
 /* il vano del passaggio nella foto è alto 2,6 m, nel muro 2,63 (il muro resta un poco più alto, dietro la foto) */
 lato(fotoMuro({file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,fori:[[.15,1.23,0,2.6],...FIN_FACCIATA]}),'facciata');
 lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63,fori:[ARCO]}),'arco');
@@ -175,10 +196,6 @@ lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   const g=lato(gruppo(),'giallo'),sette=f=>Array.from({length:7},(_,i)=>f(i));
   copieB(g,.01,.9,.008,fil,sette(i=>[XM+.01,.75,-4.55+i*.13]));copieB(g,.01,.008,.8,fil,sette(i=>[XM+.012,.75+i*.15,-4.16]))}
-/* finestre in colonna sulla facciata rosa, sopra il passaggio */
-{const Z=3.37,g=lato(gruppo(),'facciata');FIN_FACCIATA.forEach(([X,w,y,h])=>{B(g,w,h,.02,vetro,X,y,Z);
-  [-1,1].forEach(s=>B(g,.06,h,.04,legno,X+s*(w/2-.03),y,Z-.02));[0,1].forEach(k=>B(g,w,.06,.04,legno,X,y+k*(h-.06),Z-.02));
-  B(g,.04,h,.04,legno,X,y,Z-.02);if(h>1)B(g,w,.04,.04,legno,X,y+h*.6,Z-.02);B(g,w+.14,.05,.12,MAT.chiaro,X,y-.05,Z-.05)})}
 
 /* ---------- oggetti ---------- */
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto. I punti del video la davano da z 0,4 a 2,6, ma tra la panca e la facciata
@@ -197,16 +214,18 @@ lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63
 /* presa d'aria tonda con griglia sul muro giallo, accanto alla scala a pioli (posizione da f00325) */
 {const g=gruppo(-2.31,2.5,2.62);metti(g,new THREE.CylinderGeometry(.085,.085,.03,20),std(0x1c1a18,{roughness:.7})).rotation.z=Math.PI/2;
   anello(g,.085,.012,std(0x3a3632,{roughness:.6}),[.015,0,0],{rot:[0,Math.PI/2,0],seg:[6,20]})}
-/* inventario dai fotogrammi 105 e 521: pannello di legno arancione appoggiato al muro est e cuore di filo di ferro sul muro giallo */
-B(S,.03,1.7,.86,std(0xb85a22,{roughness:.45}),2.37,0,-2.53).rotation.z=-.04;
+/* inventario dai fotogrammi 105 e 521: pannello di legno arancione appoggiato al muro est e cuore di filo di ferro sul muro giallo.
+   Il pannello è una tavola di legno dipinta (venature del legno sotto la tinta arancione), inclinata di 8° con la cima contro il muro */
+{const g=gruppo(2.4-.015-1.7*Math.sin(.14),0,-2.53);g.rotation.z=-.14;Bm(g,.03,1.7,.86,piu(pietra('legno',0xffc878,{rilievo:1.4}),4.6),0,0,0)}
 {const h=new THREE.Shape(),k=.07;h.moveTo(0,-k*1.1);h.bezierCurveTo(-k*1.6,k*.3,-k*.9,k*1.4,0,k*.6);h.bezierCurveTo(k*.9,k*1.4,k*1.6,k*.3,0,-k*1.1);
   const g=metti(S,new THREE.ExtrudeGeometry(h,{depth:.012,bevelEnabled:false}),std(0x26231f,{roughness:.5,metalness:.6}));g.rotation.y=Math.PI/2;g.position.set(-2.33,2.07,-3.04)}
 /* contenitori: bidoni neri, secchio grigio, contenitore con coperchio bianco */
-const nero=std(0x222427,{roughness:.45});
+/* plastica nera vecchia, un poco sbiadita dal sole: non nero pieno (che sullo schermo diventa un buco) */
+const nero=std(0x3a3c40,{roughness:.55});
 /* bidoni neri: secchio scansionato (Sketchfab, zdenkoroman, CC-BY; alto 55 cm, largo 45 cm) scurito, scalato alle misure della foto e girato a caso */
 const tinta=(m,c)=>m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(c)}});
 /* giro: il manico del modello va da un lato all'altro lungo z; quello vicino alla panca lo ha lungo x (con il manico lungo z entrava nella seduta) */
-const secchio=(x,z,r,h,giro=caso()*6.3)=>modello('secchio',m=>{tinta(m,0x2a2a2c);m.scale.set(2*r/.45,h/.55,2*r/.45);m.position.set(x,0,z);m.rotation.y=giro});
+const secchio=(x,z,r,h,giro=caso()*6.3)=>modello('secchio',m=>{tinta(m,0x6a6a70);m.scale.set(2*r/.45,h/.55,2*r/.45);m.position.set(x,0,z);m.rotation.y=giro});
 secchio(1.05,2.44,.21,.53,Math.PI/2);secchio(-1.5,3.07,.22,.52);secchio(-1.95,-4.05,.26,.62);secchio(-1.45,-4.3,.25,.6);
 {const g=gruppo(1.13,0,2.82);B(g,.3,.38,.3,nero,0,0,0);B(g,.33,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 /* vasca grigia piena di fango su un sottovaso (ristretta al 90% e spostata: toccava il pallet, il secchio bianco e il sacco) */
@@ -301,13 +320,15 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   const sacco=metti(S,new THREE.SphereGeometry(.22,14,10),std(0x9b9890,{roughness:.55,transparent:true,opacity:.9}));sacco.scale.set(1.15,.4,.8);sacco.position.set(-1.36,.09,-1.1);sacco.rotation.y=.5}
 {const g=gruppo(-.93,0,-4.55);g.rotation.x=.35;B(g,.45,.6,.015,std(0xeceae4,{roughness:.4}),0,0,0)}
 
-/* angolo a destra dell'arco: due tavole alte appoggiate al muro, scopa rossa e paletta, sacco bianco; pluviale; griglia di scolo */
+/* angolo a destra dell'arco: due tavole alte appoggiate al muro, scopa rossa e paletta appoggiate alle tavole; pluviale; griglia di scolo */
 {const legnoT=piu(pietra('legno',0xb08460),4.5),legnoC=piu(pietra('legno',0xd2a878),5.5);
-  Bm(S,.5,2.4,.03,legnoT,1.95,0,-4.5).rotation.x=-.14;Bm(S,.32,2.0,.03,legnoC,1.62,0,-4.52).rotation.x=-.1;
-  /* scopa: manico rosso, testa nera a setole */
-  {const g=gruppo(1.3,0,-4.45),rosso=std(0xb81e26,{roughness:.4});g.rotation.z=.07;C(g,.012,1.3,rosso,0,.1,0,10);B(g,.3,.07,.05,std(0x1d1b19,{roughness:.9}),0,0,0);B(g,.3,.03,.04,rosso,0,.07,0)}
-  const p=gruppo(1.3,0,-4.22),plastica=std(0x202020,{roughness:.5});p.rotation.y=.4;B(p,.26,.02,.24,plastica,0,0,0);C(p,.01,.7,plastica,0,0,.13,6).rotation.x=.4;
-  const s=metti(S,new THREE.SphereGeometry(.2,16,12),std(0xe6e2d6,{roughness:.95}));s.scale.set(1,1.2,.8);s.position.set(.9,.245,-4.48)}
+  Bm(S,.5,2.4,.03,legnoT,1.95,0,-4.47).rotation.x=-.14;Bm(S,.32,2.0,.03,legnoC,1.62,0,-4.52).rotation.x=-.1;
+  /* scopa appoggiata alla tavola chiara (le tavole girano attorno al loro centro: la faccia davanti di quella chiara sta a z −4,405 − 0,1·y):
+     la testa tocca quasi la tavola in basso, il manico la tocca a 1,4 m */
+  {const g=gruppo(1.62,0,-4.36),rosso=std(0xb81e26,{roughness:.4});g.rotation.x=-.124;C(g,.012,1.3,rosso,0,.1,0,10);B(g,.3,.07,.05,std(0x1d1b19,{roughness:.9}),0,0,0);B(g,.3,.03,.04,rosso,0,.07,0)}
+  /* paletta (modello Sketchfab, c_irby_paint, CC-BY; larga 30 cm) in piedi sul bordo, con il dorso e il manico appoggiati alla tavola scura */
+  modello('paletta',m=>{m.rotation.x=1.25;m.position.set(1.95,0,0);m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);
+    m.position.y=-bb.min.y;m.position.z=-4.31-bb.min.z})}
 {C(S,.05,6.6,std(0x5a3a2a,{roughness:.5}),2.36,0,-4.56,12);const staffa=std(0x333333);for(let y=.8;y<6.6;y+=1.5)B(S,.12,.04,.04,staffa,2.4,y,-4.6)}
 {const g=gruppo(.25,0,-3.6);B(g,.95,.012,.14,std(0x1a1a1a,{metalness:.5,roughness:.6}),0,0,0);copieB(g,.01,.016,.12,std(0x0c0c0c),Array.from({length:18},(_,i)=>[-.45+i*.053,0,0]))}
 /* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno, con un cavo bianco che pende */

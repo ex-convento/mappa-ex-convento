@@ -199,6 +199,20 @@ function fotoMuro({file,asse,val,a0,a1,H,fori=[],alfa=false}){
   const m=new THREE.MeshStandardNodeMaterial({map:foto(file),alphaTest:alfa?.5:0,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
   return metti(S,g,grana(m,1,.6),false)}
 
+/* pezzo in rilievo (o incassato) di un muro fotografato: una scatola davanti al muro (da, fino: distanze dalla faccia del muro verso la stanza,
+   negative dentro il muro) con sopra la stessa foto del muro proiettata di fronte. Davanzali, cornici, vetri delle finestre: i colori e i
+   dettagli sono quelli veri della foto, e la forma dà ombre e spessore. m: {file,asse,val,a0,a1,H} come fotoMuro, piu s = verso della stanza
+   (+1 o −1 lungo l'asse); r: [centro lungo il muro, larghezza, quota, altezza]; ruvido: 0,95 pietra, 0,2 vetro */
+const FOTO_RILIEVO=new Map();
+function rilievoFoto({file,asse,val,a0,a1,H,s},[c,w,y0,h],da,fino,ruvido=.95){const k=file+'@'+ruvido;
+  if(!FOTO_RILIEVO.has(k))FOTO_RILIEVO.set(k,grana(new THREE.MeshStandardNodeMaterial({map:foto(file),roughness:ruvido}),1,ruvido>.5?.6:0));
+  const d=fino-da,g=asse==='x'?new THREE.BoxGeometry(d,h,w):new THREE.BoxGeometry(w,h,d);
+  g.translate(...(asse==='x'?[val+s*(da+d/2),y0+h/2,c]:[c,y0+h/2,val+s*(da+d/2)]));
+  const q=g.attributes.position,uv=g.attributes.uv,m1=[];
+  for(let i=0;i<q.count;i++){const a=asse==='x'?q.getZ(i):q.getX(i),y=q.getY(i);uv.setXY(i,(a-a0)/(a1-a0),y/H);m1.push(a,y)}
+  g.setAttribute('uv1',new THREE.Float32BufferAttribute(m1,2));
+  return metti(S,g,FOTO_RILIEVO.get(k))}
+
 /* grana fine della pietra (pavimento_grana.webp, dal pavimento vecchio, tools/pavimento_ia.py) moltiplicata sopra il colore del materiale:
    da vicino le foto intere (muri, pavimento del patio) non sembrano sfocate. canale: UV in metri; forza 0,9 = ±45%. Solo materiali a nodi */
 let GRANA=null;
@@ -236,5 +250,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {TSL,posStanza:PS,muschio,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {TSL,posStanza:PS,muschio,rilievoFoto,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }
