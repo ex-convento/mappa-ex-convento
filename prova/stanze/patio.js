@@ -126,7 +126,10 @@ const PAV=[-2.33,2.42,-4.66,3.40];
   /* luce del cielo cotta (pavimento_cielo.webp, lineare): scurisce solo la luce diffusa, vicino ai muri alti, sotto la scala e attorno agli oggetti;
      il sole resta dinamico. L'immagine ha in alto il lato dell'arco (v = 0), da qui flipY = false */
   const cielo=M.texture('pavimento_cielo.webp',{srgb:false});cielo.channel=1;cielo.flipY=false;
-  const pav=metti(S,g,fotoTassello('pavimento_lastre.webp',2.4,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,aoMap:cielo}),false);pav.name='pavimento_patio'}
+  /* foto del pavimento intero vista dall'alto (pavimento_patio.webp, immagine fatta da Francesco con l'intelligenza artificiale, 18 dicembre 2026):
+     copre il rettangolo PAV una volta, con il lato dell'arco in alto come la luce cotta (stessi uv1). Le misure delle lastre sono indicative */
+  const fp=M.foto('pavimento_patio.webp');fp.channel=1;fp.flipY=false;
+  const pav=metti(S,g,new THREE.MeshStandardMaterial({map:fp,aoMap:cielo,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),false);pav.name='pavimento_patio'}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
 const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
 lato(fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:FORI_GIALLO,alfa:true}),'giallo');
