@@ -242,9 +242,10 @@ function parete({da,a:fine,h,sp=.2,fori=[],mat,base=0,padre=S}){
 /* foto di un muro: immagine ortogonale (foto ritoccata raddrizzata con tools/muro_da_foto_dritta.py) su un piano appena davanti al muro,
    con i fori di nicchie, finestre e arco, così restano incassati. Decisione di Francesco del 14 dicembre 2026 (PERCORSO.md §18).
    asse 'x': muro sul piano x = val, la foto va da z = a0 a z = a1; asse 'z': piano z = val, da x = a0 a x = a1; altezza da 0 a H;
-   fori [centro, larghezza, quota, altezza, arco?]; alfa: la foto ha parti trasparenti (ritagli per oggetti 3D), altrimenti è opaca (più veloce) */
-function fotoMuro({file,asse,val,a0,a1,H,fori=[],alfa=false}){
-  const sh=new THREE.Shape([[a0,0],[a1,0],[a1,H],[a0,H]].map(([a,b])=>new THREE.Vector2(a,b)));
+   fori [centro, larghezza, quota, altezza, arco?]; cima: funzione a→altezza per il bordo in alto (lunette sotto una volta), altrimenti H; alfa: la foto ha parti trasparenti (ritagli per oggetti 3D), altrimenti è opaca (più veloce) */
+function fotoMuro({file,asse,val,a0,a1,H,fori=[],alfa=false,cima}){
+  const bordo=cima?Array.from({length:49},(_,i)=>{const a=a1-(a1-a0)*i/48;return [a,Math.min(H,cima(a))]}):[[a1,H],[a0,H]];
+  const sh=new THREE.Shape([[a0,0],[a1,0],...bordo].map(([a,b])=>new THREE.Vector2(a,b)));
   fori.forEach(([c,w,y0,h,arco])=>sh.holes.push(foro(c,w,y0,h,arco)));
   const g=new THREE.ShapeGeometry(sh),q=g.attributes.position,uv=g.attributes.uv;
   for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)-a0)/(a1-a0),q.getY(i)/H);

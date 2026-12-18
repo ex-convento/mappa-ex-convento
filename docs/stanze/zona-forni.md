@@ -4,7 +4,7 @@ Ingresso del convento (portone in legno verso l'esterno) e zona dei forni. **Int
 
 - Scan Planimetria: `raw/forni-planimetria.glb` (Polycam, 13/12/2026) → `forni.json`. Lo scan è partito da solo, non dal Laboratorio: l'allineamento è ricavato dall'arco in comune con il patio.
 - Video: un giro della stanza (IMG_3683, non nel repository).
-- Sala di circa **7 × 4,2 m**, volta a botte in tufo (chiave circa 4,7 m), pareti intonacate, pavimento in lastre di pietra.
+- Sala di circa **7 × 4,2 m**, volta a botte appena acuta in tufo (imposta a circa 3,0 m, chiave a circa 5,2 m: stime dalle foto, giro 56; lo scan dava 4,7), pareti intonacate, pavimento in lastre di pietra.
 
 ## Coordinate (quelle dello scan)
 
@@ -12,7 +12,7 @@ Metri, `y` verso l'alto, pavimento a `y = 0`. `x` da -3,5 a 3,5 (lungo la volta)
 
 | Apertura | Dove | Misure | Note |
 |---|---|---|---|
-| Arco verso il patio | parete `x = -3,5`, `z` da -1,05 a 1,15 | circa 2,2 × 3,5 m | muro spesso **20 cm** (Francesco) |
+| Arco verso il patio | parete `x = -3,5`, centro a `z = 0,02` | 2,40 × 3,58 m (come dal patio; lo scan dava 2,2 × 3,5) | muro spesso **20 cm** (Francesco) |
 | Portone in legno | parete `x = 3,5`, al centro | circa 2,4 × 3,5 m (dal video), con porticina nell'anta | **ingresso del convento**; lo scan non l'ha tagliato |
 | Porta bianca a doghe | parete `z = 2,1`, `x` da -3,35 a -2,66 | 0,69 × 2,34 m | da confermare; cartello "mantenere l'area pulita" |
 
@@ -77,6 +77,13 @@ Ricavato facendo coincidere il centro dell'arco della zona forni con quello dell
   - **scaffali dei pezzi (zona 8)**: quattro scaffali separati, 5 ripiani ciascuno, con i pezzi più grandi in cima;
   - **scaffali degli smalti (zona 6)**: due scaffali separati, 5 ripiani più il piano in cima, pieni di secchi.
 - Codice riordinato (stesso aspetto): i tavoli usano `tavolo()` del motore, l'angolo dello smaltimento usa `selezionabile()`. La porta bianca a doghe accanto all'arco si dissolve con il suo muro, come il portone.
+
+## Muri e volta dalle foto (giro 56, 18/12/2026)
+
+Nella mappa nuova muri e volta sono le foto di Francesco (`prova/stanze/forni.js`, texture `prova/texture/forni_*.webp` fatte con `tools/forni_da_foto.py`); tutto il resto (pavimento, forni, scaffali, zone) è ancora disegnato.
+- Muri lunghi intonacati fino all'imposta (3,0 m), testate con la lunetta fino alla volta, volta in conci di tufo dalla foto della volta più le fasce basse prese dalle foto dei muri lunghi.
+- Il portone (chiuso) e la porta bianca a doghe sono nella foto, piatti: niente porticina aperta. Nella foto la porta bianca sembra larga circa 0,85 m e alta 2,2 m, lo scan dice 0,69 × 2,34.
+- **Da misurare con il metro**: altezza dell'imposta e della chiave della volta, larghezza del vano del portone (dalla foto circa 2,8 m con le ante di circa 2,5 m), misure della porta bianca.
 
 ## Esterno
 

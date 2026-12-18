@@ -11,7 +11,7 @@ registraStanza({
   centro:[0,0],
   doors:[
     {id:'Ingresso',p:[3.3,1.2,0],w:2.4,h:3.5,wall:'del portone',lungoZ:true},
-    {id:'Arco',p:[-3.3,1.2,0.05],w:2.2,h:3.5,wall:'verso il patio',lungoZ:true},
+    {id:'Arco',p:[-3.3,1.2,0.02],w:2.4,h:3.58,wall:'verso il patio',lungoZ:true},
     {id:'Porta',p:[-3.005,1.1,1.92],w:0.69,h:2.34,wall:'lunga, accanto all\'arco',lungoZ:false}
   ],
   etichette:{'1':[[2.4,1.95,-1.4]],'2':[[1.47,1.85,-1.4]],'3':[[0.45,1.85,-1.45]],'4':[[-0.93,2.05,-0.9]],'5':[[-1.8,1.2,-0.7]],
@@ -23,7 +23,7 @@ registraStanza({
     materiali:{Floor_Room:['lastre'],table_dining_rect_1:['grigio','arancio'],table_dining_rect_0:['grigio','arancio']}
   },
   viste:{insieme:[[6.5,13.5,14],[0.3,0.6,0]],alto:[[-0.01,24,0],[0,0,0]],occhio:[0.2,1.55,0.6]},
-  dentro:p=>Math.abs(p.x)<3.45&&Math.abs(p.z)<2.05&&p.y<4.6,
+  dentro:p=>Math.abs(p.x)<3.45&&Math.abs(p.z)<2.05&&p.y<5.1,
   ombra:{left:-6,right:6,top:6,bottom:-6},
   direzioneZoom:{'1':[-0.35,0,1],'2':[0,0,1],'3':[0,0,1],'4':[1,0,0.25],'5':[-0.3,0,1],'6':[0.15,0,1],'8':[0.3,0,-1]},
 
@@ -118,8 +118,8 @@ registraStanza({
       [[2.55,1.75,.5,.4,.45,0,0],[2.95,1.8,.45,.35,.4,.2,0],[2.7,1.7,.42,.3,.38,.4,.4],[3.15,1.45,.4,.35,.4,-.3,0]].forEach(([x,z,w,h,d,r,y])=>{B(g,w,h,d,cart,x,y,z).rotation.y=r});
       [[2.5,1.2],[2.85,1.15]].forEach(([x,z])=>C(g,.15,.36,std({color:0x2b2d30}),x,0,z,16,.13));
       selezionabile(g,{k:'smaltimento',sz:[1.0,.8,.9]})}
-    /* portone di legno (ingresso del convento) e porta bianca a doghe */
-    {const lg=std({color:0x4a2c1c}),sc=std({color:0x3e2416}),pt=gruppo();
+    /* portone di legno (ingresso del convento) e porta bianca a doghe: nella mappa nuova sono nelle foto dei muri (prova/stanze/forni.js) */
+    if(!M.realistica){const lg=std({color:0x4a2c1c}),sc=std({color:0x3e2416}),pt=gruppo();
       /* telaio */
       B(pt,.07,.12,2.56,legno,3.44,3.45,0);[-1.24,1.24].forEach(z=>B(pt,.07,3.57,.08,legno,3.44,0,z));
       /* anta destra (vista da dentro) piena; anta sinistra con il vano della porticina */
