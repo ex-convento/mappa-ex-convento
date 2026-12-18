@@ -366,7 +366,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
     const d=screenUV.sub(.5);x.mulAssign(float(1).sub(vig.mul(smoothstep(.25,.85,dot(d,d).mul(2)))));
     return vec4(x,1)});
   const rp=new THREE.RenderPipeline(R);rp.outputColorTransform=false;
-  rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)));return rp}
+  rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)));rp.caldo=caldo;return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
    Un lato è un piano con la normale verso l'esterno: {id, n:[x,y,z], d} (fuori quando n·p > d), oppure per i muri dritti {id, asse:'x'|'z', piano, s:±1};
@@ -393,3 +393,32 @@ export function spaccaLati(LATI,camL){const fuori=LATI.map(l=>camL.dot(l.n)-l.d>
 export function attesaCaricamenti(){const G=THREE.DefaultLoadingManager;let fermo=true,finito=()=>{};
   G.onStart=()=>{fermo=false};G.onLoad=()=>{fermo=true;finito()};
   return ()=>fermo?Promise.resolve():new Promise(r=>{finito=r})}
+
+/* ---------- ora del giorno: la luce dall'alba alla notte (PERCORSO.md giro 52) ----------
+   Il sole fa un arco semplice: sorge a est alle 7 (azimut 0, verso +x), è a sud alle 13 (−90), tramonta a ovest alle 19 (−180),
+   altezza massima 60°. Alle 11 è esattamente la luce di sempre (−60°/52°, giro 50): i valori "di giorno" si leggono dalla scena com'è.
+   Sotto l'orizzonte il sole si spegne e la stessa luce fa da luna (fredda, da sud-ovest, con le ombre). Tra un punto e l'altro
+   (quota del sole in gradi) colori e intensità si mescolano. cielo: la sfera del cielo; emisfero: la luce diffusa;
+   caldo: l'uniform del grading caldo della post-produzione (rp.caldo), più forte al tramonto e spento di notte */
+export function oraDelGiorno({R,S,sole,cielo,emisfero,caldo={value:0}}){
+  const L=sole.luce,c=x=>new THREE.Color(x);
+  const giorno={a:30,sc:L.color.clone(),si:L.intensity,ci:cielo.material.color.clone(),ec:emisfero.color.clone(),et:emisfero.groundColor.clone(),
+    ei:emisfero.intensity,am:S.environmentIntensity,es:R.toneMappingExposure,lu:0,ca:caldo.value};
+  const K=[
+    {a:-12,sc:c(0x8fa8e8),si:0,lu:.4,ci:c(0x08101f),ec:c(0x40568a),et:c(0x14161c),ei:.1,am:.02,es:1.2,ca:0},   /* notte: luna */
+    {a:-4,sc:c(0xff6030),si:0,lu:0,ci:c(0x34446e),ec:c(0x6070a8),et:c(0x504048),ei:.18,am:.06,es:1.15,ca:.15},  /* crepuscolo */
+    {a:2,sc:c(0xff8c40),si:1.6,lu:0,ci:c(0xe0a080),ec:c(0xc8b8c8),et:c(0xc08060),ei:.32,am:.15,es:1.1,ca:.7},   /* alba e tramonto */
+    {a:15,sc:c(0xffbf80),si:2.8,lu:0,ci:c(0x7aa6d6),ec:c(0xb8c8e0),et:c(0xd0a07a),ei:.45,am:.22,es:1.05,ca:.6}, /* mattino e pomeriggio */
+    giorno];
+  const LUNA=[-120,45];
+  const posizione=h=>{const t=(h-7)/12;return[-180*t,60*Math.sin(Math.PI*t)]};
+  function imposta(h){const [az,alt]=posizione(h);
+    let i=K.findIndex(k=>k.a>alt);if(i<0)i=K.length;const A=K[Math.max(0,i-1)],B=K[Math.min(K.length-1,i)],
+      f=A===B?0:(alt-A.a)/(B.a-A.a),n=(p,q)=>p+(q-p)*f,col=(p,q,o)=>o.copy(p).lerp(q,f);
+    cielo.material.color.copy(A.ci).lerp(B.ci,f);col(A.ec,B.ec,emisfero.color);col(A.et,B.et,emisfero.groundColor);
+    emisfero.intensity=n(A.ei,B.ei);caldo.value=n(A.ca,B.ca);S.environmentIntensity=n(A.am,B.am);R.toneMappingExposure=n(A.es,B.es);
+    L.color.copy(A.sc).lerp(B.sc,f);
+    if(alt>-4){L.intensity=n(A.si,B.si);sole.punta(az,alt)}else{L.intensity=n(A.lu,B.lu);sole.punta(...LUNA)}}
+  /* ora scritta: 6.5 → "6:30" */
+  const testo=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  return {imposta,testo,posizione}}
