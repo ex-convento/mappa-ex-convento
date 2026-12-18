@@ -505,3 +505,14 @@ Francesco ha mandato nove schermate dall'iPhone. Cause trovate e correzioni:
 - **Cactus.** Nelle foto è un ciuffo di colonne sottili (8–10 cm) alte fino a 2,3 m. Il modello di AllQuad ha fusti grossi: ne uso due copie strette in pianta (40–50%), allungate e girate, con un verde più spento.
 - **Scopa e paletta** da Sketchfab al posto di quelle fatte a mano: "Broom" di plzok (testa stretta al 60%, ridipinta in rosso nella texture) e "Dustpan" di KargaEntiti, grigio scuro. Tutte e due CC-BY, in `prova/texture/FONTI.md`.
 - **Vetri che non riflettono sull'iPhone.** Con WebGPU i programmi delle schede grafiche si preparano in modo asincrono, quindi la prima fotografia dell'ambiente per i riflessi (la cube camera) veniva vuota. Ora la fotografia si ripete a 0,4, 1,2, 2,5 e 5 secondi dall'apertura. Durante la fotografia i vetri sono nascosti, così non riflettono se stessi.
+
+### Giro 49: cactus dalla scansione del Cereus, scopa scelta da Francesco (18 dicembre 2026)
+
+- **Licenza CC-BY-SA accettata** da Francesco per la scopa. Restano escluse NonCommercial e NoDerivs. Un modello CC-BY-SA modificato resta sotto la stessa licenza: va scritto in `prova/texture/FONTI.md`. `tools/scarica_sketchfab.py` ora la accetta.
+- **Scopa**: "Broom" di 1-3D.com, il modello indicato da Francesco, con manico e testa ridipinti in rosso. Sostituisce quella di plzok.
+- **Cactus**: dalla scansione indicata da Francesco, "Tree-like Cactus Cereus peruvianus" di matousekfoto (CC-BY).
+  - Nelle sue foto la pianta vera ha un tronco chiaro e legnoso fino a metà altezza, poi 4–5 bracci verdi che salgono fino a circa 2,7 m, in un vaso grande.
+  - La scansione è piccola (43 cm) ma ha la stessa forma. `tools/cactus_cereus.py` toglie il vaso e la allunga in verticale: tronco fino a 1,15 m, bracci fino a 2,3 m sopra la terra. In pianta è quasi in scala uniforme.
+  - Un primo tentativo stringeva molto il tronco alla base e alterava forme e proporzioni (scartato su indicazione di Francesco). Ancora prima avevo provato due fusti singoli allungati con copie di un pezzo di fusto: si vedeva la ripetizione, scartato.
+  - Il materiale della scansione era "senza luce" (unlit): lo script lo toglie, così il cactus prende sole e ombre.
+  - Vaso più grande: raggio 31 cm, alto 52.

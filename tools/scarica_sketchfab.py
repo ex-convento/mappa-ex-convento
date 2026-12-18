@@ -3,7 +3,8 @@
   python3 tools/scarica_sketchfab.py <uid> <nome> [lato_massimo_texture=1024]
 
 Serve il token dell'account di Francesco: nell'ambiente cloud lo aggiunge il proxy alle richieste ad api.sketchfab.com.
-Solo modelli CC0 o CC-BY (niente NonCommercial, NoDerivs, ShareAlike): lo script si ferma se la licenza è un'altra.
+Solo modelli CC0, CC-BY o CC-BY-SA (niente NonCommercial, NoDerivs): lo script si ferma se la licenza è un'altra.
+CC-BY-SA accettata da Francesco (giro 49): il modello modificato resta sotto la stessa licenza, da scrivere in FONTI.md.
 Autore e licenza finiscono in prova/modelli/<nome>/FONTE.txt; vanno riportati anche in prova/texture/FONTI.md.
 """
 import io
@@ -20,7 +21,7 @@ LATO = int(sys.argv[3]) if len(sys.argv) > 3 else 1024
 api = lambda p: json.load(urllib.request.urlopen(f'https://api.sketchfab.com/v3/{p}'))
 info = api(f'models/{uid}')
 lic = (info.get('license') or {}).get('label', '')
-if not (lic.startswith('CC0') or lic == 'CC Attribution'):
+if not (lic.startswith('CC0') or lic in ('CC Attribution', 'CC Attribution-ShareAlike')):
     sys.exit(f'licenza non adatta: {lic}')
 url = api(f'models/{uid}/download')['gltf']['url']
 z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url).read()))

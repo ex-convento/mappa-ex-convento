@@ -249,9 +249,9 @@ const terra=std(0x2e2118,{roughness:1});
 const vaso=(x,z,r,h,y=0)=>{modello('planter_pot_clay',m=>{m.scale.set(2*r/.27,h/.222,2*r/.27);m.position.set(x,y,z)});C(S,r*.9,.01,terra,x,y+h*.8,z,14)};
 /* cactus colonnare (Cereus peruvianus: modello Sketchfab di AllQuad, CC-BY; solo i fusti, alti 1,9 m) nel vaso di terracotta.
    Stretto all'85% e spostato di 5 cm dalla facciata: i fusti non toccano il muro né il contenitore accanto */
-/* cactus (Cereus peruvianus): nelle foto due tronchi sottili alti fino a 2,3 m che si dividono in cima. Modello fatto con
-   tools/cactus_due_tronchi.py dalla scansione di matousekfoto: due fusti con i loro rami, allungati con pezzi del fusto vero */
-{const x=.76,z=3.08;vaso(x,z,.21,.42);modello('cactus2',m=>{m.position.set(x,.3,z);m.rotation.y=.5})}
+/* cactus (Cereus peruvianus): nelle foto di Francesco un tronco chiaro e legnoso fino a metà altezza, poi 4–5 bracci verdi
+   fino a circa 2,7 m, in un vaso grande di terracotta. Modello fatto con tools/cactus_cereus.py dalla scansione di matousekfoto */
+{const x=.78,z=3.02;vaso(x,z,.31,.52);modello('cactus2',m=>{tinta(m,new THREE.Color(.8,.86,.8));m.position.set(x,.41,z);m.rotation.y=.5})}
 /* yucca nel suo vaso di terracotta (Sketchfab, Roberto Domínguez / vmmaniac, CC-BY; alta 1,1 m) */
 modello('yucca',m=>{m.position.set(2.13,0,-3.95);m.rotation.y=2.2});
 /* agave */
@@ -311,9 +311,10 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 /* angolo a destra dell'arco: due tavole alte appoggiate al muro, scopa rossa e paletta appoggiate alle tavole; pluviale; griglia di scolo */
 {const legnoT=piu(pietra('legno',0xb08460),4.5),legnoC=piu(pietra('legno',0xd2a878),5.5);
   lato(Bm(S,.5,2.4,.03,legnoT,1.95,0,-4.47),'arco').rotation.x=-.14;lato(Bm(S,.32,2.0,.03,legnoC,1.62,0,-4.52),'arco').rotation.x=-.1;
-  /* scopa rossa (modello Sketchfab, plzok, CC-BY, testa stretta al 60%, colori ridipinti nella texture) appoggiata alla tavola chiara
+  /* scopa rossa (modello Sketchfab "Broom", CC-BY-SA, manico e testa ridipinti in rosso; scelta da Francesco) appoggiata alla tavola chiara
      (le tavole girano attorno al loro centro: la faccia davanti di quella chiara sta a z −4,405 − 0,1·y) */
-  modello('scopa',m=>{lato(m,'arco');m.scale.x=.6;m.rotation.x=-.124;m.position.set(1.62,0,-4.36)});
+  modello('scopa2',m=>{lato(m,'arco');m.traverse(o=>{if(o.isMesh&&o.material.name==='beige-brown'){o.material=o.material.clone();o.material.color.set(0xb01c22);o.material.roughness=.45}});
+    m.rotation.x=-.124;m.position.set(1.62,0,-4.36)});
   /* paletta (modello Sketchfab, KargaEntiti, CC-BY; larga 28 cm) in piedi sul bordo, con il dorso e il manico appoggiati alla tavola scura */
   modello('paletta2',m=>{lato(m,'arco');tinta(m,0x2f3236);m.rotation.x=1.25;m.position.set(1.95,0,0);m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);
     m.position.y=-bb.min.y;m.position.z=-4.31-bb.min.z})}
