@@ -118,8 +118,15 @@ B(S,.05,2.0,.8,legno,2.43,Y,3.0);
   const cotto=std(0xb8643c);[1.72,1.47,1.22].forEach(y=>B(g,.02,.2,.2,cotto,XM+.01,y,z0-w/2-.35))}
 
 /* foto dei muri e del pavimento (giro 30: foto ritoccate raddrizzate con tools/muro_da_foto_dritta.py, fori presi dalle foto) */
-{const g=new THREE.PlaneGeometry(4.75,8.06);g.rotateX(-Math.PI/2);g.translate(.045,.004,-.63);
-  metti(S,uvMetri(g),fotoTassello('pavimento_lastre.webp',2.4,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),false)}
+/* PAV: il rettangolo del pavimento, x0, x1, z0, z1; uv1 lo copre una volta, per la luce del cielo cotta con Blender (tools/cuoci_luce.py) */
+const PAV=[-2.33,2.42,-4.66,3.40];
+{const g0=new THREE.PlaneGeometry(PAV[1]-PAV[0],PAV[3]-PAV[2]);g0.rotateX(-Math.PI/2);g0.translate((PAV[0]+PAV[1])/2,.004,(PAV[2]+PAV[3])/2);const g=uvMetri(g0);
+  const p=g.attributes.position,uv1=[];for(let i=0;i<p.count;i++)uv1.push((p.getX(i)-PAV[0])/(PAV[1]-PAV[0]),(p.getZ(i)-PAV[2])/(PAV[3]-PAV[2]));
+  g.setAttribute('uv1',new THREE.Float32BufferAttribute(uv1,2));
+  /* luce del cielo cotta (pavimento_cielo.webp, lineare): scurisce solo la luce diffusa, vicino ai muri alti, sotto la scala e attorno agli oggetti;
+     il sole resta dinamico. L'immagine ha in alto il lato dell'arco (v = 0), da qui flipY = false */
+  const cielo=M.texture('pavimento_cielo.webp',{srgb:false});cielo.channel=1;cielo.flipY=false;
+  const pav=metti(S,g,fotoTassello('pavimento_lastre.webp',2.4,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,aoMap:cielo}),false);pav.name='pavimento_patio'}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
 const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
 lato(fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:FORI_GIALLO,alfa:true}),'giallo');

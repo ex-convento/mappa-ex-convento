@@ -129,6 +129,7 @@ function vai(k){if(!VISTE[k])k=Object.keys(VISTE)[0];const {p,t,interna}=VISTE[k
 {const barra=document.getElementById('barra');
   Object.entries(VISTE).forEach(([k,v])=>{const b=document.createElement('button');b.dataset.v=k;b.textContent=v.etichetta||k;b.onclick=()=>vai(k);barra.append(b)})}
 /* diagnostica: window.picca(u,v) dice quale oggetto sta sotto il pixel (u,v) in coordinate 0..1 */
+window.scena=S;/* per gli strumenti (tools/cuoci_luce.py esporta la scena da qui) */
 window.picca=(u,v)=>{const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(u*2-1,1-v*2),cam);
   return rc.intersectObjects(S.children,true).slice(0,4).map(i=>({d:+i.distance.toFixed(2),p:i.point.toArray().map(x=>+x.toFixed(2)),tipo:i.object.geometry?.type,mat:i.object.material?.map?.isCanvasTexture?'canvas':i.object.material?.color?.getHexString(),padre:i.object.parent?.type}))};
 /* posa esatta per i confronti con le foto: posizione, punto guardato, fov verticale (gradi), rollio (gradi) */
