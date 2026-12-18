@@ -3,7 +3,8 @@
    S è il gruppo in cui la stanza costruisce (la scena nella prova, il gruppo della stanza nella mappa unica).
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
-import {texture as nodoTexture,texture3D,uniform,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,positionWorld} from 'three/tsl';
+import * as TSL from 'three/tsl';
+import {texture as nodoTexture,texture3D,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,positionWorld} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -47,6 +48,13 @@ const STANZA_INV=new THREE.Matrix4(),VOL_O=uniform(new THREE.Vector3()),VOL_D=un
 const PS=uniform(STANZA_INV).onRenderUpdate(()=>STANZA_INV.copy(S.matrixWorld).invert()).mul(vec4(positionWorld,1)).xyz;
 /* almeno 35%: nei passaggi stretti (la scala del patio) la luce rimbalzata dai muri al sole tiene chiare le pietre più di quanto dica il cielo */
 const CIELO_VOL=texture3D(VOLUME,PS.sub(VOL_O).div(VOL_D).xzy).r.mul(.65).add(.35);
+/* muffa e verde dell'umido su un materiale: quanto (nodo TSL, 0–1, di solito calcolato da posStanza) dice dove; il rumore la spezza in chiazze.
+   La stanza lo usa con M.TSL e M.posStanza (posizione nelle coordinate della stanza, valida anche nella mappa unica) */
+const MUFFA=vec3(.30,.34,.22);
+function muschio(m,quanto,{forza=.8,grana=7}={}){const c=m.colorNode||materialColor,
+    n=mx_noise_float(PS.mul(grana)).mul(.5).add(mx_noise_float(PS.mul(grana*3.1)).mul(.25)),
+    k=smoothstep(float(.25),float(.75),quanto.add(n)).mul(forza);
+  m.colorNode=vec4(mix(c.rgb,MUFFA,k),c.a);return m}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
   new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
@@ -228,5 +236,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {TSL,posStanza:PS,muschio,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }
