@@ -105,7 +105,7 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":536,
+			"count":361,
 			"max":[
 				0.2247043251991272,
 				0.44719892740249634,
@@ -121,45 +121,45 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":536,
+			"count":361,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":536,
+			"count":361,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":1764,
+			"count":1866,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":6432,
+			"byteLength":4332,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":6432,
-			"byteOffset":6432,
+			"byteLength":4332,
+			"byteOffset":4332,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":4288,
-			"byteOffset":12864,
+			"byteLength":2888,
+			"byteOffset":8664,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":3528,
-			"byteOffset":17152,
+			"byteLength":3732,
+			"byteOffset":11552,
 			"target":34963
 		}
 	],
@@ -171,7 +171,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":20680,
+			"byteLength":15284,
 			"uri":"seduta.bin"
 		}
 	]

@@ -5,6 +5,7 @@
 import * as THREE from 'three/webgpu';
 import {pass,mrt,output,normalView,renderOutput,Fn,vec3,vec4,float,uniform,mix,smoothstep,dot,screenUV} from 'three/tsl';
 import {ao} from 'three/addons/tsl/display/GTAONode.js';
+import {denoise} from 'three/addons/tsl/display/DenoiseNode.js';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -163,7 +164,9 @@ if(!MASCHERA&&Q.get('pp')!=='0'){
   const col=sp.getTextureNode('output');let lit=col;
   if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.6;ap.distanceExponent.value=1.5;ap.thickness.value=1;ap.scale.value=1.2;
     if(telefono){ap.resolutionScale=.5;ap.samples.value=8}/* sul telefono a metà risoluzione: si vede uguale, costa un quarto */
-    lit=col.mul(mix(float(1),ap.getTextureNode().r,.9))}
+    /* il GTAO a pochi campioni fa una grana a puntini sugli oggetti (sul telefono molto visibile): il filtro la ammorbidisce rispettando i bordi */
+    const liscio=denoise(ap.getTextureNode(),sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);
+    lit=col.mul(mix(float(1),liscio.r,.9))}
   if(!telefono)lit=lit.add(bloom(lit,+(Q.get('bloom')||.18),.7,.88));
   const sat=uniform(+(Q.get('sat')||.95)),caldo=uniform(+(Q.get('caldo')||.5)),vig=uniform(.28);
   const grading=Fn(([c])=>{const x=c.rgb.toVar();const l=dot(x,vec3(.2126,.7152,.0722)).toVar();
