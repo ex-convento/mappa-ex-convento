@@ -376,3 +376,10 @@ Francesco ha mandato un'immagine del pavimento del patio vista dall'alto, fatta 
 - Le misure delle lastre sono indicative (l'immagine non è un rilievo): va bene finché Francesco la preferisce. Niente più ripetizioni visibili; in cambio da vicino è un po' più morbida (circa 215 pixel per metro contro 640 della lastra).
 - Eccezione alla regola "le foto restano in `data/`": l'immagine non ritrae persone né è una foto personale, ed è Francesco a volerla in pagina.
 - **Pubblicazione (decisione di Francesco, 18 dicembre 2026):** da ora ogni giro si pubblica subito su main senza chiedere, così Francesco lo vede direttamente dal telefono. Si chiede prima solo per modifiche drastiche che rischiano di rovinare il modello.
+
+### Giro 36: grana del pavimento vecchio e chiazze di muffa al centro (18 dicembre 2026)
+
+Francesco: recuperare la grana del pavimento vecchio, meno sfocata, e aggiungere qualche chiazzetta di muffa anche al centro.
+- **Grana**: dalla foto ritoccata del pavimento vecchio (`pavimento_lastre.webp`) si tiene solo il dettaglio fine (la foto meno la sua versione sfocata), in grigio, senza le fughe: i pixel delle fughe si riempiono con la grana di un punto spostato dentro una lastra, così le fughe vecchie non si sovrappongono a quelle dell'immagine IA. Risultato `pavimento_grana.webp` (1024, tassello di 2,4 m come prima; 512 sul telefono). Nella pagina il pavimento è un materiale a nodi (TSL): colore = foto IA (su `uv1`) × (1 + 0,9 × (grana − 0,5)), con la grana sulle UV in metri. Da lontano non cambia niente, da vicino la pietra ha di nuovo i forellini.
+- **Muffa**: dieci chiazze in posizioni fisse sparse sul pavimento, più fitte nelle fughe, verde scuro come quella che l'immagine ha già ai bordi; dipinte direttamente nella foto.
+- Tutto si rifà con `tools/pavimento_ia.py data/foto-facciate/pavimento_ia.jpg` (l'immagine originale resta in `data/`, fuori da GitHub).
