@@ -4,7 +4,7 @@
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import {texture as nodoTexture,texture3D,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,positionWorld} from 'three/tsl';
+import {texture as nodoTexture,texture3D,cubeTexture,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,max,min,positionWorld,reflectVector,normalView,positionViewDirection} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -45,7 +45,7 @@ function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor,k=float(1)
 const VOLUME=new THREE.Data3DTexture(new Uint8Array([255]),1,1,1);VOLUME.format=THREE.RedFormat;
 VOLUME.minFilter=VOLUME.magFilter=THREE.LinearFilter;VOLUME.needsUpdate=true;
 const STANZA_INV=new THREE.Matrix4(),VOL_O=uniform(new THREE.Vector3()),VOL_D=uniform(new THREE.Vector3(1,1,1));
-const PS=uniform(STANZA_INV).onRenderUpdate(()=>STANZA_INV.copy(S.matrixWorld).invert()).mul(vec4(positionWorld,1)).xyz;
+const U_INV=uniform(STANZA_INV).onRenderUpdate(()=>STANZA_INV.copy(S.matrixWorld).invert()),PS=U_INV.mul(vec4(positionWorld,1)).xyz;
 /* almeno 35%: nei passaggi stretti (la scala del patio) la luce rimbalzata dai muri al sole tiene chiare le pietre più di quanto dica il cielo */
 const CIELO_VOL=texture3D(VOLUME,PS.sub(VOL_O).div(VOL_D).xzy).r.mul(.65).add(.35);
 /* muffa e verde dell'umido su un materiale: quanto (nodo TSL, 0–1, di solito calcolato da posStanza) dice dove; il rumore la spezza in chiazze.
@@ -55,6 +55,28 @@ function muschio(m,quanto,{forza=.8,grana=7}={}){const c=m.colorNode||materialCo
     n=mx_noise_float(PS.mul(grana)).mul(.5).add(mx_noise_float(PS.mul(grana*3.1)).mul(.25)),
     k=smoothstep(float(.25),float(.75),quanto.add(n)).mul(forza);
   m.colorNode=vec4(mix(c.rgb,MUFFA,k),c.a);return m}
+
+/* ---------- vetri che specchiano la stanza ----------
+   Un vetro che non dà su una stanza arredata della mappa riflette ciò che ha davanti. Il riflesso viene da una ripresa a 360° della stanza
+   (CubeCamera) fatta una volta sola, quando tutto è arrivato (catturaRiflessi, chiamata dal motore): niente costo a ogni fotogramma.
+   La direzione riflessa si corregge con la scatola della stanza (min, max, coordinate della stanza): il riflesso di un muro cade dove deve
+   e non "all'infinito". Fresnel: di fronte si vede ancora il vetro (base o la foto), di sbieco quasi solo lo specchio */
+const RIFLESSI=[],MAT_RIFLESSO=new Set();
+const STANZA_MONDO=new THREE.Matrix4(),U_MONDO=uniform(STANZA_MONDO).onRenderUpdate(()=>STANZA_MONDO.copy(S.matrixWorld));
+function sonda(centro,mn,mx){const k=centro.join()+mn.join()+mx.join();let r=RIFLESSI.find(x=>x.k===k);if(r)return r;
+  const rt=new THREE.CubeRenderTarget(telefono?256:512,{type:THREE.HalfFloatType,generateMipmaps:false});
+  const cam=new THREE.CubeCamera(.05,80,rt);cam.children.forEach(c=>c.layers.enableAll());cam.position.set(...centro);S.add(cam);
+  const P=PS,Rl=U_INV.mul(vec4(reflectVector,0)).xyz,t=max(vec3(...mx).sub(P).div(Rl),vec3(...mn).sub(P).div(Rl)),
+    dir=U_MONDO.mul(vec4(P.add(Rl.mul(min(min(t.x,t.y),t.z))).sub(vec3(...centro)),0)).xyz;
+  r={k,rt,cam,nodo:cubeTexture(rt.texture,dir).rgb};RIFLESSI.push(r);return r}
+function riflesso({centro,min:mn,max:mx,map,colore=0x30363c,forza=.9}){const r=sonda(centro,mn,mx);
+  const m=new THREE.MeshStandardNodeMaterial({color:colore,map,roughness:.6,metalness:0});
+  const fr=float(1).sub(normalView.dot(positionViewDirection).abs()).pow(4);
+  m.emissiveNode=r.nodo.mul(mix(float(.5),float(1),fr).mul(forza));if(map)m.colorNode=nodoTexture(map).rgb.mul(.2);
+  MAT_RIFLESSO.add(m);return m}
+function catturaRiflessi(){if(!RIFLESSI.length)return;let sc=S;while(sc.parent)sc=sc.parent;
+  const vetri=[];sc.traverse(o=>{if(o.isMesh&&MAT_RIFLESSO.has(o.material)&&o.visible){vetri.push(o);o.visible=false}});
+  RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
   new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
@@ -250,5 +272,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {TSL,posStanza:PS,muschio,rilievoFoto,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {TSL,posStanza:PS,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }

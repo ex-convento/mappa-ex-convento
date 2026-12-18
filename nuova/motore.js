@@ -537,7 +537,7 @@ function spaccato(){Object.values(AMB).forEach(a=>{if(!a.LATI)return;a.grp.world
 async function realistica(a,mod){const st=mod.default;
   const {attrezzi}=await import('../prova/attrezzi.js?v='+V);
   a.LATI=(st.lati||[]).map((l,i)=>({id:l.id??String(i),n:l.n?new THREE.Vector3(...l.n).normalize():new THREE.Vector3(l.asse==='x'?l.s:0,0,l.asse==='z'?l.s:0),d:l.n?l.d:l.piano*l.s,banda:l.banda||[-.16,.5],objs:[]}));
-  const A=attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});
+  const A=attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});a.catturaRiflessi=A.catturaRiflessi;
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
   const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:(o,...ids)=>{o.userData.lati=ids;return o},fondale:()=>{},sporca,ombre};
   const scanP=st.scan?fetch(st.scan.file).then(r=>r.json()):null;
@@ -605,5 +605,6 @@ try{
   $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
   if(!fermo)await new Promise(r=>{finito=r});
-  ombre();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))
+  /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})
 }catch(e){$('load').textContent='Modello non disponibile';console.error(e)}
