@@ -26,7 +26,7 @@
 <div id="barra"></div>
 <script type="module">
 /* versione: cambia a ogni pubblicazione, così Safari non riusa i file vecchi (vale per motore, stanza, foto e texture) */
-const V='20261218b';
+const V='20261218c';
 const id=(new URLSearchParams(location.search).get('stanza')||'patio').replace(/[^a-z-]/g,'');
 const [{avvia},{default:stanza}]=await Promise.all([import('./motore.js?v='+V),import(`./stanze/${id}.js?v=${V}`)]);
 avvia(stanza);

@@ -1,3 +1,4 @@
+import * as TSL from 'three/tsl';
 /* Patio della prova realistica: geometria dallo scan (../patio.json, con le stesse sostituzioni di stanze/patio.js della mappa),
    muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
@@ -129,7 +130,12 @@ const PAV=[-2.33,2.42,-4.66,3.40];
   /* foto del pavimento intero vista dall'alto (pavimento_patio.webp, immagine fatta da Francesco con l'intelligenza artificiale, 18 dicembre 2026):
      copre il rettangolo PAV una volta, con il lato dell'arco in alto come la luce cotta (stessi uv1). Le misure delle lastre sono indicative */
   const fp=M.foto('pavimento_patio.webp');fp.channel=1;fp.flipY=false;
-  const pav=metti(S,g,new THREE.MeshStandardMaterial({map:fp,aoMap:cielo,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),false);pav.name='pavimento_patio'}
+  /* grana fine del pavimento vecchio (pavimento_grana.webp, tassello di 2,4 m, tools/pavimento_ia.py) moltiplicata sopra la foto:
+     da vicino la foto intera (circa 215 pixel per metro) resta nitida */
+  const gr=M.foto('pavimento_grana.webp');gr.colorSpace=THREE.NoColorSpace;gr.wrapS=gr.wrapT=THREE.RepeatWrapping;
+  const mp=new THREE.MeshStandardNodeMaterial({aoMap:cielo,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  mp.colorNode=TSL.texture(fp,TSL.uv(1)).rgb.mul(TSL.texture(gr,TSL.uv().div(2.4)).r.sub(.5).mul(.9).add(1));
+  const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
 const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
 lato(fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:FORI_GIALLO,alfa:true}),'giallo');
