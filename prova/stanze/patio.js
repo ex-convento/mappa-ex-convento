@@ -9,8 +9,8 @@ export default {
     materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
     /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
     fondale:['Floor_Room_3','Wall_1','Wall_5']},
-  /* all'aperto: sole basso d'inverno da sud-ovest (lato dell'arco), trovato confrontando le ombre dei fotogrammi 212 e 307 del video */
-  luce:{sole:{az:-120,alt:27,centro:[0,0,-.6],lato:13},emisfero:.8,esposizione:1.25},
+  /* all'aperto: sole alto (giro 45). Quello basso d'inverno delle foto (az -120, alt 27) lasciava tutto il pavimento all'ombra dei muri e gli oggetti senza ombra */
+  luce:{sole:{az:-100,alt:65,centro:[0,0,-.6]},emisfero:.8,esposizione:1.25},
   /* spaccato: piano di ogni muro e verso dell'esterno */
   lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1},{id:'facciata',asse:'z',piano:3.42,s:1}],
   /* sopra i muri lo scorcio della zona forni oltre l'arco non si vede (sbucherebbe sopra il muro) */
