@@ -27,7 +27,7 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,MAT,parete,volta,fotoMuro,foto,grana,lato}=M;
+const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fotoTassello,uvMetri,metti}=M;
 /* muri: dietro le foto, con le facce interne sul filo del pavimento dello scan; esterni dove stavano i muri disegnati.
    La testata dell'arco è sottile: dietro c'è il muro del patio (faccia a x = −3,5), che sparisce guardando dalla zona forni */
 lato(parete({da:[-3.55,-2.125],a:[3.57,-2.125],h:IMP+.02,sp:.05,mat:MAT.intonaco}),'forni');
@@ -46,4 +46,23 @@ const t=foto('forni_volta.webp'),m=grana(new THREE.MeshStandardNodeMaterial({map
 const v=lato(volta({x0:-3.5,x1:3.5,W,y:vy,mat:m,nz:48,nx:16}),'volta'),g=v.geometry,uv=g.attributes.uv;
 let L=0;for(let i=0;i<uv.count;i++)L=Math.max(L,uv.getY(i));
 g.setAttribute('uv1',uv.clone());for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+3.5)/7,uv.getY(i)/L);
+/* pavimento: lo stesso del patio (Francesco, 18 dicembre 2026), la texture a lastre ripetibile, una tessera = 2,4 m.
+   Nella mappa copre il pavimento dello scan, che resta sotto (nella prova da sola lo scan usa lo stesso materiale) */
+MAT.lastre=fotoTassello('pavimento_lastre.webp',2.4);
+if(M.mappa){const g=new THREE.PlaneGeometry(7,4.2);g.rotateX(-Math.PI/2);g.translate(0,.004,0);metti(S,uvMetri(g),MAT.lastre,false).name='pavimento_forni'}
+
+/* applique (foto di Francesco della sera, giro 57): due per muro lungo, a 2,65 m, bianche, luce verso la volta e verso il basso
+   lungo il muro. Accese dalle 19 alle 6 con lo slider dell'ora. Luci senza ombre e con la distanza limitata (non passano i muri):
+   in su calda e larga (la chiazza chiara sulla volta), in giù più bianca e stretta (il cono sul muro sotto la lampada) */
+const APPLIQUE=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]],HL=2.65;
+const corpo=std(0xf2f0ea,{roughness:.4}),vetro=new THREE.MeshStandardMaterial({color:0xfff6e8,emissive:0xfff0d8,emissiveIntensity:0});
+APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
+  lato(B(S,.5,.07,.13,corpo,x,HL-.035,zi),muro);
+  /* pannelli luminosi sopra e sotto */
+  [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false);
+  faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4});
+  faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,ombra:false,distanza:3.5})});
+/* la luce che volta e muri rimandano nella stanza: tenue, dal mezzo; la distanza non arriva al muro del patio oltre l'arco */
+{const r=new THREE.PointLight(0xffd8a8,0,3.3,2);r.position.set(0,3.2,0);S.add(r);
+  allOra(h=>{const on=h>=19||h<6;r.intensity=on?9:0;vetro.emissiveIntensity=on?2.5:0;M.sporca?.()})}
 }

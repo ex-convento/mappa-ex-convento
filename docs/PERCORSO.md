@@ -630,3 +630,9 @@ Sei foto di Francesco: i due muri lunghi, l'arco verso il patio, il portone, la 
   - arco verso il patio 2,40 × 3,58 m come visto dal patio (prima 2,2 × 3,5).
 - La volta in pietra chiara, con la poca luce che entra, veniva bruna: il colore della foto è spinto del 40%.
 - Prossimi passi possibili: le lampade a parete e la luce della sera verso il patio (rimandata al giro 54), il portone in rilievo (oggi è piatto nella foto), il pavimento dalle foto.
+
+### Giro 57: pavimento come il patio e applique accese la sera nella zona forni (18 dicembre 2026)
+- **Pavimento**: Francesco dice che è lo stesso del patio. Nella mappa la zona forni ha la texture a lastre del patio (`pavimento_lastre.webp`, una tessera = 2,4 m) su un piano appena sopra il pavimento dello scan.
+- **Applique** (due foto della sera di Francesco): quattro lampade bianche a parete, due per muro lungo, a circa 2,65 m (posizioni misurate sulle foto: x −1,77 e 1,53 sul muro dei forni, 1,82 e −1,53 su quello dei pezzi). Dalle 19 alle 6 (slider dell'ora) si accendono: pannelli luminosi sopra e sotto, luce calda larga verso la volta e un cono più bianco in giù lungo il muro, più una luce tenue dal mezzo della stanza per quella che volta e muri rimandano.
+- Sono luci senza ombre (otto mappe delle ombre in più sarebbero troppe per il telefono): `M.faretto({..., ombra:false, distanza})`. La distanza è limitata (3,5–4 m) perché senza ombre la luce passerebbe i muri: non arriva al patio né alla terrazza sopra la volta.
+- Resta da fare la luce della sera che dalla zona forni passa nel patio attraverso l'arco (giro 54): con queste luci senza ombre non ci arriva.
