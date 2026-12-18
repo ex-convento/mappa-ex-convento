@@ -6,6 +6,7 @@ import * as THREE from 'three/webgpu';
 import {texture as nodoTexture,uv as nodoUv,materialColor,vec4} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 const DIR=new URL('./',import.meta.url).href;
 /* versione: la decide la pagina (attrezzi.js?v=…) e vale per foto e texture, così Safari non riusa i file vecchi */
 const VER=new URL(import.meta.url).searchParams.get('v')||'dev';
@@ -99,6 +100,26 @@ const GEO=new Map(),geo=(k,f)=>GEO.get(k)??GEO.set(k,f()).get(k);
 const geoB=(w,h,d)=>geo(`B${w},${h},${d}`,()=>{const mn=Math.min(w,h,d);return mn>.025&&!SENZA_SMUSSO?new RoundedBoxGeometry(w,h,d,2,Math.min(.008,mn*.28)):new THREE.BoxGeometry(w,h,d)});
 function B(p,w,h,d,m,x,y0,z){const o=metti(p,geoB(w,h,d),m);o.position.set(x,y0+h/2,z);return o}
 function C(p,r,h,m,x,y0,z,seg=18,rb=r){const o=metti(p,geo(`C${r},${rb},${h},${seg}`,()=>new THREE.CylinderGeometry(r,rb,h,seg)),m);o.position.set(x,y0+h/2,z);return o}
+/* ---------- pietra lavorata a mano: blocco con spigoli arrotondati e consumati, facce non piane, sbeccature sugli spigoli ----------
+   Per gradini, copertine, soglie: una scatola perfetta sembra finta. Base a y0 come B, UV in metri.
+   r raggio degli spigoli; rugo quanto ondulano le facce; sbecco profondità delle sbeccature; seme per avere ogni pietra diversa */
+function rumore3(x,y,z,s){const h=(i,j,k)=>{let n=Math.imul(i*374761393+j*668265263+k*2147483647+s*1274126177,1);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),f=t=>t*t*(3-2*t),u=f(x-xi),v=f(y-yi),w=f(z-zi),l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(h(xi,yi,zi),h(xi+1,yi,zi),u),l(h(xi,yi+1,zi),h(xi+1,yi+1,zi),u),v),l(l(h(xi,yi,zi+1),h(xi+1,yi,zi+1),u),l(h(xi,yi+1,zi+1),h(xi+1,yi+1,zi+1),u),v),w)}
+function geoPietra(w,h,d,{r=.015,rugo=.004,sbecco=.012,seme=1}={}){
+  const passo=telefono?.05:.035,g0=new THREE.BoxGeometry(w,h,d,Math.max(2,Math.ceil(w/passo)),Math.max(2,Math.ceil(h/passo)),Math.max(2,Math.ceil(d/passo)));
+  g0.deleteAttribute('uv');g0.deleteAttribute('normal');
+  const g=mergeVertices(g0,1e-5),q=g.attributes.position,a=[w/2-r,h/2-r,d/2-r],v=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);
+    c.set(Math.max(-a[0],Math.min(a[0],v.x)),Math.max(-a[1],Math.min(a[1],v.y)),Math.max(-a[2],Math.min(a[2],v.z)));
+    n.subVectors(v,c);const L=n.length()||1;n.divideScalar(L);v.copy(c).addScaledVector(n,r);
+    /* quanto il punto sta su uno spigolo: lì le sbeccature, sulle facce solo l'ondulazione */
+    const sp=[Math.abs(v.x)>a[0],Math.abs(v.y)>a[1],Math.abs(v.z)>a[2]].filter(Boolean).length>1?1:0;
+    const o=rumore3(v.x*9,v.y*9,v.z*9,seme)*.7+rumore3(v.x*31,v.y*31,v.z*31,seme+7)*.3;
+    const sb=sp*Math.max(0,rumore3(v.x*14,v.y*14,v.z*14,seme+3)-.55)/.45;
+    v.addScaledVector(n,rugo*(o-.5)*2-sbecco*sb);q.setXYZ(i,v.x,v.y,v.z)}
+  g.computeVertexNormals();return uvMetri(g)}
+function Bp(p,w,h,d,m,x,y0,z,o={}){const k=`P${w},${h},${d},${JSON.stringify(o)}`,ob=metti(p,geo(k,()=>geoPietra(w,h,d,o)),m);ob.position.set(x,y0+h/2,z);return ob}
 /* come B, ma con UV in metri e spigoli vivi: per legno e pietra con texture */
 const Bm=(p,w,h,d,...r)=>{const o=B(p,w,h,d,...r);o.geometry=geo(`Bm${w},${h},${d}`,()=>uvMetri(new THREE.BoxGeometry(w,h,d)));return o};
 const gruppo=(x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);S.add(g);return g};
@@ -176,5 +197,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }

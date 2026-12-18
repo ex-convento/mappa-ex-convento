@@ -21,7 +21,7 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
+const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
 /* fori misurati sulle foto ritoccate (giro 30), in coordinate del patio: [centro lungo il muro, larghezza, quota, altezza, arco?].
    Ogni foro si scrive una volta sola e serve al muro, alla sua foto e al telaio */
 const ARCO=[.22,2.405,0,3.58,true];
@@ -93,11 +93,22 @@ if(!M.mappa){
 
 /* ---------- scala, parapetto, porte e finestre (misure di stanze/patio.js) ---------- */
 const Z0=-.96,ZP=3.0,Y=2.2,N=16,t=(ZP-Z0)/N;
-for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.03,t+.002,MAT.tufo,1.93,0,Z0+(i+.5)*t);B(S,1.1,.03,t+.03,MAT.gradino,1.93,(i+1)*Y/N-.03,Z0+(i+.5)*t-.015)}
+/* gradini: alzata in tufo e pedata in pietra lavorata a mano (M.Bp: spigoli consumati, facce non piane, sbeccature), ognuna un po' diversa */
+for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.045,t+.002,MAT.tufo,1.93,0,Z0+(i+.5)*t);
+  const p=Bp(S,1.1,.045,t+.035,MAT.gradino,1.93+(caso()-.5)*.02,(i+1)*Y/N-.045,Z0+(i+.5)*t-.017,{r:.014,rugo:.003,sbecco:.014,seme:i+1});p.rotation.y=(caso()-.5)*.016}
 B(S,1.08,Y,3.44-ZP,MAT.tufo,1.93,0,(ZP+3.44)/2);
 const quota=z=>Math.max(0,Math.min(Y,(z-Z0)/(ZP-Z0)*Y));
 parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoChiaro});
-parete({da:[1.42,Z0-.02],a:[1.42,3.42],base:u=>quota(Z0+u)+.8,h:u=>quota(Z0+u)+.95,sp:.2,mat:MAT.parapetto});
+/* copertina del muretto: conci di pietra lavorata in pendenza (60–80 cm, giunti di 6 mm), uno piano in cima; sporge 3,5 cm per lato */
+{const ang=Math.atan2(Y,ZP-Z0),Ls=Math.hypot(Y,ZP-Z0+.02);let u=.2/Math.cos(ang),k=0;
+  /* in fondo un concio orizzontale che chiude il muretto: i conci in pendenza partono sopra di lui */
+  Bp(S,.23,.15,.3,MAT.parapetto,1.42,.8,Z0+.13,{r:.02,rugo:.005,sbecco:.02,seme:39});
+  while(u<Ls-.05){const l=Math.min(.6+caso()*.2,Ls-u),uc=u+l/2,zc=Z0-.02+uc*Math.cos(ang),
+      p=Bp(S,.23,.15,l-.006,MAT.parapetto,1.42+(caso()-.5)*.008,0,zc,{r:.02,rugo:.005,sbecco:.02,seme:40+k++});
+    p.position.y=uc*Math.sin(ang)+.8+.075/Math.cos(ang);p.rotation.x=-ang;u+=l}
+  Bp(S,.23,.15,3.44-ZP,MAT.parapetto,1.42,Y+.8,(ZP+3.44)/2,{r:.02,rugo:.005,sbecco:.02,seme:60})
+  /* malta nei giunti: una fascia continua appena più stretta e più bassa dei conci */
+  parete({da:[1.42,Z0+.24],a:[1.42,3.42],base:u=>quota(Z0+.26+u)+.8,h:u=>quota(Z0+.26+u)+.9,sp:.18,mat:std(0x8d8679,{roughness:1})})}
 
 const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x587184,{roughness:.08,metalness:.4});
 /* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / −1); la cornice in pietra è già nella foto del muro: qui solo il davanzale che sporge 8 cm */
