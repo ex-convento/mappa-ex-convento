@@ -197,5 +197,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }

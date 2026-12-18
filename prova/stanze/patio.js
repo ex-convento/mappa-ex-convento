@@ -21,7 +21,7 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
+const {THREE,S,MAT,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,geoPietra,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
 /* fori misurati sulle foto ritoccate (giro 30), in coordinate del patio: [centro lungo il muro, larghezza, quota, altezza, arco?].
    Ogni foro si scrive una volta sola e serve al muro, alla sua foto e al telaio */
 const ARCO=[.22,2.405,0,3.58,true];
@@ -99,6 +99,18 @@ for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.045,t+.002,MAT.tufo,1.93,0,Z0+(i+.5)*t)
 B(S,1.08,Y,3.44-ZP,MAT.tufo,1.93,0,(ZP+3.44)/2);
 const quota=z=>Math.max(0,Math.min(Y,(z-Z0)/(ZP-Z0)*Y));
 parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoChiaro});
+/* fianco del muretto verso il patio: conci veri di tufo (geoPietra: spigoli consumati, facce non piane, sbeccature), alti 27 cm, lunghi 45–80 cm,
+   a giunti sfalsati, sporgenti 4 cm dal muro; dietro una lastra di malta che si vede nei giunti. In cima i conci seguono la pendenza della scala */
+{const H=.27,X=1.335,zA=Z0-.02,zB=3.42,cima=z=>quota(z)+.8,tinte=[0xf2d8ae,0xe8cca0,0xf7e1be].map(c=>pietra('tufo',c,{rilievo:1.6}));
+  parete({da:[X,zA],a:[X,zB],h:u=>cima(zA+u),sp:.012,mat:std(0x8f8574,{roughness:1})});
+  const v=new THREE.Vector3();let k=0;
+  for(let y=0;y<cima(zB)-.03;y+=H){let z=zA,primo=true;
+    while(z<zB-.01){let z1=Math.min(z+(primo&&k%2?.2+caso()*.3:.45+caso()*.35),zB);if(zB-z1<.22)z1=zB;primo=false;
+      const zc=(z+z1)/2,yc=y+H/2;
+      if(cima(z1)>y+.03){const g=geoPietra(.07,H-.008,z1-z-.008,{r:.012,rugo:.004,sbecco:.016,seme:200+k}),q=g.attributes.position;
+        for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);const top=cima(zc+v.z)-.004-yc;if(v.y>top)q.setY(i,Math.max(top,-H/2+.002))}
+        metti(S,g,tinte[k%3]).position.set(X,yc,zc)}
+      z=z1;k++}}}
 /* copertina del muretto: conci di pietra lavorata in pendenza (60–80 cm, giunti di 6 mm), uno piano in cima; sporge 3,5 cm per lato */
 {const ang=Math.atan2(Y,ZP-Z0),Ls=Math.hypot(Y,ZP-Z0+.02);let u=.2/Math.cos(ang),k=0;
   /* in fondo un concio orizzontale che chiude il muretto: i conci in pendenza partono sopra di lui */

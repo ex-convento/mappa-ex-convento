@@ -69,7 +69,7 @@ let fermo=true,finito=()=>{};GESTORE.onStart=()=>{fermo=false};GESTORE.onLoad=()
 const scan=await scanP;
 
 const A=(await import('./attrezzi.js?v='+VER)).attrezzi({R,S,telefono,sporca:()=>{sporco=true},smusso:Q.get('smusso')!=='0',dopoModello:m=>{classifica(m);ombre()}});
-const {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB}=A;
+const {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB}=A;
 
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
@@ -99,7 +99,7 @@ function spaccato(){const fuori=LATI.map(fuoriDa);
   const d=dentro(),sotto=cam.position.y<(stanza.tetto??Infinity);FONDALI.forEach(o=>mostra(o,d&&(sotto||!o.userData.sottoTetto)))}
 
 
-const M={THREE,S,R,cam,Q,telefono,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB,lato,fondale,sporca,ombre};
+const M={THREE,S,R,cam,Q,telefono,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB,lato,fondale,sporca,ombre};
 await stanza.costruisci(M);
 
 /* ---------- scan: muri e pavimenti dal file della mappa, tolti quelli ridisegnati (dopo la stanza, che definisce i loro materiali) ---------- */
