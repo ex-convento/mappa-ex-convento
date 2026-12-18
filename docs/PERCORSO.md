@@ -592,3 +592,10 @@ Richiesta in chat: uno slider per controllare la luce del sole dall'alba alla no
 - Quando lo slider si ferma, i vetri che specchiano riprendono il riflesso con la luce nuova.
 - Codice: `oraDelGiorno()` in `prova/attrezzi.js` (vale per tutta la mappa), collegato in `nuova/motore.js`; lo slider è in `nuova/index.html`.
 - Da rivedere con Francesco sul telefono: quanto scura la notte, se lo slider copre troppo la vista (sta sopra i pulsanti 3D / Dall'alto / Dentro e sparisce quando è aperta una scheda).
+
+### Giro 53: lastrine sopra la copertina del muretto della scala (18 dicembre 2026)
+Screenshot di Francesco dal telefono: listelli chiari che uscivano dalla copertina del muretto della scala del patio.
+- Erano i conci di tufo del fianco del muretto (lato patio), nei filari più alti. Ogni concio si taglia sotto la pendenza della scala; dove la pendenza scendeva sotto la base del filare, il concio veniva schiacciato sulla base del filare invece di sparire, e ne restava una lastrina sottile fino a 25 cm sopra la copertina.
+- Ora in quel tratto il concio si accorcia anche in lunghezza, fino al punto in cui la pendenza incontra la base del filare. Controllo automatico: nessun vertice del patio sporge più sopra la copertina.
+- Luce cotta non ricalcolata: le lastrine erano troppo piccole per contare (la regola del giro 48 vale per gli oggetti grandi).
+- La mappa nuova espone `window.scena`, come la prova, per gli strumenti di diagnostica.

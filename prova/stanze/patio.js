@@ -126,9 +126,13 @@ parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoCh
   for(let y=0;y<cima(zB)-.03;y+=H){let z=zA,primo=true;
     while(z<zB-.01){let z1=Math.min(z+(primo&&k%2?.2+caso()*.3:.45+caso()*.35),zB);if(zB-z1<.22)z1=zB;primo=false;
       const zc=(z+z1)/2,yc=y+H/2;
-      if(cima(z1)>y+.03){const g=geoPietra(.07,H-.008,z1-z-.008,{r:.012,rugo:.004,sbecco:.016,seme:200+k}),q=g.attributes.position;
-        for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);const top=cima(zc+v.z)-.004-yc;if(v.y>top)q.setY(i,Math.max(top,-H/2+.002))}
-        metti(S,g,tinte[k%3]).position.set(X,yc,zc)}
+      /* il concio si taglia sotto la pendenza; nei filari alti, dove la pendenza scende sotto la base del filare (z < zTaglio),
+         si accorcia anche in lunghezza: prima veniva schiacciato sulla base del filare e ne restava una lastrina sopra la copertina */
+      if(cima(z1)>y+.03){const g=geoPietra(.07,H-.008,z1-z-.008,{r:.012,rugo:.004,sbecco:.016,seme:200+k}),q=g.attributes.position,
+          zTaglio=Z0+(y+.01-.8)/Y*(ZP-Z0);
+        for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);if(zc+v.z<zTaglio){v.z=zTaglio-zc;q.setZ(i,v.z)}
+          const top=cima(zc+v.z)-.004-yc;if(v.y>top)q.setY(i,Math.max(top,-H/2+.002))}
+        g.computeVertexNormals();metti(S,g,tinte[k%3]).position.set(X,yc,zc)}
       z=z1;k++}}}
 /* copertina del muretto: conci di pietra lavorata in pendenza (60–80 cm, giunti di 6 mm), con le teste verticali come sulle scale vere:
    il primo parte a filo della fine del muro; in cima uno piano. Sporgono 3,5 cm per lato */
