@@ -21,3 +21,4 @@ Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchf
 - `yucca`: "I KEA_YUCCA ELEPHANTIPES Planta" di Roberto Domínguez (vmmaniac), https://sketchfab.com/3d-models/i-kea-yucca-elephantipes-planta-a7ebeb174f9c4db88c9e03ac9548896c. 12000 triangoli, alta 1,1 m.
 - `pallet`: "EUR Pallet .::RAWscan::." di Andrea Spognetta (Spogna), https://sketchfab.com/3d-models/eur-pallet-rawscan-f318b6e1cceb4473a1c35dc9196fd1a4. Da 500000 a 12000 triangoli.
 - `vasca`: "CC0 - Plastic Wash Basin 2" di plaggy, https://sketchfab.com/3d-models/cc0-plastic-wash-basin-2-1524f04f2d8147d7a63d36bfee1c5458. Licenza su Sketchfab: CC-BY. Tinta grigia.
+- `seduta`: "Chair" di ClearMeshStudio (saeedsd), https://sketchfab.com/3d-models/chair-6626eb6140654973a75a5694ee8907aa. Ho tenuto una sola seduta della panca da tre (588 facce), ingrandita al 125%. Nel patio la seduta è ripetuta quattro volte sulla trave.

@@ -204,16 +204,18 @@ lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63
   copieB(g,.01,.9,.008,fil,sette(i=>[XM+.01,.75,-4.55+i*.13]));copieB(g,.01,.008,.8,fil,sette(i=>[XM+.012,.75+i*.15,-4.16]))}
 
 /* ---------- oggetti ---------- */
+/* tinta di un modello: ogni copia ha il suo materiale */
+const tinta=(m,c)=>m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(c)}});
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto. I punti del video la davano da z 0,4 a 2,6, ma tra la panca e la facciata
    ci sono bidone, contenitore e cactus (f00252, f00724): spostata 40 cm verso l'arco, e 5 cm via dal muro (i conci sporgono) */
-{const rosso=std(0x8f3445,{roughness:.3}),ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=.98,ZS=[1.93,1.38,.83,.28];
+{const ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=.98,ZS=[1.93,1.38,.83,.28];
   /* trave quadra e due piedi a T alle estremità */
   B(S,.05,.05,2.3,ner,X+.04,.3,1.1);[.02,2.18].forEach(z=>{B(S,.05,.3,.05,ner,X+.04,0,z);B(S,.55,.035,.07,ner,X+.04,0,z)});
-  /* guscio: profilo laterale (seduta concava che sale nello schienale curvo), estruso e arrotondato */
-  const prof=[[-.24,.09],[-.2,.06],[-.1,.045],[.04,.04],[.13,.07],[.19,.16],[.23,.32],[.255,.5],[.265,.6],[.25,.66]],sp=.04,sh=new THREE.Shape();
-  prof.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));[...prof].reverse().forEach(([x,y])=>sh.lineTo(x-sp*.8,y+sp));
-  const guscio=new THREE.ExtrudeGeometry(sh,{depth:.42,bevelEnabled:true,bevelThickness:.035,bevelSize:.02,bevelSegments:5,curveSegments:8});guscio.translate(0,0,-.21);
-  ZS.forEach(z=>{const g=gruppo(X,.33,z);metti(g,guscio,rosso);B(g,.12,.03,.12,ner,0,-.02,0)});
+  /* sedute: guscio di plastica rossa (modello Sketchfab di ClearMeshStudio, CC-BY: una seduta della sua panca da tre, ingrandita al 125%,
+     larga 45 cm), girato verso il patio, sulla staffa nera sopra la trave */
+  /* plastica rossa vecchia, sbiadita dal sole e opaca come nelle foto */
+  ZS.forEach(z=>{modello('seduta',m=>{tinta(m,new THREE.Color(.82,.62,.66));m.traverse(o=>{if(o.isMesh)o.material.roughness=.6});m.rotation.y=-Math.PI/2;m.position.set(X+.02,.335,z)});
+    B(S,.12,.03,.12,ner,X+.04,.29,z)});
   /* braccioli: tubo nero piegato a U rovesciata, dalla trave al bordo della seduta e indietro allo schienale */
   [2.2,1.655,1.105,.555,.01].forEach(z=>tubo(S,[[X+.04,.33,z],[X-.1,.4,z],[X-.2,.58,z],[X-.05,.62,z],[X+.14,.6,z],[X+.2,.5,z]],.012,ner))}
 
@@ -229,7 +231,6 @@ lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63
 /* plastica nera vecchia, un poco sbiadita dal sole: non nero pieno (che sullo schermo diventa un buco) */
 const nero=std(0x3a3c40,{roughness:.55});
 /* bidoni neri: secchio scansionato (Sketchfab, zdenkoroman, CC-BY; alto 55 cm, largo 45 cm) scurito, scalato alle misure della foto e girato a caso */
-const tinta=(m,c)=>m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(c)}});
 /* giro: il manico del modello va da un lato all'altro lungo z; quello vicino alla panca lo ha lungo x (con il manico lungo z entrava nella seduta) */
 /* il modello non ha il fondo: un disco di plastica nera appena sopra il pavimento */
 const fondoSecchio=std(0x2c2d30,{roughness:.7});

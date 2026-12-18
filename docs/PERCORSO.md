@@ -486,3 +486,11 @@ Francesco: vetri trasparenti dove danno su stanze arredate e riflettenti dove no
 - **Secchi neri**: il modello non ha il fondo, ora c'è un disco di plastica dentro.
 - **Cavo del faro**: un tubo liscio al posto dei pezzetti a scalini.
 - **Tetto della sala forni solo per il sole**: una lastra sul layer 31, che la camera non vede e la camera delle ombre sì. Così il sole non entra più dall'arco nel patio.
+
+### Giro 47: sedute della panca da Sketchfab (18 dicembre 2026)
+
+Francesco ha lasciato a me la scelta per gli oggetti ancora fatti a mano. La panca era il più visibile.
+- Ho trovato una panca a sedute rosse a guscio su trave, molto simile a quella vera: "Chair" di ClearMeshStudio, CC-BY.
+- Ho tenuto una sola seduta, separando i pezzi con Blender, e l'ho ingrandita al 125% (45 × 48 cm). È ripetuta quattro volte sulla trave nera fatta a mano, con i braccioli di prima.
+- Rosso sbiadito e opaco, come la plastica vecchia delle foto. La fessura scura nella seduta fa parte del modello.
+- Il contenitore nero col coperchio bianco e le tazze sul pallet restano fatti a mano: sono piccoli e su Sketchfab non c'era niente di più somigliante.
