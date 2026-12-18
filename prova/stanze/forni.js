@@ -36,16 +36,17 @@ lato(parete({da:[-3.47,-2.1],a:[-3.47,2.1],h:u=>vy(u-W),sp:.05,mat:MAT.intonaco,
 lato(parete({da:[3.535,-2.1],a:[3.535,2.1],h:u=>vy(u-W),sp:.07,mat:MAT.intonaco}),'portone');
 /* foto (tools/forni_da_foto.py): muri lunghi 7,0 × 3,0 m fino all'imposta, testate 4,2 × 5,2 m tagliate sul profilo della volta.
    Il portone chiuso e la porta bianca a doghe sono nella foto */
-lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-3.5,a1:3.5,H:IMP}),'forni');
-lato(fotoMuro({file:'forni_muro_pezzi.webp',asse:'z',val:2.098,a0:-3.5,a1:3.5,H:IMP}),'pezzi');
-lato(fotoMuro({file:'forni_muro_arco.webp',asse:'x',val:-3.443,a0:-W,a1:W,H:HK,cima:vy,fori:[ARCO]}),'arco');
-lato(fotoMuro({file:'forni_muro_portone.webp',asse:'x',val:3.498,a0:-W,a1:W,H:HK,cima:vy}),'portone');
+const FOTO=[lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-3.5,a1:3.5,H:IMP}),'forni'),
+  lato(fotoMuro({file:'forni_muro_pezzi.webp',asse:'z',val:2.098,a0:-3.5,a1:3.5,H:IMP}),'pezzi'),
+  lato(fotoMuro({file:'forni_muro_arco.webp',asse:'x',val:-3.443,a0:-W,a1:W,H:HK,cima:vy,fori:[ARCO]}),'arco'),
+  lato(fotoMuro({file:'forni_muro_portone.webp',asse:'x',val:3.498,a0:-W,a1:W,H:HK,cima:vy}),'portone')];
 /* volta: la foto srotolata copre una volta tutta la superficie (u = x, v = arco dal lato dei forni); uv1 in metri per la grana */
 /* color 1,4: sotto la volta arriva poca luce (solo dall'arco e dal portone) e senza la spinta la pietra chiara veniva bruna */
 const t=foto('forni_volta.webp'),m=grana(new THREE.MeshStandardNodeMaterial({map:t,roughness:.95,color:new THREE.Color(1.4,1.4,1.4)}),1,.6);
 const v=lato(volta({x0:-3.5,x1:3.5,W,y:vy,mat:m,nz:48,nx:16}),'volta'),g=v.geometry,uv=g.attributes.uv;
 let L=0;for(let i=0;i<uv.count;i++)L=Math.max(L,uv.getY(i));
 g.setAttribute('uv1',uv.clone());for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+3.5)/7,uv.getY(i)/L);
+FOTO.push(v);
 /* pavimento: lo stesso del patio (Francesco, 18 dicembre 2026), la texture a lastre ripetibile, una tessera = 2,4 m.
    Nella mappa copre il pavimento dello scan, che resta sotto (nella prova da sola lo scan usa lo stesso materiale) */
 MAT.lastre=fotoTassello('pavimento_lastre.webp',2.4);
@@ -54,6 +55,7 @@ if(M.mappa){const g=new THREE.PlaneGeometry(7,4.2);g.rotateX(-Math.PI/2);g.trans
 /* applique (foto di Francesco della sera, giro 57): due per muro lungo, a 2,65 m, bianche, luce verso la volta e verso il basso
    lungo il muro. Accese dalle 19 alle 6 con lo slider dell'ora. Luci senza ombre e con la distanza limitata (non passano i muri):
    in su calda e larga (la chiazza chiara sulla volta), in giù più bianca e stretta (il cono sul muro sotto la lampada) */
+const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||16)};
 const APPLIQUE=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]],HL=2.65;
 const corpo=std(0xf2f0ea,{roughness:.4}),vetro=new THREE.MeshStandardMaterial({color:0xfff6e8,emissive:0xfff0d8,emissiveIntensity:0});
 APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
@@ -62,7 +64,14 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false);
   faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4});
   faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,ombra:false,distanza:3.5})});
-/* la luce che volta e muri rimandano nella stanza: tenue, dal mezzo; la distanza non arriva al muro del patio oltre l'arco */
-{const r=new THREE.PointLight(0xffd8a8,0,3.3,2);r.position.set(0,3.2,0);S.add(r);
-  allOra(h=>{const on=h>=19||h<6;r.intensity=on?9:0;vetro.emissiveIntensity=on?2.5:0;M.sporca?.()})}
+/* di sera la stanza è molto più chiara di quello che fanno le sole applique (foto di Francesco del 18 dicembre 2026, dopo le 19):
+   muri quasi bianchi, volta dorata, luce uniforme. La luce che muri, volta e pavimento chiari si rimandano non la calcoliamo:
+   - le foto di muri e volta si illuminano un poco da sole (emissive con la foto stessa), così restano chiare anche lontano dalle lampade;
+   - due luci tenui nella stanza per forni, scaffali e pavimento, con la distanza che non arriva al muro del patio oltre l'arco;
+   - una luce con ombre che esce dall'arco verso il patio: la chiazza chiara sul pavimento del patio davanti all'arco (giro 54) */
+FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
+const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
+faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8});
+allOra(h=>{const on=h>=19||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});
+  vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }

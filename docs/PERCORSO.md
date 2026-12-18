@@ -636,3 +636,11 @@ Sei foto di Francesco: i due muri lunghi, l'arco verso il patio, il portone, la 
 - **Applique** (due foto della sera di Francesco): quattro lampade bianche a parete, due per muro lungo, a circa 2,65 m (posizioni misurate sulle foto: x −1,77 e 1,53 sul muro dei forni, 1,82 e −1,53 su quello dei pezzi). Dalle 19 alle 6 (slider dell'ora) si accendono: pannelli luminosi sopra e sotto, luce calda larga verso la volta e un cono più bianco in giù lungo il muro, più una luce tenue dal mezzo della stanza per quella che volta e muri rimandano.
 - Sono luci senza ombre (otto mappe delle ombre in più sarebbero troppe per il telefono): `M.faretto({..., ombra:false, distanza})`. La distanza è limitata (3,5–4 m) perché senza ombre la luce passerebbe i muri: non arriva al patio né alla terrazza sopra la volta.
 - Resta da fare la luce della sera che dalla zona forni passa nel patio attraverso l'arco (giro 54): con queste luci senza ombre non ci arriva.
+
+### Giro 58: la zona forni di sera, chiara come nelle foto; luce nel patio dall'arco (18–19 dicembre 2026)
+Screenshot di Francesco dal telefono alle 22 (stanza troppo buia) e sette foto della sera: muri quasi bianchi, volta dorata, luce uniforme; dall'arco esce luce sul pavimento del patio.
+- Dalle 19 alle 6, oltre alle applique (giro 57):
+  - le foto di muri e volta si illuminano un poco da sole (`emissive` con la foto stessa, intensità 0,6, `?lf=` per provare): fanno la parte della luce che muri e volta chiari si rimandano, che il motore non calcola;
+  - due luci tenui nella stanza per forni, scaffali e pavimento (intensità 16, `?lr=`), con la distanza che non arriva al muro del patio;
+  - **una luce con ombre che esce dall'arco verso il patio**: la chiazza chiara sul pavimento del patio, con la forma dell'arco (rimandata dal giro 54). È l'unica luce della zona forni con le ombre (una mappa delle ombre in più).
+- Calibrata a occhio confrontando gli screenshot con le foto (muro dei forni, muro dei pezzi, arco visto dal patio). Da rivedere con Francesco sul telefono.
