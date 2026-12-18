@@ -102,7 +102,7 @@ parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoCh
 /* fianco del muretto verso il patio: conci veri di tufo (geoPietra: spigoli consumati, facce non piane, sbeccature), alti 27 cm, lunghi 45–80 cm,
    a giunti sfalsati, sporgenti 4 cm dal muro; dietro una lastra di malta che si vede nei giunti. In cima i conci seguono la pendenza della scala */
 {const H=.27,X=1.335,zA=Z0-.02,zB=3.42,cima=z=>quota(z)+.8,tinte=[0xf2d8ae,0xe8cca0,0xf7e1be].map(c=>pietra('tufo',c,{rilievo:1.6}));
-  parete({da:[X,zA],a:[X,zB],h:u=>cima(zA+u),sp:.012,mat:std(0x8f8574,{roughness:1})});
+  parete({da:[X,zA+.03],a:[X,zB],h:u=>cima(zA+.03+u),sp:.012,mat:std(0xc4b8a2,{roughness:1})});
   const v=new THREE.Vector3();let k=0;
   for(let y=0;y<cima(zB)-.03;y+=H){let z=zA,primo=true;
     while(z<zB-.01){let z1=Math.min(z+(primo&&k%2?.2+caso()*.3:.45+caso()*.35),zB);if(zB-z1<.22)z1=zB;primo=false;
@@ -111,16 +111,14 @@ parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoCh
         for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i);const top=cima(zc+v.z)-.004-yc;if(v.y>top)q.setY(i,Math.max(top,-H/2+.002))}
         metti(S,g,tinte[k%3]).position.set(X,yc,zc)}
       z=z1;k++}}}
-/* copertina del muretto: conci di pietra lavorata in pendenza (60–80 cm, giunti di 6 mm), uno piano in cima; sporge 3,5 cm per lato */
-{const ang=Math.atan2(Y,ZP-Z0),Ls=Math.hypot(Y,ZP-Z0+.02);let u=.2/Math.cos(ang),k=0;
-  /* in fondo un concio orizzontale che chiude il muretto: i conci in pendenza partono sopra di lui */
-  Bp(S,.23,.15,.3,MAT.parapetto,1.42,.8,Z0+.13,{r:.02,rugo:.005,sbecco:.02,seme:39});
-  while(u<Ls-.05){const l=Math.min(.6+caso()*.2,Ls-u),uc=u+l/2,zc=Z0-.02+uc*Math.cos(ang),
-      p=Bp(S,.23,.15,l-.006,MAT.parapetto,1.42+(caso()-.5)*.008,0,zc,{r:.02,rugo:.005,sbecco:.02,seme:40+k++});
-    p.position.y=uc*Math.sin(ang)+.8+.075/Math.cos(ang);p.rotation.x=-ang;u+=l}
+/* copertina del muretto: conci di pietra lavorata in pendenza (60–80 cm, giunti di 6 mm), con le teste verticali come sulle scale vere:
+   il primo parte a filo della fine del muro; in cima uno piano. Sporgono 3,5 cm per lato */
+{const pz=Y/(ZP-Z0);let z=Z0-.02,k=0;
+  while(z<ZP-.05){const z1=Math.min(z+.55+caso()*.2,ZP),zc=(z+z1)/2;
+    Bp(S,.23,.15,z1-z-.006,MAT.parapetto,1.42+(caso()-.5)*.008,quota(zc)+.8,zc,{r:.02,rugo:.005,sbecco:.02,seme:40+k++,pendenza:pz});z=z1}
   Bp(S,.23,.15,3.44-ZP,MAT.parapetto,1.42,Y+.8,(ZP+3.44)/2,{r:.02,rugo:.005,sbecco:.02,seme:60})
   /* malta nei giunti: una fascia continua appena più stretta e più bassa dei conci */
-  parete({da:[1.42,Z0+.24],a:[1.42,3.42],base:u=>quota(Z0+.26+u)+.8,h:u=>quota(Z0+.26+u)+.9,sp:.18,mat:std(0x8d8679,{roughness:1})})}
+  parete({da:[1.42,Z0+.06],a:[1.42,3.42],base:u=>quota(Z0+.06+u)+.8,h:u=>quota(Z0+.06+u)+.9,sp:.18,mat:std(0xb8ae9c,{roughness:1})})}
 
 const legno=std(0x5b3a26,{roughness:.7}),vetro=std(0x587184,{roughness:.08,metalness:.4});
 /* finestra in nicchia sul muro: x faccia del muro, s verso l'interno (+1 / −1); la cornice in pietra è già nella foto del muro: qui solo il davanzale che sporge 8 cm */
