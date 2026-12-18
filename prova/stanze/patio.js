@@ -1,5 +1,5 @@
 /* Patio della prova realistica: geometria dallo scan (../patio.json, con le stesse sostituzioni di stanze/patio.js della mappa),
-   muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti disegnati con le misure prese dal video.
+   muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti da modelli Sketchfab e Poly Haven (prova/texture/FONTI.md) o disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
 export default {
   id:'patio',titolo:'Patio',
@@ -10,7 +10,9 @@ export default {
     /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
     fondale:['Floor_Room_3','Wall_1','Wall_5']},
   /* all'aperto: sole alto (giro 45). Quello basso d'inverno delle foto (az -120, alt 27) lasciava tutto il pavimento all'ombra dei muri e gli oggetti senza ombra */
-  luce:{sole:{az:-100,alt:65,centro:[0,0,-.6]},emisfero:.8,esposizione:1.25},
+  /* luce (giro 50): sole caldo da −60°/52°, l'ombra taglia in diagonale muro di fondo e pavimento; esposizione più bassa e
+     meno luce diffusa, così il sole non brucia la pietra chiara e le ombre restano profonde */
+  luce:{sole:{az:-60,alt:52,centro:[0,0,-.6],colore:0xffd2a0,intensita:3.2},emisfero:.5,ambiente:.25,esposizione:1},
   /* spaccato: piano di ogni muro e verso dell'esterno */
   lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1},{id:'facciata',asse:'z',piano:3.42,s:1}],
   /* sopra i muri lo scorcio della zona forni oltre l'arco non si vede (sbucherebbe sopra il muro) */
@@ -21,7 +23,7 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,S,MAT,rilievoFoto,riflesso,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,geoPietra,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,costa,caso,copie,copieB,lato,fondale}=M;
+const {THREE,S,MAT,tinta,rilievoFoto,riflesso,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,geoPietra,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,caso,copie,copieB,lato,fondale}=M;
 /* fori misurati sulle foto ritoccate (giro 30), in coordinate del patio: [centro lungo il muro, larghezza, quota, altezza, arco?].
    Ogni foro si scrive una volta sola e serve al muro, alla sua foto e al telaio */
 const ARCO=[.22,2.405,0,3.58,true];
@@ -141,7 +143,7 @@ parete({da:[1.42,Z0-.02],a:[1.42,3.42],h:u=>quota(Z0+u)+.8,sp:.16,mat:MAT.tufoCh
    Il foro del muro è il telaio; dentro, la stessa foto su un vetro incassato 10 cm (poco lucido: con il vetro liscio il riflesso del sole faceva una macchia bianca sfocata), con le spalle del vano in pietra; la cornice
    e il davanzale tornano fuori dal muro in rilievo, sempre con la foto sopra (rilievoFoto). Misure dalle foto, in metri sul muro */
 const FM={est:{file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,s:-1},giallo:{file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,s:1},
-  facciata:{file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,s:-1}};
+  facciata:{file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,s:-1},arco:{file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63,s:1}};
 const spallaMat=pietra('tufo',0xe8d2aa,{rilievo:1.2});
 /* scatola allineata al muro m: r [centro, larghezza, quota, altezza], da/fino distanze dalla faccia verso la stanza */
 function scatolaMuro(m,[c,w,y0,h],da,fino,mat){const d=fino-da,n=m.val+m.s*(da+d/2);return m.asse==='x'?B(S,d,h,w,mat,n,y0,c):B(S,w,h,d,mat,c,y0,n)}
@@ -193,19 +195,17 @@ M.luceCielo('patio_cielo_volume.png',{origine:[-2.4,.05,-4.75],passo:.15,n:[34,2
   /* sopra, la grana fine della pietra (M.grana, sulle UV in metri): da vicino la foto intera (circa 215 pixel per metro) resta nitida */
   const mp=M.grana(new THREE.MeshStandardNodeMaterial({map:fp,aoMap:cielo,roughness:.92,aoMapIntensity:.8}));
   const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
-lato(fotoMuro({file:'muro_giallo.webp',asse:'x',val:-2.321,a0:-4.71,a1:3.38,H:6.6,fori:FORI_GIALLO,alfa:true}),'giallo');
-lato(fotoMuro({file:'muro_est.webp',asse:'x',val:2.411,a0:-4.71,a1:3.4,H:6.63,fori:[...FIN_EST,PORTA_SCALA]}),'est');
+lato(fotoMuro({...FM.giallo,fori:FORI_GIALLO,alfa:true}),'giallo');
+lato(fotoMuro({...FM.est,fori:[...FIN_EST,PORTA_SCALA]}),'est');
 /* il vano del passaggio nella foto è alto 2,6 m, nel muro 2,63 (il muro resta un poco più alto, dietro la foto) */
-lato(fotoMuro({file:'muro_facciata.webp',asse:'z',val:3.371,a0:-2.33,a1:2.42,H:13.85,fori:[[.15,1.23,0,2.6],...FIN_FACCIATA]}),'facciata');
-lato(fotoMuro({file:'muro_arco.webp',asse:'z',val:-4.651,a0:-2.33,a1:2.42,H:6.63,fori:[ARCO]}),'arco');
+lato(fotoMuro({...FM.facciata,fori:[[.15,1.23,0,2.6],...FIN_FACCIATA]}),'facciata');
+lato(fotoMuro({...FM.arco,fori:[ARCO]}),'arco');
 /* grata di fili sul muro giallo, nell'angolo dell'arco */
 {const fil=std(0x3a3530,{metalness:.5,roughness:.6}),XM=-2.32;
   const g=lato(gruppo(),'giallo'),sette=f=>Array.from({length:7},(_,i)=>f(i));
   copieB(g,.01,.9,.008,fil,sette(i=>[XM+.01,.75,-4.55+i*.13]));copieB(g,.01,.008,.8,fil,sette(i=>[XM+.012,.75+i*.15,-4.16]))}
 
 /* ---------- oggetti ---------- */
-/* tinta di un modello: ogni copia ha il suo materiale */
-const tinta=(m,c)=>m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(c)}});
 /* panca di 4 sedute rosse a guscio su trave nera, contro il parapetto. I punti del video la davano da z 0,4 a 2,6, ma tra la panca e la facciata
    ci sono bidone, contenitore e cactus (f00252, f00724): spostata 40 cm verso l'arco, e 5 cm via dal muro (i conci sporgono) */
 {const ner=std(0x1a1a1a,{roughness:.45,metalness:.6}),X=.98,ZS=[1.93,1.38,.83,.28];
@@ -214,7 +214,7 @@ const tinta=(m,c)=>m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.m
   /* sedute: guscio di plastica rossa (modello Sketchfab di ClearMeshStudio, CC-BY: una seduta della sua panca da tre, ingrandita al 125%,
      larga 45 cm), girato verso il patio, sulla staffa nera sopra la trave */
   /* plastica rossa vecchia, sbiadita dal sole e opaca come nelle foto */
-  ZS.forEach(z=>{modello('seduta',m=>{tinta(m,new THREE.Color(.82,.62,.66));m.traverse(o=>{if(o.isMesh)o.material.roughness=.6});m.rotation.y=-Math.PI/2;m.position.set(X+.02,.335,z)});
+  ZS.forEach(z=>{modello('seduta',m=>{tinta(m,new THREE.Color(.82,.62,.66),{roughness:.6});m.rotation.y=-Math.PI/2;m.position.set(X+.02,.335,z)});
     B(S,.1,.055,.1,ner,X+.04,.28,z)});
   /* braccioli: tubo nero piegato a U rovesciata, dalla trave al bordo della seduta e indietro allo schienale */
   [2.2,1.655,1.105,.555,.01].forEach(z=>tubo(S,[[X+.04,.27,z],[X-.1,.4,z],[X-.2,.58,z],[X-.05,.62,z],[X+.14,.6,z],[X+.2,.5,z]],.012,ner))}
@@ -236,25 +236,23 @@ const nero=std(0x3a3c40,{roughness:.55});
 const fondoSecchio=std(0x2c2d30,{roughness:.7});
 const secchio=(x,z,r,h,giro=caso()*6.3)=>{modello('secchio',m=>{tinta(m,0x6a6a70);m.scale.set(2*r/.45,h/.55,2*r/.45);m.position.set(x,0,z);m.rotation.y=giro});C(S,r*.74,.012,fondoSecchio,x,.006,z,24)};
 secchio(1.05,2.44,.21,.53,Math.PI/2);secchio(-1.5,3.07,.22,.52);secchio(-1.95,-4.05,.26,.62);secchio(-1.45,-4.3,.25,.6);
-{const g=gruppo(1.13,0,2.82);B(g,.3,.38,.3,nero,0,0,0);B(g,.33,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
+/* contenitore spostato verso il muro est (giro 50): con il vaso grande del cactus si compenetravano */
+{const g=gruppo(1.29,0,2.84);B(g,.3,.38,.3,nero,0,0,0);B(g,.33,.05,.33,std(0xf2f0ea,{roughness:.5}),0,.38,0)}
 /* vasca grigia piena d'argilla: catino di plastica (Sketchfab, plaggy, CC-BY; largo 73 cm, alto 31) tinto grigio, ristretto all'86%
    (toccava il pallet e il secchio bianco), con l'argilla dentro: disco irregolare con bernoccoli */
-{const x=-1.46,z=-1.62;modello('vasca',m=>{m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.map=null;o.material.color.set(0x5d6165);o.material.needsUpdate=true}});m.scale.set(.86,1,.86);m.position.set(x,0,z)});
+{const x=-1.46,z=-1.62;modello('vasca',m=>{tinta(m,0x5d6165,{map:null});m.scale.set(.86,1,.86);m.position.set(x,0,z)});
   const fg=new THREE.CircleGeometry(.27,40);fg.rotateX(-Math.PI/2);const fq=fg.attributes.position;for(let i=0;i<fq.count;i++){const a=fq.getX(i),b=fq.getZ(i);fq.setY(i,.012*Math.sin(a*23+b*11)*Math.cos(b*19-a*7)+.006*Math.sin(a*57)*Math.sin(b*49))}fg.computeVertexNormals();
   metti(S,fg,std(0xb3a58b,{roughness:.95}),false).position.set(x,.22,z)}
 
-/* vasi in terracotta, cactus colonnare a coste, palma (yucca), agave e piante basse */
+/* vasi in terracotta, cactus, palma (yucca), aloe e piante basse */
 const terra=std(0x2e2118,{roughness:1});
 /* vaso in terracotta: modello Poly Haven (alto 22 cm, largo 27 cm) scalato alle misure della foto, con la terra dentro */
 const vaso=(x,z,r,h,y=0)=>{modello('planter_pot_clay',m=>{m.scale.set(2*r/.27,h/.222,2*r/.27);m.position.set(x,y,z)});C(S,r*.9,.01,terra,x,y+h*.8,z,14)};
-/* cactus colonnare (Cereus peruvianus: modello Sketchfab di AllQuad, CC-BY; solo i fusti, alti 1,9 m) nel vaso di terracotta.
-   Stretto all'85% e spostato di 5 cm dalla facciata: i fusti non toccano il muro né il contenitore accanto */
 /* cactus (Cereus peruvianus): nelle foto di Francesco un tronco chiaro e legnoso fino a metà altezza, poi 4–5 bracci verdi
    fino a circa 2,7 m, in un vaso grande di terracotta. Modello fatto con tools/cactus_cereus.py dalla scansione di matousekfoto */
-{const x=.78,z=3.02;vaso(x,z,.31,.52);modello('cactus2',m=>{tinta(m,new THREE.Color(.8,.86,.8));m.position.set(x,.41,z);m.rotation.y=.5})}
+{const x=.74,z=3.02;vaso(x,z,.31,.52);modello('cactus2',m=>{tinta(m,new THREE.Color(.8,.86,.8));m.position.set(x,.41,z);m.rotation.y=.5})}
 /* yucca nel suo vaso di terracotta (Sketchfab, Roberto Domínguez / vmmaniac, CC-BY; alta 1,1 m) */
 modello('yucca',m=>{m.position.set(2.13,0,-3.95);m.rotation.y=2.2});
-/* agave */
 /* aloe scansionata in vaso di terracotta (Sketchfab, thesidekick, CC-BY; alta 50 cm): qui al posto dell'agave e sul terzo gradino */
 const aloe=(x,y,z,h,giro)=>modello('aloe',m=>{m.scale.setScalar(h/.5);m.position.set(x,y,z);m.rotation.y=giro});
 aloe(2.15,0,-1.25,.5,1.2);
@@ -313,7 +311,7 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   lato(Bm(S,.5,2.4,.03,legnoT,1.95,0,-4.47),'arco').rotation.x=-.14;lato(Bm(S,.32,2.0,.03,legnoC,1.62,0,-4.52),'arco').rotation.x=-.1;
   /* scopa rossa (modello Sketchfab "Broom", CC-BY-SA, manico e testa ridipinti in rosso; scelta da Francesco) appoggiata alla tavola chiara
      (le tavole girano attorno al loro centro: la faccia davanti di quella chiara sta a z −4,405 − 0,1·y) */
-  modello('scopa2',m=>{lato(m,'arco');m.traverse(o=>{if(o.isMesh&&o.material.name==='beige-brown'){o.material=o.material.clone();o.material.color.set(0xb01c22);o.material.roughness=.45}});
+  modello('scopa2',m=>{lato(m,'arco');tinta(m,0xb01c22,{roughness:.45,solo:'beige-brown'});
     m.rotation.x=-.124;m.position.set(1.62,0,-4.36)});
   /* paletta (modello Sketchfab, KargaEntiti, CC-BY; larga 28 cm) in piedi sul bordo, con il dorso e il manico appoggiati alla tavola scura */
   modello('paletta2',m=>{lato(m,'arco');tinta(m,0x2f3236);m.rotation.x=1.25;m.position.set(1.95,0,0);m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);

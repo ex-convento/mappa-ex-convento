@@ -516,3 +516,46 @@ Francesco ha mandato nove schermate dall'iPhone. Cause trovate e correzioni:
   - Un primo tentativo stringeva molto il tronco alla base e alterava forme e proporzioni (scartato su indicazione di Francesco). Ancora prima avevo provato due fusti singoli allungati con copie di un pezzo di fusto: si vedeva la ripetizione, scartato.
   - Il materiale della scansione era "senza luce" (unlit): lo script lo toglie, così il cactus prende sole e ombre.
   - Vaso più grande: raggio 31 cm, alto 52.
+
+### Giro 50: luce più realistica, debug e pulizia prima delle prossime stanze (18 dicembre 2026)
+
+**Luce** (Francesco: al sole quasi bruciato, in ombra troppo poco in ombra; più caldo, "tipo Unreal", il sole più scenografico).
+- Ho provato sei direzioni del sole dalla stessa vista. Scelta −60°/52°: l'ombra taglia in diagonale il muro di fondo e il pavimento e la scala resta in ombra. Prima era −100°/65°.
+- **Toni:**
+  - esposizione 1 (era 1,25);
+  - sole più caldo (`#ffd2a0`, 3,2);
+  - luce diffusa del cielo più bassa e più fredda: emisfero 0,5 azzurro `#b4cbe8`, era 0,8; ambiente 0,25, era 0,35.
+- Effetto: la pietra al sole non si brucia più, le ombre sono profonde e tendono al blu come all'aperto. Stessi valori nella prova (`stanza.luce` del patio) e nella mappa unica.
+- Nella prova colore e intensità del sole e la mappa d'ambiente si possono provare dall'indirizzo: `?solec=0xffd2a0&soli=3.2&amb=.25`, oltre a `?sole=az,alt&esp=…&emi=…`.
+
+**Cactus e contenitore.** Con il vaso grande si compenetravano. Il contenitore col coperchio bianco è spostato di 16 cm verso il muro est, il vaso di 4 cm dall'altra parte. Luce del cielo cotta di nuovo (pavimento e volume), come vuole la regola del giro 48.
+
+**Debug.** La mappa unica dava circa 250 errori WebGL durante la ripresa dei riflessi.
+- I muri trasparenti (`velato()`) hanno un `mrtNode` che scrive solo le normali: nella texture del riflesso, che ha un'uscita sola, non si disegnavano. Con WebGPU un errore del genere può far saltare tutta la ripresa: forse è il motivo per cui sull'iPhone i vetri non riflettevano.
+- Durante la ripresa ora si nascondono anche gli oggetti con `mrtNode`, anche quando il materiale è un elenco. Tolto anche l'avviso su `map` non definita nei vetri. Console pulita nella prova e nella mappa unica, su desktop e telefono.
+
+**Pulizia** (/simplify, quattro revisioni: riuso, codice morto, efficienza, livello delle correzioni). Fatto:
+- **Tolto il codice inutilizzato:**
+  - la vecchia scopa di plzok e le texture della ruggine (della V in corten), con la sua voce in `FONTI.md`;
+  - `costa()` (cactus a coste fatto a mano);
+  - i materiali `chiaro` e `gradino`;
+  - `selKey` e `meshesOf()` nella mappa unica;
+  - i commenti su oggetti che non ci sono più.
+- **`tinta()` spostata negli attrezzi** (`M.tinta(modello, colore, {roughness, map, solo})`): un materiale ritinto condiviso da tutte le copie uguali, invece di un clone per ogni copia. Sostituisce i quattro modi diversi di ritingere che c'erano nel patio (sedute, vasca, scopa).
+- **Muri fotografati:** le misure stanno solo in `FM`, e `fotoMuro` le riceve da lì.
+- **Motore della prova:** `M` si costruisce con `...A`, come nella mappa unica, invece di un elenco di 40 nomi da tenere allineato a mano.
+- **Ombre:** si ridisegnano una volta per fotogramma. Prima ogni modello che arrivava attraversava tutta la scena e ridisegnava la mappa delle ombre.
+
+**Rimandato (proposto, da concordare):**
+- **Motore comune:** post-produzione, renderer, luce d'ambiente, sole, spaccato e lettura dello scan sono quasi uguali in `prova/motore.js` e `nuova/motore.js`. Andrebbero spostati negli attrezzi prima delle prossime stanze, così ogni ritocco si fa una volta sola. È un cambiamento grosso al motore.
+- **Riflessi senza ripetizioni:** preparare i programmi per la ripresa del cubo con `compileAsync` e riprendere una volta sola, invece delle cinque riprese nei primi 5 secondi. Si può verificare solo su un iPhone vero con WebGPU.
+- **Telefono:**
+  - texture dei modelli più piccole (versioni `-tel` a 512, come le foto);
+  - erbacce semplificate (11 000 triangoli l'una);
+  - conci del muretto uniti in poche geometrie;
+  - nella mappa unica un materiale per gruppo invece che per pezzo.
+- **Livello delle correzioni:**
+  - una sola descrizione per muro, da cui derivano lati, parete e foto, invece di `lato(...)` a mano;
+  - layer comuni (`NASCOSTO`, `SOLO_OMBRA`) negli attrezzi;
+  - esportazione per la cottura della luce nel repository;
+  - fondo dei secchi chiuso nel modello.

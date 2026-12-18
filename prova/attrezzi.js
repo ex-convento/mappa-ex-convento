@@ -25,9 +25,9 @@ const TEX=new Map();
 function texture(file,{metri,srgb=true}={}){const k=file+'@'+(metri||'');if(!TEX.has(k)){
   const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;
   if(metri){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,1/metri)}TEX.set(k,t)}return TEX.get(k)}
-/* texture CC0 (Poly Haven) in famiglie nome_diff/_nor/_rough.jpg; lato del tassello di ogni famiglia (la stanza può aggiungerne in M.SCALA) */
-const SCALA={tufo:1.4,lastre:1.2,legno:.8,ruggine:.8};
-const tex=(nome,srgb)=>{const f=nome.split('_')[0];if(!SCALA[f])console.warn('texture senza scala in M.SCALA:',f);return texture(nome+'.jpg',{metri:SCALA[f]||1,srgb})};
+/* texture CC0 (Poly Haven) in famiglie nome_diff/_nor/_rough.jpg; lato del tassello di ogni famiglia  */
+const SCALA={tufo:1.4,lastre:1.2,legno:.8};
+const tex=(nome,srgb)=>{const f=nome.split('_')[0];if(!SCALA[f])console.warn('texture senza scala in SCALA:',f);return texture(nome+'.jpg',{metri:SCALA[f]||1,srgb})};
 /* foto ritoccate (muri, pavimento, nicchia): sul telefono la versione a metà risoluzione (file-tel.webp, da tools/foto_telefono.py),
    quattro volte più leggera da decodificare e da tenere in memoria */
 const perTelefono=file=>telefono&&file.endsWith('.webp')?file.replace(/\.webp$/,'-tel.webp'):file;
@@ -70,14 +70,17 @@ function sonda(centro,mn,mx){const k=centro.join()+mn.join()+mx.join();let r=RIF
     dir=U_MONDO.mul(vec4(P.add(Rl.mul(min(min(t.x,t.y),t.z))).sub(vec3(...centro)),0)).xyz;
   r={k,rt,cam,nodo:cubeTexture(rt.texture,dir).rgb};RIFLESSI.push(r);return r}
 function riflesso({centro,min:mn,max:mx,map,colore=0x30363c,forza=.9}){const r=sonda(centro,mn,mx);
-  const m=new THREE.MeshStandardNodeMaterial({color:colore,map,roughness:.6,metalness:0});
+  const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.6,metalness:0,...(map&&{map})});
   const fr=float(1).sub(normalView.dot(positionViewDirection).abs()).pow(4);
   m.emissiveNode=r.nodo.mul(mix(float(.5),float(1),fr).mul(forza));if(map)m.colorNode=nodoTexture(map).rgb.mul(.2);
   MAT_RIFLESSO.add(m);return m}
 /* con WebGPU i programmi di disegno per una destinazione nuova (la ripresa a 360°) si preparano in sottofondo e finché non sono pronti
    gli oggetti vengono saltati: la prima ripresa resta quasi vuota. Si ripete quindi qualche volta nei primi secondi (costa 6 disegni ogni volta) */
 function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
-  const vetri=[];sc.traverse(o=>{if(o.isMesh&&MAT_RIFLESSO.has(o.material)&&o.visible){vetri.push(o);o.visible=false}});
+  /* via dalla fotografia i vetri (non riflettono se stessi) e i materiali con uscite proprie (mrtNode, nella mappa unica i muri
+     che si dissolvono): scrivono solo le normali, e nella texture del riflesso, che ha un'uscita sola, non si disegnano
+     (errori WebGL a centinaia; con WebGPU rischiano di far saltare tutta la fotografia) */
+  const vetri=[];sc.traverse(o=>{if(o.material&&o.visible&&(MAT_RIFLESSO.has(o.material)||[].concat(o.material).some(m=>m.mrtNode))){vetri.push(o);o.visible=false}});
   RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
 function catturaRiflessi(){if(!RIFLESSI.length)return;riprendi();[400,1200,2500,5000].forEach(t=>setTimeout(riprendi,t))}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
@@ -91,16 +94,14 @@ function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemSta
     undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')})}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
-/* la texture del legno e quella della ruggine sono molto scure: si schiariscono moltiplicando il colore */
+/* la texture del legno è molto scura: si schiariscono moltiplicando il colore */
 const piu=(m,k)=>(m.color.multiplyScalar(k),m);
 const std=(color,o={})=>polvere(new THREE.MeshStandardNodeMaterial({color,roughness:.8,...o}));
 /* materiali comuni, creati solo se una stanza li usa (così non si scaricano texture inutili); la stanza può aggiungerne altri a M.MAT */
 const FABBRICA={
   tufo:()=>pietra('tufo',0xe8d6b8,{rilievo:1.6}),
   parapetto:()=>pietra('tufo',0x8a8476,{rilievo:3}),
-  chiaro:()=>pietra('tufo',0xf6ecdc,{rilievo:.5}),
   calce:()=>pietra('tufo',0xb8ab96,{rilievo:.5}),
-  gradino:()=>pietra('lastre',0xeee4d2),
   /* per le stanze al chiuso, finché non arrivano le foto: intonaco chiaro, lastre di pietra, arredi dello scan in grigio */
   intonaco:()=>pietra('tufo',0xf0e8dc,{rilievo:.35}),
   lastre:()=>pietra('lastre',0xc8bba8),
@@ -252,13 +253,18 @@ function fotoTassello(file,metri,o={}){const k=file+'@-'+metri;
   if(!TEX.has(k)){const t=TL.load(DIR+'texture/'+perTelefono(file)+'?v='+VER);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,-1/metri);TEX.set(k,t)}
   return new THREE.MeshStandardMaterial({map:TEX.get(k),roughness:.92,...o})}
 
-/* ---------- attrezzi per le sagome: tornito (profilo [raggio, quota] fatto girare), tubo lungo una linea, colonna a coste ---------- */
+/* ---------- attrezzi per le sagome: tornito (profilo [raggio, quota] fatto girare), tubo lungo una linea ---------- */
 function tornito(p,prof,m,x,y,z,seg=32){const o=metti(p,new THREE.LatheGeometry(prof.map(([r,h])=>new THREE.Vector2(r,h)),seg),m);o.position.set(x,y,z);return o}
 function tubo(p,punti,r,m,seg=24){const c=new THREE.CatmullRomCurve3(punti.map(a=>new THREE.Vector3(...a)),false,'catmullrom',.1);
   return metti(p,new THREE.TubeGeometry(c,seg,r,8,false),m)}
-function costa(r,h,coste=6,prof=.16,seg=40){const g=new THREE.CylinderGeometry(r,r,h,coste*8,seg),q=g.attributes.position;
-  for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),a=Math.atan2(z,x),k=(1-prof+prof*Math.abs(Math.cos(a*coste/2))**.6)*(1-.3*(q.getY(i)/h+.5)**2);q.setX(i,x*k);q.setZ(i,z*k)}
-  g.computeVertexNormals();return g}
+/* tinta di un modello (modello() condivide i materiali tra le copie): un materiale ritinto per ogni combinazione di materiale
+   originale e tinta, condiviso da tutte le copie uguali. roughness e map facoltativi; solo = nome del materiale da ritingere */
+const TINTE=new Map();
+function tinta(m,colore,{roughness,map,solo}={}){const c=new THREE.Color(colore);
+  m.traverse(o=>{if(!o.isMesh||(solo&&o.material.name!==solo))return;
+    const k=[o.material.uuid,c.r,c.g,c.b,roughness,map===undefined?'':map?.uuid].join();let t=TINTE.get(k);
+    if(!t){t=o.material.clone();t.color.copy(c);if(roughness!==undefined)t.roughness=roughness;if(map!==undefined){t.map=map;t.needsUpdate=true}TINTE.set(k,t)}
+    o.material=t})}
 /* numeri casuali ripetibili (stesso seme, stesse foglie a ogni apertura) */
 let seme=7;const caso=()=>{seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* tante copie della stessa mesh in una sola chiamata di disegno: pose = [[posizione, rotazione (Euler), scala], ...] */
@@ -275,5 +281,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {TSL,posStanza:PS,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,luceCielo,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {TSL,posStanza:PS,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
 }
