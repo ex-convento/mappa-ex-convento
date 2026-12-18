@@ -249,11 +249,9 @@ const terra=std(0x2e2118,{roughness:1});
 const vaso=(x,z,r,h,y=0)=>{modello('planter_pot_clay',m=>{m.scale.set(2*r/.27,h/.222,2*r/.27);m.position.set(x,y,z)});C(S,r*.9,.01,terra,x,y+h*.8,z,14)};
 /* cactus colonnare (Cereus peruvianus: modello Sketchfab di AllQuad, CC-BY; solo i fusti, alti 1,9 m) nel vaso di terracotta.
    Stretto all'85% e spostato di 5 cm dalla facciata: i fusti non toccano il muro né il contenitore accanto */
-/* cactus: nelle foto è un ciuffo di colonne sottili (8–10 cm) alte fino a 2,3 m, verde spento. Il modello ha fusti
-   grossi: lo stringo in pianta e lo allungo, e ne metto due copie girate per avere più colonne */
-{const x=.76,z=3.08;vaso(x,z,.21,.42);
-  [[.5,1.2,.4,-.03,.02],[.4,.95,2.5,.07,-.06]].forEach(([l,h,r,dx,dz])=>modello('cactus',m=>{tinta(m,new THREE.Color(1.12,1.1,.98));
-    m.scale.set(l,h,l);m.position.set(x+dx,.3,z+dz);m.rotation.y=r}))}
+/* cactus (Cereus peruvianus): nelle foto due tronchi sottili alti fino a 2,3 m che si dividono in cima. Modello fatto con
+   tools/cactus_due_tronchi.py dalla scansione di matousekfoto: due fusti con i loro rami, allungati con pezzi del fusto vero */
+{const x=.76,z=3.08;vaso(x,z,.21,.42);modello('cactus2',m=>{m.position.set(x,.3,z);m.rotation.y=.5})}
 /* yucca nel suo vaso di terracotta (Sketchfab, Roberto Domínguez / vmmaniac, CC-BY; alta 1,1 m) */
 modello('yucca',m=>{m.position.set(2.13,0,-3.95);m.rotation.y=2.2});
 /* agave */
