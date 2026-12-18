@@ -10,4 +10,4 @@ ocra `#eeba8b`, rosa `#dfa99a`. Vanno ritoccate in pagina finché la resa sotto 
 - `legno_*`: Poly Haven, weathered_planks (CC0). Legno vecchio di scala a pioli, pallet e tavole.
 - `ruggine_*`: Poly Haven, rust_coarse_01 (CC0). Corten della V.
 
-Modelli 3D (`prova/modelli/`): Poly Haven, CC0 — `planter_pot_clay`, `plastic_broom`.
+Modelli 3D (`prova/modelli/`, scaricati con `tools/scarica_modello.py`): Poly Haven, CC0 — `planter_pot_clay`, `weed_plant_02`.

@@ -409,3 +409,10 @@ Francesco: il muretto e le scale sono "troppo squadrati, non riproducono le smus
 - **Fughe chiare**: su richiesta di Francesco la malta tra i conci del fianco e della copertina è più chiara (`#c4b8a2` e `#b8ae9c`).
 - **Pedate dei gradini**: 4,5 cm di pietra con il naso consumato e sbeccato, ognuna un po' storta e spostata rispetto alle altre.
 - **Fianco del muretto verso il patio**: conci veri di tufo (alti 27 cm, lunghi 45–80 cm, giunti sfalsati, tre tinte), sporgenti 4 cm, con una lastra di malta dietro che si vede nei giunti; in cima i conci sono tagliati lungo la pendenza della scala. Il lato verso i gradini resta la texture disegnata (si vede poco).
+
+### Giro 40: erbacce scansionate, polvere ai piedi degli oggetti, Sketchfab (18 dicembre 2026)
+
+Francesco ha chiesto i punti 1 (modelli scansionati al posto degli oggetti disegnati) e 3 (luce cotta sugli oggetti) della diagnosi del giro 38.
+- Su Poly Haven ci sono pochi modelli uguali agli oggetti del patio (le scale sono a libretto, il sacco di cemento ha una marca stampata). Usati per ora: **erbacce** (`weed_plant_02`, ciuffi di 5–8 cm) in quindici punti nelle fughe e ai piedi dei muri, dove il pavimento ha il verde. Scaricate con il nuovo `tools/scarica_modello.py`.
+- **Polvere ai piedi di oggetti e pietre** (`polvere()` in `prova/attrezzi.js`, per tutti i materiali `std` e `pietra`): negli ultimi 10 cm sopra il pavimento il colore sfuma un poco verso la polvere del patio. La prima prova (20 cm, 45%) faceva una fascia grigia finta sui bidoni neri: ridotta.
+- **Sketchfab**: Francesco ha un account. È il sito con più oggetti scansionati di uso quotidiano (secchi, scale a pioli, aloe e agave in vaso, sacchi, cactus); si usano solo modelli con licenza CC0 o CC-BY, annotati in `prova/texture/FONTI.md` con autore e licenza. Megascans (Fab) escluso: la licenza non permette di pubblicare i file su GitHub. Per gli oggetti con forma riconoscibile resta la scansione con l'app (METODO-SCAN.md).

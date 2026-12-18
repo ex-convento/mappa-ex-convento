@@ -257,6 +257,12 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   for(let i=0;i<130;i++){const q=caso(),h=.04+q*q*.95,p=new THREE.Vector3(-2.05+(caso()-.5)*(.55-h*.3),h,3.04+(caso()-.5)*.3),e=new THREE.Euler((caso()-.5)*2.4-.5,caso()*6.3,0);pose[i%3].push([p,e,.7+caso()*.9])}
   [0x3f6a2c,0x2f5424,0x58803a].forEach((c,i)=>copie(S,fg,std(c,{roughness:.6,side:THREE.DoubleSide}),pose[i]))}
 
+/* erbacce nelle fughe e ai piedi dei muri, dove nella foto del pavimento c'è il verde: modello scansionato CC0 di Poly Haven
+   (weed_plant_02, cinque ciuffi alti 5–8 cm); ogni copia del modello dà cinque ciuffi, sparsi qui con un giro e una scala a caso */
+{const P=[[-2.22,-4.3],[-2.2,-3.45],[-2.24,-.55],[-2.2,.45],[-2.23,1.25],[-2.18,2.25],[2.3,-4.45],[2.32,-3.0],[2.3,-2.05],[-1.35,-4.52],[.95,-4.5],
+    [-.85,3.26],[.55,3.28],[1.25,-.5],[1.27,2.95]];
+  for(let c=0;c<3;c++)modello('weed_plant_02',m=>{[...m.children].forEach((o,i)=>{const p=P[c*5+i];if(!p)return o.removeFromParent();
+    o.position.set(p[0]+(caso()-.5)*.06,0,p[1]+(caso()-.5)*.06);o.rotation.y=caso()*6.3;o.scale.setScalar(.8+caso()*.6)})})}
 /* pallet con tazze e ciotole, V in corten, zanzariera appoggiata, lastra bianca nell'angolo */
 {const pl=piu(pietra('legno',0xa88672,{rilievo:1.5}),4.2),chiodo=std(0x3c3a38,{metalness:.7,roughness:.5}),X0=-1.9,Z=-2.55;for(let k=0;k<2;k++){const y=k*.144;
   for(let i=0;i<3;i++)Bm(S,.8,.022,.1,pl,X0,y,Z-.55+i*.55);[-.55,0,.55].forEach(dz=>[-.35,0,.35].forEach(dx=>Bm(S,.1,.078,.1,pl,X0+dx,y+.022,Z+dz)));

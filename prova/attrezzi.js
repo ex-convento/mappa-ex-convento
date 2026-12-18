@@ -3,7 +3,7 @@
    S è il gruppo in cui la stanza costruisce (la scena nella prova, il gruppo della stanza nella mappa unica).
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
-import {texture as nodoTexture,uv as nodoUv,materialColor,vec4} from 'three/tsl';
+import {texture as nodoTexture,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,positionWorld} from 'three/tsl';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -31,11 +31,16 @@ const tex=(nome,srgb)=>{const f=nome.split('_')[0];if(!SCALA[f])console.warn('te
    quattro volte più leggera da decodificare e da tenere in memoria */
 const perTelefono=file=>telefono&&file.endsWith('.webp')?file.replace(/\.webp$/,'-tel.webp'):file;
 const foto=file=>texture(perTelefono(file));
-function pietra(nome,colore,o={}){return new THREE.MeshStandardMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
-  roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide})}
+/* polvere e sporco ai piedi di oggetti e pietre: il colore sfuma verso la polvere del patio negli ultimi h metri sopra il pavimento
+   (tutti i pavimenti sono a quota 0). Senza, gli oggetti sembrano appena usciti dal negozio */
+const POLVERE=vec3(.56,.51,.44);
+function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor,k=float(1).sub(smoothstep(float(0),float(h),positionWorld.y)).mul(forza);
+  m.colorNode=vec4(mix(c.rgb,POLVERE,k),c.a);return m}
+function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
+  roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
 /* la texture del legno e quella della ruggine sono molto scure: si schiariscono moltiplicando il colore */
 const piu=(m,k)=>(m.color.multiplyScalar(k),m);
-const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
+const std=(color,o={})=>polvere(new THREE.MeshStandardNodeMaterial({color,roughness:.8,...o}));
 /* materiali comuni, creati solo se una stanza li usa (così non si scaricano texture inutili); la stanza può aggiungerne altri a M.MAT */
 const FABBRICA={
   tufo:()=>pietra('tufo',0xe8d6b8,{rilievo:1.6}),
@@ -198,5 +203,5 @@ function volta({x0,x1,W,y,mat,nz=24,nx=24}){const X0=typeof x0==='function'?x0:(
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=metti(S,g,mat);m.material.side=THREE.DoubleSide;return m}
-return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
+return {MAT,SCALA,std,pietra,piu,tex,texture,foto,fotoTassello,grana,polvere,Bp,geoPietra,conci,modello,B,C,Bm,geoB,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,costa,caso,copie,copieB};
 }
