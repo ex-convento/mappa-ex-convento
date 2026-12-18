@@ -433,3 +433,16 @@ Punto 3 della diagnosi del giro 38. Finora solo il pavimento aveva la luce del c
 - **Taratura**: senza rimbalzi il cielo visto dal centro del patio è poco (15%). Confrontando la fetta più bassa con la luce cotta del pavimento punto per punto, pavimento ≈ 5,5 × volume (correlazione 0,95): il volume è salvato già moltiplicato per 5,5. Sugli oggetti si tiene almeno il 35%: senza, i gradini della scala (passaggio stretto) diventavano grigio scuro, mentre nella foto sono chiari per la luce rimbalzata dai muri al sole.
 - Nella mappa unica la stanza è spostata e girata: la posizione si riporta nelle coordinate della stanza con l'inversa della matrice del suo gruppo.
 - Il volume va rifatto quando si spostano muri o oggetti grandi: si esporta la scena dalla pagina (come per `tools/cuoci_luce.py`) e si rilancia `tools/cuoci_volume.py`.
+
+### Giro 43: muffa sugli scalini e oggetti che non si compenetrano (18 dicembre 2026)
+
+Francesco: riprodurre la muffa degli scalini come nella foto e fare attenzione che gli oggetti non si compenetrino.
+- **Muffa dei gradini** (fotogramma f00190): verde-grigia sulle alzate, più fitta in basso, ai lati contro i muri e dal quarto gradino in su (all'ombra); sulle pedate una striscia in fondo, dove l'acqua si ferma contro l'alzata dopo. Nuovo attrezzo `muschio(materiale, quanto)` in `prova/attrezzi.js`: `quanto` è un nodo TSL calcolato con `M.posStanza` (posizione nelle coordinate della stanza, valida anche nella mappa unica), e un rumore lo spezza in chiazze.
+- **Controllo delle compenetrazioni**: uno script misura le scatole di tutti gli oggetti della scena e stampa le coppie che si toccano; per gli oggetti tondi si controllano poi le distanze vere, e alla fine si guarda da vicino. Corretti:
+  - le sedute della panca entravano di 2 cm nel fianco a conci della scala (i conci sporgono dal giro 39): panca 5 cm più in fuori;
+  - bidone, contenitore e cactus si compenetravano e il bidone stava sotto l'ultima seduta. Nei fotogrammi f00252 e f00724 l'ordine vero lungo il muro è: panca, bidone, contenitore nero col coperchio bianco, cactus all'angolo con la facciata accanto alla porta. La panca è stata spostata di 40 cm verso l'arco (i punti del video la davano più vicina alla facciata, ma così non ci stava il resto); il vaso del cactus ristretto a 21 cm di raggio, con i fusti meno aperti (toccavano la facciata); il bidone girato con il manico lungo x (entrava nella seduta);
+  - il pallet passava dentro la base della V: spostato di 12 cm, con le tazze sopra;
+  - la vasca col fango toccava pallet, secchio bianco e sacco: ristretta al 90% e spostata; la zanzariera pendeva verso il patio dentro il secchio bianco: ora è appoggiata al muro;
+  - il secchio lattiginoso sul quinto gradino entrava nel muro, il foglio bianco nel bidone sotto l'arco, la paletta nella scopa e nel sacco bianco (che entrava anche nel pavimento): spostati;
+  - faro e cavo della scala a pioli seguivano la scala vecchia e galleggiavano dietro quella nuova: ora stanno davanti ai pioli; le foglie dell'edera non attraversano più montanti e pioli;
+  - tolte le foglioline rimaste della vecchia aloe disegnata, che passavano dentro l'aloe scansionata.
