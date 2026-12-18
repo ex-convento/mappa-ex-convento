@@ -570,3 +570,16 @@ Gli script usati finora per i confronti stavano solo nella cartella temporanea d
 - Gli script stampano anche gli avvisi della console. Nella prova compare un avviso `glTexSubImage3D ... Offset overflows texture dimensions` (probabilmente il volume della luce del cielo, una texture 3D): non si vede nella resa, da controllare.
 
 **Prossimo passo:** il motore comune descritto sopra (giro 50, "Rimandato"), con screenshot prima e dopo, su desktop e telefono, della prova e della mappa nuova.
+
+### Giro 51: motore comune negli attrezzi (18 dicembre 2026)
+Il codice del motore che serve a ogni stanza realistica è ora in fondo a `prova/attrezzi.js`, e `nuova/motore.js` lo usa invece di averne una copia sua:
+- `creaRenderer` (WebGPU con ripiego WebGL2, ritorno su WebGL2 se il dispositivo si perde, densità dei pixel, tono ACES, ombre);
+- `cieloAzzurro` e `luceDiffusa` (riflessi d'ambiente a 64 px ed emisfero azzurro/caldo);
+- `creaSole` (luce, ombre ferme, direzione da azimut e altezza, `?sole=`, `window.sole`): dove mettere la camera delle ombre lo decide il motore (`sole.cambia`);
+- `postProduzione` (GTAO con filtro, bloom solo sul computer, grading caldo, vignettatura, FXAA);
+- spaccato a piani: `preparaLati`, `lato`, `assegnaLati`, `spaccaLati`, `NASCOSTO`;
+- `M.pezziScan` (muri e pavimenti dello scan), `attesaCaricamenti` (per `window.pronto`).
+
+Nessun cambiamento visibile: schermate del telefono prima e dopo (patio, Laboratorio, vista "Dentro" del patio, una vista ravvicinata) uguali, a parte il rumore che c'è anche tra due riprese dello stesso codice (riflessi dei vetri ripresi in tempi diversi). Il Laboratorio, che non ha questo rumore, è identico pixel per pixel. Console pulita.
+Indicazione data in chat durante questo giro: da qui in poi si lavora e si verifica **solo sulla mappa nuova e solo sul telefono**. `prova/motore.js` resta com'è (ha ancora la sua copia di queste parti); delle pagine della prova restano in uso gli attrezzi e le stanze (`prova/stanze/`).
+Piccole aggiunte rese possibili: nella mappa nuova ora valgono anche `?tm=agx`, `?amb=`, `?solec=`, `?soli=`, `?sat=`, `?caldo=`, come nella prova.
