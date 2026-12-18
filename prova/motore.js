@@ -49,16 +49,24 @@ const ctl=new OrbitControls(cam,R.domElement);ctl.addEventListener('change',spor
 /* il sole non si muove: la mappa delle ombre si disegna una volta sola (e di nuovo quando arriva un modello o cambia il sole).
    La sua camera vede tutti i layer, anche gli oggetti nascosti dallo spaccato */
 let sole=null;
-const ombre=()=>{if(sole)sole.shadow.needsUpdate=true;sporco=true};
-if(so){const centro=so.centro||[0,0,0],lato=so.lato||10;
+/* la camera delle ombre si stringe sugli oggetti della stanza visti dal sole (non un quadrato fisso più grande): più pixel per metro, ombre nette */
+const bS=new THREE.Box3(),bO=new THREE.Box3();
+function stringiOmbre(){const c=sole.shadow.camera;sole.updateMatrixWorld(true);sole.target.updateMatrixWorld(true);
+  c.position.copy(sole.position);c.lookAt(sole.target.position);c.updateMatrixWorld(true);bS.makeEmpty();
+  S.traverse(o=>{if(!o.isMesh||!(o.castShadow||o.receiveShadow)||o.userData.cielo)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    bO.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(c.matrixWorldInverse);bS.union(bO)});
+  if(bS.isEmpty())return;const m=.1;
+  Object.assign(c,{left:bS.min.x-m,right:bS.max.x+m,bottom:bS.min.y-m,top:bS.max.y+m,near:Math.max(.1,-bS.max.z-1),far:-bS.min.z+1});c.updateProjectionMatrix()}
+const ombre=()=>{if(sole){stringiOmbre();sole.shadow.needsUpdate=true}sporco=true};
+window.cameraOmbre=()=>sole&&(({left,right,top,bottom,near,far})=>({left,right,top,bottom,near,far}))(sole.shadow.camera);
+if(so){const centro=so.centro||[0,0,0];
   sole=new THREE.DirectionalLight(0xffe8cc,so.intensita??3.4);sole.target.position.set(...centro);
   /* direzione del sole: azimut (gradi, 0 = verso +x, 90 = verso +z) e altezza sull'orizzonte; ?sole=az,alt per provarla */
   window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
     sole.position.set(centro[0]+Math.cos(e)*Math.cos(a)*25,centro[1]+Math.sin(e)*25,centro[2]+Math.cos(e)*Math.sin(a)*25);ombre()};
   const q=(Q.get('sole')||'').split(',').map(Number);window.sole(...(q.length===2&&q.every(isFinite)?q:[so.az,so.alt]));
-  sole.castShadow=true;sole.shadow.mapSize.set(2048,2048);sole.shadow.bias=-0.0004;sole.shadow.normalBias=0.03;sole.shadow.radius=3;
+  sole.castShadow=true;sole.shadow.mapSize.setScalar(telefono?2048:4096);sole.shadow.bias=-0.0003;sole.shadow.normalBias=0.02;sole.shadow.radius=1;
   sole.shadow.autoUpdate=false;sole.shadow.camera.layers.enableAll();
-  Object.assign(sole.shadow.camera,{left:-lato,right:lato,top:lato,bottom:-lato,near:1,far:60});
   S.add(sole,sole.target)}
 /* luce diffusa: cielo sopra, rimbalzo caldo da sotto (in un ambiente stretto la luce d'ombra arriva soprattutto dai muri al sole) */
 S.add(new THREE.HemisphereLight(0xcddbee,0xdcae82,+(Q.get('emi')||LU.emisfero||.8)));

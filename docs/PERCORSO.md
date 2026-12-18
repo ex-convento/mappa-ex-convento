@@ -455,3 +455,13 @@ Francesco, con cinque screenshot dal telefono:
 - **Bidone e contenitore** accanto alla panca: troppo neri (sullo schermo erano un buco). Plastica nera sbiadita.
 - **Pannello arancione** sul muro est: ora una tavola di legno dipinta (texture del legno tinta di ocra arancio, come nel fotogramma 105), inclinata di 8° con la cima contro il muro.
 - **Scopa e paletta**: la scopa stava nel vano dell'arco senza appoggio. Ora tutte e due sono appoggiate alle due tavole nell'angolo a destra dell'arco. La paletta è un modello di Sketchfab (CC-BY, in FONTI.md). Tolto il sacco bianco a forma di uovo. Nota: le tavole girano attorno al loro centro, non al piede; la faccia davanti si calcola di conseguenza.
+
+### Giro 45: ombre degli oggetti nette, sole più alto (18 dicembre 2026)
+
+Francesco: le ombre degli oggetti non si vedono bene e sono troppo sfumate; l'angolo del sole si può cambiare.
+- **Perché non si vedevano**: il sole basso d'inverno preso dalle foto (azimut −120°, altezza 27°) lasciava quasi tutto il pavimento del patio all'ombra dei muri alti (6,6 m su 4,9 m di larghezza). Gli oggetti non avevano quindi un'ombra propria da proiettare. Il sole ora sta ad azimut −100° e altezza 65°: entra nel cortile, illumina pavimento e scala, e panca, cactus, scala a pioli e bidoni proiettano un'ombra. È lo stesso sole per tutta la mappa unita. Scelto confrontando le maschere del sole viste dall'alto (`?maschera=1&sole=az,alt`). Rinunciamo alla corrispondenza con le ombre delle foto, come concordato.
+- **Perché erano sfumate**: la mappa delle ombre copriva un quadrato fisso troppo grande (26 m nella prova, 52 m nella mappa unita, cioè 2,5 cm per pixel sul telefono) e in più veniva sfocata di 3 pixel.
+  - Nella **prova** la camera delle ombre si stringe da sola sugli oggetti della stanza visti dal sole (`stringiOmbre()` in `prova/motore.js`). Sul computer la mappa è da 4096 pixel.
+  - Nella **mappa unita** la mappa delle ombre si centra sul punto guardato e si restringe avvicinandosi: il lato va da 12 m da vicino a 52 m da lontano (`inquadraOmbre()` in `nuova/motore.js`). Si ridisegna una volta sola, quando la vista si ferma lontano da dove era stata disegnata. Il centro avanza a passi fissi, così le ombre non tremano.
+  - La sfocatura scende da 3 pixel a 1, quindi bordi netti.
+- Resta da sistemare (c'era già prima): nella vista d'insieme della mappa unita, su desktop, il muro dell'arco dissolto lascia una fascia scura sopra il patio.

@@ -75,7 +75,7 @@ const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,+(Q.get("near")||0.05),400);
 const ctl=new OrbitControls(cam,cv);
 ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;
-let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);
+let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);ctl.addEventListener('end',()=>setTimeout(()=>inquadraOmbre(),300));
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
 {const cielo=new THREE.Mesh(new THREE.SphereGeometry(180,16,8),new THREE.MeshBasicMaterial({color:+(Q.get('cielo')||0x6fa8dc),side:THREE.BackSide,fog:false,toneMapped:false}));cielo.position.set(...CM);S.add(cielo)}
@@ -84,16 +84,23 @@ const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
 {const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;S.environmentIntensity=.35;pm.dispose()}
 /* luce diffusa: cielo sopra, rimbalzo caldo da sotto */
 S.add(new THREE.HemisphereLight(0xcddbee,0xdcae82,+(Q.get('emi')||.8)));
-/* sole fisso per tutta la mappa (quello del patio: basso d'inverno da sud-ovest); la mappa delle ombre si disegna una volta sola
-   (e di nuovo quando arriva un modello); copre tutto il convento. ?sole=az,alt per provarne un altro */
-const sun=new THREE.DirectionalLight(0xffe8cc,3.4);
+/* sole fisso (quello del patio: alto, perché entri nel cortile e gli oggetti facciano ombra). La mappa delle ombre non copre più tutto il convento:
+   si stringe attorno al punto guardato, tanto più quanto più si è vicini, così da vicino le ombre sono nette.
+   Si ridisegna solo quando la vista si ferma lontano da dove era stata disegnata. ?sole=az,alt per provarne un altro */
+const sun=new THREE.DirectionalLight(0xffe8cc,3.4),dirSole=new THREE.Vector3(),cOmbra=new THREE.Vector3(1e9,0,0);let hOmbra=0;
 const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
+/* centro e mezzo lato della mappa delle ombre: il centro va a passi di 64 pixel della mappa, così le ombre non tremano */
+function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),h=Math.max(6,Math.min(26,Math.ceil(d*.9))),t=ctl.target,
+    px=2*h/sun.shadow.mapSize.x*64,c=new THREE.Vector3(Math.round(t.x/px)*px,0,Math.round(t.z/px)*px);
+  if(!forza&&h===hOmbra&&c.distanceTo(cOmbra)<h*.3)return;
+  hOmbra=h;cOmbra.copy(c);sun.target.position.copy(c);sun.position.copy(c).addScaledVector(dirSole,40);
+  Object.assign(sun.shadow.camera,{left:-h,right:h,top:h,bottom:-h});sun.shadow.camera.updateProjectionMatrix();ombre()}
 window.sole=(az,alt)=>{const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);
-  sun.position.set(CM[0]+Math.cos(e)*Math.cos(a)*40,Math.sin(e)*40,CM[2]+Math.cos(e)*Math.sin(a)*40);sun.target.position.set(...CM);ombre()};
-{const q=(Q.get('sole')||'').split(',').map(Number);window.sole(...(q.length===2&&q.every(isFinite)?q:[-120,27]))}
-sun.castShadow=true;sun.shadow.mapSize.setScalar(telefono?2048:4096);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;sun.shadow.radius=3;
+  dirSole.set(Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a));inquadraOmbre(true)};
+sun.castShadow=true;sun.shadow.mapSize.setScalar(telefono?2048:4096);sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;sun.shadow.radius=1;
 sun.shadow.autoUpdate=false;sun.shadow.camera.layers.enableAll();
-Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:90});
+Object.assign(sun.shadow.camera,{near:1,far:90});
+{const q=(Q.get('sole')||'').split(',').map(Number);window.sole(...(q.length===2&&q.every(isFinite)?q:[-100,65]))}
 S.add(sun,sun.target);
 
 /* ---------- materiali disegnati (canvas), riferimento: foto e video ---------- */
@@ -449,7 +456,7 @@ function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??
 function frame(t){
   if(telefono){const d=cam.position.distanceTo(ctl.target),k=inside?1:Math.max(0,Math.min(1,(22-d)/8));if(Math.abs(k-aoForza.value)>.01)aoForza.value=k}
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
-    cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
+    cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
   ctl.update();
   /* il centro della vista resta sopra il convento */
   if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
@@ -571,7 +578,7 @@ if(Q.get('pp')!=='0'){
   rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
-window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();sporco=true};
+window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();inquadraOmbre();sporco=true};
 window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).click()};
 
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */
@@ -595,7 +602,7 @@ try{
   usa(AMB[ID]);S.updateMatrixWorld(true);
   /* i programmi della scheda grafica si preparano mentre arrivano foto e texture */
   await R.compileAsync(S,cam).catch(e=>console.warn('compileAsync',e));
-  $('load').remove();size();ombre();R.setAnimationLoop(frame);
+  $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
   if(!fermo)await new Promise(r=>{finito=r});
   ombre();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))
