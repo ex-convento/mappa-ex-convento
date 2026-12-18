@@ -25,6 +25,10 @@ def sfoca(a, s):
     return np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), 1, a)
 
 
+def sfoca_rgb(a, s):
+    return np.stack([sfoca(a[..., c], s) for c in range(3)], -1)
+
+
 def rumore(h, w, scala, seme):
     """rumore liscio: valori casuali su una griglia rada, ingranditi con interpolazione bicubica"""
     g = np.random.default_rng(seme).random((h // scala + 2, w // scala + 2))
@@ -37,16 +41,26 @@ def muffa(im):
     L = a.mean(2)
     fuga = np.clip((sfoca(L, 12) - L - .02) * 8, 0, 1)            # fughe: più scure dei dintorni
     yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
-    # chiazze sparse anche al centro (centri e raggi in frazioni dell'immagine)
-    chiazze = [(.22, .40, .07), (.31, .62, .05), (.45, .35, .06), (.52, .55, .08), (.63, .45, .05),
-               (.70, .66, .06), (.80, .38, .07), (.88, .58, .05), (.12, .60, .05), (.38, .48, .04)]
+    # muffa già nell'immagine lungo i bordi: schiarita (pixel scuri e verdastri vicino ai lati)
+    bordo = np.clip(1 - np.minimum(xx, 1 - xx) / .14, 0, 1)
+    scuro = np.clip((.62 - L) * 4, 0, 1) * np.clip((a[..., 1] - a[..., 2]) * 8 + .4, 0, 1)
+    k = sfoca(bordo * scuro, 3)[..., None] * .5
+    a = a * (1 - k) + (a * .45 + np.array([.62, .60, .50]) * .55) * k
+    # chiazze (centro v dall'arco alla facciata, centro u dal muro giallo al muro della scala, raggio; frazioni dell'immagine):
+    # poche al centro, più fitte a contatto col muro della scala (u = 0,79, v da 0,46 a 1) e attorno alla panca (v 0,63–0,90)
+    chiazze = [(.24, .40, .05), (.46, .33, .04), (.55, .54, .05), (.74, .42, .04), (.86, .56, .04),
+               (.52, .74, .04), (.64, .71, .045), (.75, .72, .05), (.88, .715, .045), (.97, .73, .04)]
     m = np.zeros((h, w))
     for i, (cy, cx, r) in enumerate(chiazze):
         d = np.sqrt(((yy - cy) * h / w) ** 2 + (xx - cx) ** 2) / r
         m = np.maximum(m, np.clip(1.4 - d - .7 * rumore(h, w, 24, i), 0, 1))
-    m = np.clip(m * (.55 + 1.2 * fuga) * (.5 + 1.0 * rumore(h, w, 5, 99)), 0, .9)
-    verde = np.array([.24, .28, .15])                              # muschio e muffa scuri, come ai bordi
-    a = a * (1 - m[..., None]) + (a * verde * 1.6) * m[..., None]
+    # striscia a contatto col muro della scala (faccia a u = 0,77, dove la scala comincia, v = 0,46) fino alla facciata
+    striscia = np.clip(1 - np.abs(xx - .752) / .03, 0, 1) * np.clip((yy - .46) / .04, 0, 1)
+    s = np.clip(striscia * 1.7 - .8 * rumore(h, w, 20, 50), 0, 1)
+    m = np.clip(m * (.45 + 1.0 * fuga) * (.5 + 1.0 * rumore(h, w, 5, 99)), 0, .65)
+    m = np.maximum(m, np.clip(s * (.75 + .6 * fuga) * (.6 + .8 * rumore(h, w, 5, 98)), 0, .8))   # contro il muro più marcata
+    verde = np.array([.36, .40, .24])                              # muschio e muffa, un po' più chiari di quelli ai bordi
+    a = a * (1 - m[..., None]) + (a * verde * 1.9) * m[..., None]
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 

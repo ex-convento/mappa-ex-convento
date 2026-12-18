@@ -383,3 +383,11 @@ Francesco: recuperare la grana del pavimento vecchio, meno sfocata, e aggiungere
 - **Grana**: dalla foto ritoccata del pavimento vecchio (`pavimento_lastre.webp`) si tiene solo il dettaglio fine (la foto meno la sua versione sfocata), in grigio, senza le fughe: i pixel delle fughe si riempiono con la grana di un punto spostato dentro una lastra, così le fughe vecchie non si sovrappongono a quelle dell'immagine IA. Risultato `pavimento_grana.webp` (1024, tassello di 2,4 m come prima; 512 sul telefono). Nella pagina il pavimento è un materiale a nodi (TSL): colore = foto IA (su `uv1`) × (1 + 0,9 × (grana − 0,5)), con la grana sulle UV in metri. Da lontano non cambia niente, da vicino la pietra ha di nuovo i forellini.
 - **Muffa**: dieci chiazze in posizioni fisse sparse sul pavimento, più fitte nelle fughe, verde scuro come quella che l'immagine ha già ai bordi; dipinte direttamente nella foto.
 - Tutto si rifà con `tools/pavimento_ia.py data/foto-facciate/pavimento_ia.jpg` (l'immagine originale resta in `data/`, fuori da GitHub).
+
+### Giro 37: muffa più leggera, più vicina alla scala (18 dicembre 2026)
+
+Francesco: chiazze un po' troppe e troppo scure; aggiungerne a contatto col muro della scala e vicino alle sedie; schiarire anche quella lungo i bordi.
+- Al centro restano cinque chiazze, più chiare (verde più tenue, al massimo 60–65% di copertura).
+- Cinque chiazze attorno alla panca e una striscia irregolare lungo il piede del muro della scala, dall'inizio della scala alla facciata, un po' più marcata. Sta 3–4 cm dentro la faccia del muro, perché il muro ha spessore e coprirebbe una striscia messa sulla linea del muro.
+- La muffa che l'immagine IA ha già lungo i lati viene schiarita (pixel scuri e verdastri entro il 14% dai bordi, portati per metà verso il colore della pietra).
+- Tutto in `tools/pavimento_ia.py`, che riparte ogni volta dall'immagine originale.
