@@ -1,4 +1,3 @@
-import * as TSL from 'three/tsl';
 /* Patio della prova realistica: geometria dallo scan (../patio.json, con le stesse sostituzioni di stanze/patio.js della mappa),
    muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
@@ -130,11 +129,8 @@ const PAV=[-2.33,2.42,-4.66,3.40];
   /* foto del pavimento intero vista dall'alto (pavimento_patio.webp, immagine fatta da Francesco con l'intelligenza artificiale, 18 dicembre 2026):
      copre il rettangolo PAV una volta, con il lato dell'arco in alto come la luce cotta (stessi uv1). Le misure delle lastre sono indicative */
   const fp=M.foto('pavimento_patio.webp');fp.channel=1;fp.flipY=false;
-  /* grana fine del pavimento vecchio (pavimento_grana.webp, tassello di 2,4 m, tools/pavimento_ia.py) moltiplicata sopra la foto:
-     da vicino la foto intera (circa 215 pixel per metro) resta nitida */
-  const gr=M.foto('pavimento_grana.webp');gr.colorSpace=THREE.NoColorSpace;gr.wrapS=gr.wrapT=THREE.RepeatWrapping;
-  const mp=new THREE.MeshStandardNodeMaterial({aoMap:cielo,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-  mp.colorNode=TSL.texture(fp,TSL.uv(1)).rgb.mul(TSL.texture(gr,TSL.uv().div(2.4)).r.sub(.5).mul(.9).add(1));
+  /* sopra, la grana fine della pietra (M.grana, sulle UV in metri): da vicino la foto intera (circa 215 pixel per metro) resta nitida */
+  const mp=M.grana(new THREE.MeshStandardNodeMaterial({map:fp,aoMap:cielo,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
   const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
 /* finestre in colonna sulla facciata rosa, sopra il passaggio: [centro x, larghezza, quota, altezza] */
 const FIN_FACCIATA=[[.086,.67,4.21,.82],[-.11,1.0,6.82,2.11],[-.107,.97,10.41,2.06]];
@@ -229,11 +225,14 @@ const ventaglio=(g,geo,m,n,piega)=>copie(g,geo,m,Array.from({length:n},(_,i)=>[n
     Array.from({length:22},()=>{const p=new THREE.Vector3(2.0+caso()*.18,yg(3)+.17+caso()*.07,-.1+(caso()-.5)*.22);return[p,new THREE.Euler(-1.2+caso()*.5,caso()*6,0)]}));
   C(S,.13,.24,lattiginoso,2.34,yg(5),.28,20);C(S,.14,.025,bianco,2.34,yg(5)+.24,.28,20)}
 /* lastra grigia appoggiata sul tombino davanti al bidone (da f00335) */
-B(S,.55,.025,.45,std(0x8a8a86,{roughness:.9}),-1.55,0,2.52).rotation.y=.25;
+B(S,.55,.025,.45,pietra('tufo',0x9a9892,{rilievo:1.4}),-1.55,0,2.52).rotation.y=.25;
 tornito(S,[[.13,0],[.15,.26],[.155,.26],[.155,.28],[.14,.28],[.12,.02],[0,.02]],std(0xeeeeea,{roughness:.5}),1.7,0,-1.35);
 B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 /* edera e piante basse ai piedi della scala a pioli: tante foglie piccole, anche in salita lungo i pioli (tre tinte, una copia multipla per tinta) */
-{const fg=new THREE.CircleGeometry(.045,7),pose=[[],[],[]];
+/* foglia d'edera: cinque lobi a punta e base a cuore, 9 cm, appena incurvata lungo la nervatura */
+{const fg=(()=>{const P=[[0,.06],[-.28,-.04],[-.5,.12],[-.62,.4],[-.36,.44],[-.24,.7],[0,1],[.24,.7],[.36,.44],[.62,.4],[.5,.12],[.28,-.04]];
+    const g=new THREE.ShapeGeometry(new THREE.Shape(P.map(([x,y])=>new THREE.Vector2(x*.09,(y-.45)*.09))),2),q=g.attributes.position;
+    for(let i=0;i<q.count;i++)q.setZ(i,-6*q.getX(i)**2);g.computeVertexNormals();return g})(),pose=[[],[],[]];
   for(let i=0;i<130;i++){const q=caso(),h=.04+q*q*.95,p=new THREE.Vector3(-2.05+(caso()-.5)*(.55-h*.3),h,3.04+(caso()-.5)*.3),e=new THREE.Euler((caso()-.5)*2.4-.5,caso()*6.3,0);pose[i%3].push([p,e,.7+caso()*.9])}
   [0x3f6a2c,0x2f5424,0x58803a].forEach((c,i)=>copie(S,fg,std(c,{roughness:.6,side:THREE.DoubleSide}),pose[i]))}
 
