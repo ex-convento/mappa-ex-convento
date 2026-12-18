@@ -465,3 +465,24 @@ Francesco: le ombre degli oggetti non si vedono bene e sono troppo sfumate; l'an
   - Nella **mappa unita** la mappa delle ombre si centra sul punto guardato e si restringe avvicinandosi: il lato va da 12 m da vicino a 52 m da lontano (`inquadraOmbre()` in `nuova/motore.js`). Si ridisegna una volta sola, quando la vista si ferma lontano da dove era stata disegnata. Il centro avanza a passi fissi, così le ombre non tremano.
   - La sfocatura scende da 3 pixel a 1, quindi bordi netti.
 - Resta da sistemare (c'era già prima): nella vista d'insieme della mappa unita, su desktop, il muro dell'arco dissolto lascia una fascia scura sopra il patio.
+
+### Giro 46: vetri che specchiano, oggetti da Sketchfab, niente sole dall'arco (18 dicembre 2026)
+
+Francesco: vetri trasparenti dove danno su stanze arredate e riflettenti dove no; gli oggetti fatti a mano (soprattutto il cactus) vanno migliorati o presi da Sketchfab; vanno tolte la V in corten e l'"uovo" bianco accanto alla vasca dell'argilla. Poi, con due screenshot: la tavola di legno non scompare con lo zoom, la griglia per terra si incastra nel pavimento, il secchio nero non ha fondo, il cavo del faretto è a scalini. Infine: dall'arco non deve entrare luce nel patio, perché la sala forni ha il tetto.
+- **Vetri**: nessun vetro del patio dà su una stanza arredata della mappa: le finestre danno sui piani di sopra, la porta in cima alla scala e quella del bagno su stanze non modellate. Quindi oggi riflettono tutti; l'attrezzo permette di farne trasparenti altri in futuro.
+  - Nuovo attrezzo `riflesso()` in `prova/attrezzi.js`. Una ripresa a 360° della stanza (CubeCamera) viene fatta una volta sola quando tutto è caricato (`catturaRiflessi`, chiamata da entrambi i motori), quindi a ogni fotogramma non costa nulla.
+  - La direzione riflessa si corregge con la scatola del patio, così il riflesso del muro di fronte cade al posto giusto.
+  - Effetto Fresnel: di fronte resta un po' della foto del vetro, di sbieco domina lo specchio.
+- **Oggetti** da Sketchfab (CC-BY, in FONTI.md):
+  - cactus colonnare (solo i fusti, nel vaso di terracotta);
+  - yucca in vaso;
+  - due pallet EUR scansionati (schiariti verso il rossiccio delle foto);
+  - vasca di plastica tinta di grigio, con l'argilla dentro.
+  
+  La panca resta fatta a mano: su Sketchfab non c'è una panca a sedute di plastica rossa con licenza adatta (quella metallica trovata non somigliava).
+- **Tolti** la V in corten e il sacco grigio a forma di uovo.
+- **Oggetti appoggiati ai muri**: ora spariscono insieme al loro muro quando la camera è dall'altra parte. Sono: la tavola arancione (est); tavole, scopa e paletta nell'angolo dell'arco; il pluviale; la lastra bianca; la zanzariera (giallo); la scala a pioli con il faro (facciata).
+- **Griglia di scolo** rifatta: canaletta scura con telaio e sbarre 1–2 cm sopra il pavimento. Con pochi millimetri di distanza, da lontano il telefono la tagliava a pezzi.
+- **Secchi neri**: il modello non ha il fondo, ora c'è un disco di plastica dentro.
+- **Cavo del faro**: un tubo liscio al posto dei pezzetti a scalini.
+- **Tetto della sala forni solo per il sole**: una lastra sul layer 31, che la camera non vede e la camera delle ombre sì. Così il sole non entra più dall'arco nel patio.
