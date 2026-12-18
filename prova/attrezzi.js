@@ -102,11 +102,12 @@ function B(p,w,h,d,m,x,y0,z){const o=metti(p,geoB(w,h,d),m);o.position.set(x,y0+
 function C(p,r,h,m,x,y0,z,seg=18,rb=r){const o=metti(p,geo(`C${r},${rb},${h},${seg}`,()=>new THREE.CylinderGeometry(r,rb,h,seg)),m);o.position.set(x,y0+h/2,z);return o}
 /* ---------- pietra lavorata a mano: blocco con spigoli arrotondati e consumati, facce non piane, sbeccature sugli spigoli ----------
    Per gradini, copertine, soglie: una scatola perfetta sembra finta. Base a y0 come B, UV in metri.
-   r raggio degli spigoli; rugo quanto ondulano le facce; sbecco profondità delle sbeccature; seme per avere ogni pietra diversa */
+   r raggio degli spigoli; rugo quanto ondulano le facce; sbecco profondità delle sbeccature; seme per avere ogni pietra diversa;
+   pendenza: il blocco sale lungo z (dy/dz) restando con le teste verticali, come i conci delle copertine sulle scale */
 function rumore3(x,y,z,s){const h=(i,j,k)=>{let n=Math.imul(i*374761393+j*668265263+k*2147483647+s*1274126177,1);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
   const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),f=t=>t*t*(3-2*t),u=f(x-xi),v=f(y-yi),w=f(z-zi),l=(a,b,t)=>a+(b-a)*t;
   return l(l(l(h(xi,yi,zi),h(xi+1,yi,zi),u),l(h(xi,yi+1,zi),h(xi+1,yi+1,zi),u),v),l(l(h(xi,yi,zi+1),h(xi+1,yi,zi+1),u),l(h(xi,yi+1,zi+1),h(xi+1,yi+1,zi+1),u),v),w)}
-function geoPietra(w,h,d,{r=.015,rugo=.004,sbecco=.012,seme=1}={}){
+function geoPietra(w,h,d,{r=.015,rugo=.004,sbecco=.012,seme=1,pendenza=0}={}){
   const passo=telefono?.05:.035,g0=new THREE.BoxGeometry(w,h,d,Math.max(2,Math.ceil(w/passo)),Math.max(2,Math.ceil(h/passo)),Math.max(2,Math.ceil(d/passo)));
   g0.deleteAttribute('uv');g0.deleteAttribute('normal');
   const g=mergeVertices(g0,1e-5),q=g.attributes.position,a=[w/2-r,h/2-r,d/2-r],v=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
@@ -117,7 +118,7 @@ function geoPietra(w,h,d,{r=.015,rugo=.004,sbecco=.012,seme=1}={}){
     const sp=[Math.abs(v.x)>a[0],Math.abs(v.y)>a[1],Math.abs(v.z)>a[2]].filter(Boolean).length>1?1:0;
     const o=rumore3(v.x*9,v.y*9,v.z*9,seme)*.7+rumore3(v.x*31,v.y*31,v.z*31,seme+7)*.3;
     const sb=sp*Math.max(0,rumore3(v.x*14,v.y*14,v.z*14,seme+3)-.55)/.45;
-    v.addScaledVector(n,rugo*(o-.5)*2-sbecco*sb);q.setXYZ(i,v.x,v.y,v.z)}
+    v.addScaledVector(n,rugo*(o-.5)*2-sbecco*sb);q.setXYZ(i,v.x,v.y+v.z*pendenza,v.z)}
   g.computeVertexNormals();return uvMetri(g)}
 function Bp(p,w,h,d,m,x,y0,z,o={}){const k=`P${w},${h},${d},${JSON.stringify(o)}`,ob=metti(p,geo(k,()=>geoPietra(w,h,d,o)),m);ob.position.set(x,y0+h/2,z);return ob}
 /* come B, ma con UV in metri e spigoli vivi: per legno e pietra con texture */
