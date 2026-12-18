@@ -74,9 +74,12 @@ function riflesso({centro,min:mn,max:mx,map,colore=0x30363c,forza=.9}){const r=s
   const fr=float(1).sub(normalView.dot(positionViewDirection).abs()).pow(4);
   m.emissiveNode=r.nodo.mul(mix(float(.5),float(1),fr).mul(forza));if(map)m.colorNode=nodoTexture(map).rgb.mul(.2);
   MAT_RIFLESSO.add(m);return m}
-function catturaRiflessi(){if(!RIFLESSI.length)return;let sc=S;while(sc.parent)sc=sc.parent;
+/* con WebGPU i programmi di disegno per una destinazione nuova (la ripresa a 360°) si preparano in sottofondo e finché non sono pronti
+   gli oggetti vengono saltati: la prima ripresa resta quasi vuota. Si ripete quindi qualche volta nei primi secondi (costa 6 disegni ogni volta) */
+function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
   const vetri=[];sc.traverse(o=>{if(o.isMesh&&MAT_RIFLESSO.has(o.material)&&o.visible){vetri.push(o);o.visible=false}});
   RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
+function catturaRiflessi(){if(!RIFLESSI.length)return;riprendi();[400,1200,2500,5000].forEach(t=>setTimeout(riprendi,t))}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
   new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;

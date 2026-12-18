@@ -1,0 +1,11 @@
+Model Information:
+* title:	Euro-pallet
+* source:	https://sketchfab.com/3d-models/euro-pallet-4f38d1e992e94966b6ceb2754cc16a22
+* author:	Wittybacon (https://sketchfab.com/wittybacon)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Euro-pallet" (https://sketchfab.com/3d-models/euro-pallet-4f38d1e992e94966b6ceb2754cc16a22) by Wittybacon (https://sketchfab.com/wittybacon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
