@@ -400,3 +400,11 @@ Francesco, guardando la mappa nuova sull'iPhone: "sembra tutto ancora troppo fin
 - **Edera**: foglie a cinque lobi con la base a cuore, appena incurvate, al posto degli ottagoni.
 - **Lastra sul tombino**: pietra con texture al posto del grigio piatto.
 - Diagnosi per i passi successivi: quello che fa più "finto" sono gli oggetti disegnati con forme semplici e un colore solo (cactus, secchi, edera, piante), le foto dei muri ritoccate (hanno un'aria dipinta) e la luce in ombra uniforme. Rimedi possibili: modelli 3D scansionati CC0 di Poly Haven (vasi, piante grasse, scala a pioli, sacchi, erbacce; ne usiamo già due), foto dei muri vere e non ritoccate, luce cotta anche sugli oggetti.
+
+### Giro 39: gradini e muretto della scala in pietra lavorata (18 dicembre 2026)
+
+Francesco: il muretto e le scale sono "troppo squadrati, non riproducono le smussature, la profondità, la texture e gli angoli del materiale reale".
+- Nuovo attrezzo `Bp()` / `geoPietra()` in `prova/attrezzi.js`: un blocco di pietra suddiviso in tanti piccoli quadrati (3,5 cm, 5 cm sul telefono), con gli spigoli arrotondati, le facce che ondulano di qualche millimetro e sbeccature sugli spigoli, prese da un rumore a seme (ogni pietra diversa, sempre uguale tra un caricamento e l'altro). Serve per tutte le pietre lavorate a mano: gradini, copertine, soglie, davanzali.
+- **Copertina del muretto**: non più una striscia continua ma conci da 60–80 cm in pendenza, con giunti di malta, che sporgono 3,5 cm per lato; in fondo un concio orizzontale chiude il muretto.
+- **Pedate dei gradini**: 4,5 cm di pietra con il naso consumato e sbeccato, ognuna un po' storta e spostata rispetto alle altre.
+- Resta piatto il fianco del muretto (i conci sono disegnati nella texture): se serve, si costruisce con blocchi veri allo stesso modo.
