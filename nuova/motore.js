@@ -59,7 +59,7 @@ const cv=$('c'),stage=$('stage');
 const tagBox=$('tags'),TAGS=[];
 /* etichetta sopra la mappa; p in coordinate della stanza che si sta costruendo */
 function tag(txt,p,cls,on,zona){const t=document.createElement(on?'button':'div');t.className='tag'+(cls?' '+cls:'');t.textContent=txt;if(on){t.type='button';t.onclick=on}tagBox.appendChild(t);
-  const v=new THREE.Vector3(...p);cur.grp.updateMatrixWorld(true);cur.grp.localToWorld(v);TAGS.push({el:t,v,cls:cls||'',zona,amb:cur.id})}
+  const v=new THREE.Vector3(...p);cur.grp.updateWorldMatrix(true,false);cur.grp.localToWorld(v);TAGS.push({el:t,v,cls:cls||'',zona,amb:cur.id})}
 const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
 const S=new THREE.Scene();
@@ -300,7 +300,7 @@ function sfuma(m,v,l){const s=Math.max(0,Math.min(1,(m-v)/(l-v)));return 0.04+0.
 function estremi(me){me.updateWorldMatrix(true,false);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
   let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
-const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
+const strumenti=a=>({S:a.grp,telefono,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
   niche:(...x)=>niche(a,...x),
   /* gruppo vuoto, già posizionato, dentro la stanza (o dentro p) */
   gruppo:(x=0,y=0,z=0,p=a.grp)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},
@@ -512,7 +512,7 @@ function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
-const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}}));
+const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);sporca()},dopoModelli:ombre}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
   a.LATI=AT.preparaLati(st.lati);
   const A=attrezziDi(a);a.catturaRiflessi=A.catturaRiflessi;
@@ -549,7 +549,7 @@ window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).c
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */
 try{
   const cts=await Promise.all(AMBIENTI.map(id=>carica(`../stanze/${id}.js?v=${V}`).then(()=>DEF[id]?fetch(CONTENUTI(id),{cache:'no-store'}).then(r=>r.json()).catch(e=>{console.error(e);return null}):null)));
-  const moduli=await Promise.all(AMBIENTI.map(id=>REALISTICHE[id]&&DEF[id]?import(REALISTICHE[id]+'?v='+V):null));
+  const moduli=await Promise.all(AMBIENTI.map(id=>REALISTICHE[id]&&DEF[id]?import(REALISTICHE[id]+'?v='+V).catch(e=>{console.error(id,e);return null}):null));
   AMBIENTI.forEach((id,i)=>{const def=DEF[id];if(!def)return;
     /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo,
        salvo quelli che il modulo tiene (tieni: ['geo','oggetti'] nella zona forni, giro 56: rifatti solo muri e volta) */
@@ -562,7 +562,8 @@ try{
   const geos=await Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?fetch('../'+AMB[id].def.geo).then(r=>r.json()):null));
   for(const [i,id] of AMBIENTI.entries()){const a=AMB[id];if(!a)continue;usa(a);
     if(geos[i])geos[i].parts.forEach(addPart);if(moduli[i])a.M.A=attrezziDi(a);if(a.def.oggetti)a.def.oggetti(a.M);
-    if(moduli[i])await realistica(a,moduli[i]);
+    /* una stanza realistica che si rompe non ferma la mappa: le altre si vedono lo stesso */
+    if(moduli[i])await realistica(a,moduli[i]).catch(e=>console.error(id,e));
     /* il numero di una zona di un'altra stanza rende attiva quella stanza */
     Object.values(ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}
   usa(AMB[ID]);S.updateMatrixWorld(true);
@@ -573,4 +574,4 @@ try{
   await attendiCaricamenti();
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
   ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})
-}catch(e){$('load').textContent='Modello non disponibile';console.error(e)}
+}catch(e){window.guasto(e)}

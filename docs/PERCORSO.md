@@ -883,3 +883,20 @@ Francesco: "mancano le ombre degli oggetti, e le luci della zona forni dovrebber
 - **Ombre dentro.** Ci sono due faretti sotto la volta (`prova/stanze/forni.js`) che fanno ombre morbide (`morbida`) di tavoli, scaffali e pezzi. Sono sempre accesi, più forti di notte e più deboli di giorno, perché di giorno la sala prende luce dal portone.
 - **Luce fuori.** Di notte un faretto dentro la sala, all'altezza della porticina, punta verso il piazzale. I muri e le ante fanno ombra anche quando lo spaccato li nasconde, quindi sul piazzale esce solo la sagoma della porticina aperta.
 - `faretto()` in `prova/attrezzi.js` ora accetta `lontano` (portata dell'ombra), `morbida` (sfocatura) e un'intensità che cambia con l'ora.
+
+### Giro 82 — apertura più leggera e più sicura sul telefono (19 dicembre 2026)
+Francesco: "il modello è troppo lento ad aprirsi e bugga spesso al primo caricamento, costringendo a ricaricare più volte la pagina".
+- **Diagnosi** (misure in Chromium, telefono simulato). I file arrivano in pochi secondi; il peso è dopo, sulla scheda grafica.
+  - Circa 0,5 GB di texture in memoria video, quasi tutte dei modelli a 1024 px.
+  - Sull'iPhone, quando la memoria finisce, Safari chiude la scheda e la ricarica: è il "bug al primo caricamento".
+  - Nei primi secondi, poi, le ombre di tutte le luci si ridisegnavano a ogni modello arrivato (una quarantina), e i due riflessi a 360° si riprendevano cinque volte.
+- **Texture dei modelli a 512 px** (le PNG diventano JPG). La cartella dei modelli passa da 24 a 9 MB e la memoria video stimata da circa 515 a circa 220 MB. Da vicino gli oggetti piccoli non cambiano. Regola nuova in CLAUDE.md: texture dei modelli al massimo 512 px.
+- **Texture disegnate dell'esterno a metà risoluzione sul telefono** (`tela()` in `stanze/esterno.js`, con `M.telefono` ora passato anche alle stanze disegnate).
+- **Texture comuni a tutte le stanze.** Patio e zona forni caricavano due volte tufo, lastre e pavimento.
+- **Un solo ridisegno delle ombre** (sole e faretti), 250 ms dopo l'ultimo modello arrivato (`dopoModelli` in `prova/attrezzi.js`).
+- **Riflessi.** Tre riprese invece di cinque all'apertura; quando si muove lo slider dell'ora, una sola.
+- **Se qualcosa si rompe**:
+  - Se la mappa non parte, la pagina riprova da sola con WebGL2 (`?gl=1`). Se non basta, mostra "La mappa non si è caricata" con il pulsante Riprova, invece di restare su "Caricamento…" per sempre (`window.guasto` in `nuova/index.html`, usato anche quando la scheda grafica si perde).
+  - Una stanza realistica che non si carica non ferma più tutta la mappa.
+- **Preparazione.** I moduli principali (motore, attrezzi, stanze realistiche) si chiedono subito, tutti insieme.
+- **Non fatto, da misurare su un iPhone vero:** avviare il caricamento delle stanze insieme alla scheda grafica, e controllare se la preparazione dei programmi (`compileAsync`) serve davvero alla post-produzione.

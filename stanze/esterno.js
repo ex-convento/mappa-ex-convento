@@ -19,7 +19,7 @@ registraStanza({
   ombra:{left:-16,right:16,top:16,bottom:-16},
 
   struttura(M){
-    const {S,B,C,std,TX,canvasTex,mottle,stroke,parete,esterno,gruppo,rnd}=M;
+    const {S,B,C,std,TX,canvasTex,mottle,stroke,parete,esterno,gruppo,rnd}=M,tel=M.telefono??matchMedia('(pointer:coarse)').matches;
     const FORNI=['zona-forni'],PATIO=['patio'];
     /* filo interno del muro lungo il vicolo: prosegue il muro obliquo del Laboratorio (passa per lo spigolo dei forni) */
     const L=z=>5.08+0.3295*(z+0.275);
@@ -31,8 +31,8 @@ registraStanza({
     const ZT=-3.73,X0=-0.3,LO=z=>z<ZT?X0+(z-ZE)*(L(ZT)+.4-X0)/(ZT-ZE):L(z)+.4,XB=LO(ZE);
 
     /* --- materiali disegnati: texture su misura (1 texture = tutto il pezzo), con le sfumature dentro --- */
-    /* tela di w × h metri (al massimo max px per metro); disegna(g,px per metro) poi sfuma: {x0:[da,a]} metri in cui l'opacità va da 0 a 1, ecc. */
-    function tela(w,h,disegna,sf={},max=96){const ppm=Math.min(max,2048/Math.max(w,h)),c=document.createElement('canvas');
+    /* tela di w × h metri (al massimo max px per metro; sul telefono metà, giro 82: memoria); disegna(g,px per metro) poi sfuma: {x0:[da,a]} metri in cui l'opacità va da 0 a 1, ecc. */
+    function tela(w,h,disegna,sf={},max=96){const ppm=(tel?.5:1)*Math.min(max,2048/Math.max(w,h)),c=document.createElement('canvas');
       c.width=Math.round(w*ppm);c.height=Math.round(h*ppm);const g=c.getContext('2d');disegna(g,ppm,c.width,c.height);
       g.globalCompositeOperation='destination-in';
       const bordo=(k,[a,b])=>{const vert=k==='y0'||k==='y1',lato=vert?c.height:c.width,pa=a*ppm,pb=b*ppm,
