@@ -28,12 +28,9 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 20px;padding:16px 20px 12px;max-width:1400px;margin:0 auto}
 header h1{font-size:clamp(28px,5vw,44px);font-weight:700}
 header p{margin:0;color:var(--mut);font-size:14px}
-.rooms{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
-.rooms span{font-size:13px;color:var(--mut);align-self:center}
 </style>
 <header>
   <div><h1>Ex Convento</h1><p>Mappa 3D degli ambienti · nuova versione realistica, in lavorazione</p></div>
-  <nav class="rooms" id="rooms"><button class="on" data-room="laboratorio" aria-current="page">Laboratorio</button><span>altri ambienti in arrivo</span></nav>
 </header>
 
 <style>
@@ -62,12 +59,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 2
 #hint{position:absolute;top:12px;right:12px;max-width:calc(100% - 24px);font-size:12px;color:#d9d1c3;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none}
 /* versione incorporata: niente intestazione né colonna, la mappa riempie la cornice; stanze in alto a sinistra sopra la mappa */
 html.embed,html.embed body{height:100%;overflow:hidden}
-html.embed header,html.embed aside,html.embed .rooms span{display:none}
+html.embed header,html.embed aside{display:none}
 html.embed main{display:block;padding:0;max-width:none;height:100%}
 html.embed .stage{height:100%;min-height:0;border-radius:0}
-html.embed .rooms{position:absolute;top:10px;left:10px;z-index:2;margin:0;gap:6px}
-html.embed .rooms button{min-height:36px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.92);color:#1d1b18;border-color:rgba(0,0,0,.12)}
-html.embed .rooms button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 html.embed #hint{top:56px;right:10px}
 html.embed #ov{max-height:60%}
 #vfull{display:none;font-size:18px;padding:0 12px}html.embed #vfull{display:block}
@@ -135,7 +129,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
 <script type="module">
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261219za';
+const V='20261219zc';
 /* se la mappa non parte (rete che cade, scheda grafica che rifiuta WebGPU) non resta "Caricamento…" per sempre (giro 82):
    la prima volta riprova da sola con WebGL2 (?gl=1), poi offre il pulsante Riprova */
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);

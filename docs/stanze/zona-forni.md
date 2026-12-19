@@ -108,3 +108,4 @@ Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa
 
 - Ombre e luce sul piazzale (giro 81): due faretti sotto la volta con ombre morbide; di notte la luce esce dalla porticina sul piazzale.
 - Ombre (giro 83): cielo attenuato dentro la sala; due luci con ombre definite, dalla volta (sempre) e dal portone (di giorno).
+- Luce (giro 84): luce diffusa cotta con i rimbalzi (`prova/texture/forni_luce_volume.png`, `tools/cuoci_volume_rimbalzi.py`); di giorno luce morbida dalla porticina e dall'arco, di sera le applique con le ombre (accese dalle 18 alle 7). Per rifare il volume: esportare i triangoli della stanza dalla pagina e rilanciare lo strumento.

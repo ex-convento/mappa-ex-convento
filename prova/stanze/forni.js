@@ -27,7 +27,7 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fotoTassello,uvMetri,metti,volumeCielo}=M;
+const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fotoTassello,uvMetri,metti,luceCielo}=M;
 /* muri: dietro le foto, con le facce interne sul filo del pavimento dello scan; esterni dove stavano i muri disegnati.
    La testata dell'arco è sottile: dietro c'è il muro del patio (faccia a x = −3,5), che sparisce guardando dalla zona forni */
 lato(parete({da:[-3.55,-2.125],a:[3.57,-2.125],h:IMP+.02,sp:.05,mat:MAT.intonaco}),'forni');
@@ -85,8 +85,8 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   lato(B(S,.5,.07,.13,corpo,x,HL-.035,zi),muro);
   /* pannelli luminosi sopra e sotto */
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false);
-  faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4,dalle:18});
-  faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,ombra:false,distanza:3.5,dalle:18})});
+  faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4,dalle:18,alle:7});
+  faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,distanza:3.5,dalle:18,alle:7,mappa:512,morbida:3})});
 /* di sera la stanza è molto più chiara di quello che fanno le sole applique (foto di Francesco del 18 dicembre 2026, dopo le 19):
    muri quasi bianchi, volta dorata, luce uniforme. La luce che muri, volta e pavimento chiari si rimandano non la calcoliamo:
    - le foto di muri e volta si illuminano un poco da sole (emissive con la foto stessa), così restano chiare anche lontano dalle lampade;
@@ -98,19 +98,20 @@ const pav=MAT.lastre;pav.emissiveMap=pav.map;pav.emissive=new THREE.Color(0xfff0
 FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
 const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
 faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8,dalle:18});
-/* ombre degli oggetti (giri 81 e 83). La luce del cielo (emisfero e riflessi d'ambiente) è uguale dentro e fuori e non fa ombre:
-   dentro la sala era lei a illuminare quasi tutto, e le ombre non si vedevano. Ora:
-   - il cielo dentro è attenuato, di più al centro della sala e meno verso il portone (x = 3,5) e l'arco (x = −3,5), da cui entra;
-   - una luce dalla chiave della volta, sempre accesa (di giorno la luce rimandata dalla volta chiara, di sera le applique): ombra
-     netta sotto ogni oggetto, mappa delle ombre a 2048 px anche sul telefono (5 mm per pixel sul pavimento);
-   - di giorno una luce dal portone, bassa e radente verso l'arco: le ombre lunghe di tavoli, scaffali e forni verso il fondo */
-volumeCielo([100,50,28,18,18,24,45,100],{origine:[-3.5,0,0],passo:1,n:[8,1,1]});
-faretto({da:[0,4.45,0],verso:[0,0,0],colore:0xfff0e0,angolo:.9,penombra:.35,dalle:0,distanza:9,lontano:6,morbida:1.5,mappa:2048,
-  intensita:h=>h>=18||h<6?120:h>=7&&h<17?70:55});
-faretto({da:[3.25,2.9,-.4],verso:[-3.5,0,.1],colore:0xfff4e6,angolo:1.0,penombra:.5,dalle:0,distanza:12,lontano:9,morbida:2,mappa:2048,intensita:h=>h>=7&&h<18?90:0});
+/* luce della sala (giro 84, dal video di Francesco: di giorno luce calda e diffusa che entra dall'arco e dalla porticina e rimbalza su
+   muri bianchi e volta; nessuna sorgente in alto). Tre parti:
+   - luce diffusa cotta con i rimbalzi (tools/cuoci_volume_rimbalzi.py): per ogni punto della sala quanta luce arriva dalle aperture,
+     piena verso l'arco, circa un quinto al centro, un terzo vicino alla porticina; scurisce cielo e riflessi d'ambiente, non le luci;
+   - di giorno la luce che entra dalla porticina aperta e dall'arco, morbida e con le ombre: muri e ante tagliano il fascio, sul pavimento
+     resta la sagoma delle aperture e gli oggetti fanno ombre lunghe e sfumate verso il fondo;
+   - di sera le applique fanno ombra (quelle verso il basso, sotto) */
+luceCielo('forni_luce_volume.png',{origine:[-3.5,.1,-2.1],passo:.2,n:[36,23,22]});
+const giorno=k=>h=>h<6.5||h>=18.5?0:k*Math.min(1,(h-6.5)/1.5,(18.5-h)/1.5);
+faretto({da:[4.3,1.55,PORTICINA[0]],verso:[-3.5,0,.2],colore:0xfff1dc,angolo:.6,penombra:1,dalle:0,distanza:14,lontano:14,morbida:5,mappa:1024,intensita:giorno(70)});
+faretto({da:[-5.2,2.4,ARCO[0]],verso:[3,0,0],colore:0xfff6ea,angolo:.75,penombra:1,dalle:0,distanza:12,lontano:12,morbida:6,mappa:1024,intensita:giorno(45)});
 /* di sera la luce della sala esce dalla porticina e dalla finestrella del portone aperte e si posa sul piazzale (giro 81):
    un faretto dentro, davanti al portone, con l'ombra, così passa solo dai due vani */
 faretto({da:[2.1,1.9,-.55],verso:[9,0,-.55],colore:0xffe2b8,intensita:28,angolo:.75,penombra:.6,dalle:18,distanza:14,lontano:14,morbida:2});
-allOra(h=>{const on=h>=18||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
+allOra(h=>{const on=h>=18||h<7;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }

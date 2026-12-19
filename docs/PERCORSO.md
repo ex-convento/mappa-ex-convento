@@ -914,3 +914,28 @@ Francesco (foto dal telefono): "nella zona forni l'unica ombra è quella del tav
   - Le restanti sono soprattutto le passate delle ombre e le varianti vere di `vernice()`.
   - Immagini identiche a prima.
 
+### Giro 84 — luce vera nella zona forni (cotta con i rimbalzi) e apertura dalla facciata, una stanza alla volta (19 dicembre 2026)
+Francesco (foto alle 6:00): "questa luce nella zona forni è assolutamente irrealistica, cerca di capire come riprodurre la luce reale, anche con Blender"; per la lentezza: "il selettore di stanza pesa, lo puoi togliere; far partire l'inquadratura da fuori, dalla facciata, un po' in alto, e caricare le stanze da quel momento, mano a mano che ci si avvicina: zona forni, patio, Laboratorio".
+
+**Luce della zona forni.**
+- **Com'è nel vero** (video IMG_3683 e foto della sera):
+  - di giorno la luce è calda e diffusa, entra dall'arco verso il patio e dalla porticina e rimbalza su muri bianchi e volta. Nessuna sorgente in alto: il faretto dalla volta dei giri 81 e 83 faceva la "pozza di luce in una stanza buia";
+  - di sera ci sono le quattro applique.
+- **Luce diffusa cotta con i rimbalzi** (`tools/cuoci_volume_rimbalzi.py`, nuovo). `tools/cuoci_volume.py` del patio conta solo il cielo visto: in una stanza a volta darebbe quasi zero ovunque.
+  - Il nuovo strumento propaga la luce sulla griglia (un punto ogni 20 cm, 96 raggi per punto, 8 rimbalzi, muri al 75%). Fuori dalla scena c'è cielo, o terreno al sole verso il basso.
+  - Geometria esportata dalla pagina (triangoli nelle coordinate della stanza); 20 secondi di calcolo.
+  - Risultato (`prova/texture/forni_luce_volume.png`, letto con `luceCielo()` come nel patio): piena verso l'arco, circa un quinto al centro, un terzo vicino alla porticina, più scura sotto i tavoli e negli angoli.
+- **Luci dirette.**
+  - Di giorno, due luci morbide con le ombre, dalla porticina e dall'arco (muri e ante tagliano il fascio). Salgono all'alba e calano al tramonto.
+  - Di sera, le applique verso il basso ora fanno ombra (mappe da 512 px), e restano accese fino alle 7 (prima alle 6 la sala diventava nera).
+  - Tolti i faretti dalla volta e dal portone dei giri 81 e 83.
+
+**Apertura.**
+- **Si parte da fuori**: la vista "insieme" dell'esterno (facciata con il portone, un po' dall'alto). Con `?stanza=` si parte ancora da una stanza.
+- **Una stanza alla volta.** Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica.
+  - Si prepara e si mostra subito solo la stanza di partenza; poi, in sottofondo, zona forni, patio e Laboratorio, ognuna preparata nascosta e mostrata quando è pronta.
+  - Le luci di tutte le stanze stanno in un gruppo sempre visibile: l'insieme delle luci entra in ogni programma, e una luce arrivata dopo farebbe rifare i programmi di tutta la mappa.
+  - Le etichette di una stanza compaiono con la stanza.
+  - Misura (Chromium senza scheda grafica): mappa visibile dopo 3,3 s invece di 5,4 s.
+- **Selettore delle stanze tolto.** Ci si muove spostando la vista e con i numeri delle zone: la stanza inquadrata diventa attiva da sola, come prima.
+

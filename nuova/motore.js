@@ -25,7 +25,10 @@ const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanz
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
 const AMBIENTI=['laboratorio','patio','zona-forni','esterno'];
-let ID=(q=>AMBIENTI.includes(q)?q:AMBIENTI[0])(Q.get('stanza'));
+/* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
+let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
+/* ordine in cui le stanze compaiono dopo la prima: dalla facciata verso dentro */
+const ORDINE=['esterno','zona-forni','patio','laboratorio'];
 const CONTENUTI=id=>`../contenuti/${id}.json`;
 const DEF={},AMB={};let cur=null;   /* descrizioni registrate, stato di ogni stanza, stanza attiva */
 let room=null,CT=null,ZONES=[],ZBY={};
@@ -48,7 +51,8 @@ function renderTexts(){const st=CT.stanza||{};
   $('rows').innerHTML=(st.caratteristiche||[]).map(r=>`<li><span>${esc(r.voce)}</span><b>${esc(r.valore)}</b></li>`).join('');
   $('zl').innerHTML=ZONES.map(z=>`<button data-z="${esc(z.n)}"><b>${esc(z.n)}</b>${esc(z.name)}</button>`).join('');}
 /* selettore degli ambienti: un pulsante per stanza, il nome viene dal suo file contenuti; porta la vista sulla stanza */
-function renderSelettore(){const nav=$('rooms'),span=nav.querySelector('span');
+/* giro 84: il selettore è tolto (Francesco: pesa); la mappa si naviga spostando la vista e con i numeri delle zone */
+function renderSelettore(){const nav=$('rooms');if(!nav)return;const span=nav.querySelector('span');
   nav.querySelectorAll('button').forEach(b=>b.remove());
   AMBIENTI.filter(id=>AMB[id]).forEach(id=>{const b=document.createElement('button');b.type='button';b.dataset.room=id;b.classList.toggle('on',id===ID);
     b.textContent=nomeDa(id,AMB[id].CT.stanza);if(id===ID)b.setAttribute('aria-current','page');
@@ -420,7 +424,7 @@ const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),hintEl=$('hint');
    Telefono: un dito in verticale scorre la pagina, di lato ruota; due dita per zoom e spostamento.
    Computer: la rotella scorre la pagina; Ctrl (⌘ su Mac) + rotella, o il pizzico sul trackpad, fa lo zoom. */
 const TOCCO=matchMedia('(pointer:coarse)').matches;let avviso='',avvisoFino=0;
-if(EMBED){cv.style.touchAction='pan-y';stage.appendChild($('rooms'));
+if(EMBED){cv.style.touchAction='pan-y';
   stage.addEventListener('wheel',e=>{if(inside)return;ctl.enableZoom=e.ctrlKey||e.metaKey;if(!ctl.enableZoom){avviso='Tieni premuto Ctrl (⌘ su Mac) e usa la rotella per lo zoom';avvisoFino=Date.now()+1800}},{capture:true,passive:true});
   cv.addEventListener('pointerdown',()=>{if(!inside)ctl.enableZoom=true},true);
   /* con un dito l'inclinazione resta ferma: lo scorrimento verticale va alla pagina e non inclina la vista (per inclinarla: 3D / Dall'alto);
@@ -475,7 +479,7 @@ function frame(t){
   let near=0;
   /* numeri delle zone e porte di tutte le stanze: compaiono avvicinandosi (pieni entro 15 m dalla camera, spariti oltre 18 m),
      qualunque sia la stanza attiva; i ripiani solo nella zona inquadrata */
-  TAGS.forEach(d=>{let show=d.cls==='s'?d.amb===cur.id&&focus===d.zona:!focus,op=1;
+  TAGS.forEach(d=>{let show=(d.cls==='s'?d.amb===cur.id&&focus===d.zona:!focus)&&AMB[d.amb]?.grp.visible!==false,op=1;
     if(show&&d.cls!=='s'){op=Math.max(0,Math.min(1,(18-cam.position.distanceTo(d.v))/3));show=op>0}
     if(!show){d.el.style.display='none';return}
     tmp.copy(d.v).project(cam);if(tmp.z>=1){d.el.style.display='none';return}
@@ -569,10 +573,20 @@ try{
     /* il numero di una zona di un'altra stanza rende attiva quella stanza */
     Object.values(ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}
   usa(AMB[ID]);S.updateMatrixWorld(true);
-  /* i programmi della scheda grafica si preparano mentre arrivano foto e texture */
+  /* apertura a tappe (giro 84). Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica (centinaia).
+     Si mostra subito solo la stanza di partenza (di solito l'esterno), poi le altre una alla volta, preparate in sottofondo.
+     Le luci di tutte le stanze passano in un gruppo sempre visibile: l'insieme delle luci entra in ogni programma, e una luce che
+     arriva dopo farebbe rifare i programmi di tutta la mappa */
+  const LUCI=new THREE.Group();S.add(LUCI);
+  Object.values(AMB).forEach(a=>{const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o));a.grp.visible=a.id===ID});
   await R.compileAsync(S,cam).catch(e=>console.warn('compileAsync',e));
-  $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);
+  $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
+  const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
+  for(const id of [...ORDINE,...AMBIENTI]){const a=AMB[id];if(!a||a.grp.visible)continue;
+    /* compileAsync guarda solo gli oggetti visibili, e li raccoglie subito: la stanza si accende per un istante, poi aspetta nascosta */
+    a.grp.visible=true;const pr=R.compileAsync(a.grp,cam,S);a.grp.visible=false;
+    await pr.catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre()}
   await attendiCaricamenti();
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
   ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})
