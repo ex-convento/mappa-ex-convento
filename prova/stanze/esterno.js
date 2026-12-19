@@ -102,13 +102,17 @@ function rosaFoto(tinta=1,tufo=1){const p=T.positionWorld,N=T.normalWorld;
   let c=T.mix(a,b,k).mul(T.mix(T.vec3(...MEDIA_A),T.vec3(...MEDIA_B),k.mul(.2))).mul(tinta);
   c=T.mix(c,T.vec3(.72,.64,.54),basso.mul(.7));
   return {colore:c,rilievo:T.dot(T.mix(a,b,k),T.vec3(.3,.5,.2)).mul(.5).add(n3.mul(.5)).add(T.mx_noise_float(p.mul(30)).mul(.3))}}
-function intonaco(tinta=1,{tufo=1}={}){const m=new THREE.MeshStandardNodeMaterial({roughness:.95}),r=rosaFoto(tinta,tufo);
-  m.colorNode=T.vec4(r.colore,1);m.normalNode=T.bumpMap(r.rilievo,T.float(.012));return M.polvere?M.polvere(m,.3,.2):m}
+/* intonaco e pietra: la tinta sta nel colore del materiale e il grafo è uno solo per famiglia, quindi un programma solo (giro 97) */
+let NODI_INT,NODI_PIE;
+function intonaco(tinta=1){const m=new THREE.MeshStandardNodeMaterial({color:new THREE.Color(tinta,tinta,tinta),roughness:.95});
+  if(!NODI_INT){const r=rosaFoto(T.materialColor.rgb,1);NODI_INT={colorNode:T.vec4(r.colore,1),normalNode:T.bumpMap(r.rilievo,T.float(.012))}}
+  Object.assign(m,NODI_INT);return M.polvere?M.polvere(m,.3,.2):m}
 /* pietra leccese delle lesene e delle cornici: crema, grana, qualche macchia */
 function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.9}),p=T.positionWorld;
-  const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
-  m.colorNode=T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1);
-  m.normalNode=T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01));return M.polvere?M.polvere(m,.3,.2):m}
+  if(!NODI_PIE){const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
+    NODI_PIE={colorNode:T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1),
+      normalNode:T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01))}}
+  Object.assign(m,NODI_PIE);return M.polvere?M.polvere(m,.3,.2):m}
 const rosa=intonaco(),rosaVivo=intonaco(1.06),leccese=pietra(),tufoTorre=pietra(0xcdbd9c),
   legno=M.std(0x4a2f20,{roughness:.75}),legnoChiaro=M.std(0x6a4a30,{roughness:.65}),buio=M.std(0x14110f,{roughness:1}),
   vetro=M.std(0x1f2a33,{roughness:.06,metalness:.3}),grigio=M.std(0x8d8a84,{roughness:.95});

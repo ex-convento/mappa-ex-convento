@@ -71,3 +71,7 @@ Foto 360°, sedia gialla dello scan, sgabello nell'incavo del tornio alto, sgabe
 - dove portano P1 e P2 (`contenuti/laboratorio.json` → `porte`; P3 e P4 già indicate);
 - verifica dei contenuti ripiano per ripiano;
 - revisione dei testi "Cosa si fa qui".
+
+## Pezzi uniti nella mappa nuova (giro 97)
+
+Nella mappa nuova i pezzi fermi con materiali uguali (anche fatti da `mk()` separati) si uniscono da soli (`unisciFermi()` nel motore): da 470 pezzi a circa 200. Restano a sé tavoli, finestre, porte, ripiani e tutto ciò che è cliccabile; un oggetto che deve restare a sé va reso selezionabile o gli si dà un nome.
