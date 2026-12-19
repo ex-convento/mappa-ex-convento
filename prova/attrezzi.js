@@ -280,7 +280,7 @@ function grana(m,canale=0,forza=.9,metri=2.4){
 
 /* pavimento unico di patio e zona forni (giro 61): le stesse lastre allineate al mondo, filari lungo x, una tessera = 3,2 m
    (pietre di circa 40 × 30 cm); stesse coordinate in tutte e due le stanze, così al passaggio sotto l'arco non c'è giunta */
-const LASTRE_MONDO={metri:3.2,o:[-3.22,-15.55]};
+const LASTRE_MONDO={metri:3.2,o:[-2.3,-15.55]};  /* giunta della tessera fuori dall'asse centrale (giro 62) */
 function lastreMondo(map){const k=1/LASTRE_MONDO.metri;
   return nodoTexture(map,TSL.vec2(positionWorld.x.sub(LASTRE_MONDO.o[0]).mul(k),positionWorld.z.negate().add(LASTRE_MONDO.o[1]).mul(k)))}
 

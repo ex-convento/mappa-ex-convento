@@ -655,3 +655,11 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 - Fatto: patio e zona forni usano la stessa texture a lastre con coordinate **del mondo** (`M.lastreMondo` in `prova/attrezzi.js`): filari lungo x del mondo, una tessera = 3,2 m (pietre di circa 40 × 30 cm). Così non c'è giunta sotto l'arco.
 - Il pavimento della zona forni continua sotto l'arco fino al patio. Di sera la sua luce propria sfuma verso l'arco (parametro `lb`), e una fascia di raccordo trasparente copre il bordo.
 - Nel patio la foto del pavimento intero (`pavimento_patio.webp`) non dà più le pietre. Resta solo come velatura di muffa e sporco: sfocata (mip 4), divisa per il suo colore medio al centro, tinge le lastre. Negli ultimi 60 cm verso l'arco la velatura si spegne.
+
+### Giro 62: muffa negli angoli, niente fascia centrale ripetuta (19 dicembre 2026)
+- Francesco: la fascia di muffa centrale, ripetuta, sembrava finta. La muffa va soprattutto negli angoli del patio, con qualche macchia sparsa.
+- Causa: la tessera a lastre aveva una colonna scura e verde sul bordo, e la giunta cadeva proprio sull'asse del patio e dei forni. Anche la velatura presa dalla foto del pavimento intero aveva una striscia verde.
+- Fatto:
+  - `pavimento_lastre.webp` (con la versione `-tel`) è stata ripulita: tolte le variazioni larghe di luce e colore (flat-field con sfocatura che si ripete ai bordi), più una correzione locale sulla macchia verde del bordo.
+  - La giunta della tessera è stata spostata fuori dall'asse (`LASTRE_MONDO.o`).
+  - Nel patio la muffa è disegnata con `M.muschio`: forte negli angoli, più leggera lungo i muri, poche macchie sparse dal rumore, nulla davanti all'arco. La foto `pavimento_patio.webp` non si usa più per il pavimento.
