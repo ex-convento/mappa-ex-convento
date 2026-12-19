@@ -111,13 +111,15 @@ luceCielo('forni_luce_volume.png',{origine:[-3.5,.1,-2.1],passo:.2,n:[36,23,22]}
 /* di sera la luce della sala esce dalla porticina e dalla finestrella del portone e si posa sul piazzale (giro 81, rimessa al giro 90:
    Francesco preferisce questo fascio centrato a quello calcolato con i rimbalzi): un faretto dentro, davanti al portone, con l'ombra,
    così passa solo dai due vani. È la settima luce con le ombre (sole, faretto del patio, 4 applique, questa) */
-faretto({da:[0,2.2,-.45],verso:[9,0,-.45],colore:0xffe2b8,intensita:40,angolo:1.1,penombra:1,dalle:18,alle:7,distanza:16,lontano:16,morbida:4});
+/* giro 94: più vicina alla porticina (1,2 m) perché il fascio fuori si allarghi (circa 2 m a 3 m dalla porta invece di 1), un po' più debole,
+   cono larghissimo (1,3: il bordo cade fuori dal portone) e ombra più sfumata */
+faretto({da:[2.3,2.2,-.45],verso:[9,0,-.45],colore:0xffe2b8,intensita:13,angolo:1.3,penombra:1,dalle:18,alle:7,distanza:14,lontano:14,morbida:8});
 /* lo stesso dall'arco verso il patio (giro 91, come la luce del giro 54): la sala illuminata rimanda fuori la luce delle applique; con le ombre
    sedie, bidoni e scala fanno ombra sul pavimento del patio (foto di Francesco di sera). Ottava luce con le ombre: il programma più pesante
    arriva a 14 texture su 16 */
 /* giro 93: ombre un po' più morbide (4) sul patio e sul piazzale. Il fascio della porticina parte dal centro della sala con il cono largo:
    prima, vicino al portone e stretto, sul portone si vedeva il cerchio del faro; ora la sua forma la fa solo il vano della porticina */
-faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.7,penombra:.8,dalle:18,alle:7,distanza:12,lontano:12,morbida:4});
+faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.7,penombra:.8,dalle:18,alle:7,distanza:12,lontano:12,morbida:8});
 allOra(h=>{const on=h>=18||h<7;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }

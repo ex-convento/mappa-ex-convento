@@ -502,3 +502,11 @@ Francesco: gli oggetti del patio di sera sono troppo scuri. Nella sua foto la lu
 Francesco: il giro 92 (luce rimbalzata cotta in Blender al posto delle due luci davanti alle aperture) era peggio, quindi si torna al giro 91.
 - Ombre un po' più morbide (4 invece di 2) per le luci che escono dall'arco sul patio e dalla porticina sul piazzale.
 - **Il cono sul portone:** da dentro si vedeva il cono della luce della porticina proiettato sul portone. Ora la luce parte dal centro della sala (prima era a 1,4 m dal portone), con il cono largo (1,1) e tutto sfumato. Il portone è illuminato in modo uniforme, e la forma del fascio sul piazzale la fa solo il vano della porticina.
+
+### Giro 94 — fascio della porticina più largo e sfumato, ombre più morbide (19 dicembre 2026)
+
+Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole più largo, più sfumato e anche un po' più debole. Il taglio dell'ombra dall'arco sul patio è troppo netto.
+- La larghezza del fascio la decide quanto la luce è lontana dalla porticina: dal centro della sala (3,5 m) era largo circa 1 m a 3 m dalla porta. Ora la luce è a 1,2 m dalla porta, e il fascio è largo circa 2 m.
+- Intensità da 40 a 13: più vicina, a parità di valore sarebbe circa 2,4 volte più forte, e così risulta un po' più debole di prima.
+- Cono 1,3, con il bordo che cade fuori dal portone: da dentro non si vede il cerchio del faro (giro 93).
+- Ombre con sfumatura 8 (prima 4) sia per la porticina sia per l'arco.
