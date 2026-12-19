@@ -70,9 +70,8 @@ lato(parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra
     /* davanzale in pietra che sporge dal muro */
     lato(B(S,.26,.05,NW+.1,MAT.parapetto,XF-.1,y0-.05,z),'giallo')})}
 
-/* tetto della sala forni, solo per il sole (giro 46): la sala oltre l'arco è coperta, quindi il sole non passa dall'arco sul pavimento
-   del patio. Sta sul layer 31, che la camera non vede e la camera delle ombre sì (vede tutti i layer); dal muro dell'arco per 10 m */
-{const t=B(S,5.2,.3,10,std(0x888888),.05,4.6,-4.7-5);t.layers.set(31);t.receiveShadow=false}
+/* (giro 89) tolto il tetto invisibile dei forni "solo per il sole" (giro 46): sporgeva 2,4 m davanti alla facciata e ci faceva una
+   striscia d'ombra; ora fa ombra il tetto vero (giro 88) */
 /* ---------- scorci oltre le porte (si vedono solo da dentro il patio) ---------- */
 /* nella mappa unica (M.mappa) non servono: oltre le porte ci sono le stanze vere */
 const legnoPorta=std(0x7a3e1c,{roughness:.6});
