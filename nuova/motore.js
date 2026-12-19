@@ -18,7 +18,7 @@ const Q=new URLSearchParams(location.search);
 const THREE={...T,sRGBEncoding:3001};window.THREE=THREE;
 Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){return this.colorSpace===T.SRGBColorSpace?3001:3000},set(v){if(v===3001)this.colorSpace=T.SRGBColorSpace}});
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
-const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js'};
+const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
@@ -300,10 +300,7 @@ function sfuma(m,v,l){const s=Math.max(0,Math.min(1,(m-v)/(l-v)));return 0.04+0.
 function estremi(me){me.updateWorldMatrix(true,false);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
   let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
-/* foto da prova/texture per le stanze disegnate (giro 66: la facciata dell'esterno); sul telefono la versione -tel */
-const fotoTex=file=>{const t=new THREE.TextureLoader().load('../prova/texture/'+(telefono?file.replace(/\.webp$/,'-tel.webp'):file)+'?v='+V);
-  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
-const strumenti=a=>({nuova:true,fotoTex,S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
+const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
   niche:(...x)=>niche(a,...x),
   /* gruppo vuoto, già posizionato, dentro la stanza (o dentro p) */
   gruppo:(x=0,y=0,z=0,p=a.grp)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},
@@ -517,7 +514,9 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
   a.LATI=AT.preparaLati(st.lati);
   const A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});a.catturaRiflessi=A.catturaRiflessi;
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
-  const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre};
+  const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre,
+    /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
+    esterno:a.M?.esterno};
   const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;
   await st.costruisci(M);
   /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,

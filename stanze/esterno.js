@@ -121,14 +121,11 @@ registraStanza({
     const XA=-10.97,ZC=ZF-SP/2;
     /* u = metri dall'inizio (XA) */
     const U=x=>x-XA,XP=-3.22,XW=-8.35;
-    /* nella mappa nuova (M.fotoTex) la facciata è la foto di Francesco (19 dicembre 2026, tools/facciata_da_foto.py): un piano appena
-       davanti al muro, dallo spigolo sul vicolo alla lesena, alto fino alla copertina; portone, cornice, finestra, sirena, citofono e
-       marcapiano sono nella foto, quindi non si disegnano; il muro dietro resta pieno */
-    const FOTO=!!M.fotoTex;
-    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,FOTO?[]:[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
-    if(FOTO){const x0=XA+.75,w=XB-x0,h=HP+.07,g=new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);
-      const me=new THREE.Mesh(g,mat(M.fotoTex('esterno_facciata.webp'),{side:THREE.FrontSide,roughness:.9}));
-      me.position.set(x0+w/2,h/2,ZE-.012);S.add(me);esterno(me,FORNI)}  /* senza ombre: a 1 cm dal muro prendeva l'ombra del muro stesso */
+    /* nella mappa nuova la facciata è realistica (prova/stanze/esterno.js, giri 66–67): la foto di Francesco con portone e finestra
+       in vani veri; qui restano il muro (con i vani alle misure della foto) e la lesena. Portone, cornice, finestra, sirena, citofono,
+       pluviale e marcapiano della facciata sono nella foto, quindi non si disegnano */
+    const FOTO=!!M.realistica;
+    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,FOTO?[{u:U(-3.25),w:2.34,h:3.89,arco:true},{u:U(-8.665),w:.93,h:1.55,y0:2.16}]:[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
     const pietraChiara=std({map:pietraTX});
     /* lesena a destra della finestra: dove la facciata finisce */
     esterno(B(S,.75,HP+.35,SP+.16,pietraChiara,XA+.375,0,ZC),FORNI);
