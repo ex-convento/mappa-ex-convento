@@ -703,3 +703,12 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - **Portone:** le ante sono la foto ravvicinata (`esterno_portone.webp`, il vano dentro la cornice, sempre da `tools/facciata_da_foto.py`), 12 cm dentro il muro. Spalle e intradosso sono in pietra chiara. La porticina aperta e la finestrella quadrata vengono dalla foto.
   - **Finestra:** spalle intonacate, vetro che specchia la piazzetta 13 cm dentro, telaio in legno con due ante e traverso, davanzale in pietra. Davanti, a 4 cm dal filo, l'inferriata: sei barre tonde e due piatti orizzontali, antracite opaco.
 - Anche la foto del portone dà un vano alto 3,56 m a scala vera (l'altra foto 3,45 m): un altro indizio che gli 8,27 m stimati per la facciata sono troppi.
+
+### Giro 68: porticina e finestrella del portone aperte (19 dicembre 2026)
+- Francesco (con la foto del portone visto da dentro): la porticina e la finestrella, come nel modello di prima, devono essere aperte e lasciar vedere dentro e fuori.
+- Le aperture sono state prese dalla foto esterna e controllate su quella interna (combaciano entro pochi centimetri):
+  - porticina x da −3,28 a −3,84, alta 2 m;
+  - finestrella x da −3,93 a −4,32, da 2,65 a 3,0 m.
+- Fatto:
+  - Da fuori (`prova/stanze/esterno.js`): le ante hanno i due fori, con lo spessore del portone in legno scuro fino al muro dei forni.
+  - Da dentro (`prova/stanze/forni.js`): gli stessi fori nella testata e nella sua foto (`PORTICINA`, `FINESTRELLA`, in z della stanza). L'anta della porticina e lo sportellino sono aperti verso dentro, girati sul lato verso la chiesa.

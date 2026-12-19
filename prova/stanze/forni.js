@@ -33,13 +33,20 @@ const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fo
 lato(parete({da:[-3.55,-2.125],a:[3.57,-2.125],h:IMP+.02,sp:.05,mat:MAT.intonaco}),'forni');
 lato(parete({da:[-3.55,2.125],a:[3.57,2.125],h:IMP+.02,sp:.05,mat:MAT.intonaco}),'pezzi');
 lato(parete({da:[-3.47,-2.1],a:[-3.47,2.1],h:u=>vy(u-W),sp:.05,mat:MAT.intonaco,fori:[{u:ARCO[0]+W,w:ARCO[1],h:ARCO[3],arco:true}]}),'arco');
-lato(parete({da:[3.535,-2.1],a:[3.535,2.1],h:u=>vy(u-W),sp:.07,mat:MAT.intonaco}),'portone');
+/* porticina e finestrella del portone aperte (giro 68, Francesco): vani veri, allineati con quelli delle ante viste da fuori
+   (prova/stanze/esterno.js); qui in z della stanza, [centro, largo, da quota, alto] */
+const PORTICINA=[-.34,.56,.01,2.0],FINESTRELLA=[-.905,.39,2.65,.35];
+lato(parete({da:[3.535,-2.1],a:[3.535,2.1],h:u=>vy(u-W),sp:.07,mat:MAT.intonaco,
+  fori:[PORTICINA,FINESTRELLA].map(([c,w,y0,h])=>({u:c+W,w,y0,h}))}),'portone');
+/* aperte verso dentro, girate sul lato verso la chiesa (−z): l'anta della porticina e lo sportellino della finestrella */
+{const legno=std(0x4b2c1f,{roughness:.7}),[c,w,y0,h]=PORTICINA,[c2,w2,y2,h2]=FINESTRELLA;
+  lato(B(S,w,h-.01,.045,legno,3.49-w/2,y0,c-w/2+.025),'portone');lato(B(S,w2,h2,.03,legno,3.49-w2/2,y2,c2-w2/2+.017),'portone')}
 /* foto (tools/forni_da_foto.py): muri lunghi 7,0 × 3,0 m fino all'imposta, testate 4,2 × 5,2 m tagliate sul profilo della volta.
    Il portone chiuso e la porta bianca a doghe sono nella foto */
 const FOTO=[lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-3.5,a1:3.5,H:IMP}),'forni'),
   lato(fotoMuro({file:'forni_muro_pezzi.webp',asse:'z',val:2.098,a0:-3.5,a1:3.5,H:IMP}),'pezzi'),
   lato(fotoMuro({file:'forni_muro_arco.webp',asse:'x',val:-3.443,a0:-W,a1:W,H:HK,cima:vy,fori:[ARCO]}),'arco'),
-  lato(fotoMuro({file:'forni_muro_portone.webp',asse:'x',val:3.498,a0:-W,a1:W,H:HK,cima:vy}),'portone')];
+  lato(fotoMuro({file:'forni_muro_portone.webp',asse:'x',val:3.498,a0:-W,a1:W,H:HK,cima:vy,fori:[PORTICINA,FINESTRELLA]}),'portone')];
 /* volta: la foto srotolata copre una volta tutta la superficie (u = x, v = arco dal lato dei forni); uv1 in metri per la grana */
 /* color 1,4: sotto la volta arriva poca luce (solo dall'arco e dal portone) e senza la spinta la pietra chiara veniva bruna */
 const t=foto('forni_volta.webp'),m=grana(new THREE.MeshStandardNodeMaterial({map:t,roughness:.95,color:new THREE.Color(1.4,1.4,1.4)}),1,.6);
