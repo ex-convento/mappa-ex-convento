@@ -39,5 +39,5 @@ Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 
 ## Mappa nuova: facciata dalla foto (giro 66)
 
-- La facciata sulla piazzetta è la foto frontale di Francesco (`prova/texture/esterno_facciata.webp`, da `tools/facciata_da_foto.py`): portone, cornice, finestra, sirena, pluviale, targhe e marcapiano sono nella foto. Lesena, terrazze, vicolo e sagrato restano disegnati.
+- La facciata sulla piazzetta è realistica (`prova/stanze/esterno.js`, giri 66–67): la foto frontale di Francesco (`esterno_facciata.webp`, da `tools/facciata_da_foto.py`) con cornice, sirena, pluviale, targhe e marcapiano. Portone e finestra sono vani veri. Il portone ha le ante dalla foto ravvicinata (`esterno_portone.webp`), 12 cm dentro. La finestra ha telaio in legno, vetro che specchia e inferriata antracite opaca. Lesena, terrazze, vicolo e sagrato restano disegnati.
 - Da misurare: in verticale la foto è stirata del 13% per arrivare agli 8,27 m stimati. A scala vera la facciata sarebbe 7,3 m e il vano del portone 3,45 m.
