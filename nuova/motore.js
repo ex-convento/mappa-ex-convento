@@ -300,7 +300,10 @@ function sfuma(m,v,l){const s=Math.max(0,Math.min(1,(m-v)/(l-v)));return 0.04+0.
 function estremi(me){me.updateWorldMatrix(true,false);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
   let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
-const strumenti=a=>({S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
+/* foto da prova/texture per le stanze disegnate (giro 66: la facciata dell'esterno); sul telefono la versione -tel */
+const fotoTex=file=>{const t=new THREE.TextureLoader().load('../prova/texture/'+(telefono?file.replace(/\.webp$/,'-tel.webp'):file)+'?v='+V);
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const strumenti=a=>({nuova:true,fotoTex,S:a.grp,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
   niche:(...x)=>niche(a,...x),
   /* gruppo vuoto, già posizionato, dentro la stanza (o dentro p) */
   gruppo:(x=0,y=0,z=0,p=a.grp)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},

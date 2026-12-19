@@ -36,3 +36,8 @@ Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 
 - Altezze di facciata, terrazza e piano alto; posizione esatta del piano alto e dei comignoli.
 - Le finestre del tratto sopra la terrazza (porta finestra e finestra in alto) sono messe a occhio.
+
+## Mappa nuova: facciata dalla foto (giro 66)
+
+- La facciata sulla piazzetta è la foto frontale di Francesco (`prova/texture/esterno_facciata.webp`, da `tools/facciata_da_foto.py`): portone, cornice, finestra, sirena, pluviale, targhe e marcapiano sono nella foto. Lesena, terrazze, vicolo e sagrato restano disegnati.
+- Da misurare: in verticale la foto è stirata del 13% per arrivare agli 8,27 m stimati. A scala vera la facciata sarebbe 7,3 m e il vano del portone 3,45 m.

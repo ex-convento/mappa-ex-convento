@@ -121,15 +121,22 @@ registraStanza({
     const XA=-10.97,ZC=ZF-SP/2;
     /* u = metri dall'inizio (XA) */
     const U=x=>x-XA,XP=-3.22,XW=-8.35;
-    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
+    /* nella mappa nuova (M.fotoTex) la facciata è la foto di Francesco (19 dicembre 2026, tools/facciata_da_foto.py): un piano appena
+       davanti al muro, dallo spigolo sul vicolo alla lesena, alto fino alla copertina; portone, cornice, finestra, sirena, citofono e
+       marcapiano sono nella foto, quindi non si disegnano; il muro dietro resta pieno */
+    const FOTO=!!M.fotoTex;
+    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,FOTO?[]:[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
+    if(FOTO){const x0=XA+.75,w=XB-x0,h=HP+.07,g=new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);
+      const me=new THREE.Mesh(g,mat(M.fotoTex('esterno_facciata.webp'),{side:THREE.FrontSide,roughness:.9}));
+      me.position.set(x0+w/2,h/2,ZE-.012);S.add(me);esterno(me,FORNI)}  /* senza ombre: a 1 cm dal muro prendeva l'ombra del muro stesso */
     const pietraChiara=std({map:pietraTX});
     /* lesena a destra della finestra: dove la facciata finisce */
     esterno(B(S,.75,HP+.35,SP+.16,pietraChiara,XA+.375,0,ZC),FORNI);
     /* marcapiano al livello della terrazza e copertina del parapetto: fino alla lesena e poi sul fianco del vicolo */
-    fascia([XA+.7,ZC],[XB+.12,ZC],HT-.12,.16,SP+.24,{},FORNI);fascia([XA+.7,ZC],[XB+.06,ZC],HP,.07,SP+.12,{},FORNI);
+    if(!FOTO){fascia([XA+.7,ZC],[XB+.12,ZC],HT-.12,.16,SP+.24,{},FORNI);fascia([XA+.7,ZC],[XB+.06,ZC],HP,.07,SP+.12,{},FORNI)}
     /* cornice del portone: stipiti e arco in pietra chiara, imposte appena sporgenti e il concio di chiave */
     const arco=(w,h,n=24)=>{const r=w/2,pts=[[-r,0],[r,0]];for(let i=0;i<=n;i++){const t=Math.PI*i/n;pts.push([r*Math.cos(t),h-r+r*Math.sin(t)])}return pts};
-    {const g=gruppo(),sh=new THREE.Shape(arco(3.0,4.25).map(([x,y])=>new THREE.Vector2(x,y)));sh.holes.push(new THREE.Path(arco(2.4,3.95).map(([x,y])=>new THREE.Vector2(x,y))));
+    if(!FOTO){const g=gruppo(),sh=new THREE.Shape(arco(3.0,4.25).map(([x,y])=>new THREE.Vector2(x,y)));sh.holes.push(new THREE.Path(arco(2.4,3.95).map(([x,y])=>new THREE.Vector2(x,y))));
       const me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}),pietraChiara);me.position.set(XP,0,ZE-.06);g.add(me);
       [-1,1].forEach(s=>B(g,.38,.13,.1,pietraChiara,XP+s*1.36,2.62,ZE-.05));B(g,.26,.34,.08,pietraChiara,XP,3.9,ZE-.07);
       esterno(g,FORNI)}
@@ -137,7 +144,7 @@ registraStanza({
        la parte alta un pezzo unico sopra la traversa a 2 m, sotto le ante a doghe sfalsate; porticina aperta fino alla traversa
        (a destra del centro, vista da fuori), finestrella quadrata in alto a destra (un buco: si vede dentro), zoccolo rossiccio,
        chiodi lungo la traversa, la piastrina bianca accanto alla porticina */
-    {const g=gruppo(XP,0,ZF-.04);
+    if(!FOTO){const g=gruppo(XP,0,ZF-.04);
       const doghe=(g2,p,W,H)=>{const q=rnd(77),T=H-2.0*p;
         g2.fillStyle='#7b4532';g2.fillRect(0,0,W,H);
         /* doghe: larghezze 6-12 cm, ognuna con il suo tono, venature verticali ondulate e la costa (scuro + luce) sul bordo */
@@ -175,7 +182,7 @@ registraStanza({
       B(g,.05,.08,.012,std({color:0xf4f2ec}),-.08,1.25,-.07);
       esterno(g,FORNI)}
     /* tra il portone e il pluviale: citofono (tre pulsanti) e il cartello rosso; pluviale, vaso con la palma; finestra con l'inferriata */
-    {const g=gruppo(),ferro=std({color:0x2a2724}),bianco=std({color:0xf2f0ea});
+    if(!FOTO){const g=gruppo(),ferro=std({color:0x2a2724}),bianco=std({color:0xf2f0ea});
       [0,1,2].forEach(i=>B(g,.06,.09,.025,bianco,-5.07-i*.09,1.5,ZE-.01));
       B(g,.24,.17,.015,std({color:0xc23a34}),-5.15,.95,ZE-.01);B(g,.2,.05,.016,bianco,-5.15,1.03,ZE-.012);
       /* sirena rossa dell'allarme, in alto */

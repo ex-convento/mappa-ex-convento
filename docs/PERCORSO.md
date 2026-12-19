@@ -687,3 +687,12 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - Il faro punta in alto a 45° dentro l'angolo.
   - L'ombra della scala è tornata, ma leggera: intensità 0,45 (`?fi=`) e sfocata (raggio 4). `?fo=0` la toglie.
 - Francesco: il faretto non dovrebbe proiettare l'ombra della scala sul muro? A 0,45 l'ombra quasi non si vedeva. Portata a 0,75: i montanti proiettano due cunei d'ombra sui muri, ai lati della luce, senza spegnere l'angolo. A 1 i cunei diventano neri.
+
+### Giro 66: luci dei forni dalle 18; la facciata dalla foto (19 dicembre 2026)
+- Francesco: le luci della zona forni si accendono un'ora prima. Applique, luce propria di muri, volta e pavimento, luci di riempimento e luce che esce nel patio: ora dalle 18 alle 6. Il faro della scala nel patio resta dalle 19.
+- Francesco ha mandato una foto frontale della facciata sulla piazzetta e ha chiesto di iniziare a lavorarci.
+  - Nella mappa nuova la facciata è la sua foto, ritagliata e portata alle misure da `tools/facciata_da_foto.py` (esce `prova/texture/esterno_facciata.webp`; la foto originale resta fuori dal repository).
+  - È un piano appena davanti al muro, dallo spigolo sul vicolo alla lesena, alto fino alla copertina. Non prende le ombre, perché a 1 cm dal muro prendeva quella del muro stesso.
+  - Portone, cornice, finestra con inferriata, sirena, citofono, marcapiano e copertina della facciata sono già nella foto, quindi non si disegnano più (`stanze/esterno.js`, con `M.fotoTex`, che c'è solo nella mappa nuova). Il vaso con la palma non è nella foto ed è stato tolto. La mappa vecchia resta com'era.
+  - Il motore dà alle stanze disegnate `M.nuova` e `M.fotoTex(file)`, che carica una foto da `prova/texture/` (sul telefono la versione `-tel`).
+  - **Misure da controllare.** In orizzontale la foto torna con la mappa: il portone a x = −3,25 contro −3,22, la finestra a circa −8,7. In verticale, a scala uguale nei due sensi, la facciata sarebbe alta 7,3 m e il vano del portone 3,45 m. La mappa invece usa 8,27 m alla copertina (stima dalle foto dal drone), quindi la foto è stirata in altezza del 13%. Serve una misura vera: l'altezza del vano del portone, o quella della facciata.
