@@ -88,7 +88,14 @@ function sonda(centro,mn,mx){const k=centro.join()+mn.join()+mx.join();let r=RIF
   const P=PS,Rl=U_INV.mul(vec4(reflectVector,0)).xyz,t=max(vec3(...mx).sub(P).div(Rl),vec3(...mn).sub(P).div(Rl)),
     dir=U_MONDO.mul(vec4(P.add(Rl.mul(min(min(t.x,t.y),t.z))).sub(vec3(...centro)),0)).xyz;
   r={k,rt,cam,nodo:cubeTexture(rt.texture,dir).rgb};RIFLESSI.push(r);return r}
-function riflesso({centro,min:mn,max:mx,map,colore=0x30363c,forza=.9}){const r=sonda(centro,mn,mx);
+/* sul telefono (giro 96) e con ?riflessi=0 niente riprese a 360°: costavano all'apertura un centinaio di programmi in più (233 invece
+   di 145) e 12 disegni di tutta la mappa, e sull'iPhone la mappa non partiva più. Il vetro resta lucido (riflette la luce d'ambiente)
+   e, se ha la foto, mostra la foto con i suoi riflessi veri */
+const SENZA_RIFLESSI=new URLSearchParams(location.search).get('riflessi')==='0';
+const PIATTI=SENZA_RIFLESSI||telefono;
+function riflesso({centro,min:mn,max:mx,map,colore=0x30363c,forza=.9}){
+  if(PIATTI){const m=new THREE.MeshStandardNodeMaterial({color:map?0xffffff:colore,roughness:.3,metalness:0,...(map&&{map})});if(map)m.color.multiplyScalar(.85);return m}
+  const r=sonda(centro,mn,mx);
   const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.6,metalness:0,...(map&&{map})});
   const fr=float(1).sub(normalView.dot(positionViewDirection).abs()).pow(4);
   m.emissiveNode=r.nodo.mul(mix(float(.5),float(1),fr).mul(forza));if(map)m.colorNode=nodoTexture(map).rgb.mul(.2);
@@ -103,8 +110,7 @@ function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
   RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
 let primaRipresa=true;
 /* ?riflessi=0: niente riprese (le usano gli script di screenshot per i controlli veloci: senza scheda grafica sono 36 disegni di tutta la mappa) */
-const SENZA_RIFLESSI=new URLSearchParams(location.search).get('riflessi')==='0';
-function catturaRiflessi(){if(!RIFLESSI.length||SENZA_RIFLESSI)return;riprendi();if(primaRipresa)[1500,5000].forEach(t=>setTimeout(riprendi,t));primaRipresa=false}
+function catturaRiflessi(){if(!RIFLESSI.length||PIATTI)return;riprendi();if(primaRipresa)[1500,5000].forEach(t=>setTimeout(riprendi,t));primaRipresa=false}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 /* d: valori 0–255 in ordine x, poi z, poi y (fette orizzontali); n e passo come in luceCielo. Per una stanza senza volume cotto basta
    una riga lungo x (giro 83, zona forni: il cielo entra dal portone e dall'arco, al centro della sala ne arriva poco) */
@@ -392,7 +398,8 @@ export const NASCOSTO=1;
 export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
   const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
   if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed')window.guasto?.(info)});
-  const pixel=()=>Math.min(devicePixelRatio,telefono?2:1.5);R.setPixelRatio(pixel());
+  /* giro 96: sul telefono 1,5 (prima 2): quasi metà dei pixel da calcolare a ogni fotogramma; ?px=2 per confrontare */
+  const pixel=()=>Math.min(devicePixelRatio,+(Q.get('px')||1.5));R.setPixelRatio(pixel());
   R.toneMapping=Q.get('tm')==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||esposizione);
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
   return {R,pixel}}

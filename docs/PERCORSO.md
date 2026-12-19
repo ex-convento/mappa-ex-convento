@@ -519,3 +519,15 @@ Francesco (screenshot cerchiato e video dal drone, che non entra nel progetto): 
 - **Fianco sul vicolo:** la foto ripetuta lungo 30 m si vedeva incollata. Ora è intonaco consumato (Poly Haven, CC0) tinto del rosa della foto, a due scale mescolate a chiazze, con colature e l'umido che risale al piede.
 - **Terrazze e tetti:** lastre di pietra vecchie (Poly Haven, CC0) grigio scuro antico, girate e mescolate perché la tessera non si ripeta, con i licheni scuri. Parapetti e comignoli con il muro del convento e le copertine in pietra leccese (anche sul parapetto della terrazza dietro la scala, lungo il vicolo); marcapiano e copertine del fianco in pietra leccese.
 - Solo nella mappa nuova: in `stanze/esterno.js` i pezzi sono marcati (`terrazza`, `rosa`, `fianco`, `pietra`) e `prova/stanze/esterno.js` (funzione `convento`) cambia i materiali; la mappa disegnata non cambia.
+
+### Giro 96 — la mappa deve essere veloce: niente riflessi a 360° sul telefono (19 dicembre 2026)
+
+Francesco: "su PC carica ma è lento, sul telefono non carica più o è lentissimo: dev'essere veloce".
+- **Misure** (Chromium, iPhone simulato, numero di programmi di disegno compilati all'apertura e tempo fino a "pronto"):
+  - prima del giro 95: 233 programmi, 157 s; con il giro 95: 249 programmi, 171 s;
+  - senza le riprese a 360° dei vetri: 145 programmi (prima del giro 95) e 157 con il giro 95.
+  Il giro 95 aggiungeva poco (16 programmi, due texture a 1K e una ripresa in più per i vetri nuovi). Il grosso erano già le riprese a 360° dei vetri: una novantina di programmi in più e 12 disegni di tutta la mappa all'apertura. Probabilmente il giro 95 ha fatto superare all'iPhone il suo limite.
+- **Sul telefono niente riprese a 360°** (`riflesso()` in `prova/attrezzi.js`): i vetri restano lucidi (riflettono la luce d'ambiente) e quelli fatti con le foto mostrano i riflessi veri delle foto. Sul computer restano.
+- **Risoluzione di disegno sul telefono 1,5** (prima 2): quasi metà dei pixel da calcolare a ogni fotogramma. `?px=2` per confrontare.
+- **Esterno più leggero** (`prova/stanze/esterno.js`): un solo grafo di nodi per tipo di materiale (muro, fianco, pietra, terrazze), condiviso da tutti i pezzi; meno rumori calcolati per pixel; texture nuove in WebP con la versione a 512 px per il telefono; i vetri delle finestre nuove sono la foto, senza ripresa a 360°.
+- Da fare se serve ancora più velocità: ridurre i programmi (157) unendo materiali simili, e i pezzi (1528) unendo quelli fermi dello stesso materiale.
