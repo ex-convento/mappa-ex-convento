@@ -324,9 +324,9 @@ function tinta(m,colore,{roughness,map,solo}={}){const c=new THREE.Color(colore)
     o.material=t})}
 /* numeri casuali ripetibili (stesso seme, stesse foglie a ogni apertura) */
 let seme=7;const caso=()=>{seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-/* tante copie della stessa mesh in una sola chiamata di disegno: pose = [[posizione, rotazione (Euler), scala], ...] */
+/* tante copie della stessa mesh in una sola chiamata di disegno: pose = [[posizione, rotazione (Euler), scala (numero o Vector3)], ...] */
 function copie(p,geo,m,pose,ombra=true){const im=new THREE.InstancedMesh(geo,m,pose.length),mx=new THREE.Matrix4(),qt=new THREE.Quaternion(),sc=new THREE.Vector3();
-  pose.forEach(([pos,rot,s],i)=>{qt.setFromEuler(rot);sc.setScalar(s??1);mx.compose(pos,qt,sc);im.setMatrixAt(i,mx)});
+  pose.forEach(([pos,rot,s],i)=>{qt.setFromEuler(rot);if(s?.isVector3)sc.copy(s);else sc.setScalar(s??1);mx.compose(pos,qt,sc);im.setMatrixAt(i,mx)});
   im.castShadow=ombra;im.receiveShadow=true;p.add(im);return im}
 /* tanti box uguali (sbarre, chiodi, pioli) in una sola chiamata di disegno: basi [x,y0,z] come in B */
 const copieB=(p,w,h,d,m,basi)=>copie(p,geoB(w,h,d),m,basi.map(([x,y,z])=>[new THREE.Vector3(x,y+h/2,z),new THREE.Euler()]));
