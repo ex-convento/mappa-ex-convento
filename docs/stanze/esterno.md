@@ -23,7 +23,7 @@ Quelle del mondo (del Laboratorio): metri, `y` verso l'alto, a terra `y = 0`. Gu
 | Sagrato | davanti alla facciata: profilo dalle foto dal drone. Nell'angolo il gradone triangolare (pietra chiara, 20 cm, dallo spigolo `x = -0,3` allo stipite `x = -1,72`, punta 1,7 m in fuori). Dalla punta il bordo (cordolo) va in diagonale e curva fino a **6,2 m davanti al portone**, corre parallelo alla facciata fino a `x = -6,5`, poi un blocco di pietra basso (45 cm) in diagonale verso la chiesa; il punto `E` in `esterno.js` è questo profilo. Verso destra sfuma | lastre chiare in file parallele alla facciata, giunti sfalsati, grana; una fascia di traverso, la griglia davanti al portone; **quattro luci a terra** lungo la facciata, dal gradone fino alla lesena |
 | Tetti a destra dei forni | `x` da -10,97 (lesena) a -5,6, da `z` -19,13 a -3,73 | chiusi come la terrazza dietro la scala: parapetto in tufo verso il patio, muro rosa sul fianco verso la chiesa, in fondo l'edificio del Laboratorio (che finisce anche lui alla lesena, con il suo fianco) |
 
-Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
+Le altezze sono stimate dalle foto, con una misura sul posto: la porticina del portone è alta circa 2 m da terra alla traversa (Francesco, giro 78). La facciata è alta 8,27 m.
 
 ## Come si comporta
 
@@ -40,14 +40,13 @@ Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 ## Mappa nuova: facciata dalla foto (giro 66)
 
 - La facciata sulla piazzetta è realistica (`prova/stanze/esterno.js`, giri 66–67): la foto frontale di Francesco (`esterno_facciata.webp`, da `tools/facciata_da_foto.py`) con cornice, sirena, pluviale, targhe e marcapiano. Portone e finestra sono vani veri. Il portone ha le ante dalla foto ravvicinata (`esterno_portone.webp`), 12 cm dentro. La finestra ha telaio in legno, vetro che specchia e inferriata antracite opaca. Lesena, terrazze, vicolo e sagrato restano disegnati.
-- Da misurare: in verticale la foto è stirata del 13% per arrivare agli 8,27 m stimati. A scala vera la facciata sarebbe 7,3 m e il vano del portone 3,45 m.
+- In verticale la foto è stirata del 13% per arrivare agli 8,27 m: è giusto così. Presa da terra, la foto accorcia le altezze; la porticina misurata (circa 2 m) e la foto del portone da dentro, tarata sull'arco del patio, confermano gli 8,27 m (giro 78).
 
 ## Mappa nuova: chiesa, ala, Istituti, campanile (giro 75)
 
 - In `prova/stanze/esterno.js` (funzione `chiesa`), con le forme e le misure prese dalle foto (il portone fa da metro). La chiesa va da `x = -10,22` (lesena sinistra) a `-17,6` (lesena destra), sullo stesso filo della facciata (`z = -19,45`).
 - L'ala viene avanti per 4,8 m sul filo `x = -17,9`; il palazzo degli Istituti va da `x = -17,6` a `-31,5`; il campanile è in `x = -18,6`, `z = -17,05`.
-- Le quote sono quelle vere moltiplicate per `K = ALTO/7,13`: la stessa scala della facciata attuale.
-- Da decidere con Francesco: riportare tutto all'altezza vera (facciata 7,1 m, portone 3,3 m).
+- Le quote lette sulla foto frontale sono moltiplicate per `K = ALTO/7,13`, che corregge l'accorciamento della foto presa da terra. È la scala confermata al giro 78 dalla porticina misurata (circa 2 m).
 
 ## Mappa nuova: intonaco dalle foto (giro 77)
 Tutti i muri rosa dell'esterno (chiesa, ala, Istituti, muretto, muri del vicolo, delle terrazze e del fianco) usano lo stesso intonaco della facciata sulla piazzetta e del muro alto del patio: due tessere ricavate da quelle foto con `tools/intonaco_da_foto.py` (`prova/texture/esterno_intonaco_a.webp` e `_b.webp`, più le versioni `-tel`), alternate a chiazze. Per rifarle (per esempio da una foto migliore) si cambiano i ritagli nello script e le misure delle tessere in `rosaFoto()`.

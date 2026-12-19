@@ -6,8 +6,8 @@
      Portone: le ante sono la foto ravvicinata del portone (esterno_portone.webp), 12 cm dentro il muro.
      Finestra: come quelle del patio, telaio in legno e vetro che specchia la piazzetta, 13 cm dentro; davanti l'inferriata
      di barre antracite opache (Francesco, 19 dicembre 2026).
-   Misure in "a" = metri dallo spigolo sul vicolo verso la chiesa (x = -0,3 - a), quote da terra. Le altezze sono da misurare:
-   la foto è stirata in altezza del 13% per arrivare agli 8,27 m della mappa (vedi docs/stanze/esterno.md). */
+   Misure in "a" = metri dallo spigolo sul vicolo verso la chiesa (x = -0,3 - a), quote da terra. La foto, presa da terra, accorcia
+   le altezze: è stirata del 13% per arrivare agli 8,27 m, confermati dalla porticina misurata (circa 2 m, giro 78). */
 const ZE=-19.45,X0=-.3,LARGO=9.92,ALTO=8.27;
 const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1.55};
 /* porticina e finestrella del portone aperte (giro 68): si vede dentro e fuori; le stesse aperture sono nella testata dei forni */
@@ -75,9 +75,8 @@ for(let i=0;i<6;i++){const [x,,z]=W(c-w/2+.1+i*(w-.2)/5,0,.04);C(G,.011,h-.02,fe
 G.traverse(o=>{if(o.isMesh&&o.material===fac)o.receiveShadow=false});
 /* ---------- chiesa, ala con la porticina, palazzo degli Istituti e campanile (giro 75) ----------
    Forme e proporzioni dalla foto frontale del sagrato e dalle viste dal drone (servono solo per le misure, non sono nel progetto):
-   il portone (2,34 m) fa da metro in orizzontale. In verticale la mappa usa la stessa scala della facciata (ALTO = 8,27 m dove
-   la foto dice 7,13): le quote qui sono quelle vere della foto moltiplicate per K, così tutto resta proporzionato e, quando si
-   correggerà l'altezza, basterà cambiare ALTO. Muri d'intonaco rosa dalle foto della facciata e del muro alto del patio (giro 77), pietra leccese procedurale. */
+   il portone (2,34 m) fa da metro in orizzontale. In verticale la foto, presa da terra, accorcia le altezze (dice 7,13 m dove
+   la facciata è 8,27, confermati al giro 78 dalla porticina misurata): le quote lette sulla foto sono moltiplicate per K. Muri d'intonaco rosa dalle foto della facciata e del muro alto del patio (giro 77), pietra leccese procedurale. */
 chiesa(M,G);
 M.esterno?.(G,['zona-forni']);
 }
