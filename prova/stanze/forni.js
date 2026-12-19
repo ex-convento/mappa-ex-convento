@@ -122,4 +122,6 @@ faretto({da:[2.3,2.2,-.45],verso:[9,0,-.45],colore:0xffe2b8,intensita:13,angolo:
 faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.7,penombra:.8,dalle:18,alle:7,distanza:12,lontano:12,morbida:8});
 allOra(h=>{const on=h>=18||h<7;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
+/* il muro dell'arco è anche del patio (giro 98, come nel patio): con la camera dal lato della zona forni sfuma con lo zoom e lascia vedere il patio */
+[...S.children].forEach(o=>{if(o.userData.lati?.includes('arco'))M.esterno?.(o,['patio'],'muro')})
 }

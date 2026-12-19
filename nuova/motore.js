@@ -62,6 +62,8 @@ function renderSelettore(){const nav=$('rooms');if(!nav)return;const span=nav.qu
 
 const cv=$('c'),stage=$('stage');
 const tagBox=$('tags'),TAGS=[];
+/* mappa pulita (giro 98): per ora niente etichette sopra la mappa (porte, numeri delle zone, ripiani) né piastre delle porte; ?etichette=1 le rimette */
+const ETICHETTE=Q.get('etichette')==='1';tagBox.hidden=!ETICHETTE;
 /* etichetta sopra la mappa; p in coordinate della stanza che si sta costruendo */
 function tag(txt,p,cls,on,zona){const t=document.createElement(on?'button':'div');t.className='tag'+(cls?' '+cls:'');t.textContent=txt;if(on){t.type='button';t.onclick=on}tagBox.appendChild(t);
   const v=new THREE.Vector3(...p);cur.grp.updateWorldMatrix(true,false);cur.grp.localToWorld(v);TAGS.push({el:t,v,cls:cls||'',zona,amb:cur.id})}
@@ -336,8 +338,8 @@ function porte(){(room.doors||[]).forEach(d=>{
   const along=d.lungoZ??(d.wall==='ovest');
   const g=new THREE.PlaneGeometry(along?0.5:d.w,along?d.w:0.5);g.rotateX(-Math.PI/2);
   /* nelle stanze realistiche la piastra arancione stonava: resta invisibile (si tocca lo stesso), la porta si riconosce dall'etichetta */
-  const me=new THREE.Mesh(g,REALISTICHE[cur.id]?new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}):new THREE.MeshBasicMaterial({color:0xd8642e}));
-  const y0=d.y0||0;me.position.set(d.p[0],y0+0.02,d.p[2]);me.userData={k:'door',id:d.id,d};cur.grp.add(me);pick.push(me);
+  const me=new THREE.Mesh(g,REALISTICHE[cur.id]||!ETICHETTE?new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}):new THREE.MeshBasicMaterial({color:0xd8642e}));
+  const y0=d.y0||0;me.position.set(d.p[0],y0+0.02,d.p[2]);me.userData={k:'door',id:d.id,d};cur.grp.add(me);if(!ETICHETTE){me.visible=false;return}pick.push(me);
   tag(d.id,[d.p[0],y0+d.h*.6,d.p[2]]);
 })}
 
@@ -481,7 +483,7 @@ function frame(t){
   let near=0;
   /* numeri delle zone e porte di tutte le stanze: compaiono avvicinandosi (pieni entro 15 m dalla camera, spariti oltre 18 m),
      qualunque sia la stanza attiva; i ripiani solo nella zona inquadrata */
-  TAGS.forEach(d=>{let show=(d.cls==='s'?d.amb===cur.id&&focus===d.zona:!focus)&&AMB[d.amb]?.grp.visible!==false,op=1;
+  if(ETICHETTE)TAGS.forEach(d=>{let show=(d.cls==='s'?d.amb===cur.id&&focus===d.zona:!focus)&&AMB[d.amb]?.grp.visible!==false,op=1;
     if(show&&d.cls!=='s'){op=Math.max(0,Math.min(1,(18-cam.position.distanceTo(d.v))/3));show=op>0}
     if(!show){d.el.style.display='none';return}
     tmp.copy(d.v).project(cam);if(tmp.z>=1){d.el.style.display='none';return}
@@ -489,8 +491,8 @@ function frame(t){
     d.el.style.left=(tmp.x+1)/2*W+'px';d.el.style.top=(1-tmp.y)/2*H+'px';d.el.style.display='';d.el.style.opacity=op;d.el.style.pointerEvents=op>.5?'':'none'});
   aggiornaSuggerimento(near)}
 let nearUltimo=0;
-function aggiornaSuggerimento(near=nearUltimo){nearUltimo=near;
-  const ht=Date.now()<avvisoFino?avviso:EMBED&&!inside&&!focus?(TOCCO?(near?'Tocca un numero per aprire la zona':'Trascina di lato per ruotare · due dita per zoom e spostamento'):(near?'Tocca un numero per aprire la zona':'Trascina per ruotare · Ctrl + rotella per lo zoom')):inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length?(TOCCO?'Trascina per ruotare · pizzica o tocca due volte per avvicinarti':'Trascina per ruotare · rotella o doppio clic per avvicinarti'):near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
+function aggiornaSuggerimento(near=nearUltimo){nearUltimo=near;if(!ETICHETTE)near=0;
+  const ht=Date.now()<avvisoFino?avviso:EMBED&&!inside&&!focus?(TOCCO?(near?'Tocca un numero per aprire la zona':'Trascina di lato per ruotare · due dita per zoom e spostamento'):(near?'Tocca un numero per aprire la zona':'Trascina per ruotare · Ctrl + rotella per lo zoom')):inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length||!ETICHETTE?(TOCCO?'Trascina per ruotare · pizzica o tocca due volte per avvicinarti':'Trascina per ruotare · rotella o doppio clic per avvicinarti'):near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
   if(hintEl.textContent!==ht)hintEl.textContent=ht;
 }
 
@@ -584,6 +586,7 @@ const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:.2,ao
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
 window.scena=S;window.renderer=R;/* per gli strumenti di diagnostica */
+window.stato=()=>[cam.position.toArray(),ctl.target.toArray()];
 window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();inquadraOmbre();sporco=true};
 window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).click()};
 
@@ -607,6 +610,9 @@ try{
     if(moduli[i])await realistica(a,moduli[i]).catch(e=>console.error(id,e));
     /* il numero di una zona di un'altra stanza rende attiva quella stanza */
     Object.values(ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}
+  /* pezzi che stanno sul lato di un'altra stanza (M.lato(o,'patio:facciata'), giro 98): lo spaccato di quella stanza li toglie insieme al suo muro */
+  Object.values(AMB).forEach(a=>a.grp.traverse(o=>(o.userData.lati||[]).forEach(k=>{const [id,l]=k.split(':'),lt=l&&AMB[id]?.LATI?.find(x=>x.id===l);
+    if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
   if(Q.get('unisci')!=='0'){const n=Object.values(AMB).map(unisciFermi);window.uniti=n.map(([p,d])=>p+'→'+d).join(' ')}
   usa(AMB[ID]);S.updateMatrixWorld(true);
   /* apertura a tappe (giro 84). Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica (centinaia).

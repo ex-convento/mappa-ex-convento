@@ -55,3 +55,4 @@ Tutti i muri rosa dell'esterno (chiesa, ala, Istituti, muretto, muri del vicolo,
 - L'edificio del Laboratorio verso la piazzetta è alto **13,85 m** come la fascia centrale sul patio (prima 15). Le fasce ai lati sono in `prova/stanze/esterno.js` (funzione `convento`): muro dalla foto del patio senza finestre (`esterno_muro_lab.webp`, `tools/muro_lab_da_foto.py`) e finestre ritagliate dalla stessa foto, con le quote della fascia centrale (in alto 10,41–12,47 m, in basso cima a 8,93 m).
 - Fianco sul vicolo: intonaco consumato CC0 (`intonaco_diff.webp`) tinto del rosa della foto, niente foto ripetute.
 - Terrazze e tetti: lastre di pietra CC0 (`chianche_diff.webp`) grigio scuro antico con i licheni; copertine in pietra leccese su parapetti e fianco.
+- Giro 98: le fasce ai lati della facciata sul patio sfumano come la facciata stessa (`'muro'`, copre il Laboratorio) e dal lato del Laboratorio le toglie lo spaccato del patio (`M.lato(G,'patio:facciata')`).
