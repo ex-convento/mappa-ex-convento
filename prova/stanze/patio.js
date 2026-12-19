@@ -280,6 +280,11 @@ aloe(2.15,0,-1.25,.5,1.2);
 B(S,.55,.025,.45,pietra('tufo',0x9a9892,{rilievo:1.4}),-1.55,0,2.52).rotation.y=.25;
 tornito(S,[[.13,0],[.15,.26],[.155,.26],[.155,.28],[.14,.28],[.12,.02],[0,.02]],std(0xeeeeea,{roughness:.5}),1.7,0,-1.35);
 B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
+/* scala a pioli messa di sbieco nell'angolo tra muro giallo e facciata (giro 65, come nella foto: un montante su un muro e uno sull'altro,
+   a 45°). Scala, faro, cavo ed edera sono descritti come prima (scala davanti alla facciata, piede a z 2,95, cima a x −2, z 3,33)
+   e portati nell'angolo da sc(): la cima della scala va sulla diagonale fra i due punti d'appoggio, larga 58 cm */
+const SC={o:[-2.0,3.33],c:[-2.321+.215,3.371-.215],t:-Math.PI/4};
+function sc([x,y,z]){const dx=x-SC.o[0],dz=z-SC.o[1],c=Math.cos(SC.t),s=Math.sin(SC.t);return[SC.c[0]+dx*c+dz*s,y,SC.c[1]-dx*s+dz*c]}
 /* edera e piante basse ai piedi della scala a pioli: tante foglie piccole, anche in salita lungo i pioli (tre tinte, una copia multipla per tinta) */
 /* foglia d'edera: cinque lobi a punta e base a cuore, 9 cm, appena incurvata lungo la nervatura */
 {const fg=(()=>{const P=[[0,.06],[-.28,-.04],[-.5,.12],[-.62,.4],[-.36,.44],[-.24,.7],[0,1],[.24,.7],[.36,.44],[.62,.4],[.5,.12],[.28,-.04]];
@@ -287,9 +292,9 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
     for(let i=0;i<q.count;i++)q.setZ(i,-6*q.getX(i)**2);g.computeVertexNormals();return g})(),pose=[[],[],[]];
   /* le foglie non attraversano la scala: il legno (montanti e pioli) sta in una lastra spessa 10 cm, centrata a z 2,94 al piede
      e inclinata di 0,148 m per metro; ogni foglia sta davanti o dietro, a più di 5 cm, e prima della facciata */
-  for(let i=0;i<130;i++){let p,q;do{q=caso();const h=.04+q*q*.95;p=new THREE.Vector3(-2.05+(caso()-.5)*(.55-h*.3),h,2.78+caso()*.54)}
-    while(Math.abs(p.z-(2.94+p.y*.148))<.1||p.z>3.3);
-    const e=new THREE.Euler((caso()-.5)*2.4-.5,caso()*6.3,0);pose[i%3].push([p,e,.7+caso()*.9])}
+  for(let i=0;i<130;i++){let p,q,w;do{q=caso();const h=.04+q*q*.95;p=new THREE.Vector3(-2.05+(caso()-.5)*(.55-h*.3),h,2.78+caso()*.54);w=sc([p.x,p.y,p.z])}
+    while(Math.abs(p.z-(2.94+p.y*.148))<.1||w[0]<-2.27||w[2]>3.32);
+    p.set(...w);const e=new THREE.Euler((caso()-.5)*2.4-.5,caso()*6.3,0);pose[i%3].push([p,e,.7+caso()*.9])}
   [0x3f6a2c,0x2f5424,0x58803a].forEach((c,i)=>copie(S,fg,std(c,{roughness:.6,side:THREE.DoubleSide}),pose[i]))}
 
 /* erbacce nelle fughe e ai piedi dei muri, dove nella foto del pavimento c'è il verde: modello scansionato CC0 di Poly Haven
@@ -336,16 +341,17 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
 {const g=gruppo(.25,0,-3.6),ferro=std(0x2a2826,{metalness:.6,roughness:.55});B(g,.93,.008,.12,std(0x0e0d0c,{roughness:1}),0,.004,0);
   [-1,1].forEach(s=>{B(g,.95,.02,.012,ferro,0,.006,s*.064);B(g,.012,.02,.14,ferro,s*.469,.006,0)});
   copieB(g,.008,.018,.12,ferro,Array.from({length:17},(_,i)=>[-.424+i*.053,.008,0]))}
-/* scala a pioli in legno grezzo appoggiata alla facciata, nell'angolo con il muro del bagno, con un cavo bianco che pende */
-/* la scala (modello) ha il piede a z 2,95 e sale verso la facciata di 34 cm su 2,3 m: il faro e il cavo seguono la stessa pendenza, davanti ai pioli */
-{const g=lato(gruppo(-2.0,0,2.95),'facciata'),cavo=std(0xf2f2f0,{roughness:.5});g.rotation.x=Math.atan(.34/2.3);
-  modello('scala',m=>{lato(m,'facciata');m.position.set(-2.0,0,3.12);m.rotation.y=Math.PI});
+/* scala a pioli in legno grezzo di sbieco nell'angolo fra facciata e muro del bagno (sc(), sopra), con un cavo bianco che pende */
+/* la scala (modello) ha il piede 38 cm davanti alla cima e sale di 34 cm su 2,3 m: il faro e il cavo seguono la stessa pendenza, davanti ai pioli */
+{const g=lato(gruppo(...sc([-2.0,0,2.95])),'facciata'),cavo=std(0xf2f2f0,{roughness:.5});g.rotation.order='YXZ';g.rotation.y=SC.t;g.rotation.x=Math.atan(.34/2.3);
+  modello('scala',m=>{lato(m,'facciata');m.position.set(...sc([-2.0,0,3.12]));m.rotation.y=Math.PI+SC.t});
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,-.11).castShadow=false;/* il faretto non fa ombra alla sua luce */
-  /* la sua luce (foto di Francesco, sera del 18 dicembre): dalle 19 si accende, calda, verso l'alto a 45° e verso l'angolo tra facciata e muro giallo.
-     Esce davanti al faro (−2; 1; 2,99 nella stanza); i pioli fanno ombra sul muro */
-  {const da=[-2.0,1.03,3.03],d=[-.42,.707,.57];M.faretto({da,verso:da.map((v,i)=>v+d[i]*2),angolo:1.2,penombra:.85,intensita:12,ombra:M.Q?.get('fo')==='1',
+  /* la sua luce (foto di Francesco, sera del 18 dicembre): dalle 19 si accende, calda, verso l'alto a 45° e dentro l'angolo.
+     Esce davanti al faro. L'ombra della scala sui muri c'è ma leggera (intensità e sfocatura dell'ombra: giro 65; ?fo=0 la toglie) */
+  {const da=[-2.0,1.03,3.03],d=[0,.707,.707];const l=M.faretto({da:sc(da),verso:sc(da.map((v,i)=>v+d[i]*2)),angolo:1.2,penombra:.85,intensita:12,ombra:M.Q?.get('fo')!=='0',
     /* luce riflessa dal muro illuminato (giro 55): calda come il muro, dalla chiazza di luce sopra la scala a pioli verso il patio */
-    rimbalzo:{da:[-2.05,2.6,3.3],verso:[-1.9,2.1,2.3],colore:0xf0b088,intensita:2.5}})}
+    rimbalzo:{da:sc([-2.0,2.6,3.3]),verso:sc([-2.0,2.1,2.3]),colore:0xf0b088,intensita:2.5}});
+    l.shadow.intensity=+(M.Q?.get('fi')||.45);l.shadow.radius=4}
   /* cavo: un tubo liscio che scende ondeggiando dal faro a terra */
   tubo(g,Array.from({length:10},(_,i)=>{const y=.95-i*.105;return[.04+Math.sin(y*9)*.03,Math.max(.004,y),-.1]}),.0045,cavo,48)}
 }

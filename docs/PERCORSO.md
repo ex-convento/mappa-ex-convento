@@ -679,3 +679,10 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - La fascia lungo i muri è più larga (sfuma da 10 cm a 1,1 m) e più forte (parametro `mm`, di serie 0,9). Gli angoli restano i più scuri.
   - Non si usa più `M.muschio`, che mette un colore pieno e sembrava vernice: la muffa ora moltiplica la pietra verso un verde scuro (0,5; 0,56; 0,4). La trama delle lastre resta visibile.
   - Rumore a due scale per i bordi irregolari, sempre nulla davanti all'arco.
+
+### Giro 65: la scala a pioli di sbieco nell'angolo, con un po' d'ombra (19 dicembre 2026)
+- Francesco: senza ombra la scala non sembrava vera. Vuole un poco d'ombra sul muro, ma che non copra tutto. E la scala va messa come nella foto: nell'angolo, un montante appoggiato a un muro e uno all'altro, a circa 45°.
+- Fatto:
+  - Scala, faro, cavo, edera e luce riflessa sono descritti come prima e portati nell'angolo da `sc()` (rotazione di −45°). La cima sta sulla diagonale fra i due punti d'appoggio: (−2,31; 2,95) sul muro giallo e (−1,90; 3,36) sulla facciata.
+  - Il faro punta in alto a 45° dentro l'angolo.
+  - L'ombra della scala è tornata, ma leggera: intensità 0,45 (`?fi=`) e sfocata (raggio 4). `?fo=0` la toglie.
