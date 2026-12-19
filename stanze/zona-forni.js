@@ -138,8 +138,43 @@ registraStanza({
       for(let i=0;i<6;i++)B(g,.6,.02,.01,griglia,.45,.95+i*.09,-1.19);
       lastre(g,.15,-1.6,3,.18);rialzini(g,.5,.8,-1.6,.18)}
     }
-    /* 4 · cabina a spruzzo Magnolfi Bigalli con turbina, e compressore PowerX con la pistola */
-    {const g=zone('4'),blu=std({color:0x2d63b5});
+    /* 4 · cabina a spruzzo Magnolfi Bigalli con turbina, compressore PowerX con la pistola, quadro delle prese (giro 72, dal video).
+       Mappa nuova: materiali degli attrezzi del patio; il compressore e la pistola sono modelli di Sketchfab (FONTI.md) */
+    if(M.realistica&&M.A){const A=M.A,B=A.B,C=A.C,V=A.vernice,g=zone('4'),
+        blu=V(0x2f5fae,{ruvido:.5}),zinco=V(0xb4b8ba,{metallo:.8,ruvido:.42,buccia:0,usura:.7}),
+        allu=V(0xc9ccce,{metallo:.75,ruvido:.5,buccia:0,usura:1.2}),scuro=V(0x1c1d1f,{ruvido:.55}),grigioQ=V(0xbfc0bb,{ruvido:.6,buccia:.3}),
+        filtro=V(0xf1ece2,{ruvido:.95,buccia:3,usura:1.5}),arancio=V(0xd8752a,{ruvido:.9,buccia:2});
+      /* banco: quattro gambe in tubo quadro blu, ripiano basso e piano di lamiera zincata */
+      const X0=-1.48,X1=-.39,Z0=-1.41,Z1=-.48,XC=(X0+X1)/2,ZC=(Z0+Z1)/2,W=X1-X0,D=Z1-Z0;
+      [[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]].forEach(([x,z])=>B(g,.04,.8,.04,blu,x+(x<XC?.02:-.02),0,z+(z<ZC?.02:-.02)));
+      [.22,.76].forEach(y=>{B(g,W,.04,.04,blu,XC,y,Z0+.02);B(g,W,.04,.04,blu,XC,y,Z1-.02);B(g,.04,.04,D,blu,X0+.02,y,ZC);B(g,.04,.04,D,blu,X1-.02,y,ZC)});
+      B(g,W-.06,.012,D-.06,zinco,XC,.25,ZC);B(g,W,.015,D,zinco,XC,.8,ZC);
+      /* cabina aperta davanti (+z): fondo, fianchi e cielo di alluminio, spigoli in tubo blu, filtro bianco bordato d'arancio sul fondo */
+      const Y0=.815,H=.85,ZB=Z0+.02;
+      B(g,W,H,.02,allu,XC,Y0,ZB);[X0+.01,X1-.01].forEach(x=>B(g,.02,H,D-.04,allu,x,Y0,ZC));B(g,W,.02,D-.04,allu,XC,Y0+H-.02,ZC);
+      [[X0+.02,Z1-.02],[X1-.02,Z1-.02],[X0+.02,ZB+.02],[X1-.02,ZB+.02]].forEach(([x,z])=>B(g,.04,H,.04,blu,x,Y0,z));
+      B(g,W,.05,.04,blu,XC,Y0+H-.05,Z1-.02);B(g,W,.05,.04,blu,XC,Y0+H-.05,ZB+.02);
+      B(g,.62,.56,.012,arancio,XC,Y0+.17,ZB+.016);B(g,.56,.5,.014,filtro,XC,Y0+.2,ZB+.018);
+      /* tornio per decorare (girello) sul piano */
+      C(g,.06,.09,scuro,XC+.05,Y0,ZC+.05,16);C(g,.13,.015,zinco,XC+.05,Y0+.09,ZC+.05,28);
+      /* turbina: tamburo blu sul cielo della cabina, motore grigio sopra */
+      C(g,.23,.2,blu,XC,Y0+H,ZC-.15,32);C(g,.235,.015,blu,XC,Y0+H+.2,ZC-.15,32);
+      C(g,.1,.17,V(0x9aa0a4,{metallo:.5,ruvido:.5}),XC,Y0+H+.215,ZC-.15,20);C(g,.06,.03,scuro,XC,Y0+H+.385,ZC-.15,16);
+      for(let i=0;i<8;i++){const a=i/8*Math.PI*2;B(g,.008,.13,.02,V(0x9aa0a4,{metallo:.5,ruvido:.5}),XC+Math.cos(a)*.1,Y0+H+.23,ZC-.15+Math.sin(a)*.1).rotation.y=-a}
+      /* compressore (modello): tra la cabina e il forno blu, lungo il muro */
+      A.modello('compressore',m=>{m.position.set(-.18,0,-1.0);queueMicrotask(()=>g.add(m))});
+      /* tubo dell'aria a spirale blu, dal compressore alla pistola appesa al fianco della cabina */
+      const sp=[];for(let i=0;i<=220;i++){const t=i/220,a=t*Math.PI*2*11;sp.push([-.33+Math.cos(a)*.045,.55+t*.75,-.56+Math.sin(a)*.045])}
+      A.tubo(g,[[-.2,.5,-.8],[-.28,.5,-.62],...sp,[-.35,1.33,-.5]],.006,V(0x3b8fd0,{ruvido:.35,buccia:0,usura:.4}),900);
+      A.modello('pistola',m=>{m.position.set(-.36,1.18,-.46);A.tinta(m,0x8f9599,{roughness:.4});m.rotation.set(0,Math.PI/2,Math.PI/2);queueMicrotask(()=>g.add(m))});
+      /* cavo della prolunga arancione arrotolato per terra */
+      for(let i=0;i<5;i++)A.anello(g,.14+i*.006,.006,V(0xe0661e,{ruvido:.5,buccia:0}),[-.02+i*.01,.012+i*.012,-.62],{rot:[Math.PI/2,0,i*.3]});
+      /* quadro delle prese sul muro, tra il forno blu e la cabina: scatola grigia, presa industriale blu e presa rossa, spine bianche */
+      const qx=-.27,qy=1.05,qz=-2.05;B(g,.3,.42,.11,grigioQ,qx,qy,qz+.055);B(g,.26,.08,.005,V(0x8c8f92,{ruvido:.4}),qx,qy+.3,qz+.113);
+      [[-.06,0x2f6fd8],[.07,0xc83226]].forEach(([dx,c])=>{const pr=C(g,.045,.06,V(c,{ruvido:.4,buccia:0}),qx+dx,qy+.12,qz+.11,20);pr.rotation.x=Math.PI/2;
+        C(g,.03,.05,V(0xf2efe8,{ruvido:.5,buccia:0}),qx+dx,qy+.04,qz+.13,14).rotation.x=Math.PI/2});
+      A.tubo(g,[[qx-.06,qy+.03,qz+.15],[qx-.08,qy-.2,qz+.16],[qx-.1,.5,qz+.2],[qx-.05,.02,qz+.35],[-.1,.01,-.9]],.006,V(0xe8e6e0,{ruvido:.5,buccia:0}),40)}
+    else{const g=zone('4'),blu=std({color:0x2d63b5});
       tavolo(g,-1.48,-0.39,-1.41,-0.48,.8,blu);
       B(g,1.09,.9,.06,blu,-.935,.8,-1.38);[-1.455,-.415].forEach(x=>B(g,.05,.9,.9,blu,x,.8,-.945));B(g,1.09,.05,.9,blu,-.935,1.65,-.945);
       B(g,.8,.6,.02,std({color:0xf4f1ea}),-.935,.95,-1.33);
