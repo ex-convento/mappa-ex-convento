@@ -184,8 +184,8 @@ function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,da
   l.shadow.camera.near=.05;l.shadow.camera.far=lontano;l.shadow.radius=morbida;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
   S.add(l,l.target);if(ombra)FARETTI.add(l);
   let r=null;if(rimbalzo){r=new THREE.SpotLight(rimbalzo.colore??0xf0b088,0,10,1.4,1,2);r.position.set(...rimbalzo.da);r.target.position.set(...rimbalzo.verso);
-    r.castShadow=true;r.shadow.mapSize.setScalar(telefono?512:1024);r.shadow.radius=6;r.shadow.bias=-.001;r.shadow.normalBias=.03;
-    r.shadow.camera.near=.05;r.shadow.camera.far=10;r.shadow.autoUpdate=false;r.shadow.camera.layers.enableAll();S.add(r,r.target);FARETTI.add(r)}
+    r.castShadow=rimbalzo.ombra!==false;r.shadow.mapSize.setScalar(telefono?512:1024);r.shadow.radius=6;r.shadow.bias=-.001;r.shadow.normalBias=.03;
+    r.shadow.camera.near=.05;r.shadow.camera.far=10;r.shadow.autoUpdate=false;r.shadow.camera.layers.enableAll();S.add(r,r.target);if(r.castShadow)FARETTI.add(r)}
   allOra(h=>{const on=h>=dalle||h<alle,v=on?(typeof intensita==='function'?intensita(h):intensita):0;if(l.intensity!==v){l.intensity=v;if(ombra)l.shadow.needsUpdate=true;
     if(r){r.intensity=on?rimbalzo.intensita:0;r.shadow.needsUpdate=true}sporca()}});return l}
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */

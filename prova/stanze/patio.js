@@ -350,7 +350,7 @@ function sc([x,y,z]){const dx=x-SC.o[0],dz=z-SC.o[1],c=Math.cos(SC.t),s=Math.sin
      Esce davanti al faro. L'ombra della scala sui muri c'è ma leggera (intensità e sfocatura dell'ombra: giro 65; ?fo=0 la toglie) */
   {const da=[-2.0,1.03,3.03],d=[0,.707,.707];const l=M.faretto({da:sc(da),verso:sc(da.map((v,i)=>v+d[i]*2)),angolo:1.2,penombra:.85,intensita:12,ombra:M.Q?.get('fo')!=='0',
     /* luce riflessa dal muro illuminato (giro 55): calda come il muro, dalla chiazza di luce sopra la scala a pioli verso il patio */
-    rimbalzo:{da:sc([-2.0,2.6,3.3]),verso:sc([-2.0,2.1,2.3]),colore:0xf0b088,intensita:2.5}});
+    rimbalzo:{da:sc([-2.0,2.6,3.3]),verso:sc([-2.0,2.1,2.3]),colore:0xf0b088,intensita:2.5,ombra:false}});
     l.shadow.intensity=+(M.Q?.get('fi')||.75);l.shadow.radius=4}
   /* cavo: un tubo liscio che scende ondeggiando dal faro a terra */
   tubo(g,Array.from({length:10},(_,i)=>{const y=.95-i*.105;return[.04+Math.sin(y*9)*.03,Math.max(.004,y),-.1]}),.0045,cavo,48)}
