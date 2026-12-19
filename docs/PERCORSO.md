@@ -845,3 +845,18 @@ Francesco: "per la texture dell'esterno usa le stesse della facciata esterna e d
 - La foto frontale (con il portone di 2,34 m come metro) dava una facciata di 7,13 m. La foto del portone da dentro la zona forni, tarata sull'arco del patio dello scan, metteva invece la traversa del portone a 2,0 m, cioè la scala di 8,27 m. Le due misure non potevano essere giuste insieme.
 - Francesco ha misurato la porticina: circa 2 m o poco più. Quindi la scala della mappa è giusta e la foto frontale, presa da terra, accorcia le altezze.
 - Non cambia nessuna quota. `K = ALTO/7,13` in `prova/stanze/esterno.js` resta come correzione delle altezze lette sulla foto frontale (chiesa, ala, Istituti, campanile). Aggiornati i commenti e `docs/stanze/esterno.md`.
+
+### Giro 79 — zone 7, 8 e 9 della zona forni (19 dicembre 2026)
+Francesco: "continua con le zone 7–9", con il video della sala (IMG_3683) come riferimento. Nella mappa nuova (`stanze/zona-forni.js`, ramo `M.realistica && M.A`, con gli attrezzi del patio); la mappa disegnata resta com'era.
+- **7, tavoli di appoggio.**
+  - Accanto alla porta bianca, un tavolo col piano di lamiera grigia. Sopra: due sacchi di carta dell'argilla con l'etichetta, la busta azzurra, un vaso crudo e la spugna gialla. Sotto: cestino grigio e secchio bianco.
+  - Poi un tavolo col piano di legno e le gambe arancioni. Sopra: figurine rosa, coralli e un'armatura di filo nero. Sotto: la cassetta rossa con i pezzi di terracotta, il bidone rosso e un secchio.
+  - Davanti, lo sgabello bianco col sedile a buchi e le gambe a tubo.
+- **8, scaffali dei pezzi.** Quattro scaffali di angolari zincati, come quelli degli smalti, con i ripiani di truciolato e qualche etichetta di nastro sul bordo.
+  - Sui ripiani, file di pezzi: vasi di terracotta e crudi, tazzine bianche o smaltate, ciotole, bottiglie, portacandele bianchi, piatti. In basso scatole e cassette.
+  - Sopra gli scaffali i pezzi grandi del video: il vaso a onde, le brocche, la scultura bianca accartocciata, la testa rosa coi capelli neri, il vaso bianco, il cono arancione e bianco, l'anfora con le anse, il vaso smaltato arancio e blu.
+- **9, preparazione dell'infornata.** I due tavoli dello scan sono nascosti: restano solo per il tocco. Al loro posto due tavoli fatti a mano con le stesse misure e le gambe arancioni:
+  - uno col piano d'ardesia scura, con la scatola col nastro nero sotto e sopra il vaso bianco con le corna, il pezzo rosso e le piastrelle bianche;
+  - uno col piano di legno chiaro, pieno di tazzine e vasetti di terracotta.
+- **Come sono fatti.** I pezzi di ceramica sono copie: una chiamata di disegno per zona, forma e finitura (terracotta opaca o smaltata), con il colore di ogni copia. Ogni forma è un profilo tornito al raggio e all'altezza 1, scalato copia per copia (`copie` in `prova/attrezzi.js` ora accetta anche una scala diversa per asse).
+- Montanti degli scaffali (anche quelli degli smalti) un po' più chiari: le asole li facevano sembrare neri.

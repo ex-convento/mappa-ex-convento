@@ -97,3 +97,11 @@ La facciata con il portone, la terrazza sopra la volta e il piano alto sono dise
 
 - Forni (giri 70–71): rifatti dal video di Francesco, solo nella mappa nuova. Usano gli attrezzi del patio (`M.A`): spigoli smussati, polvere, luce del cielo e `vernice()` con usura, colature, spigoli consumati e polvere sopra.
 - Zona 4 (giro 72): cabina a spruzzo, turbina e quadro prese sono fatti a mano con `vernice()`; il compressore è fatto a mano (giro 73), la pistola è un modello di Sketchfab (`prova/modelli/pistola`), appoggiata sopra la cabina.
+
+## Mappa nuova: zone 7, 8 e 9 (giro 79)
+Fatte a mano dal video della sala (IMG_3683), con gli attrezzi del patio:
+- **7:** tavolo di lamiera grigia con i sacchi d'argilla, tavolo di legno con le gambe arancioni, sgabello bianco a buchi.
+- **8:** quattro scaffali zincati con i ripiani di truciolato pieni di pezzi (copie per forma); sopra, i pezzi grandi (vaso a onde, scultura bianca, testa rosa, cono, anfora).
+- **9:** i tavoli dello scan sono nascosti ma restano per il tocco. Al loro posto ci sono un tavolo d'ardesia e uno di legno chiaro, con le gambe arancioni.
+
+Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa.
