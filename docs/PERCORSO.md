@@ -712,3 +712,7 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 - Fatto:
   - Da fuori (`prova/stanze/esterno.js`): le ante hanno i due fori, con lo spessore del portone in legno scuro fino al muro dei forni.
   - Da dentro (`prova/stanze/forni.js`): gli stessi fori nella testata e nella sua foto (`PORTICINA`, `FINESTRELLA`, in z della stanza). L'anta della porticina e lo sportellino sono aperti verso dentro, girati sul lato verso la chiesa.
+
+### Giro 69: riquadri sull'anta e sullo sportellino aperti (19 dicembre 2026)
+- Francesco: i riquadri anche sull'anta e sullo sportellino aperti.
+- Le due facce di ciascuno mostrano la foto della testata nel punto del suo vano, ritagliata con le coordinate nel materiale (`ritaglio` in `prova/stanze/forni.js`). Copiare la texture prima che la foto fosse caricata mandava in errore la pagina.
