@@ -348,7 +348,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
+return {polvere,vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================

@@ -139,7 +139,7 @@ registraStanza({
       lastre(g,.15,-1.6,3,.18);rialzini(g,.5,.8,-1.6,.18)}
     }
     /* 4 · cabina a spruzzo Magnolfi Bigalli con turbina, compressore PowerX con la pistola, quadro delle prese (giro 72, dal video).
-       Mappa nuova: materiali degli attrezzi del patio; la pistola è un modello di Sketchfab (FONTI.md) */
+       Mappa nuova: materiali degli attrezzi del patio; compressore e pistola fatti a mano (giri 73–74) */
     if(M.realistica&&M.A){const A=M.A,B=A.B,C=A.C,V=A.vernice,g=zone('4'),
         blu=V(0x2f5fae,{ruvido:.5}),zinco=V(0xb4b8ba,{metallo:.8,ruvido:.42,buccia:0,usura:.7}),
         allu=V(0xc9ccce,{metallo:.75,ruvido:.5,buccia:0,usura:1.2}),scuro=V(0x1c1d1f,{ruvido:.55}),grigioQ=V(0xbfc0bb,{ruvido:.6,buccia:.3}),
@@ -193,15 +193,29 @@ registraStanza({
         C(k,.008,.04,alu,-.05,YC+R,.14,8)}
       /* tubo dell'aria a spirale blu: dall'uscita del compressore sale lungo il montante della cabina e arriva alla pistola sopra la cabina.
          Una vera elica avvolta attorno al percorso: passo largo dove pende, stretto dove il tubo si accumula in basso */
-      {const via=new THREE.CatmullRomCurve3([[-.2,.39,-.86],[-.3,.46,-.62],[-.34,.75,-.45],[-.34,1.2,-.43],[-.35,1.62,-.44],[-.45,1.72,-.5],[-.62,1.7,-.62]].map(a=>new THREE.Vector3(...a))),
+      {const via=new THREE.CatmullRomCurve3([[-.2,.39,-.86],[-.3,.46,-.62],[-.34,.75,-.45],[-.34,1.2,-.43],[-.35,1.62,-.44],[-.45,1.73,-.5],[-.62,1.69,-.62],[-.7,1.672,-.66]].map(a=>new THREE.Vector3(...a))),
           N=1400,giri=34,pt=[],fr=via.computeFrenetFrames(N,false);
         for(let i=0;i<=N;i++){const t=i/N,u=t<.08||t>.9?0:1,a=(t<.5?t*1.25:.625+(t-.5)*.75)*giri*Math.PI*2,r=.035*u,
             c=via.getPointAt(t),n=fr.normals[i],b=fr.binormals[i];
           pt.push(c.clone().addScaledVector(n,Math.cos(a)*r).addScaledVector(b,Math.sin(a)*r))}
         const cur=new THREE.CatmullRomCurve3(pt);const o=new THREE.Mesh(new THREE.TubeGeometry(cur,N*2,.0055,8,false),V(0x3b8fd0,{ruvido:.3,buccia:0,usura:.4}));
         o.castShadow=o.receiveShadow=true;g.add(o)}
-      /* pistola appoggiata sul cielo della cabina, coricata sul fianco */
-      A.modello('pistola',m=>{m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,.4,0);m.position.set(-.72,1.665+.03,-.66);A.tinta(m,0x8f9599,{roughness:.4});queueMicrotask(()=>g.add(m))});
+      /* pistola a spruzzo (giro 74, fatta a mano come nel video): corpo blu, tazza bianca sopra, ugello e cappello d'aria di metallo,
+         grilletto, attacco del tubo sotto l'impugnatura; in piedi sul cielo della cabina, col tubo blu attaccato */
+      {const p=new THREE.Group(),bluP=V(0x2459b8,{ruvido:.35,buccia:0,usura:.6}),bianco=V(0xf4f2ec,{ruvido:.35,buccia:0,usura:.5}),
+          met=V(0xb3b7ba,{metallo:.85,ruvido:.3,buccia:0}),nr=V(0x1d1e20,{ruvido:.5,buccia:0});
+        p.position.set(-.7,1.665,-.66);p.rotation.y=.6;g.add(p);
+        C(p,.009,.022,met,0,0,0,12);                                   /* attacco rapido del tubo */
+        B(p,.026,.105,.034,bluP,0,.02,0).rotation.z=-.12;              /* impugnatura */
+        B(p,.15,.042,.036,bluP,.035,.118,0);                          /* corpo */
+        const u=C(p,.016,.03,met,.125,0,0,16);u.rotation.z=-Math.PI/2;u.position.y=.139;    /* ugello */
+        const k=C(p,.022,.014,met,.146,0,0,18);k.rotation.z=-Math.PI/2;k.position.y=.139;   /* cappello d'aria */
+        [-1,1].forEach(s=>B(p,.008,.014,.008,met,.152,.139+s*.024-.007,0));                 /* cornetti */
+        [.0,.018].forEach((dy,n)=>{const r=C(p,.007,.03,met,-.05,0,0,10);r.rotation.z=Math.PI/2;r.position.y=.12+dy;
+          C(p,.011,.012,nr,-.07,0,0,12).rotation.z=Math.PI/2;p.children.at(-1).position.y=.12+dy}); /* regolazioni dietro */
+        A.tubo(p,[[.06,.12,0],[.085,.08,0],[.078,.04,0],[.06,.03,0]],.006,met,16);           /* grilletto */
+        C(p,.008,.02,met,.06,.16,0,10);                               /* raccordo della tazza */
+        A.tornito(p,[[0,0],[.03,0],[.044,.025],[.046,.085],[.04,.09],[.042,.098],[0,.1]],bianco,.06,.18,0,24)} /* tazza col coperchio */
       /* quadro delle prese sul muro, tra il forno blu e la cabina: scatola grigia, presa industriale blu e presa rossa, spine bianche */
       const qx=-.27,qy=1.05,qz=-2.05;B(g,.3,.42,.11,grigioQ,qx,qy,qz+.055);B(g,.26,.08,.005,V(0x8c8f92,{ruvido:.4}),qx,qy+.3,qz+.113);
       [[-.06,0x2f6fd8],[.07,0xc83226]].forEach(([dx,c])=>{const pr=C(g,.045,.06,V(c,{ruvido:.4,buccia:0}),qx+dx,qy+.12,qz+.11,20);pr.rotation.x=Math.PI/2;
@@ -219,6 +233,77 @@ registraStanza({
       const spir=std({color:0x3b8fd0}),spira=new THREE.TorusGeometry(.045,.008,6,14);
       for(let i=0;i<10;i++){const t=new THREE.Mesh(spira,spir);t.position.set(-.3,.5+i*.06,-.55);t.rotation.x=Math.PI/2;g.add(t)}
       B(g,.04,.16,.03,nero,-.3,1.0,-.42)}
+    /* 5 · tavolino della smaltatura e 6 · scaffali degli smalti con i secchi e i sacchi neri (giro 73, dal video).
+       Mappa nuova: attrezzi del patio. Secchi, vaschette e barattoli sono copie (una chiamata di disegno per tipo), ciascuna col suo colore */
+    if(M.realistica&&M.A){const A=M.A,B=A.B,C=A.C,V=A.vernice,T=A.TSL;
+      /* 5 · tavolino pieghevole: piano laminato giallino, vassoio giallo con lo smalto colato, brocca bianca, pennello rosso */
+      {const g=zone('5'),gamba=V(0x6f7376,{metallo:.6,ruvido:.45,buccia:0});B(g,.56,.025,.6,V(0xeee2a8,{ruvido:.4,buccia:.2}),-1.81,.8,-.7);
+        [[-2.04,-.97],[-1.58,-.97],[-2.04,-.43],[-1.58,-.43]].forEach(([x,z])=>B(g,.025,.8,.025,gamba,x,0,z));
+        [-.95,-.45].forEach(z=>B(g,.48,.02,.02,gamba,-1.81,.15,z));
+        B(g,.36,.035,.3,V(0xf0c23c,{ruvido:.35,buccia:0}),-1.86,.825,-.76);B(g,.32,.012,.26,V(0xe6a43a,{ruvido:.25,buccia:.5,usura:1.6}),-1.86,.86,-.76);
+        A.tornito(g,[[0,0],[.06,0],[.065,.05],[.058,.15],[.068,.17],[0,.168]],V(0xf6f4ee,{ruvido:.3,buccia:0}),-1.64,.825,-.52,24);
+        A.anello(g,.04,.008,V(0xf6f4ee,{ruvido:.3,buccia:0}),[-1.64,.92,-.58],{rot:[0,Math.PI/2,0],arco:Math.PI,seg:[6,12]}).rotation.z=Math.PI/2;
+        B(g,.03,.012,.18,V(0xc8241e,{ruvido:.4,buccia:0}),-1.98,.86,-.55).rotation.y=.5}
+      /* 6 · scaffali */
+      const g=zone('6');
+      /* scaffale di angolari zincati forati: montanti a L (le asole sono righe scure nel materiale), ripiani di lamiera con il bordo piegato */
+      const ang=V(0x9ea2a3,{metallo:.65,ruvido:.42,buccia:0,usura:.8});
+      {const p=T.positionWorld,asola=T.step(.62,T.fract(p.y.mul(28))).mul(T.step(.35,T.fract(p.x.add(p.z).mul(60))));
+        ang.colorNode=T.vec4(ang.colorNode.rgb.mul(T.float(1).sub(asola.mul(.75))),1)}
+      const lam=V(0xa3a6a6,{metallo:.55,ruvido:.5,buccia:0,usura:1.1});
+      function scaffaleZ(x0,x1,z0,z1,h,n){const lv=[];
+        [[x0,z0,1,1],[x1,z0,-1,1],[x0,z1,1,-1],[x1,z1,-1,-1]].forEach(([x,z,sx,sz])=>{B(g,.035,h,.003,ang,x+sx*.0175,0,z+sz*.0015);B(g,.003,h,.035,ang,x+sx*.0015,0,z+sz*.0175)});
+        for(let i=0;i<n;i++){const y=.06+i*(h-.1)/(n-1);B(g,x1-x0-.01,.012,z1-z0-.01,lam,(x0+x1)/2,y,(z0+z1)/2);
+          [z0+.012,z1-.012].forEach(z=>B(g,x1-x0-.01,.03,.004,lam,(x0+x1)/2,y-.018,z));lv.push(y+.012)}return lv}
+      /* tre forme (al vero; le copie si scalano di poco): secchio col coperchio, vaschetta, barattolo */
+      const lat=pr=>{const l=new THREE.LatheGeometry(pr.map(([r,h])=>new THREE.Vector2(r,h)),28);return l},
+        FORME={secchio:{geo:lat([[0,0],[.128,0],[.132,.005],[.155,.245],[.162,.25],[.166,.262],[.163,.268],[.158,.272],[.15,.285],[0,.29]]),r:.15,h:.29},
+          vasca:{geo:lat([[0,0],[.12,0],[.124,.004],[.135,.12],[.142,.125],[.143,.135],[.13,.14],[0,.142]]),r:.14,h:.142},
+          vasetto:{geo:lat([[0,0],[.055,0],[.058,.1],[.05,.105],[.05,.125],[0,.127]]),r:.058,h:.127}};
+      const plastica=V(0xffffff,{ruvido:.4,buccia:0,usura:.22,polvere:.5}),posa={secchio:[],vasca:[],vasetto:[]},etichette=[],righe=[];
+      const SMALTI=[0xe8b0b0,0xf0d27a,0xb9d3a8,0xa9c3e6,0xc9b0dc,0xe8a070,0xd9d9cf],BIANCO=0xf3f1ea;
+      /* etichette curve: un pezzo di cono attaccato alla parete del secchio (le etichette piatte finivano dentro la curva), carta bianca
+         con la fascia rossa; per forma: [quota, altezza, raggio sotto, raggio sopra] della carta e della fascia */
+      const ETI={secchio:[[.11,.06,.1455,.1512],[.152,.012,.1515,.1527]],vasca:[[.045,.05,.1283,.1331],[.078,.01,.1316,.1326]]},
+        fascia=(r0,r1,h)=>{const c=new THREE.CylinderGeometry(r1+.0015,r0+.0015,h,10,1,true,-.33,.66);c.translate(0,h/2,0);return c},
+        GETI={};Object.entries(ETI).forEach(([t,[[,h0,a0,a1],[,h1,b0,b1]]])=>GETI[t]=[fascia(a0,a1,h0),fascia(b0,b1+.0005,h1)]);
+      const metti=(tipo,x,y,z,k,col,etichetta)=>{const f=FORME[tipo],ry=(q()-.5)*.8;posa[tipo].push([new THREE.Vector3(x,y,z),new THREE.Euler(0,(q()-.5)*.6,0),k,new THREE.Color(col)]);
+        if(etichetta&&ETI[tipo]){etichette.push([tipo,0,new THREE.Vector3(x,y+ETI[tipo][0][0]*k,z),new THREE.Euler(0,ry,0),k]);
+          if(q()<.8)righe.push([tipo,1,new THREE.Vector3(x,y+ETI[tipo][1][0]*k,z),new THREE.Euler(0,ry,0),k])}return f.h*k};
+      [[-3.45,-2.48],[-2.44,-1.47]].forEach(([x0,x1],u)=>{const lv=scaffaleZ(x0,x1,-2.05,-1.53,1.84,6);
+        lv.forEach((y,i)=>{const cima=i===5;let x=x0+.03;
+          for(;;){const t=q(),tipo=cima?(t<.45?'secchio':t<.75?'vasetto':'vasca'):(t<.5?'secchio':t<.85?'vasca':'vasetto'),k=.85+q()*.2,r=FORME[tipo].r*k;
+            if(x+2*r>x1-.03)break;x+=r;const z=-1.79+(q()-.5)*.08;
+            const col=tipo==='vasca'||(tipo==='vasetto'&&q()<.7)?SMALTI[(q()*SMALTI.length)|0]:(q()<.12?0x9fc4a8:BIANCO);
+            const hh=metti(tipo,x,y,z,k,col,tipo!=='vasetto'&&q()<.75);
+            /* secchio impilato su un altro, se c'è posto sotto il ripiano di sopra */
+            if(!cima&&tipo==='vasca'&&q()<.35)metti('vasca',x,y+hh,z,k*.95,SMALTI[(q()*SMALTI.length)|0],false);
+            x+=r+.015+q()*.04}})});
+      /* davanti agli scaffali, per terra: pile di secchi grandi (uno dei Pigini ha il coperchio arancio) */
+      [[-3.22,-1.3,3],[-2.88,-1.25,2],[-2.56,-1.32,1],[-3.05,-.95,1]].forEach(([x,z,n])=>{let y=0;for(let i=0;i<n;i++)y+=metti('secchio',x+(q()-.5)*.02,y,z,1.25,BIANCO,q()<.8)});
+      /* copie: una chiamata di disegno per forma, il colore per ogni copia */
+      Object.entries(posa).forEach(([tipo,lista])=>{if(!lista.length)return;const im=A.copie(g,FORME[tipo].geo,plastica,lista.map(([p,r,k])=>[p,r,k]));
+        lista.forEach(([,,,c],i)=>im.setColorAt(i,c));im.instanceColor.needsUpdate=true});
+      const carta=V(0xfbfaf5,{ruvido:.8,buccia:0,usura:.4}),rosso=V(0xd8262a,{ruvido:.6,buccia:0,usura:.4});
+      [[etichette,carta],[righe,rosso]].forEach(([lista,m])=>['secchio','vasca'].forEach(t=>{const l=lista.filter(e=>e[0]===t);
+        if(l.length)A.copie(g,GETI[t][l[0][1]],m,l.map(([,,p,r,k])=>[p,r,k]),false)}));
+      /* in cima: bottiglie e un sacchetto di plastica */
+      [[-3.3,.04],[-3.22,.035],[-2.3,.04]].forEach(([x,r])=>A.tornito(g,[[0,0],[r,0],[r,.18],[r*.45,.23],[r*.4,.27],[0,.27]],V(0xe9eef0,{ruvido:.15,buccia:0,usura:.3}),x,1.79,-1.9,20));
+      /* 6 · sacchi neri: due pile di dischi larghi avvolti nel nylon nero, sporchi di gesso, davanti allo scaffale di destra */
+      const nylon=new THREE.MeshStandardNodeMaterial({color:0x17181a,roughness:.45});
+      {const p=T.positionWorld,n=T.mx_noise_float(p.mul(5)).add(T.mx_noise_float(p.mul(17)).mul(.5)),
+          gesso=T.smoothstep(.1,.9,n.add(T.mx_noise_float(p.mul(45)).mul(.35))).mul(T.smoothstep(-.3,.8,T.normalWorld.y).mul(.7).add(.3));
+        nylon.colorNode=T.vec4(T.mix(T.materialColor.rgb,T.vec3(.7,.68,.64),gesso.mul(.6)),1);
+        nylon.roughnessNode=T.mix(T.float(.42),T.float(.95),gesso);
+        nylon.normalNode=T.bumpMap(T.mx_noise_float(p.mul(T.vec3(40,14,40))).add(T.mx_noise_float(p.mul(11)).mul(1.5)).add(T.mx_noise_float(p.mul(90)).mul(.3)),T.float(.05));A.polvere(nylon)}
+      function sacco(x,y0,z,r,h,seme){const s=new THREE.SphereGeometry(1,40,24),P=s.attributes.position,v=new THREE.Vector3();
+        for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const a=Math.atan2(v.z,v.x),
+            n=.05*Math.sin(7*a+seme)+.035*Math.sin(13*a+2*seme+v.y*4)+.02*Math.sin(29*a+v.y*9)+.012*Math.sin(53*a+v.y*13+seme),
+            yy=Math.max(-1,Math.min(1,v.y*1.7)),rr=Math.sqrt(Math.max(0,1-yy*yy*yy*yy))*(1+n);
+          P.setXYZ(i,v.x/(Math.hypot(v.x,v.z)||1)*rr*r,y0+(yy+1)/2*h+n*h*.3*(v.y>0?1:0),v.z/(Math.hypot(v.x,v.z)||1)*rr*r)}
+        s.computeVertexNormals();const o=new THREE.Mesh(s,nylon);o.position.set(x,0,z);o.rotation.y=seme;o.castShadow=o.receiveShadow=true;g.add(o)}
+      sacco(-2.2,0,-1.22,.3,.26,1);sacco(-2.2,.24,-1.22,.29,.25,2.3);sacco(-1.78,0,-1.28,.28,.27,3.7);sacco(-1.78,.25,-1.28,.27,.24,5.1)}
+    else{
     /* 5 · tavolino della smaltatura con la spugna */
     {const g=zone('5');tavolo(g,-2.08,-1.54,-1.0,-.4,.83,std({color:0xf0e6b8}),grigio);
       B(g,.3,.06,.24,std({color:0xe8c64a}),-1.84,.83,-.74);C(g,.06,.14,bianco,-1.68,.83,-.5,14)}
@@ -229,6 +314,7 @@ registraStanza({
         lv.forEach(y=>{let x=x0+.04;for(;;){const r=.08+q()*.05;x+=r;if(x+r>x1-.04)break;
           C(g,r,.13+q()*.1,secchio[(q()*secchio.length)|0],x,y,-1.79,14,r*.9);x+=r+.03+q()*.05}})});
       [[-3.2,-1.25],[-2.85,-1.3],[-2.5,-1.22],[-2.15,-1.3],[-1.8,-1.22]].forEach(([x,z])=>{C(g,.15,.36,bianco,x,0,z,16,.13);C(g,.155,.02,grigio,x,.36,z,16)})}
+    }
     /* 7 · due tavoli di appoggio per oggetti da cuocere o da asciugare, e lo sgabello */
     {const g=zone('7'),pz=std({color:0xcbb79a}),pino=mk('pine');
       [[-3.34,-2.37],[-2.33,-1.36]].forEach(([x0,x1])=>tavolo(g,x0,x1,1.2,2.05,.84,pino,grigio));
