@@ -12,6 +12,12 @@ async function apri(tel,[w,h]=[1280,800]){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const ctx=await b.newContext(tel?{...devices['iPhone 13']}:{viewport:{width:w,height:h},deviceScaleFactor:1});
   const p=await ctx.newPage();const err=[];
+  /* i telefoni (iPhone compreso) danno a un programma al massimo 16 texture; il Chromium di prova ne dà 32 e non se ne accorgerebbe.
+     Ogni luce con ombre aggiunge una texture a tutti i materiali della mappa: oltre 16 sul telefono la mappa non parte (giro 85) */
+  await p.addInitScript(()=>{const T=[0x8B5E,0x8B5F,0x8B60,0x8B62,0x8DC1,0x8DC4,0x8DC5,0x8DCA,0x8DCB,0x8DCC,0x8DCF,0x8DD2,0x8DD3,0x8DD4,0x8DD7],C=WebGL2RenderingContext.prototype,o=C.linkProgram;
+    C.linkProgram=function(pr){o.call(this,pr);const n=this.getProgramParameter(pr,this.ACTIVE_UNIFORMS);let s=0;
+      for(let i=0;i<n;i++){const u=this.getActiveUniform(pr,i);if(T.includes(u.type))s+=u.size}
+      if(s>16)console.error('Programma con '+s+' texture: oltre il limite di 16 dei telefoni (troppe luci con ombre?)')}});
   p.on('pageerror',e=>err.push(e.message));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')err.push(m.type()+': '+m.text())});
   const cdn=process.env.MAPPA_CDN187;
   if(cdn)await p.route(/cdn\.jsdelivr\.net\/npm\/three@0\.187\.0\//,r=>r.fulfill({path:require('path').join(cdn,r.request().url().split('three@0.187.0/')[1]),contentType:'text/javascript'}));

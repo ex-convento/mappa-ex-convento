@@ -86,7 +86,7 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   /* pannelli luminosi sopra e sotto */
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false);
   faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4,dalle:18,alle:7});
-  faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,distanza:3.5,dalle:18,alle:7,mappa:512,morbida:3})});
+  faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,ombra:false,distanza:3.5,dalle:18,alle:7})});
 /* di sera la stanza è molto più chiara di quello che fanno le sole applique (foto di Francesco del 18 dicembre 2026, dopo le 19):
    muri quasi bianchi, volta dorata, luce uniforme. La luce che muri, volta e pavimento chiari si rimandano non la calcoliamo:
    - le foto di muri e volta si illuminano un poco da sole (emissive con la foto stessa), così restano chiare anche lontano dalle lampade;
