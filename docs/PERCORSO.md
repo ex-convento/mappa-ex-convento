@@ -649,3 +649,9 @@ Screenshot di Francesco dal telefono alle 22 (stanza troppo buia) e sette foto d
 Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona forni molto più scuro di quello del patio appena oltre l'arco.
 - Le applique sono in alto e le due luci di riempimento arrivano al pavimento quasi alla fine della loro distanza: il pavimento restava al buio.
 - Ora anche il pavimento, di sera, si illumina un poco da solo come muri e volta (emissive con la sua texture, intensità 0,45; `?lp=` per provare). Con 0,9 era troppo chiaro.
+
+### Giro 60–61: un unico pavimento tra patio e zona forni (19 dicembre 2026)
+- Francesco: al passaggio sotto l'arco si vedeva una linea fra le due stanze, e le lastre della zona forni erano girate di 90° e più piccole di quelle del patio. Deve sembrare un solo pavimento: stesse pietre, stessa misura, stesso verso; nel patio resta la muffa, la zona forni è un po' più pulita.
+- Fatto: patio e zona forni usano la stessa texture a lastre con coordinate **del mondo** (`M.lastreMondo` in `prova/attrezzi.js`): filari lungo x del mondo, una tessera = 3,2 m (pietre di circa 40 × 30 cm). Così non c'è giunta sotto l'arco.
+- Il pavimento della zona forni continua sotto l'arco fino al patio. Di sera la sua luce propria sfuma verso l'arco (parametro `lb`), e una fascia di raccordo trasparente copre il bordo.
+- Nel patio la foto del pavimento intero (`pavimento_patio.webp`) non dà più le pietre. Resta solo come velatura di muffa e sporco: sfocata (mip 4), divisa per il suo colore medio al centro, tinge le lastre. Negli ultimi 60 cm verso l'arco la velatura si spegne.

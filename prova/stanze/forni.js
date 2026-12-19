@@ -50,7 +50,21 @@ FOTO.push(v);
 /* pavimento: lo stesso del patio (Francesco, 18 dicembre 2026), la texture a lastre ripetibile, una tessera = 2,4 m.
    Nella mappa copre il pavimento dello scan, che resta sotto (nella prova da sola lo scan usa lo stesso materiale) */
 MAT.lastre=fotoTassello('pavimento_lastre.webp',2.4);
-if(M.mappa){const g=new THREE.PlaneGeometry(7,4.2);g.rotateX(-Math.PI/2);g.translate(0,.004,0);metti(S,uvMetri(g),MAT.lastre,false).name='pavimento_forni'}
+/* nella mappa (giro 60): il pavimento continua sotto l'arco fino a quello del patio (x = −3,72), senza la striscia grigia nel
+   passaggio; di sera la sua luce propria sfuma verso l'arco, così al passaggio è chiaro quanto il pavimento del patio lì davanti */
+const NOTTE_PAV=M.TSL.uniform(0);let pavMappa=null;
+if(M.mappa){const T=M.TSL,g=new THREE.PlaneGeometry(7.22,4.2);g.rotateX(-Math.PI/2);g.translate(-.11,.004,0);
+  /* le stesse lastre del patio, allineate al mondo (M.lastreMondo, giro 61): qui un po' più pulite, senza la velatura di muffa */
+  const col=M.lastreMondo(MAT.lastre.map);
+  const sfuma=T.mix(T.float(+(M.Q?.get('lb')||.05)),T.float(1),T.smoothstep(-3.7,-1.4,T.positionLocal.x));
+  pavMappa=new THREE.MeshStandardNodeMaterial({roughness:.92});pavMappa.colorNode=col;
+  pavMappa.emissiveNode=col.rgb.mul(T.vec3(1,.94,.86)).mul(NOTTE_PAV).mul(sfuma);
+  metti(S,uvMetri(g),pavMappa,false).name='pavimento_forni';
+  /* raccordo: una fascia di 40 cm appena più in alto, che dal passaggio sotto l'arco sfuma nel pavimento del patio (copre il bordo della sua foto) */
+  const g2=new THREE.PlaneGeometry(.45,2.6);g2.rotateX(-Math.PI/2);g2.translate(-3.8,.007,.02);
+  const mr=new THREE.MeshStandardNodeMaterial({roughness:.92,transparent:true,depthWrite:false});mr.colorNode=col;mr.emissiveNode=pavMappa.emissiveNode;
+  mr.opacityNode=T.smoothstep(-4.02,-3.62,T.positionLocal.x).mul(T.smoothstep(1.32,1.0,T.positionLocal.z.abs()));
+  metti(S,uvMetri(g2),mr,false).name='raccordo_patio'}
 
 /* applique (foto di Francesco della sera, giro 57): due per muro lungo, a 2,65 m, bianche, luce verso la volta e verso il basso
    lungo il muro. Accese dalle 19 alle 6 con lo slider dell'ora. Luci senza ombre e con la distanza limitata (non passano i muri):
@@ -75,6 +89,6 @@ const pav=MAT.lastre;pav.emissiveMap=pav.map;pav.emissive=new THREE.Color(0xfff0
 FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
 const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
 faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8});
-allOra(h=>{const on=h>=19||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;
+allOra(h=>{const on=h>=19||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }
