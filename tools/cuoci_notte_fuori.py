@@ -16,17 +16,22 @@ sc.world=bpy.data.worlds.new('w');sc.world.color=(0,0,0)
 me=bpy.data.meshes.new('ed');me.from_pydata(v.tolist(),[],[(i,i+1,i+2) for i in range(0,len(v),3)]);ob=bpy.data.objects.new('ed',me);sc.collection.objects.link(ob)
 def diff(n,a):
   m=bpy.data.materials.new(n);m.use_nodes=True;m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(a,a,a,1);m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=1;return m
-ob.data.materials.append(diff('muri',.6))
+ob.data.materials.append(diff('muri',.8))
 bpy.ops.mesh.primitive_plane_add(size=1);p=bpy.context.object;p.scale=(X1-X0,Z1-Z0,1);p.location=((X0+X1)/2,-(Z0+Z1)/2,.03)
-p.data.materials.append(diff('pav',.5))
+p.data.materials.append(diff('pav',.45))
 W,H=int((X1-X0)*PPM),int((Z1-Z0)*PPM)
 img=bpy.data.images.new('b',W,H,float_buffer=True)
 nt=p.data.materials[0].node_tree;n=nt.nodes.new('ShaderNodeTexImage');n.image=img;nt.nodes.active=n
-APP=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]];Wr=2.1
+APP=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]];Wr=2.1;HL=2.65
+from mathutils import Vector
+import math as m_
+# le stesse luci della mappa (prova/stanze/forni.js): su 7 cd cono 1.05, giù 8 cd cono .9; potenza Cycles = 4π · cd
 for x,s in APP:
-  zi=s*Wr-s*.22
-  for y,pw in [(2.78,float(sys.argv[4])),(2.52,float(sys.argv[5]))]:
-    L=bpy.data.lights.new('l','POINT');L.energy=pw;L.shadow_soft_size=.04;o=bpy.data.objects.new('l',L);o.location=(x,-zi,y);sc.collection.objects.link(o)
+  zw=s*Wr
+  for da,verso,cd,ang in [((x,HL+.05,zw-s*.15),(x,5,zw-s*.6),7*float(sys.argv[4]),1.05),((x,HL-.1,zw-s*.11),(x,0,zw-s*.45),8*float(sys.argv[5]),.9)]:
+    L=bpy.data.lights.new('l','SPOT');L.energy=4*m_.pi*cd;L.spot_size=2*ang;L.spot_blend=1;L.shadow_soft_size=.04
+    o=bpy.data.objects.new('l',L);P=Vector((da[0],-da[2],da[1]));Tg=Vector((verso[0],-verso[2],verso[1]));o.location=P
+    o.rotation_euler=(Tg-P).to_track_quat('-Z','Y').to_euler();sc.collection.objects.link(o)
 bpy.ops.object.select_all(action='DESELECT');p.select_set(True);bpy.context.view_layer.objects.active=p
 for nome,f in [('ind',{'INDIRECT'}),('dir',{'DIRECT'})]:
   bpy.ops.object.bake(type='DIFFUSE',pass_filter=f,margin=2)

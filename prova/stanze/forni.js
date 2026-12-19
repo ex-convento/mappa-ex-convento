@@ -78,7 +78,7 @@ if(M.mappa){const T=M.TSL,g=new THREE.PlaneGeometry(7.22,4.2);g.rotateX(-Math.PI
 /* applique (foto di Francesco della sera, giro 57): due per muro lungo, a 2,65 m, bianche, luce verso la volta e verso il basso
    lungo il muro. Accese dalle 18 alle 6 (giro 66: un'ora prima) con lo slider dell'ora. Luci senza ombre e con la distanza limitata (non passano i muri):
    in su calda e larga (la chiazza chiara sulla volta), in giù più bianca e stretta (il cono sul muro sotto la lampada) */
-const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||8),pav:+(M.Q?.get('lp')||.45)};
+const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||8),pav:+(M.Q?.get('lp')||0)};
 const APPLIQUE=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]],HL=2.65;
 const corpo=std(0xf2f0ea,{roughness:.4}),vetro=new THREE.MeshStandardMaterial({color:0xfff6e8,emissive:0xfff0d8,emissiveIntensity:0});
 APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
@@ -108,14 +108,19 @@ const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe
 luceCielo('forni_luce_volume.png',{origine:[-3.5,.1,-2.1],passo:.2,n:[36,23,22]});
 /* giro 87: tolti i fasci finti del giorno dalla porticina e dall'arco (e quello di sera verso il patio): di giorno c'è solo il sole,
    che entra dove entra davvero, più la luce rimbalzata cotta nel volume */
-/* di sera la luce della sala esce dalla porticina e dalla finestrella del portone e si posa sul piazzale (giro 81, rimessa al giro 90:
-   Francesco preferisce questo fascio centrato a quello calcolato con i rimbalzi): un faretto dentro, davanti al portone, con l'ombra,
-   così passa solo dai due vani. È la settima luce con le ombre (sole, faretto del patio, 4 applique, questa) */
-faretto({da:[2.1,1.9,-.55],verso:[9,0,-.55],colore:0xffe2b8,intensita:28,angolo:.75,penombra:.6,dalle:18,alle:7,distanza:14,lontano:14,morbida:2});
-/* lo stesso dall'arco verso il patio (giro 91, come la luce del giro 54): la sala illuminata rimanda fuori la luce delle applique; con le ombre
-   sedie, bidoni e scala fanno ombra sul pavimento del patio (foto di Francesco di sera). Ottava luce con le ombre: il programma più pesante
-   arriva a 14 texture su 16 */
-faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.7,penombra:.8,dalle:18,alle:7,distanza:12,lontano:12,morbida:2});
-allOra(h=>{const on=h>=18||h<7;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
+/* di sera la luce delle applique rimbalzata da muri, volta e pavimento della sala, che esce dalla porticina e dall'arco (giro 92).
+   Le sole luci sono applique, faretto del patio e sole: questa è la luce della sala illuminata, cotta in Blender (Cycles, 256 campioni,
+   4 rimbalzi, tools/cuoci_notte_fuori.py) sull'edificio vero esportato dalla mappa, con le applique uguali a queste (coni e candele).
+   Mappa 26 × 12 m nelle coordinate della sala, 10 px/m, valore = radice di E/π normalizzata (massimo MAXR). Va sul pavimento con il
+   colore del pavimento: le lastre (sala e patio, allineate al mondo) o la pietra grigia del piazzale (oltre il portone).
+   FUORI: sul piazzale ×6 in più, perché il fascio dalla porticina si veda come nella mappa del giro 81 che Francesco ha indicato.
+   FORZA: tarata perché al centro della sala il pavimento sia chiaro come prima (luce propria 0,45, dalle foto di sera): ×2,2 la fisica */
+const NOTTE_FUORI=M.TSL.uniform(0);
+{const T=M.TSL,MAXR=0.2519,FORZA=+(M.Q?.get('lr2')||2.2),FUORI=+(M.Q?.get('lr3')||6),t=M.texture('forni_notte_rimbalzo.png',{srgb:false}),v=T.texture(t).r,
+  pietra=T.mix(M.lastreMondo(MAT.lastre.map).rgb,T.vec3(.5,.5,.52),T.step(3.6,T.positionLocal.x)),
+  m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+  m.colorNode=T.vec4(pietra.mul(T.vec3(1,.94,.86)).mul(v.mul(v).mul(MAXR*FORZA)).mul(T.mix(T.float(1),T.float(FUORI),T.smoothstep(3.4,4.2,T.positionLocal.x))).mul(NOTTE_FUORI),1);
+  const g=new THREE.PlaneGeometry(26,12);g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.y=.03;o.renderOrder=2;o.name='notte_rimbalzo';S.add(o)}
+allOra(h=>{const on=h>=18||h<7;NOTTE_FUORI.value=on?1:0;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }
