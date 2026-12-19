@@ -25,7 +25,9 @@ let ORA_ATTUALE=11;const ASCOLTA_ORA=new Set();
 export function allOra(fn){ASCOLTA_ORA.add(fn);fn(ORA_ATTUALE)}
 
 /* R renderer, S gruppo della stanza, telefono, sporca() chiede un nuovo fotogramma, dopoModello(m) quando arriva un modello */
-export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},smusso=true}){
+/* cache delle texture comune a tutte le stanze (giro 82): patio e zona forni usano gli stessi tufo, lastre e pavimento, prima caricati due volte */
+const TEX=new Map();
+export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},dopoModelli=()=>{},smusso=true}){
 const GESTORE=THREE.DefaultLoadingManager;
 const TL=new THREE.TextureLoader(),GL=new GLTFLoader();
 const ANISO=R.getMaxAnisotropy();
@@ -33,7 +35,6 @@ const SENZA_SMUSSO=!smusso;
 /* ---------- texture: una per file (e per lato del tassello), condivisa da tutti i materiali che la usano ----------
    Il renderer WebGPU non condivide le immagini tra texture diverse: una per materiale riempirebbe la memoria del telefono.
    metri: lato del tassello ripetuto, con UV in metri (uvMetri); senza metri la texture copre la superficie una volta (foto dei muri) */
-const TEX=new Map();
 function texture(file,{metri,srgb=true}={}){const k=file+'@'+(metri||'');if(!TEX.has(k)){
   const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;
   if(metri){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,1/metri)}TEX.set(k,t)}return TEX.get(k)}
@@ -87,14 +88,15 @@ function riflesso({centro,min:mn,max:mx,map,colore=0x30363c,forza=.9}){const r=s
   m.emissiveNode=r.nodo.mul(mix(float(.5),float(1),fr).mul(forza));if(map)m.colorNode=nodoTexture(map).rgb.mul(.2);
   MAT_RIFLESSO.add(m);return m}
 /* con WebGPU i programmi di disegno per una destinazione nuova (la ripresa a 360°) si preparano in sottofondo e finché non sono pronti
-   gli oggetti vengono saltati: la prima ripresa resta quasi vuota. Si ripete quindi qualche volta nei primi secondi (costa 6 disegni ogni volta) */
+   gli oggetti vengono saltati: la prima ripresa resta quasi vuota. Si ripete quindi due volte nei primi secondi (costa 6 disegni di tutta la mappa ogni volta: giro 82, erano quattro) */
 function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
   /* via dalla fotografia i vetri (non riflettono se stessi) e i materiali con uscite proprie (mrtNode, nella mappa unica i muri
      che si dissolvono): scrivono solo le normali, e nella texture del riflesso, che ha un'uscita sola, non si disegnano
      (errori WebGL a centinaia; con WebGPU rischiano di far saltare tutta la fotografia) */
   const vetri=[];sc.traverse(o=>{if(o.material&&o.visible&&(MAT_RIFLESSO.has(o.material)||[].concat(o.material).some(m=>m.mrtNode))){vetri.push(o);o.visible=false}});
   RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
-function catturaRiflessi(){if(!RIFLESSI.length)return;riprendi();[400,1200,2500,5000].forEach(t=>setTimeout(riprendi,t))}
+let primaRipresa=true;
+function catturaRiflessi(){if(!RIFLESSI.length)return;riprendi();if(primaRipresa)[1500,5000].forEach(t=>setTimeout(riprendi,t));primaRipresa=false}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
   new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
@@ -177,10 +179,13 @@ function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,da
     if(r){r.intensity=on?rimbalzo.intensita:0;r.shadow.needsUpdate=true}sporca()}});return l}
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */
 const MODELLI={};
+/* le ombre (faretti, e con dopoModelli quelle del sole) si ridisegnano una volta sola quando smettono di arrivare modelli (giro 82):
+   una per modello, nei primi secondi, erano decine di ridisegni di tutta la mappa per ogni luce */
+let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>{FARETTI.forEach(l=>l.shadow.needsUpdate=true);dopoModelli();sporca()},250)};
 const caricaModello=nome=>MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
 function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
-  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);p.add(m);dopoModello(m);FARETTI.forEach(l=>l.shadow.needsUpdate=true)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);p.add(m);dopoModello(m);ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 /* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
    pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
    o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello) */
@@ -188,7 +193,7 @@ function copieModello(nome,p,pose,o={}){if(!pose.length)return;GESTORE.itemStart
   caricaModello(nome).then(sc=>{sc.updateMatrixWorld(true);sc.traverse(me=>{if(!me.isMesh)return;
       const g=me.geometry.clone().applyMatrix4(me.matrixWorld),m=o.materiale?o.materiale(me.material):me.material,im=copie(p,g,m,pose);
       if(pose.some(q=>q[3]!=null)){const c=new THREE.Color();pose.forEach((q,i)=>im.setColorAt(i,q[3]!=null?c.set(q[3]):c.set(0xffffff)));im.instanceColor.needsUpdate=true}
-      dopoModello(im)});FARETTI.forEach(l=>l.shadow.needsUpdate=true)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
+      dopoModello(im)});ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
 
 /* materiale del glTF (MeshStandardMaterial) rifatto come materiale a nodi, per dargli la luce del cielo e la polvere */
 const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeMaterial();
@@ -374,7 +379,7 @@ export const NASCOSTO=1;
    pixel(): densità dei pixel, al massimo 2 sul telefono e 1,5 sul computer */
 export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
   const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
-  if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed'&&Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q.toString()}});
+  if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed')window.guasto?.(info)});
   const pixel=()=>Math.min(devicePixelRatio,telefono?2:1.5);R.setPixelRatio(pixel());
   R.toneMapping=Q.get('tm')==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||esposizione);
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
