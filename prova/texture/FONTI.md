@@ -9,7 +9,7 @@ Tinte di partenza (dai fotogrammi del video del patio, schiarite verso il pastel
 ocra `#eeba8b`, rosa `#dfa99a`. Vanno ritoccate in pagina finché la resa sotto il sole non coincide con il video.
 - `legno_*`: Poly Haven, weathered_planks (CC0). Legno vecchio del pannello arancione e delle due tavole vicino all’arco.
 
-Modelli 3D (`prova/modelli/`, scaricati con `tools/scarica_modello.py`): Poly Haven, CC0 — `planter_pot_clay`, `weed_plant_02`.
+Modelli 3D (`prova/modelli/`, scaricati con `tools/scarica_modello.py`): Poly Haven, CC0 — `planter_pot_clay`, `weed_plant_02`, e per la zona forni (giro 80) `worn_metal_rack` (texture ricolorata: telaio zincato, ripiani di truciolato), `ceramic_vase_01`–`04`, `ceramic_pot`, `jug_01`, `cardboard_box_01`, `plastic_crate_03`, `cement_bag` (stampa tolta: solo carta kraft). Tutti alleggeriti con `tools/prepara_modello.py`.
 
 Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchfab.py`, alleggeriti con `tools/prepara_modello.py`; la fonte è anche in `FONTE.txt` dentro ogni cartella):
 - `scala`: "A wooden ladder" di G-Box (gabszf), https://sketchfab.com/3d-models/a-wooden-ladder-83dbc196405d4e9a8b332d0d504c05d5 — ridotta a 6000 triangoli, colore schiarito e desaturato (legno vecchio grigio).
@@ -22,3 +22,7 @@ Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchf
 - `pallet2`: "Euro-pallet" di Wittybacon, https://sketchfab.com/3d-models/euro-pallet-4f38d1e992e94966b6ceb2754cc16a22 (CC-BY). Ridotto a 15000 triangoli; sostituisce la scansione di Spogna, che ridotta aveva la superficie rovinata (giro 48).
 - `vasca`: "CC0 - Plastic Wash Basin 2" di plaggy, https://sketchfab.com/3d-models/cc0-plastic-wash-basin-2-1524f04f2d8147d7a63d36bfee1c5458. Licenza su Sketchfab: CC-BY. Tinta grigia.
 - `seduta`: "Chair" di ClearMeshStudio (saeedsd), https://sketchfab.com/3d-models/chair-6626eb6140654973a75a5694ee8907aa. Ho tenuto una sola seduta della panca da tre (588 facce), ingrandita al 125%. Nel patio la seduta è ripetuta quattro volte sulla trave.
+- `coni`: "Traffic cones" di BlackMike, https://sketchfab.com/3d-models/traffic-cones-55c4cb3cb6384759808460587a731185 — tenuto un cono solo, alto 0,45 m.
+- `sgabello_marius`: "IKEA MARIUS STOOL" di ZillaQuazar, https://sketchfab.com/3d-models/ikea-marius-stool-80c32bffcf7540229bb501291af1a0d0 — ridotto a 4000 triangoli, ritinto bianco nella mappa.
+- `vaso_terracotta`: "Terracotta Vase" di bilgehan.korkmaz, https://sketchfab.com/3d-models/terracotta-vase-37f514c1996f4a0f85687d99fbb1afb4.
+- `fiasca`: "Pottery Flask [3D Printable Proxy]" di Thomas Flynn (nebulousflynn), https://sketchfab.com/3d-models/pottery-flask-3d-printable-proxy-1f956a2e25f14394b8351f3d06067fb9 — ridotta a 4000 triangoli.
