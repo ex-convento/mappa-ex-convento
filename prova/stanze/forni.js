@@ -98,6 +98,14 @@ const pav=MAT.lastre;pav.emissiveMap=pav.map;pav.emissive=new THREE.Color(0xfff0
 FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
 const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
 faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8,dalle:18});
+/* ombre degli oggetti (giro 81): la luce piena e uguale del cielo non ne fa. Due luci dall'alto della volta, larghe e con l'ombra
+   morbida, sempre accese: di giorno deboli e fredde (la luce che entra dall'arco e rimbalza sulla volta), di sera calde (le applique
+   riflesse dalla volta chiara). Così tavoli, scaffali, forni e secchi hanno la loro ombra sul pavimento */
+[-1.5,1.6].forEach(x=>faretto({da:[x,4.4,0],verso:[x,0,0],colore:0xfff0e0,angolo:1.15,penombra:1,dalle:0,distanza:8,lontano:6,morbida:4,
+  intensita:h=>h>=18||h<6?14:h>=7&&h<17?6:3}));
+/* di sera la luce della sala esce dalla porticina e dalla finestrella del portone aperte e si posa sul piazzale (giro 81):
+   un faretto dentro, davanti al portone, con l'ombra, così passa solo dai due vani */
+faretto({da:[2.1,1.9,-.55],verso:[9,0,-.55],colore:0xffe2b8,intensita:28,angolo:.75,penombra:.6,dalle:18,distanza:14,lontano:14,morbida:2});
 allOra(h=>{const on=h>=18||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }

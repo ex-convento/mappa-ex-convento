@@ -105,3 +105,5 @@ Fatte a mano dal video della sala (IMG_3683), con gli attrezzi del patio:
 - **9:** i tavoli dello scan sono nascosti ma restano per il tocco. Al loro posto ci sono un tavolo d'ardesia e uno di legno chiaro, con le gambe arancioni.
 
 Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa.
+
+- Ombre e luce sul piazzale (giro 81): due faretti sotto la volta con ombre morbide; di notte la luce esce dalla porticina sul piazzale.
