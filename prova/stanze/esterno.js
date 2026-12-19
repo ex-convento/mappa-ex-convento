@@ -10,6 +10,8 @@
    la foto è stirata in altezza del 13% per arrivare agli 8,27 m della mappa (vedi docs/stanze/esterno.md). */
 const ZE=-19.45,X0=-.3,LARGO=9.92,ALTO=8.27;
 const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1.55};
+/* porticina e finestrella del portone aperte (giro 68): si vede dentro e fuori; le stesse aperture sono nella testata dei forni */
+const PORTICINA={c:3.26,w:.56,y0:.01,h:2.0},FINESTRELLA={c:3.825,w:.39,y0:2.65,h:.35};
 
 export default {
   id:'esterno',titolo:'Esterno',
@@ -34,8 +36,8 @@ function piano(P,fori,d,mat,[a0,a1,y0,y1]){const sh=new THREE.Shape(P.map(([a,y]
   for(let i=0;i<q.count;i++)uv.setXY(i,(q.getX(i)-a0)/(a1-a0),(q.getY(i)-y0)/(y1-y0));
   g.rotateY(Math.PI);g.translate(X0,0,ZE+d);const me=new THREE.Mesh(g,mat);G.add(me);return me}
 /* spalle e intradosso di un vano: strisce dal filo della foto (d0) al fondo (d1) */
-function spalle(f,d0,d1,mat){const P=contorno(f),pos=[];
-  for(let i=0;i<P.length;i++){const [a,b]=[P[i],P[(i+1)%P.length]];if(a[1]===f.y0&&b[1]===f.y0)continue;
+function spalle(f,d0,d1,mat,sotto=false){const P=contorno(f),pos=[];
+  for(let i=0;i<P.length;i++){const [a,b]=[P[i],P[(i+1)%P.length]];if(!sotto&&a[1]===f.y0&&b[1]===f.y0)continue;
     const v=[W(a[0],a[1],d0),W(b[0],b[1],d0),W(b[0],b[1],d1),W(a[0],a[1],d1)];pos.push(...v[0],...v[1],...v[2],...v[0],...v[2],...v[3])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const me=new THREE.Mesh(g,mat);me.receiveShadow=true;G.add(me);return me}
@@ -48,7 +50,9 @@ piano([[0,0],[LARGO,0],[LARGO,ALTO],[0,ALTO]],[PORTA,FIN],-.012,fac,[0,LARGO,0,A
 const pietraVano=std(0xd8cdb8,{roughness:.9});
 spalle(PORTA,-.012,.12,pietraVano);
 {const ante=new THREE.MeshStandardNodeMaterial({map:foto('esterno_portone.webp'),roughness:.8});
-  const me=piano(contorno(PORTA),[],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true}
+  const me=piano(contorno(PORTA),[PORTICINA,FINESTRELLA],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true;
+  /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
+  const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.12,.33,sp);spalle(FINESTRELLA,.12,.33,sp,true)}
 
 /* finestra: spalle intonacate, telaio in legno a due ante, vetro che specchia la piazzetta, inferriata davanti */
 const {c,w,y0,h}=FIN,DV=.13,legno=std(0x5e3d27,{roughness:.6}),ferro=std(0x2e3032,{roughness:.85,metalness:.35});
