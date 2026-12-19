@@ -745,3 +745,28 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - i refrattari sono porosi e opachi;
   - le colature di smalto sono lucide.
 - La stessa vernice servirà per scaffali, cabina a spruzzo e compressore, quando si rifanno.
+
+### Giro 72: zona 4 (cabina a spruzzo, compressore, quadro prese) e ricerca dei modelli (19 dicembre 2026)
+- Francesco: "Decidi tu, cerca i modelli 3d online estensivamente". Dopo i forni tocca alla zona 4, che sta accanto a loro.
+- Ricerca su Sketchfab (solo modelli scaricabili CC0, CC-BY, CC-BY-SA) per tutti gli oggetti visti nel video: forni, compressore, cabina a spruzzo, turbina, pistola, tubo, prolunga, quadri e prese, scaffali metallici, secchi, sacchi, sgabelli, cassette, cartoni, bidoni, vasi.
+- Presi:
+  - **compressore:** "Air Compressor" di IDEANESTX. Serbatoio orizzontale con motore sopra e ruote, come il PowerX. Ridotto da 1,9 milioni a 24000 triangoli e ritinto da rosso a giallo.
+  - **pistola:** "Spray Gun" di GraceLL. È la pistola a tazza appesa alla cabina, tinta alluminio.
+  - Tutti e due sono in `prova/texture/FONTI.md`.
+- Fatti a mano con `vernice()`, perché su Sketchfab non c'è niente che somigli:
+  - forni elettrici da ceramica (nessun modello: solo fornaci antiche);
+  - cabina a spruzzo: banco in tubo quadro blu, piano e ripiano zincati, cabina di alluminio aperta davanti, filtro bianco bordato d'arancio, girello sul piano;
+  - turbina: tamburo blu con il motore sopra;
+  - tubo dell'aria a spirale (una vera elica);
+  - prolunga arancione arrotolata;
+  - quadro delle prese grigio sul muro, con la presa industriale blu, quella rossa e le spine.
+- Candidati annotati per le prossime zone (CC-BY, da provare):
+  - sacchi neri: "Garbage bags" (9e769751), "Trash bags" (cd134204);
+  - scaffali di angolari zincati: "Metal Shelf" (71680ac1), "Modular Shelving Unit (Metal)" (6a1f7193);
+  - cartoni: "Set of Cardboard Boxes" (8986ba51), "Old Paper & Cardboard Boxes" (72a4804f);
+  - sacco: "Sack_v2" (74f60f70);
+  - vasi di terracotta: "Assorted Old Pots" (7795c6a5);
+  - estintore: "Fire Extinguisher" (5676b179).
+
+  Sgabelli bianchi traforati e secchi bianchi con il coperchio: nessun modello somigliante, vanno fatti a mano.
+- Blender (per `tools/prepara_modello.py`) si installa con `pip install bpy` in un ambiente Python 3.13.
