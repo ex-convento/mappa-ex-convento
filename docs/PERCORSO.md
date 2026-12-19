@@ -672,3 +672,10 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 - Francesco: muovendo la vista, il pavimento della zona forni si riempiva di chiazze scure. Sotto il pavimento nuovo c'era ancora quello della geometria disegnata, a pochi millimetri, e da lontano i due si alternavano.
   - Nel motore (`realistica`), se il modulo crea un oggetto `pavimento_…`, il pavimento della geometria disegnata viene tolto.
   - La fascia di raccordo sotto l'arco è stata alzata a 1,2 cm.
+
+### Giro 64: torna la muffa lungo i muri del patio (19 dicembre 2026)
+- Francesco: la muffa del patio era quasi sparita, soprattutto quella lungo il perimetro.
+- Fatto:
+  - La fascia lungo i muri è più larga (sfuma da 10 cm a 1,1 m) e più forte (parametro `mm`, di serie 0,9). Gli angoli restano i più scuri.
+  - Non si usa più `M.muschio`, che mette un colore pieno e sembrava vernice: la muffa ora moltiplica la pietra verso un verde scuro (0,5; 0,56; 0,4). La trama delle lastre resta visibile.
+  - Rumore a due scale per i bordi irregolari, sempre nulla davanti all'arco.
