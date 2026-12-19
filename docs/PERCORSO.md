@@ -939,3 +939,15 @@ Francesco (foto alle 6:00): "questa luce nella zona forni è assolutamente irrea
   - Misura (Chromium senza scheda grafica): mappa visibile dopo 3,3 s invece di 5,4 s.
 - **Selettore delle stanze tolto.** Ci si muove spostando la vista e con i numeri delle zone: la stanza inquadrata diventa attiva da sola, come prima.
 
+### Giro 85 — la mappa non partiva più sul telefono: troppe luci con ombre (19 dicembre 2026)
+Francesco: "il motore non carica, non si apre, non funziona proprio più" (dopo il giro 84).
+- **Causa.** Nel giro 84 le quattro applique della zona forni facevano ombra: le luci con ombre in tutta la mappa erano passate da 7 a 11.
+  - Ogni luce con ombre aggiunge una texture (la sua mappa delle ombre) a *ogni* materiale della mappa, perché le luci valgono per tutta la scena.
+  - I materiali più ricchi (modelli con foto, rilievo, ruvidità, luce del cielo, riflessi) arrivavano a 17 texture per programma. iPhone e molti telefoni ne reggono 16, e lì i programmi non si creano e la mappa non parte.
+  - Il Chromium delle prove ne regge 32, per questo negli screenshot funzionava.
+- **Correzione.** Le applique tornano senza ombre: 7 luci con ombre, al massimo 13 texture per programma. Resta tutto il resto del giro 84: luce cotta con i rimbalzi, luci morbide dalla porticina e dall'arco, apertura dalla facciata.
+- **Perché non succeda più.**
+  - `tools/schermate_comune.js` (usato da tutti gli script di screenshot) conta le texture di ogni programma e scrive un errore sopra 16: la versione rotta ne segnala 22.
+  - Regola nuova in CLAUDE.md: al massimo 7 luci con ombre in tutta la mappa.
+- Nota: il Chromium delle prove con WebGPU perde la scheda grafica dopo pochi secondi anche con le versioni che sul telefono funzionano, quindi non serve per riprodurre i problemi di WebGPU.
+
