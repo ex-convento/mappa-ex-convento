@@ -96,4 +96,4 @@ La facciata con il portone, la terrazza sopra la volta e il piano alto sono dise
 - Portone (giro 68): porticina (z da −0,06 a −0,62, alta 2 m) e finestrella (z da −0,71 a −1,10, da 2,65 a 3,0 m) sono aperte, con l'anta e lo sportellino girati verso dentro; allineate con le ante viste da fuori (`prova/stanze/esterno.js`).
 
 - Forni (giri 70–71): rifatti dal video di Francesco, solo nella mappa nuova. Usano gli attrezzi del patio (`M.A`): spigoli smussati, polvere, luce del cielo e `vernice()` con usura, colature, spigoli consumati e polvere sopra.
-- Zona 4 (giro 72): cabina a spruzzo, turbina e quadro prese sono fatti a mano con `vernice()`; il compressore (giallo) e la pistola sono modelli di Sketchfab (`prova/modelli/compressore`, `pistola`).
+- Zona 4 (giro 72): cabina a spruzzo, turbina e quadro prese sono fatti a mano con `vernice()`; il compressore è fatto a mano (giro 73), la pistola è un modello di Sketchfab (`prova/modelli/pistola`), appoggiata sopra la cabina.

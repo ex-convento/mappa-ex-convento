@@ -770,3 +770,20 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 
   Sgabelli bianchi traforati e secchi bianchi con il coperchio: nessun modello somigliante, vanno fatti a mano.
 - Blender (per `tools/prepara_modello.py`) si installa con `pip install bpy` in un ambiente Python 3.13.
+
+### Giro 73: compressore fatto a mano, tubo a spirale vero, pistola sopra la cabina (19 dicembre 2026)
+- Francesco sulla zona 4:
+  - il compressore di Sketchfab "ha delle sfaccettature fatte molto male";
+  - il filo rosso per terra interseca la ruota e non dovrebbe esistere;
+  - il tubo blu è fatto male;
+  - la pistola è sospesa in aria, e invece va appoggiata in cima alla cabina.
+- Il modello del compressore era generato in automatico e, ridotto da 1,9 milioni di facce, aveva le superfici rovinate: tolto (anche da FONTI.md). Ora è fatto a mano dal video:
+  - serbatoio giallo liscio con i fondi bombati e l'asse verso la stanza;
+  - maniglia a U davanti, due ruote dietro, piede di gomma;
+  - motore nero con la ventola grigia sul fianco, testata alettata e filtro;
+  - pressostato con due manometri.
+- Tolta la prolunga arancione per terra.
+- Tubo dell'aria: un'elica vera avvolta attorno a un percorso, con passo largo dove pende e stretto in basso. Parte dall'uscita del compressore, sale lungo il montante della cabina e arriva alla pistola.
+- La pistola è coricata sul cielo della cabina, accanto alla turbina.
+- Il cavo del quadro prese arriva al compressore.
+- Il lavoro sugli scaffali degli smalti (zone 5–6) era stato interrotto: riprende nel prossimo giro.
