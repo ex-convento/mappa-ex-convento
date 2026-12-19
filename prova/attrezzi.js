@@ -223,21 +223,24 @@ const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeM
    superfici lisce, buccia alta per i refrattari. Coordinate del mondo: gli oggetti non si muovono */
 function vernice(color,{ruvido=.55,metallo=0,usura=1,polvere:pv=1,buccia=1}={}){
   const m=new THREE.MeshStandardNodeMaterial({color,roughness:ruvido,metalness:metallo});
-  Object.assign(m,nodo(`vernice ${ruvido} ${usura} ${pv} ${buccia}`,()=>nodiVernice({ruvido,usura,pv,buccia})));return polvere(m)}
-function nodiVernice({ruvido,usura,pv,buccia}){const p=positionWorld,N=TSL.normalWorld,
+  /* i parametri stanno nel materiale (userData), non nel grafo: un solo programma per tutte le vernici (giro 97; prima ~40) */
+  Object.assign(m.userData,{usura,polvereSu:.38*pv,buccia:.0025*buccia});
+  Object.assign(m,nodo('vernice',nodiVernice));return polvere(m)}
+function nodiVernice(){const p=positionWorld,N=TSL.normalWorld,ref=k=>TSL.materialReference('userData.'+k,'float'),
+    usura=ref('usura'),pv=ref('polvereSu'),buccia=ref('buccia'),
     n1=mx_noise_float(p.mul(3.1)),n2=mx_noise_float(p.mul(17)),chiazze=smoothstep(.05,.7,n1.add(n2.mul(.35))).mul(usura),
     /* colature: rumore stirato in verticale, più fitte in basso */
     rigo=smoothstep(.25,.85,mx_noise_float(p.mul(vec3(14,.9,14))).add(mx_noise_float(p.mul(40)).mul(.25))).mul(usura).mul(.55),
     /* spigoli smussati (normale a metà tra due assi): la vernice consumata schiarisce e diventa più liscia */
     asse=max(max(N.x.abs(),N.y.abs()),N.z.abs()),spigolo=smoothstep(.985,.9,asse).mul(smoothstep(-.1,.4,n2)).mul(usura),
-    su=smoothstep(.55,.95,N.y).mul(smoothstep(-.5,.7,mx_noise_float(p.mul(16))).mul(.35).add(.65)).mul(.38*pv);
+    su=smoothstep(.55,.95,N.y).mul(smoothstep(-.5,.7,mx_noise_float(p.mul(16))).mul(.35).add(.65)).mul(pv);
   const tinta=materialColor.rgb,grigio=dot(tinta,vec3(.3,.59,.11)),
     base=mix(vec3(grigio),tinta,.86).mul(n1.mul(.09).add(1)).mul(float(1).sub(chiazze.mul(.22))),
     sporca=mix(base,base.mul(vec3(.62,.58,.52)),rigo),
     consumata=mix(sporca,sporca.mul(1.35).add(.06),spigolo.mul(.8));
   return {colorNode:vec4(mix(consumata,POLVERE,su),1),
-    roughnessNode:min(float(1),float(ruvido).add(n2.mul(.07)).add(chiazze.mul(.25)).add(rigo.mul(.25)).sub(spigolo.mul(.15)).add(su.mul(.7))),
-    normalNode:buccia?TSL.bumpMap(mx_noise_float(p.mul(240)).add(mx_noise_float(p.mul(55)).mul(.5)),float(.0025*buccia)):null}}
+    roughnessNode:min(float(1),TSL.materialRoughness.add(n2.mul(.07)).add(chiazze.mul(.25)).add(rigo.mul(.25)).sub(spigolo.mul(.15)).add(su.mul(.7))),
+    normalNode:TSL.bumpMap(mx_noise_float(p.mul(240)).add(mx_noise_float(p.mul(55)).mul(.5)),buccia)}}
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
 /* mesh già pronta: ombre portate e ricevute, aggiunta al padre */
 const metti=(p,g,m,ombra=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=ombra;o.receiveShadow=true;p.add(o);return o};

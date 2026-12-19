@@ -8,6 +8,7 @@
 import * as T from 'three/webgpu';
 import {mrt,normalView,vec4,uniform} from 'three/tsl';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 /* attrezzi delle stanze realistiche e parti comuni del motore (renderer, luce, sole, post-produzione, spaccato, scan, caricamenti) */
 const AT=await import('../prova/attrezzi.js?v='+V);
@@ -515,6 +516,39 @@ const VUOTO=()=>({stanza:{},porte:{},zone:[],scaffali:{},elementi:{}});
    Lati: {id, asse:'x'|'z', piano, s:±1} o {id, n:[x,y,z], d}; gli oggetti si assegnano con M.lato(oggetto,'id') o, se non lo dicono, per posizione */
 const attendiCaricamenti=AT.attesaCaricamenti();
 const camL=new THREE.Vector3();
+/* pezzi fermi uniti (giro 97): ogni pezzo è un disegno a sé per la scheda grafica (e uno in più per ogni ombra), e i telefoni ne reggono pochi.
+   Prima della prima preparazione, i pezzi con lo stesso materiale e le stesse regole (ombre, livello, lati dello spaccato)
+   diventano un pezzo solo. Restano soli i pezzi che qualcuno usa da sé: cliccabili (pick, userData), muri e volte che sfumano, sospesi,
+   oggetti delle zone, quelli con un nome, specchiati, con più materiali o con geometrie molto grandi
+   (i gruppi delle geometrie, come le 6 facce di un box, con un materiale solo non contano). ?unisci=0 lo spegne */
+function unisciFermi(a){
+  const tenuti=new Set(),tieni=o=>o&&o.traverse?.(m=>tenuti.add(m));
+  pick.forEach(tieni);a.walls.forEach(w=>tieni(w.me));a.volte.forEach(tieni);a.sospesi.forEach(tieni);Object.values(a.ZBY).forEach(z=>z.objs.forEach(o=>tenuti.add(o)));
+  const lati=new Map();(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!lati.has(o))lati.set(o,[]);lati.get(o).push(l)}));
+  const firma=g=>Object.keys(g.attributes).sort().map(k=>{const at=g.attributes[k];return at.isInterleavedBufferAttribute?null:k+at.itemSize+at.normalized+at.array.constructor.name}).join()+(g.index?'i'+g.index.array.constructor.name:'');
+  /* il pezzo unito va nell'antenato più vicino che conta (la stanza, una zona, un gruppo tenuto o con dati propri): i gruppi intermedi
+     senza ruolo servono solo a costruire e non separano i pezzi */
+  /* materiali equivalenti (giro 97): mk() ne fa uno nuovo per ogni pezzo; due materiali con le stesse proprietà valgono come uno.
+     Non quelli che cambiano mentre si guarda la mappa: trasparenti (sfumano) e con un bagliore (selezione, luci della sera) */
+  const idn=new WeakMap();let nid=0;const id=x=>x?(idn.has(x)||idn.set(x,++nid),idn.get(x)):0;
+  const NODI=['colorNode','normalNode','roughnessNode','metalnessNode','aoNode','emissiveNode','positionNode','opacityNode','mrtNode','alphaTestNode'];
+  const firmaMat=m=>m.transparent||m.emissiveMap||m.emissive?.getHex()?m.uuid:[m.type,m.color?.getHex(),m.roughness,m.metalness,m.side,m.alphaTest,m.vertexColors,m.flatShading,
+    m.depthWrite,m.opacity,m.normalScale?.x,m.normalScale?.y,m.bumpScale,m.aoMapIntensity,m.envMapIntensity,m.wireframe,...['map','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap','alphaMap'].map(k=>m[k]?.uuid),...NODI.map(k=>id(m[k])),JSON.stringify(m.userData)].join();
+  const ancora=o=>{let p=o.parent;while(p!==a.grp&&!tenuti.has(p)&&!p.name&&!Object.keys(p.userData).length)p=p.parent;return p};
+  a.grp.updateMatrixWorld(true);const inv=new THREE.Matrix4(),per=new Map();
+  a.grp.traverseVisible(o=>{const g=o.geometry,m=o.material;
+    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||tenuti.has(o)||o.name||Object.keys(o.userData).some(k=>k!=='lati')||Array.isArray(m)||
+      !g||Object.keys(g.morphAttributes).length||g.attributes.position.count>20000||o.renderOrder||!o.frustumCulled||o.customDepthMaterial)return;
+    const p=ancora(o),mt=inv.copy(p.matrixWorld).invert().multiply(o.matrixWorld);if(mt.determinant()<=0)return;const f=firma(g);if(f.includes('null'))return;
+    const lt=(lati.get(o)||[]).map(l=>l.id).join('|'),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt].join('/');
+    if(!per.has(k))per.set(k,{p,l:[],mt:[]});const e=per.get(k);e.l.push(o);e.mt.push(mt.clone())});
+  let prima=0,dopo=0;
+  for(const {p,l,mt} of per.values()){if(l.length<2)continue;
+    const geo=mergeGeometries(l.map((o,i)=>{const g=o.geometry.clone();g.applyMatrix4(mt[i]);return g}));if(!geo)continue;
+    const o0=l[0],me=new THREE.Mesh(geo,o0.material);me.castShadow=o0.castShadow;me.receiveShadow=o0.receiveShadow;me.layers.mask=o0.layers.mask;if(o0.userData.lati)me.userData.lati=o0.userData.lati;
+    p.add(me);const via=new Set(l);(lati.get(o0)||[]).forEach(lt=>{lt.objs=lt.objs.filter(o=>!via.has(o));lt.objs.push(me)});
+    l.forEach(o=>o.removeFromParent());prima+=l.length;dopo++}
+  return [prima,dopo]}
 function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
@@ -573,6 +607,7 @@ try{
     if(moduli[i])await realistica(a,moduli[i]).catch(e=>console.error(id,e));
     /* il numero di una zona di un'altra stanza rende attiva quella stanza */
     Object.values(ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}
+  if(Q.get('unisci')!=='0'){const n=Object.values(AMB).map(unisciFermi);window.uniti=n.map(([p,d])=>p+'→'+d).join(' ')}
   usa(AMB[ID]);S.updateMatrixWorld(true);
   /* apertura a tappe (giro 84). Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica (centinaia).
      Si mostra subito solo la stanza di partenza (di solito l'esterno), poi le altre una alla volta, preparate in sottofondo.

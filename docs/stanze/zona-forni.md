@@ -161,3 +161,8 @@ Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole pi
 - Intensità da 40 a 13: più vicina, a parità di valore sarebbe circa 2,4 volte più forte, e così risulta un po' più debole di prima.
 - Cono 1,3, con il bordo che cade fuori dal portone: da dentro non si vede il cerchio del faro (giro 93).
 - Ombre con sfumatura 8 (prima 4) sia per la porticina sia per l'arco.
+
+## Vernici e pezzi uniti (giro 97)
+
+- Le vernici di forni, scaffali e cabine (`vern()`/`A.vernice`) condividono un solo programma: ruvidezza, usura, polvere e buccia sono proprietà del materiale. Si scrivono come prima.
+- Nella mappa nuova i pezzi fermi con lo stesso materiale si uniscono da soli (`unisciFermi()` nel motore): un oggetto che deve restare a sé (da cliccare, da spostare o nascondere) va reso selezionabile o gli si dà un nome.
