@@ -53,7 +53,7 @@ MAT.lastre=fotoTassello('pavimento_lastre.webp',2.4);
 /* nella mappa (giro 60): il pavimento continua sotto l'arco fino a quello del patio (x = −3,72), senza la striscia grigia nel
    passaggio; di sera la sua luce propria sfuma verso l'arco, così al passaggio è chiaro quanto il pavimento del patio lì davanti */
 const NOTTE_PAV=M.TSL.uniform(0);let pavMappa=null;
-if(M.mappa){const T=M.TSL,g=new THREE.PlaneGeometry(7.22,4.2);g.rotateX(-Math.PI/2);g.translate(-.11,.004,0);
+if(M.mappa){const T=M.TSL,g=new THREE.PlaneGeometry(7.22,4.2);g.rotateX(-Math.PI/2);g.translate(-.11,.002,0);
   /* le stesse lastre del patio, allineate al mondo (M.lastreMondo, giro 61): qui un po' più pulite, senza la velatura di muffa */
   const col=M.lastreMondo(MAT.lastre.map);
   const sfuma=T.mix(T.float(+(M.Q?.get('lb')||.05)),T.float(1),T.smoothstep(-3.7,-1.4,T.positionLocal.x));
@@ -61,7 +61,7 @@ if(M.mappa){const T=M.TSL,g=new THREE.PlaneGeometry(7.22,4.2);g.rotateX(-Math.PI
   pavMappa.emissiveNode=col.rgb.mul(T.vec3(1,.94,.86)).mul(NOTTE_PAV).mul(sfuma);
   metti(S,uvMetri(g),pavMappa,false).name='pavimento_forni';
   /* raccordo: una fascia di 40 cm appena più in alto, che dal passaggio sotto l'arco sfuma nel pavimento del patio (copre il bordo della sua foto) */
-  const g2=new THREE.PlaneGeometry(.45,2.6);g2.rotateX(-Math.PI/2);g2.translate(-3.8,.007,.02);
+  const g2=new THREE.PlaneGeometry(.45,2.6);g2.rotateX(-Math.PI/2);g2.translate(-3.8,.012,.02);
   const mr=new THREE.MeshStandardNodeMaterial({roughness:.92,transparent:true,depthWrite:false});mr.colorNode=col;mr.emissiveNode=pavMappa.emissiveNode;
   mr.opacityNode=T.smoothstep(-4.02,-3.62,T.positionLocal.x).mul(T.smoothstep(1.32,1.0,T.positionLocal.z.abs()));
   metti(S,uvMetri(g2),mr,false).name='raccordo_patio'}

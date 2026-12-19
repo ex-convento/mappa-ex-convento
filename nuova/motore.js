@@ -517,6 +517,9 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
   const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre};
   const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;
   await st.costruisci(M);
+  /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,
+     da lontano i due si alternavano a chiazze mentre si sposta la vista (giro 63) */
+  if(a.grp.children.some(o=>!prima.has(o)&&o.name?.startsWith('pavimento_')))[...prima].forEach(o=>{if(o.userData?.k==='floor')a.grp.remove(o)});
   const scan=await scanP;if(scan)A.pezziScan(scan,st.scan);
   /* allo spaccato vanno solo le cose del modulo: gli oggetti disegnati che la stanza tiene seguono le loro regole */
   a.grp.updateMatrixWorld(true);a.grp.children.forEach(o=>{if(!prima.has(o))classificaLati(a,o)})}
