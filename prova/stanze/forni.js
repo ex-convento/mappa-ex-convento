@@ -78,7 +78,7 @@ if(M.mappa){const T=M.TSL,g=new THREE.PlaneGeometry(7.22,4.2);g.rotateX(-Math.PI
 /* applique (foto di Francesco della sera, giro 57): due per muro lungo, a 2,65 m, bianche, luce verso la volta e verso il basso
    lungo il muro. Accese dalle 18 alle 6 (giro 66: un'ora prima) con lo slider dell'ora. Luci senza ombre e con la distanza limitata (non passano i muri):
    in su calda e larga (la chiazza chiara sulla volta), in giù più bianca e stretta (il cono sul muro sotto la lampada) */
-const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||16),pav:+(M.Q?.get('lp')||.45)};
+const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||8),pav:+(M.Q?.get('lp')||.45)};
 const APPLIQUE=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]],HL=2.65;
 const corpo=std(0xf2f0ea,{roughness:.4}),vetro=new THREE.MeshStandardMaterial({color:0xfff6e8,emissive:0xfff0d8,emissiveIntensity:0});
 APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
@@ -86,7 +86,8 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   /* pannelli luminosi sopra e sotto */
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false);
   faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4,dalle:18,alle:7});
-  faretto({da:[x,HL-.05,zi],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:4,angolo:.85,penombra:1,ombra:false,distanza:3.5,dalle:18,alle:7})});
+  /* la luce verso il basso fa le ombre di forni, tavoli e scaffali (giro 87): sono le sole luci della sala, con il sole */
+  faretto({da:[x,HL-.06,zi-s*.04],verso:[x*.3,0,0],colore:0xfff0dc,intensita:8,angolo:1.3,penombra:1,distanza:10,lontano:10,morbida:3,dalle:18,alle:7})});
 /* di sera la stanza è molto più chiara di quello che fanno le sole applique (foto di Francesco del 18 dicembre 2026, dopo le 19):
    muri quasi bianchi, volta dorata, luce uniforme. La luce che muri, volta e pavimento chiari si rimandano non la calcoliamo:
    - le foto di muri e volta si illuminano un poco da sole (emissive con la foto stessa), così restano chiare anche lontano dalle lampade;
@@ -97,7 +98,6 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
 const pav=MAT.lastre;pav.emissiveMap=pav.map;pav.emissive=new THREE.Color(0xfff0dc);pav.emissiveIntensity=0;
 FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
 const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
-faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8,dalle:18});
 /* luce della sala (giro 84, dal video di Francesco: di giorno luce calda e diffusa che entra dall'arco e dalla porticina e rimbalza su
    muri bianchi e volta; nessuna sorgente in alto). Tre parti:
    - luce diffusa cotta con i rimbalzi (tools/cuoci_volume_rimbalzi.py): per ogni punto della sala quanta luce arriva dalle aperture,
@@ -106,12 +106,9 @@ faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.
      resta la sagoma delle aperture e gli oggetti fanno ombre lunghe e sfumate verso il fondo;
    - di sera le applique fanno ombra (quelle verso il basso, sotto) */
 luceCielo('forni_luce_volume.png',{origine:[-3.5,.1,-2.1],passo:.2,n:[36,23,22]});
-const giorno=k=>h=>h<6.5||h>=18.5?0:k*Math.min(1,(h-6.5)/1.5,(18.5-h)/1.5);
-faretto({da:[4.3,1.55,PORTICINA[0]],verso:[-3.5,0,.2],colore:0xfff1dc,angolo:.6,penombra:1,dalle:0,distanza:14,lontano:14,morbida:5,mappa:1024,intensita:giorno(70)});
-faretto({da:[-5.2,2.4,ARCO[0]],verso:[3,0,0],colore:0xfff6ea,angolo:.75,penombra:1,dalle:0,distanza:12,lontano:12,morbida:6,mappa:1024,intensita:giorno(45)});
-/* di sera la luce della sala esce dalla porticina e dalla finestrella del portone aperte e si posa sul piazzale (giro 81):
-   un faretto dentro, davanti al portone, con l'ombra, così passa solo dai due vani */
-faretto({da:[2.1,1.9,-.55],verso:[9,0,-.55],colore:0xffe2b8,intensita:28,angolo:.75,penombra:.6,dalle:18,distanza:14,lontano:14,morbida:2});
+/* giro 87: tolti i fasci finti del giorno dalla porticina e dall'arco (e quello di sera verso il patio): di giorno c'è solo il sole,
+   che entra dove entra davvero, più la luce rimbalzata cotta nel volume */
+/* giro 87: niente luce apposta per il piazzale: è quella delle applique che esce dalle aperture */
 allOra(h=>{const on=h>=18||h<7;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }

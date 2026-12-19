@@ -109,3 +109,11 @@ Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa
 - Ombre e luce sul piazzale (giro 81): due faretti sotto la volta con ombre morbide; di notte la luce esce dalla porticina sul piazzale.
 - Ombre (giro 83): cielo attenuato dentro la sala; due luci con ombre definite, dalla volta (sempre) e dal portone (di giorno).
 - Luce (giro 84): luce diffusa cotta con i rimbalzi (`prova/texture/forni_luce_volume.png`, `tools/cuoci_volume_rimbalzi.py`); di giorno luce morbida dalla porticina e dall'arco, di sera le applique con le ombre (accese dalle 18 alle 7). Per rifare il volume: esportare i triangoli della stanza dalla pagina e rilanciare lo strumento.
+
+## Giro 87 — solo luci vere nella zona forni (19 dicembre 2026)
+
+Francesco: le luci della sala devono essere quelle che ci sono davvero. Di giorno il sole, che entra dal patio e dalla porta e poi rimbalza; di sera le 4 applique; nel patio il faretto. Prima c'erano luci finte (i fasci del giorno dalla porticina e dall'arco, la luce di sera verso il patio, quella verso il piazzale e il rimbalzo con le ombre del faretto del patio). Occupavano i 7 posti con le ombre, e così le applique non potevano farne.
+- Tolte tutte. Le luci con le ombre ora sono 7: sole, faretto del patio e 4 applique (luce verso il basso, larga e lunga 10 m), (sei in tutto, una libera).
+- La luce sul piazzale è quella delle applique che esce da porticina, finestrella e arco: nessuna luce apposta.
+- Il rimbalzo del faretto del patio resta senza ombre (`rimbalzo.ombra:false` in `faretto`); le luci di riempimento della sala sono scese da 16 a 8, così si vedono le ombre.
+- Il fascio finto della porticina era stretto: per 75 cm dalla soglia il pavimento restava buio e la chiazza sembrava tagliata.

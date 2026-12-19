@@ -458,3 +458,11 @@ Francesco ha notato che le sessioni erano diventate lentissime. Cercate le cause
 - **I controlli con gli screenshot** duravano circa 3 minuti l'uno: senza scheda grafica la pagina disegna tutto via software, e prima di dirsi pronta riprende 36 volte la mappa per i riflessi dei vetri. Ora la mappa accetta `?riflessi=0` (salta le riprese) e `tools/schermata_nuova.js` lo aggiunge da solo: 100 s invece di 171. Per immagini da mostrare con i riflessi: `MAPPA_RIFLESSI=1`. Abbassare la risoluzione (`MAPPA_DPR`) non cambia nulla.
 - **PERCORSO.md** era di 148 KB e ogni sessione nuova lo legge tutto: i giri 1–69 sono passati in `docs/PERCORSO-archivio.md` (56 KB restano qui).
 - **Conversazioni lunghissime** rallentano ogni risposta: conviene aprire una sessione nuova ogni tanto, il contesto si ricostruisce da CLAUDE.md, da qui e dalle schede.
+
+### Giro 87 — solo luci vere nella zona forni (19 dicembre 2026)
+
+Francesco: le luci della sala devono essere quelle che ci sono davvero. Di giorno il sole, che entra dal patio e dalla porta e poi rimbalza; di sera le 4 applique; nel patio il faretto. Prima c'erano luci finte (i fasci del giorno dalla porticina e dall'arco, la luce di sera verso il patio, quella verso il piazzale e il rimbalzo con le ombre del faretto del patio). Occupavano i 7 posti con le ombre, e così le applique non potevano farne.
+- Tolte tutte. Le luci con le ombre ora sono 7: sole, faretto del patio e 4 applique (luce verso il basso, larga e lunga 10 m), (sei in tutto, una libera).
+- La luce sul piazzale è quella delle applique che esce da porticina, finestrella e arco: nessuna luce apposta.
+- Il rimbalzo del faretto del patio resta senza ombre (`rimbalzo.ombra:false` in `faretto`); le luci di riempimento della sala sono scese da 16 a 8, così si vedono le ombre.
+- Il fascio finto della porticina era stretto: per 75 cm dalla soglia il pavimento restava buio e la chiazza sembrava tagliata.
