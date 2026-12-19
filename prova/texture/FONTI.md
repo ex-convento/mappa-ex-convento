@@ -26,3 +26,8 @@ Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchf
 - `sgabello_marius`: "IKEA MARIUS STOOL" di ZillaQuazar, https://sketchfab.com/3d-models/ikea-marius-stool-80c32bffcf7540229bb501291af1a0d0 — ridotto a 4000 triangoli, ritinto bianco nella mappa.
 - `vaso_terracotta`: "Terracotta Vase" di bilgehan.korkmaz, https://sketchfab.com/3d-models/terracotta-vase-37f514c1996f4a0f85687d99fbb1afb4.
 - `fiasca`: "Pottery Flask [3D Printable Proxy]" di Thomas Flynn (nebulousflynn), https://sketchfab.com/3d-models/pottery-flask-3d-printable-proxy-1f956a2e25f14394b8351f3d06067fb9 — ridotta a 4000 triangoli.
+
+Esterno, giro 95 (Poly Haven, CC0, scaricate con `fetch_textures.py`, solo la mappa colore a 1K):
+- `chianche_diff.jpg`: precast_stone_paving di Dimitrios Savva (tessera 2,24 m). Terrazze e tetti sopra forni, patio e Laboratorio, resa grigio scuro in pagina.
+- `intonaco_diff.jpg`: red_plaster_weathered di Amal Kumar (tessera 2 m), resa grigia (`neutral`) e tinta in pagina del rosa della foto del patio. Fianco sul vicolo.
+- `esterno_muro_lab.webp` (non scaricata): dalla foto del muro alto del patio, con `tools/muro_lab_da_foto.py`. Fasce dell'edificio del Laboratorio, parapetti, comignoli.
