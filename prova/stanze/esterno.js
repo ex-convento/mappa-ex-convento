@@ -77,7 +77,7 @@ G.traverse(o=>{if(o.isMesh&&o.material===fac)o.receiveShadow=false});
    Forme e proporzioni dalla foto frontale del sagrato e dalle viste dal drone (servono solo per le misure, non sono nel progetto):
    il portone (2,34 m) fa da metro in orizzontale. In verticale la mappa usa la stessa scala della facciata (ALTO = 8,27 m dove
    la foto dice 7,13): le quote qui sono quelle vere della foto moltiplicate per K, così tutto resta proporzionato e, quando si
-   correggerà l'altezza, basterà cambiare ALTO. Muri d'intonaco rosa consumato e pietra leccese, procedurali (nessuna foto). */
+   correggerà l'altezza, basterà cambiare ALTO. Muri d'intonaco rosa dalle foto della facciata e del muro alto del patio (giro 77), pietra leccese procedurale. */
 chiesa(M,G);
 M.esterno?.(G,['zona-forni']);
 }
@@ -85,22 +85,35 @@ M.esterno?.(G,['zona-forni']);
 const K=ALTO/7.13,Y=h=>h*K;
 function chiesa(M,G){
 const {THREE,B,TSL:T}=M;
-/* intonaco rosa: chiazze rosse più scure e lavate più chiare, colature, in basso l'intonaco caduto che mostra il tufo */
-function intonaco(colore,{tufo=1}={}){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.95}),p=T.positionWorld;
-  const n1=T.mx_noise_float(p.mul(.32)),n2=T.mx_noise_float(p.mul(1.4)),n3=T.mx_noise_float(p.mul(7)),
-    scure=T.smoothstep(.05,.6,n1.add(n2.mul(.45))),chiare=T.smoothstep(.2,.8,T.mx_noise_float(p.mul(.6)).negate().add(n1.mul(.3))),
-    righe=T.smoothstep(.3,.9,T.mx_noise_float(p.mul(T.vec3(2.5,.18,2.5)))).mul(.5),
+/* intonaco rosa dalle foto (giro 77): le stesse superfici della facciata sulla piazzetta (tessera A, 3,83 × 3,02 m) e del muro
+   alto del patio (tessera B, 3 × 7,83 m, contrasto ridotto al 60%: è più segnata), da tools/intonaco_da_foto.py. UV in metri sul piano del muro (x o z, e la quota);
+   le due tessere si alternano a grandi chiazze, così la ripetizione non si vede. Il colore è quello medio della facciata
+   (tinta lo schiarisce o lo scurisce), la tessera porta solo il disegno; in basso resta il tufo dove l'intonaco è caduto. */
+const MEDIA_A=[.415,.239,.196],MEDIA_B=[.542,.259,.181];
+let TESSERE;
+function rosaFoto(tinta=1,tufo=1){const p=T.positionWorld,N=T.normalWorld;
+  if(!TESSERE){TESSERE=['a','b'].map(f=>{const t=M.foto('esterno_intonaco_'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})}
+  const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
+    a=T.texture(TESSERE[0],T.vec2(u.div(3.83),p.y.div(3.02))).rgb.div(T.vec3(...MEDIA_A)),
+    b=T.texture(TESSERE[1],T.vec2(u.div(3.0).add(.37),p.y.div(7.83).add(.21))).rgb.div(T.vec3(...MEDIA_B)).sub(1).mul(.6).add(1),
+    n1=T.mx_noise_float(p.mul(T.vec3(.17,.23,.17))),n2=T.mx_noise_float(p.mul(1.4)),n3=T.mx_noise_float(p.mul(7)),
+    k=T.smoothstep(-.25,.25,n1),
     basso=T.smoothstep(1.4,.2,p.y.add(n2.mul(.6))).mul(T.smoothstep(-.1,.5,n2.add(n1).add(n3.mul(.3)))).mul(tufo);
-  let c=T.materialColor.rgb.mul(n3.mul(.05).add(1));
-  c=T.mix(c,c.mul(T.vec3(.86,.74,.72)),scure.mul(.7));c=T.mix(c,T.mix(c,T.vec3(.82,.7,.64),.35),chiare.mul(.5));
-  c=c.mul(T.float(1).sub(righe.mul(.12)));c=T.mix(c,T.vec3(.72,.64,.54),basso.mul(.7));
-  m.colorNode=T.vec4(c,1);m.normalNode=T.bumpMap(n3.add(T.mx_noise_float(p.mul(30)).mul(.4)),T.float(.012));return M.polvere?M.polvere(m,.3,.2):m}
+  let c=T.mix(a,b,k).mul(T.mix(T.vec3(...MEDIA_A),T.vec3(...MEDIA_B),k.mul(.2))).mul(tinta);
+  c=T.mix(c,T.vec3(.72,.64,.54),basso.mul(.7));
+  return {colore:c,rilievo:T.dot(T.mix(a,b,k),T.vec3(.3,.5,.2)).mul(.5).add(n3.mul(.5)).add(T.mx_noise_float(p.mul(30)).mul(.3))}}
+function intonaco(tinta=1,{tufo=1}={}){const m=new THREE.MeshStandardNodeMaterial({roughness:.95}),r=rosaFoto(tinta,tufo);
+  m.colorNode=T.vec4(r.colore,1);m.normalNode=T.bumpMap(r.rilievo,T.float(.012));return M.polvere?M.polvere(m,.3,.2):m}
 /* pietra leccese delle lesene e delle cornici: crema, grana, qualche macchia */
 function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.9}),p=T.positionWorld;
   const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
   m.colorNode=T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1);
   m.normalNode=T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01));return M.polvere?M.polvere(m,.3,.2):m}
-const rosa=intonaco(0xb47868),rosaVivo=intonaco(0xbb7e6e),leccese=pietra(),tufoTorre=pietra(0xcdbd9c),
+/* i muri rosa disegnati (vicolo, terrazze, fianco, facciata sul patio): stesso intonaco dalle foto; la tela resta solo
+   per l'opacità, così le sfumature ai bordi e la dissolvenza con lo zoom restano quelle di prima */
+M.S.traverse(o=>{if(!o.userData.rosa)return;[].concat(o.material).forEach(m=>{if(!m.isNodeMaterial||!m.map)return;
+  const r=rosaFoto(1,0);m.colorNode=T.vec4(r.colore,T.texture(m.map).a);m.normalNode=T.bumpMap(r.rilievo,T.float(.012));m.roughness=.95;m.needsUpdate=true})});
+const rosa=intonaco(),rosaVivo=intonaco(1.06),leccese=pietra(),tufoTorre=pietra(0xcdbd9c),
   legno=M.std(0x4a2f20,{roughness:.75}),legnoChiaro=M.std(0x6a4a30,{roughness:.65}),buio=M.std(0x14110f,{roughness:1}),
   vetro=M.std(0x1f2a33,{roughness:.06,metalness:.3}),grigio=M.std(0x8d8a84,{roughness:.95});
 const g=new THREE.Group();G.add(g);

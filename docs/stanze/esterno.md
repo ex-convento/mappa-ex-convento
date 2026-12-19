@@ -48,3 +48,6 @@ Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 - L'ala viene avanti per 4,8 m sul filo `x = -17,9`; il palazzo degli Istituti va da `x = -17,6` a `-31,5`; il campanile è in `x = -18,6`, `z = -17,05`.
 - Le quote sono quelle vere moltiplicate per `K = ALTO/7,13`: la stessa scala della facciata attuale.
 - Da decidere con Francesco: riportare tutto all'altezza vera (facciata 7,1 m, portone 3,3 m).
+
+## Mappa nuova: intonaco dalle foto (giro 77)
+Tutti i muri rosa dell'esterno (chiesa, ala, Istituti, muretto, muri del vicolo, delle terrazze e del fianco) usano lo stesso intonaco della facciata sulla piazzetta e del muro alto del patio: due tessere ricavate da quelle foto con `tools/intonaco_da_foto.py` (`prova/texture/esterno_intonaco_a.webp` e `_b.webp`, più le versioni `-tel`), alternate a chiazze. Per rifarle (per esempio da una foto migliore) si cambiano i ritagli nello script e le misure delle tessere in `rosaFoto()`.
