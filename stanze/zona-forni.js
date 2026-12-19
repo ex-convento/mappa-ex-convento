@@ -141,26 +141,45 @@ registraStanza({
     /* 4 · cabina a spruzzo Magnolfi Bigalli con turbina, compressore PowerX con la pistola, quadro delle prese (giro 72, dal video).
        Mappa nuova: materiali degli attrezzi del patio; compressore e pistola fatti a mano (giri 73–74) */
     if(M.realistica&&M.A){const A=M.A,B=A.B,C=A.C,V=A.vernice,g=zone('4'),
-        blu=V(0x2f5fae,{ruvido:.5}),zinco=V(0xb4b8ba,{metallo:.8,ruvido:.42,buccia:0,usura:.7}),
-        allu=V(0xc9ccce,{metallo:.75,ruvido:.5,buccia:0,usura:1.2}),scuro=V(0x1c1d1f,{ruvido:.55}),grigioQ=V(0xbfc0bb,{ruvido:.6,buccia:.3}),
-        filtro=V(0xf1ece2,{ruvido:.95,buccia:3,usura:1.5}),arancio=V(0xd8752a,{ruvido:.9,buccia:2});
-      /* banco: quattro gambe in tubo quadro blu, ripiano basso e piano di lamiera zincata */
-      const X0=-1.48,X1=-.39,Z0=-1.41,Z1=-.48,XC=(X0+X1)/2,ZC=(Z0+Z1)/2,W=X1-X0,D=Z1-Z0;
-      [[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]].forEach(([x,z])=>B(g,.04,.8,.04,blu,x+(x<XC?.02:-.02),0,z+(z<ZC?.02:-.02)));
-      [.22,.76].forEach(y=>{B(g,W,.04,.04,blu,XC,y,Z0+.02);B(g,W,.04,.04,blu,XC,y,Z1-.02);B(g,.04,.04,D,blu,X0+.02,y,ZC);B(g,.04,.04,D,blu,X1-.02,y,ZC)});
-      B(g,W-.06,.012,D-.06,zinco,XC,.25,ZC);B(g,W,.015,D,zinco,XC,.8,ZC);
-      /* cabina aperta davanti (+z): fondo, fianchi e cielo di alluminio, spigoli in tubo blu, filtro bianco bordato d'arancio sul fondo */
-      const Y0=.815,H=.85,ZB=Z0+.02;
-      B(g,W,H,.02,allu,XC,Y0,ZB);[X0+.01,X1-.01].forEach(x=>B(g,.02,H,D-.04,allu,x,Y0,ZC));B(g,W,.02,D-.04,allu,XC,Y0+H-.02,ZC);
-      [[X0+.02,Z1-.02],[X1-.02,Z1-.02],[X0+.02,ZB+.02],[X1-.02,ZB+.02]].forEach(([x,z])=>B(g,.04,H,.04,blu,x,Y0,z));
-      B(g,W,.05,.04,blu,XC,Y0+H-.05,Z1-.02);B(g,W,.05,.04,blu,XC,Y0+H-.05,ZB+.02);
-      B(g,.62,.56,.012,arancio,XC,Y0+.17,ZB+.016);B(g,.56,.5,.014,filtro,XC,Y0+.2,ZB+.018);
-      /* tornio per decorare (girello) sul piano */
-      C(g,.06,.09,scuro,XC+.05,Y0,ZC+.05,16);C(g,.13,.015,zinco,XC+.05,Y0+.09,ZC+.05,28);
-      /* turbina: tamburo blu sul cielo della cabina, motore grigio sopra */
-      C(g,.23,.2,blu,XC,Y0+H,ZC-.15,32);C(g,.235,.015,blu,XC,Y0+H+.2,ZC-.15,32);
-      C(g,.1,.17,V(0x9aa0a4,{metallo:.5,ruvido:.5}),XC,Y0+H+.215,ZC-.15,20);C(g,.06,.03,scuro,XC,Y0+H+.385,ZC-.15,16);
-      for(let i=0;i<8;i++){const a=i/8*Math.PI*2;B(g,.008,.13,.02,V(0x9aa0a4,{metallo:.5,ruvido:.5}),XC+Math.cos(a)*.1,Y0+H+.23,ZC-.15+Math.sin(a)*.1).rotation.y=-a}
+        blu=V(0x2f5fae,{ruvido:.5}),scuro=V(0x1c1d1f,{ruvido:.55}),grigioQ=V(0xbfc0bb,{ruvido:.6,buccia:.3});
+      /* cabina a spruzzo (giro 76, sul modello che Francesco ha indicato: la foto serve solo per la forma). Telaio in tubo quadro blu
+         da terra fino al cielo; sopra il piano la cabina d'acciaio aperta davanti, con la feritoia d'aspirazione in alto e il fondo
+         rientrato col filtro; sotto il piano la tramoggia che scarica nella vasca bianca con la pompa blu; sopra il cassone d'acciaio
+         col condotto tondo e il motore blu verticale */
+      const X0=-1.48,X1=-.39,Z0=-1.41,Z1=-.48,XC=(X0+X1)/2,ZC=(Z0+Z1)/2,W=X1-X0,D=Z1-Z0,YP=.9,YT=1.85,TQ=.04;
+      const inox=V(0xc3c6c8,{metallo:.85,ruvido:.33,buccia:0,usura:.9}),bianca=V(0xe9ecea,{ruvido:.35,buccia:0,usura:.6});
+      [[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]].forEach(([x,z])=>B(g,TQ,YT,TQ,blu,x+(x<XC?TQ/2:-TQ/2),0,z+(z<ZC?TQ/2:-TQ/2)));
+      [.08,YP-TQ,YT-TQ].forEach(y=>{B(g,W,TQ,TQ,blu,XC,y,Z0+TQ/2);B(g,W,TQ,TQ,blu,XC,y,Z1-TQ/2);B(g,TQ,TQ,D,blu,X0+TQ/2,y,ZC);B(g,TQ,TQ,D,blu,X1-TQ/2,y,ZC)});
+      /* piano di lamiera, cabina: fianchi, fondo, cielo, fascia blu davanti in alto con la feritoia scura sotto */
+      B(g,W-.02,.015,D-.02,inox,XC,YP,ZC);
+      [X0+TQ+.006,X1-TQ-.006].forEach(x=>B(g,.012,YT-YP,D-2*TQ,inox,x,YP,ZC));
+      B(g,W-2*TQ,YT-YP-.25,.012,inox,XC,YP+.12,Z0+.2);B(g,W-2*TQ,.012,.2,inox,XC,YP+.12,Z0+.1);
+      B(g,W-2*TQ,.25,.012,inox,XC,YT-.25,Z0+TQ);B(g,W-2*TQ,.012,D-2*TQ,inox,XC,YT-.05,ZC);
+      B(g,W,.1,.03,blu,XC,YT-.14,Z1-.015);B(g,W-2*TQ,.035,.2,scuro,XC,YT-.2,Z0+.3);
+      B(g,W-.3,YT-YP-.45,.008,V(0xdfe1df,{ruvido:.7,buccia:1,usura:1.4}),XC,YP+.3,Z0+.207);
+      /* vaschetta di raccolta in fondo al piano, inclinata, blu */
+      B(g,W-2*TQ,.1,.1,blu,XC,YP,Z0+.25).rotation.x=-.5;
+      /* girello sul piano */
+      C(g,.035,.11,scuro,XC,YP+.015,ZC+.08,14);C(g,.06,.025,scuro,XC,YP+.015,ZC+.08,16);C(g,.15,.018,V(0xc9cccd,{metallo:.6,ruvido:.5,buccia:0}),XC,YP+.125,ZC+.08,32);
+      /* tramoggia sotto il piano (piramide rovescia), tubo di scarico, vasca bianca con la pompa */
+      {const t=new THREE.Mesh(new THREE.CylinderGeometry((W-.1)*.68,.07,.32,4,1,true),inox);t.rotation.y=Math.PI/4;t.scale.set(1,1,D/W);t.position.set(XC,YP-.16,ZC);t.castShadow=t.receiveShadow=true;g.add(t)}
+      C(g,.035,.33,scuro,XC,YP-.65,ZC,12);
+      B(g,.55,.36,.42,bianca,XC+.05,0,ZC-.02);B(g,.18,.012,.16,blu,XC-.1,.36,ZC-.05);
+      C(g,.045,.14,blu,XC-.1,.372,ZC-.05,16);C(g,.03,.03,scuro,XC-.1,.512,ZC-.05,12);
+      /* quadretto elettrico col pulsante rosso di emergenza, sul montante davanti a destra */
+      B(g,.13,.17,.09,V(0xd4d5d2,{ruvido:.5,buccia:.3}),X1-.11,.62,Z1-.02);B(g,.07,.07,.004,V(0xf2c21b,{ruvido:.5,buccia:0}),X1-.11,.69,Z1+.027);
+      C(g,.022,.025,V(0xc8201a,{ruvido:.4,buccia:0}),X1-.11,.725,Z1+.04,16).rotation.x=Math.PI/2;
+      /* sopra: cassone d'acciaio verso il fondo, condotto tondo sul fianco sinistro, motore blu verticale con il cavo nero */
+      const ZK=Z0+.3;B(g,W-.08,.3,.56,inox,XC,YT,ZK);
+      {const d=C(g,.15,.26,inox,X0-.07,0,ZK,28);d.rotation.z=Math.PI/2;d.position.y=YT+.15}
+      C(g,.085,.26,blu,XC+.1,YT+.3,ZK-.05,24);C(g,.095,.03,blu,XC+.1,YT+.3,ZK-.05,24);C(g,.05,.04,blu,XC+.1,YT+.56,ZK-.05,16);
+      for(let i=0;i<10;i++){const a=i/10*Math.PI*2;B(g,.006,.2,.014,blu,XC+.1+Math.cos(a)*.085,YT+.34,ZK-.05+Math.sin(a)*.085).rotation.y=-a}
+      A.tubo(g,[[XC+.18,YT+.5,ZK-.05],[X1-.05,YT+.45,ZK],[X1+.03,YT+.1,ZK+.1],[X1+.02,1.2,Z0+.15],[X1-.05,.75,Z0+.1]],.006,scuro,40);
+      /* tubo corrugato bianco dal cassone giù lungo il fianco destro fino alla vasca */
+      {const via=new THREE.CatmullRomCurve3([[X1-.1,YT+.1,Z0+.06],[X1+.04,YT,Z0+.08],[X1+.05,1.3,Z0+.1],[X1+.04,.7,Z0+.12],[X1-.1,.42,ZC-.1]].map(a=>new THREE.Vector3(...a)));
+        const o=new THREE.Mesh(new THREE.TubeGeometry(via,120,.03,12,false),bianca);
+        const P=o.geometry.attributes.position,N=o.geometry.attributes.normal;for(let i=0;i<P.count;i++){const k=Math.floor(i/13)%2?1:-1;P.setXYZ(i,P.getX(i)+N.getX(i)*.004*k,P.getY(i)+N.getY(i)*.004*k,P.getZ(i)+N.getZ(i)*.004*k)}
+        o.geometry.computeVertexNormals();o.castShadow=o.receiveShadow=true;g.add(o)}
       /* compressore (giro 73, fatto a mano: il modello di Sketchfab ridotto aveva le facce rovinate). Dal video: serbatoio giallo con
          l'asse verso la stanza, maniglia a U davanti, due ruote dietro e il piede davanti; sopra il gruppo motore nero con la ventola
          grigia sul fianco, la testata alettata e il pressostato con i due manometri */
@@ -193,7 +212,7 @@ registraStanza({
         C(k,.008,.04,alu,-.05,YC+R,.14,8)}
       /* tubo dell'aria a spirale blu: dall'uscita del compressore sale lungo il montante della cabina e arriva alla pistola sopra la cabina.
          Una vera elica avvolta attorno al percorso: passo largo dove pende, stretto dove il tubo si accumula in basso */
-      {const via=new THREE.CatmullRomCurve3([[-.2,.39,-.86],[-.3,.46,-.62],[-.34,.75,-.45],[-.34,1.2,-.43],[-.35,1.62,-.44],[-.45,1.73,-.5],[-.62,1.69,-.62],[-.7,1.672,-.66]].map(a=>new THREE.Vector3(...a))),
+      {const via=new THREE.CatmullRomCurve3([[-.2,.39,-.86],[-.3,.46,-.62],[-.34,.75,-.45],[-.34,1.2,-.43],[-.35,1.7,-.44],[-.4,1.93,-.47],[-.52,1.88,-.56],[-.62,1.862,-.6]].map(a=>new THREE.Vector3(...a))),
           N=1400,giri=34,pt=[],fr=via.computeFrenetFrames(N,false);
         for(let i=0;i<=N;i++){const t=i/N,u=t<.08||t>.9?0:1,a=(t<.5?t*1.25:.625+(t-.5)*.75)*giri*Math.PI*2,r=.035*u,
             c=via.getPointAt(t),n=fr.normals[i],b=fr.binormals[i];
@@ -204,7 +223,7 @@ registraStanza({
          grilletto, attacco del tubo sotto l'impugnatura; in piedi sul cielo della cabina, col tubo blu attaccato */
       {const p=new THREE.Group(),bluP=V(0x2459b8,{ruvido:.35,buccia:0,usura:.6}),bianco=V(0xf4f2ec,{ruvido:.35,buccia:0,usura:.5}),
           met=V(0xb3b7ba,{metallo:.85,ruvido:.3,buccia:0}),nr=V(0x1d1e20,{ruvido:.5,buccia:0});
-        p.position.set(-.7,1.665,-.66);p.rotation.y=.6;g.add(p);
+        p.position.set(-.62,1.85,-.6);p.rotation.y=.9;g.add(p);
         C(p,.009,.022,met,0,0,0,12);                                   /* attacco rapido del tubo */
         B(p,.026,.105,.034,bluP,0,.02,0).rotation.z=-.12;              /* impugnatura */
         B(p,.15,.042,.036,bluP,.035,.118,0);                          /* corpo */
