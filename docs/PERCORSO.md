@@ -834,3 +834,9 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - **sopra:** cassone d'acciaio verso il fondo con il condotto tondo sul fianco sinistro, motore blu verticale alettato con il cavo nero;
   - **tubo:** corrugato bianco dal cassone giù lungo il fianco destro fino alla vasca.
 - La pistola resta appoggiata sul cielo della cabina, davanti al cassone, col tubo blu a spirale.
+
+### Giro 77 — intonaco dell'esterno dalle foto
+Francesco: "per la texture dell'esterno usa le stesse della facciata esterna e del muro alto del patio".
+- `tools/intonaco_da_foto.py` ricava due tessere ripetibili (circa 200 px/m) dalle foto già nel progetto: **A** dalla facciata sulla piazzetta (`esterno_facciata.webp`, tratto tra il pluviale e la finestra, sirena cancellata), 3,83 × 3,02 m; **B** dal muro alto del patio (`muro_facciata.webp`, le strisce ai lati delle finestre), 3 × 7,83 m. La luce della foto è spianata e i bordi sfumati sul lato opposto, così si ripetono senza giunta.
+- In `prova/stanze/esterno.js` l'intonaco procedurale è sostituito da `rosaFoto()`: UV in metri sul piano del muro, le due tessere alternate a grandi chiazze (rumore a bassa frequenza) perché la ripetizione non si veda; il colore è quello medio delle foto, la tessera porta solo il disegno (B col contrasto al 60%, è più segnata). Resta il tufo in basso dove l'intonaco è caduto.
+- Vale per chiesa, ala, Istituti e muretto e anche per i muri rosa disegnati (vicolo, terrazze, fianco): in `stanze/esterno.js` quelli fatti con `rosa` sono marcati (`userData.rosa`) e la versione realistica ne cambia il colore, tenendo la tela solo per l'opacità: sfumature ai bordi e dissolvenza con lo zoom restano le stesse. La mappa disegnata (`index.html`) non cambia.

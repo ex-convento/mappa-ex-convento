@@ -52,7 +52,7 @@ registraStanza({
       if(copre)esterno(me,copre,tetto);return me}
     /* muro dritto: come parete, con la texture su misura */
     function muro(da,a,h,sp,disegna,sf,copre,fori,tetto){const lung=Math.hypot(a[0]-da[0],a[1]-da[1]),hm=typeof h==='function'?Math.max(...[0,.25,.5,.75,1].map(f=>h(f*lung))):h;
-      const me=parete({da,a,h,sp,fori,mat:mat(tela(lung,hm,disegna,sf))});esterno(me,copre,tetto);return me}
+      const me=parete({da,a,h,sp,fori,mat:mat(tela(lung,hm,disegna,sf))});if(disegna.rosa)me.userData.rosa=true;esterno(me,copre,tetto);return me}
     /* fascia orizzontale (marcapiano, copertina) da quota y, alta h: un muro basso sollevato */
     const pietraT=(g,p,W,H)=>{g.fillStyle='#e8dfcc';g.fillRect(0,0,W,H);mottle(g,W*H/(p*p)*20|0,p*.06,['rgba(160,140,110,.4)'],.2,3)};
     function fascia(da,a,y,h,sp,sf,copre){const me=muro(da,a,h,sp,pietraT,sf,copre);me.position.y=y;return me}
@@ -117,7 +117,7 @@ registraStanza({
     /* --- facciata del convento: pietra leccese intonacata di rosa, portone ad arco con cornice in pietra chiara;
        finisce a destra con la lesena in pietra chiara oltre la finestra (dopo c'è la chiesa, non disegnata) --- */
     /* rosa: la stessa pietra intonacata della facciata del patio (TX.rosa, 2 m per piastrella), ripetuta sulla tela del pezzo */
-    const rosa=(g,p,W,H)=>{const pt=g.createPattern(TX.rosa.image,'repeat'),k=2*p/TX.rosa.image.width;pt.setTransform(new DOMMatrix([k,0,0,k,0,H%(2*p)]));g.fillStyle=pt;g.fillRect(0,0,W,H)};
+    const rosa=(g,p,W,H)=>{const pt=g.createPattern(TX.rosa.image,'repeat'),k=2*p/TX.rosa.image.width;pt.setTransform(new DOMMatrix([k,0,0,k,0,H%(2*p)]));g.fillStyle=pt;g.fillRect(0,0,W,H)};rosa.rosa=true;
     const XA=-10.97,ZC=ZF-SP/2;
     /* u = metri dall'inizio (XA) */
     const U=x=>x-XA,XP=-3.22,XW=-8.35;
