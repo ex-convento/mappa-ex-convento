@@ -716,3 +716,15 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 ### Giro 69: riquadri sull'anta e sullo sportellino aperti (19 dicembre 2026)
 - Francesco: i riquadri anche sull'anta e sullo sportellino aperti.
 - Le due facce di ciascuno mostrano la foto della testata nel punto del suo vano, ritagliata con le coordinate nel materiale (`ritaglio` in `prova/stanze/forni.js`). Copiare la texture prima che la foto fosse caricata mandava in errore la pagina.
+
+### Giro 70: oggetti della zona forni, si comincia dai tre forni (19 dicembre 2026)
+- Francesco ha mandato un video della zona forni (2'17", resta fuori dal repository) per iniziare a lavorare sugli oggetti.
+- Inventario dal video, dal portone verso l'arco:
+  - lungo il muro dei forni: forno rosso, forno bianco Protec, forno blu Colorobbia (ciascuno sul suo tavolo con il ripiano di refrattari); quadro delle prese; sacco grande; compressore giallo; cabina a spruzzo blu con la turbina sopra; due scaffali di secchi di smalti; sacchi neri tondi; tavolino giallo della smaltatura;
+  - verso l'arco: porta bianca a doghe con il cartello, tavoli con sacchi di argilla, sgabelli bianchi;
+  - lungo l'altro muro: scaffali metallici con i pezzi crudi e cotti, tavoli con piano scuro e gambe di legno, cassette, scatole, bidoni di cocci; accanto al portone il tavolo con i vasi di terracotta.
+- Si procede una zona alla volta, a partire dai forni (zone 1–3). Restano disegnati in `stanze/zona-forni.js`, con i loro numeri e le schede; la versione nuova c'è solo nella mappa nuova (`M.realistica`).
+  - **Tutti e tre:** sportello più largo del corpo, cerniere, bordo di fibra ceramica, centralina sul fianco con display e pulsante.
+  - **Rosso:** chiusura a vite in alto, colature di smalto chiare, centralina rossa.
+  - **Protec:** due file di feritoie a trattini, targhetta, pomello nero, centralina grigia; sopra le lastre refrattarie, sotto colonnine, piatti, scatola "fragile" e guanti.
+  - **Colorobbia:** due colonne di feritoie, stemma con i colori, colonna di comando nera a sinistra; sotto i refrattari gialli.

@@ -65,6 +65,60 @@ registraStanza({
     function lastre(p,x,z,n,y0){for(let i=0;i<n;i++)B(p,.03,.4,.45,refr,x+i*.05,y0,z).rotation.z=.12}
     function rialzini(p,x0,x1,z,y0){for(let x=x0;x<x1;x+=.07){C(p,.022,.05+q()*.12,refr,x,y0,z+(q()-.5)*.25,8)}}
 
+    if(M.realistica){
+      /* forni rifatti sul video di Francesco (19 dicembre 2026, solo nella mappa nuova): sportello più grande del corpo, centralina
+         sul fianco con il display, i dettagli di ciascuno (chiusura e colature del rosso, feritoie e targhetta del Protec, griglie e
+         colonna di comando nera del Colorobbia), tavoli con il ripiano pieno di refrattari */
+      const scuro=std({color:0x141516,roughness:.4}),acciaio=std({color:0xb9bcbf,metalness:.7,roughness:.35}),
+        fibra=std({color:0xefe9dc,roughness:1}),giallo=std({color:0xd8b660,roughness:.95}),cotto=std({color:0xcfc3ad,roughness:.95});
+      /* corpo del forno (sportello verso +z, cerniere dal lato -lato), restituisce il gruppo e le misure */
+      function corpo(p,{x,z,w,d,h,y0,col,lato,lucido=.45}){const m=std({color:col,roughness:lucido,metalness:.15}),g=gruppo(x,y0,z,p);
+        B(g,w,h,d,m,0,0,0);
+        /* sportello: 2 cm più largo, spesso 5, con il bordo di fibra ceramica che si vede dal lato delle cerniere */
+        B(g,w+.02,h*.94,.05,m,0,h*.03,d/2+.025);B(g,.012,h*.9,.05,fibra,-lato*(w/2+.006),h*.05,d/2+.01);
+        [.2,.75].forEach(k=>C(g,.016,.1,acciaio,-lato*(w/2+.02),h*k,d/2+.03,10));
+        return {g,m}}
+      /* centralina: scatola sul fianco con il display e un pulsante */
+      function centralina(g,{x,y,z,w=.07,h=.5,d=.2,mat,tasto}){B(g,w,h,d,mat,x,y,z);const s=Math.sign(x);
+        B(g,.006,.07,.1,scuro,x+s*(w/2+.003),y+h*.72,z);B(g,.004,.035,.075,std({color:0x2a1210,emissive:0xff3a20,emissiveIntensity:.35}),x+s*(w/2+.007),y+h*.735,z);
+        C(g,.014,.012,std({color:tasto,roughness:.4}),x+s*(w/2+.006),y+h*.4,z,12).rotation.z=Math.PI/2}
+      /* ripiano sotto il tavolo: lastre appoggiate, colonnine e tasselli refrattari */
+      function refrattari(p,x0,x1,z,y,mat,n=10){for(let i=0;i<n;i++){const x=x0+(x1-x0)*q(),hh=.05+q()*.16;
+          (q()<.5?C(p,.022+q()*.012,hh,mat,x,y,z+(q()-.5)*.35,8):B(p,.05,hh,.05+q()*.06,mat,x,y,z+(q()-.5)*.35))}}
+      function lastreR(p,x,z,n,y0){for(let i=0;i<n;i++)B(p,.025,.42,.44,cotto,x+i*.035,y0,z).rotation.z=.14}
+
+      /* 1 · forno rosso: chiusura a vite al centro in alto, colature bianche di smalto che scendono, centralina rossa a destra */
+      {const g=zone('1');tavolo(g,1.99,2.81,-2.05,-1.04,.71,grigio,grigio,.05);B(g,.78,.025,.95,grigio,2.4,.16,-1.55);
+        const {g:f,m}=corpo(g,{x:2.4,z:-1.58,w:.78,d:.84,h:.86,y0:.71,col:0xd42a20,lato:1});
+        C(f,.045,.03,acciaio,0,.7,.47,16).rotation.x=Math.PI/2;C(f,.018,.07,scuro,0,.7,.51,10).rotation.x=Math.PI/2;
+        const colata=std({color:0xe9c9bf,roughness:.5});for(let i=0;i<6;i++){const l=.2+q()*.4,x=(q()-.5)*.09;for(let k=0;k<4;k++){const lk=l*(1-k*.22);B(f,.007-k*.0012,lk/4,.004,colata,x+(q()-.5)*.006,.66-lk/4*(k+1)-l*k*.03,.473)}}
+        B(f,.08,.08,.02,scuro,.39,.38,.45);C(f,.03,.05,scuro,.41,.38,.47,10).rotation.x=Math.PI/2;
+        centralina(f,{x:.43,y:.25,z:.25,mat:m,tasto:0x2fb04a});
+        lastreR(g,2.1,-1.55,4,.185);lastreR(g,2.5,-1.6,3,.185)}
+      /* 2 · forno bianco Protec: due file di feritoie a trattini, targhetta in alto a sinistra, pomello nero, centralina grigia */
+      {const g=zone('2');B(g,.86,.025,.8,nero,1.475,.15,-1.55);tavolo(g,1.03,1.92,-1.96,-1.13,.6,nero);
+        const {g:f}=corpo(g,{x:1.475,z:-1.55,w:.9,d:.84,h:.95,y0:.6,col:0xeee8d8,lato:1,lucido:.6});
+        [.86,.1].forEach(k=>{for(let i=0;i<7;i++)B(f,.075,.008,.004,scuro,-.33+i*.11,.95*k,.472)});
+        B(f,.14,.045,.004,acciaio,-.25,.78,.473);B(f,.1,.012,.002,scuro,-.25,.795,.476);
+        C(f,.035,.06,scuro,.4,.5,.48,12).rotation.x=Math.PI/2;
+        centralina(f,{x:.49,y:.35,z:.2,w:.08,h:.42,mat:std({color:0xb8b8b4,roughness:.5}),tasto:0x222222});
+        /* sopra, due lastre refrattarie; sotto, colonnine, piatti, la scatola "fragile" e i guanti */
+        B(g,.7,.02,.5,cotto,1.475,1.555,-1.6).rotation.z=.04;B(g,.6,.02,.45,cotto,1.43,1.58,-1.55).rotation.y=.1;
+        refrattari(g,1.1,1.6,-1.55,.175,fibra,12);
+        for(let i=0;i<4;i++)C(g,.11,.012,bianco,1.2,.175+i*.013,-1.38,18);
+        B(g,.22,.16,.18,std({color:0xe9dfd0}),1.75,.175,-1.45);B(g,.221,.03,.181,std({color:0xc8302c}),1.75,.27,-1.45);
+        B(g,.16,.05,.24,std({color:0xcdbb98,roughness:1}),1.78,.335,-1.7).rotation.y=.4}
+      /* 3 · forno blu Colorobbia: due colonne di feritoie, stemma al centro, colonna di comando nera sul fianco sinistro */
+      {const g=zone('3');tavolo(g,0.02,0.88,-1.98,-1.2,.6,nero);B(g,.82,.025,.74,nero,.45,.15,-1.59);
+        const {g:f}=corpo(g,{x:.45,z:-1.6,w:.86,d:.8,h:.95,y0:.6,col:0x1f63c8,lato:-1,lucido:.3});
+        [-.3,.3].forEach(cx=>{for(let i=0;i<16;i++)B(f,.13,.009,.004,std({color:0x0d2550}),cx,.1+i*.048,.452)});
+        B(f,.14,.04,.004,acciaio,0,.48,.453);['#e53','#f90','#ec3','#4a4','#36c','#839'].forEach((c,i)=>B(f,.018,.01,.002,std({color:c}),-.045+i*.018,.47,.456));
+        /* colonna di comando nera, alta e stretta, con display e interruttore rosso */
+        B(f,.13,.75,.24,scuro,-.53,.12,.12);B(f,.004,.06,.1,std({color:0x2a2a2a}),-.531,.7,.12);
+        B(f,.003,.04,.08,std({color:0x10200e,emissive:0x40ff60,emissiveIntensity:.25}),-.535,.71,.12);
+        B(f,.006,.035,.035,std({color:0xc8201a}),-.533,.45,.12);
+        refrattari(g,.1,.8,-1.6,.175,giallo,16);B(g,.03,.4,.45,cotto,.12,.175,-1.62).rotation.z=.15}
+    }else{
     /* 1 · forno rosso */
     {const g=zone('1');tavolo(g,1.99,2.81,-2.05,-1.04,.71,grigio,grigio,.05);
       forno(g,2.4,-1.58,.78,.84,.86,.71,0xc8251e,1);lastre(g,2.1,-1.55,4,0);lastre(g,2.45,-1.6,3,0)}
@@ -77,6 +131,7 @@ registraStanza({
       forno(g,.45,-1.6,.86,.8,.95,.6,0x2f5aa8,-1);
       for(let i=0;i<6;i++)B(g,.6,.02,.01,griglia,.45,.95+i*.09,-1.19);
       lastre(g,.15,-1.6,3,.18);rialzini(g,.5,.8,-1.6,.18)}
+    }
     /* 4 · cabina a spruzzo Magnolfi Bigalli con turbina, e compressore PowerX con la pistola */
     {const g=zone('4'),blu=std({color:0x2d63b5});
       tavolo(g,-1.48,-0.39,-1.41,-0.48,.8,blu);
