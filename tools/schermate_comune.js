@@ -2,6 +2,9 @@
    Richiede Playwright con Chromium (nelle sessioni cloud è già installato: require('playwright') funziona da ogni cartella).
    Variabili facoltative:
      MAPPA_PORTA     porta del server locale (predefinita 8123: python3 -m http.server 8123)
+     MAPPA_DPR       densità dello schermo del telefono simulato (predefinita 1: quattro-nove volte più veloce senza scheda grafica;
+                     3 come un iPhone vero per le immagini da mostrare)
+     MAPPA_RIFLESSI  1 per riprendere i riflessi dei vetri (lento senza scheda grafica; di solito si saltano)
      MAPPA_CDN187    cartella del pacchetto npm three@0.187.0 scompattato (npm pack three@0.187.0 && tar xzf three-0.187.0.tgz):
                      i file chiesti a cdn.jsdelivr.net vengono letti da lì. Senza, si scaricano da jsDelivr */
 const {chromium,devices}=require('playwright');
@@ -10,7 +13,7 @@ const BASE=`http://localhost:${PORTA}/`;
 /* apre il browser: desktop (larghezza × altezza) oppure iPhone 13 se tel; raccoglie gli errori della pagina */
 async function apri(tel,[w,h]=[1280,800]){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const ctx=await b.newContext(tel?{...devices['iPhone 13']}:{viewport:{width:w,height:h},deviceScaleFactor:1});
+  const ctx=await b.newContext(tel?{...devices['iPhone 13'],deviceScaleFactor:+(process.env.MAPPA_DPR||1)}:{viewport:{width:w,height:h},deviceScaleFactor:1});
   const p=await ctx.newPage();const err=[];
   /* i telefoni (iPhone compreso) danno a un programma al massimo 16 texture; il Chromium di prova ne dà 32 e non se ne accorgerebbe.
      Ogni luce con ombre aggiunge una texture a tutti i materiali della mappa: oltre 16 sul telefono la mappa non parte (giro 85) */
@@ -27,4 +30,7 @@ async function apri(tel,[w,h]=[1280,800]){
 const pronto=(p,err,ms=240000)=>p.waitForFunction(()=>window.pronto,null,{timeout:ms}).catch(()=>err.push('timeout pronto'));
 /* errori utili: senza gli avvisi di Chromium headless (manca WebGPU, rallentamenti di ReadPixels) */
 const errori=err=>err.filter(e=>!/adapters|WebGPU is not|GPU stall due to ReadPixels/.test(e)).join(' | ')||'ok';
-module.exports={apri,pronto,errori,BASE};
+/* indirizzo per i controlli veloci: senza le riprese dei riflessi (?riflessi=0), che senza scheda grafica costano minuti.
+   MAPPA_RIFLESSI=1 per vederli (immagini da mostrare) */
+const veloce=q=>process.env.MAPPA_RIFLESSI==='1'?q:q+(q.includes('?')?'&':'?')+'riflessi=0';
+module.exports={apri,pronto,errori,BASE,veloce};
