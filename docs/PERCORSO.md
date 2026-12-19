@@ -860,3 +860,19 @@ Francesco: "continua con le zone 7–9", con il video della sala (IMG_3683) come
   - uno col piano di legno chiaro, pieno di tazzine e vasetti di terracotta.
 - **Come sono fatti.** I pezzi di ceramica sono copie: una chiamata di disegno per zona, forma e finitura (terracotta opaca o smaltata), con il colore di ogni copia. Ogni forma è un profilo tornito al raggio e all'altezza 1, scalato copia per copia (`copie` in `prova/attrezzi.js` ora accetta anche una scala diversa per asse).
 - Montanti degli scaffali (anche quelli degli smalti) un po' più chiari: le asole li facevano sembrare neri.
+
+### Giro 80 — modelli veri per gli scaffali e gli oggetti delle zone 7–9 (19 dicembre 2026)
+Francesco: "per le scaffalature non si riesce a trovare un modello più bello su Sketchfab o sugli altri siti? Così come per tutti gli oggetti di questa scena".
+- **Ricerca.** Cercato su Sketchfab (solo CC0, CC-BY e CC-BY-SA) e su Poly Haven (CC0). Poly Haven ha la qualità migliore: scansioni con texture vere.
+- **Scaffali.** "Worn metal rack" di Poly Haven, che ha già le proporzioni giuste (0,92 × 0,6 × 1,9 m, quattro ripiani). La texture è ricolorata: il telaio verde diventa zincato, i ripiani diventano truciolato beige. Il modello è scalato a 0,86 × 0,44 × 1,87 m, quattro affiancati.
+- **Ceramiche.**
+  - Sugli scaffali e sui tavoli: vasi in terracotta (Sketchfab), vasi bianchi di Poly Haven ritinti crudi, biscotto o terracotta, la fiasca bianca (Sketchfab), la brocca e la pentola smaltata (Poly Haven).
+  - Sono tutti copie, con `copieModello()` in `prova/attrezzi.js`: una chiamata di disegno per modello e per zona, ogni copia con un colore che moltiplica la texture.
+  - Tazzine, ciotole, piatti e portacandele restano torniti: sono forme semplici e smaltate. La tazza di Sketchfab era troppo scura e l'ho tolta.
+- **Altri oggetti.**
+  - Il cono stradale (Sketchfab).
+  - Lo sgabello Marius (Sketchfab), ritinto bianco.
+  - I sacchi dell'argilla: il sacco di cemento di Poly Haven, senza stampa. Ho tolto la scritta anche dalle mappe del rilievo e dell'ombra.
+  - La cassetta rossa e quella nera (Poly Haven), le scatole di cartone (Poly Haven).
+- **Cosa resta fatto a mano.** I pezzi unici del video: il vaso a onde, la scultura bianca, la testa rosa, l'anfora.
+- `modello()` ora accetta il gruppo in cui mettere il modello, così gli oggetti si evidenziano con la loro zona. Crediti in `prova/texture/FONTI.md`.

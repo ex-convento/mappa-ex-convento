@@ -175,9 +175,18 @@ function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,da
     if(r){r.intensity=on?rimbalzo.intensita:0;r.shadow.needsUpdate=true}sporca()}});return l}
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */
 const MODELLI={};
-function modello(nome,uso){GESTORE.itemStart('modello-'+nome);
-  (MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene}))
-    .then(sc=>{const m=sc.clone();uso(m);S.add(m);dopoModello(m);FARETTI.forEach(l=>l.shadow.needsUpdate=true)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+const caricaModello=nome=>MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
+/* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
+function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
+  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);p.add(m);dopoModello(m);FARETTI.forEach(l=>l.shadow.needsUpdate=true)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+/* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
+   pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
+   o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello) */
+function copieModello(nome,p,pose,o={}){if(!pose.length)return;GESTORE.itemStart('copie-'+nome);
+  caricaModello(nome).then(sc=>{sc.updateMatrixWorld(true);sc.traverse(me=>{if(!me.isMesh)return;
+      const g=me.geometry.clone().applyMatrix4(me.matrixWorld),m=o.materiale?o.materiale(me.material):me.material,im=copie(p,g,m,pose);
+      if(pose.some(q=>q[3]!=null)){const c=new THREE.Color();pose.forEach((q,i)=>im.setColorAt(i,q[3]!=null?c.set(q[3]):c.set(0xffffff)));im.instanceColor.needsUpdate=true}
+      dopoModello(im)});FARETTI.forEach(l=>l.shadow.needsUpdate=true)},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
 
 /* materiale del glTF (MeshStandardMaterial) rifatto come materiale a nodi, per dargli la luce del cielo e la polvere */
 const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeMaterial();
@@ -348,7 +357,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {polvere,vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
+return {polvere,vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================
