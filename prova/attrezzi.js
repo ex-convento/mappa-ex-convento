@@ -278,6 +278,12 @@ function grana(m,canale=0,forza=.9,metri=2.4){
   const f=nodoTexture(GRANA,nodoUv(canale).div(metri)).r.sub(.5).mul(forza).add(1);
   m.colorNode=materialColor.mul(vec4(f,f,f,1));return m}
 
+/* pavimento unico di patio e zona forni (giro 61): le stesse lastre allineate al mondo, filari lungo x, una tessera = 3,2 m
+   (pietre di circa 40 × 30 cm); stesse coordinate in tutte e due le stanze, così al passaggio sotto l'arco non c'è giunta */
+const LASTRE_MONDO={metri:3.2,o:[-3.22,-15.55]};
+function lastreMondo(map){const k=1/LASTRE_MONDO.metri;
+  return nodoTexture(map,TSL.vec2(positionWorld.x.sub(LASTRE_MONDO.o[0]).mul(k),positionWorld.z.negate().add(LASTRE_MONDO.o[1]).mul(k)))}
+
 /* pavimento da foto ripetibile (un tassello = metri), con UV in metri del mondo: va bene per i pezzi dello scan e per i box (uvMetri).
    La foto si guarda dall'alto con il nord in alto: v verso −z */
 function fotoTassello(file,metri,o={}){const k=file+'@-'+metri;
@@ -322,7 +328,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
+return {lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================

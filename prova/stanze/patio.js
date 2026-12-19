@@ -193,11 +193,15 @@ M.luceCielo('patio_cielo_volume.png',{origine:[-2.4,.05,-4.75],passo:.15,n:[34,2
   /* luce del cielo cotta (pavimento_cielo.webp, lineare): scurisce solo la luce diffusa, vicino ai muri alti, sotto la scala e attorno agli oggetti;
      il sole resta dinamico. L'immagine ha in alto il lato dell'arco (v = 0), da qui flipY = false */
   const cielo=M.texture('pavimento_cielo.webp',{srgb:false});cielo.channel=1;cielo.flipY=false;
-  /* foto del pavimento intero vista dall'alto (pavimento_patio.webp, immagine fatta da Francesco con l'intelligenza artificiale, 18 dicembre 2026):
-     copre il rettangolo PAV una volta, con il lato dell'arco in alto come la luce cotta (stessi uv1). Le misure delle lastre sono indicative */
-  const fp=M.foto('pavimento_patio.webp');fp.channel=1;fp.flipY=false;
-  /* sopra, la grana fine della pietra (M.grana, sulle UV in metri): da vicino la foto intera (circa 215 pixel per metro) resta nitida */
-  const mp=M.grana(new THREE.MeshStandardNodeMaterial({map:fp,aoMap:cielo,roughness:.92,aoMapIntensity:.8}));
+  /* giro 61: le pietre sono quelle ripetibili della zona forni (M.lastreMondo: stessa misura, stesso verso, nessuna giunta sotto l'arco).
+     Dalla foto del pavimento intero (pavimento_patio.webp, fatta da Francesco con l'intelligenza artificiale, 18 dicembre 2026) resta solo
+     la velatura di muffa e sporco: la foto sfocata (mip 4, circa 7 cm), divisa per il suo colore medio al centro, tinge le lastre.
+     Verso l'arco la velatura si spegne in 60 cm, così il pavimento entra pulito nella zona forni */
+  const T=M.TSL,fp=M.foto('pavimento_patio.webp');fp.flipY=false;
+  const vel=T.texture(fp,T.uv(1)).level(4).rgb.div(T.vec3(.501,.399,.289));
+  const tinta=T.mix(T.vec3(1),vel,T.smoothstep(0,.075,T.uv(1).y));
+  const mp=new THREE.MeshStandardNodeMaterial({aoMap:cielo,roughness:.92,aoMapIntensity:.8});
+  mp.colorNode=M.lastreMondo(MAT.lastre.map).rgb.mul(tinta);
   const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
 lato(fotoMuro({...FM.giallo,fori:FORI_GIALLO,alfa:true}),'giallo');
 lato(fotoMuro({...FM.est,fori:[...FIN_EST,PORTA_SCALA]}),'est');

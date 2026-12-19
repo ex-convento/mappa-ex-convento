@@ -85,7 +85,7 @@ Nella mappa nuova muri e volta sono le foto di Francesco (`prova/stanze/forni.js
 - Il portone (chiuso) e la porta bianca a doghe sono nella foto, piatti: niente porticina aperta. Nella foto la porta bianca sembra larga circa 0,85 m e alta 2,2 m, lo scan dice 0,69 × 2,34.
 - **Da misurare con il metro**: altezza dell'imposta e della chiave della volta, larghezza del vano del portone (dalla foto circa 2,8 m con le ante di circa 2,5 m), misure della porta bianca.
 
-- Pavimento: lo stesso del patio (texture a lastre, giro 57).
+- Pavimento: lo stesso del patio, un unico pavimento con le stesse lastre allineate al mondo (`M.lastreMondo`, giri 57 e 61); qui senza la velatura di muffa del patio.
 - Applique: quattro, a circa 2,65 m sui muri lunghi, accese dalle 19 alle 6 (giro 57).
 
 ## Esterno
