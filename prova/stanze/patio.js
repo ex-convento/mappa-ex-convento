@@ -340,7 +340,7 @@ B(S,.12,.18,.12,std(0xf4f4f0,{roughness:.6}),1.55,0,-1.05);
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,-.11).castShadow=false;/* il faretto non fa ombra alla sua luce */
   /* la sua luce (foto di Francesco, sera del 18 dicembre): dalle 19 si accende, calda, verso l'alto a 45° e verso l'angolo tra facciata e muro giallo.
      Esce davanti al faro (−2; 1; 2,99 nella stanza); i pioli fanno ombra sul muro */
-  {const da=[-2.0,1.03,3.03],d=[-.42,.707,.57];M.faretto({da,verso:da.map((v,i)=>v+d[i]*2),angolo:.95,penombra:.5,intensita:12,
+  {const da=[-2.0,1.03,3.03],d=[-.42,.707,.57];M.faretto({da,verso:da.map((v,i)=>v+d[i]*2),angolo:1.2,penombra:.85,intensita:12,ombra:M.Q?.get('fo')==='1',
     /* luce riflessa dal muro illuminato (giro 55): calda come il muro, dalla chiazza di luce sopra la scala a pioli verso il patio */
     rimbalzo:{da:[-2.05,2.6,3.3],verso:[-1.9,2.1,2.3],colore:0xf0b088,intensita:2.5}})}
   /* cavo: un tubo liscio che scende ondeggiando dal faro a terra */

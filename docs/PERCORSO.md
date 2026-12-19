@@ -663,3 +663,12 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - `pavimento_lastre.webp` (con la versione `-tel`) è stata ripulita: tolte le variazioni larghe di luce e colore (flat-field con sfocatura che si ripete ai bordi), più una correzione locale sulla macchia verde del bordo.
   - La giunta della tessera è stata spostata fuori dall'asse (`LASTRE_MONDO.o`).
   - Nel patio la muffa è disegnata con `M.muschio`: forte negli angoli, più leggera lungo i muri, poche macchie sparse dal rumore, nulla davanti all'arco. La foto `pavimento_patio.webp` non si usa più per il pavimento.
+
+### Giro 63: faro della scala senza angolo scuro; pavimento dei forni senza chiazze (19 dicembre 2026)
+- Francesco: di sera, sopra la scala a pioli, restava un angolo scuro con il bordo netto. Non era l'apertura del faro: erano le ombre dei montanti e dei pioli, perché il faro sta pochi centimetri davanti alla scala e le proiettava enormi sul muro.
+  - Il faro principale ora non fa ombre (`ombra:false`; con `?fo=1` si riaccendono per confronto).
+  - Ha più apertura: angolo 1,2 e penombra 0,85.
+  - La luce riflessa dal muro tiene le sue ombre morbide.
+- Francesco: muovendo la vista, il pavimento della zona forni si riempiva di chiazze scure. Sotto il pavimento nuovo c'era ancora quello della geometria disegnata, a pochi millimetri, e da lontano i due si alternavano.
+  - Nel motore (`realistica`), se il modulo crea un oggetto `pavimento_…`, il pavimento della geometria disegnata viene tolto.
+  - La fascia di raccordo sotto l'arco è stata alzata a 1,2 cm.
