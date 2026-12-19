@@ -686,3 +686,4 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - Scala, faro, cavo, edera e luce riflessa sono descritti come prima e portati nell'angolo da `sc()` (rotazione di −45°). La cima sta sulla diagonale fra i due punti d'appoggio: (−2,31; 2,95) sul muro giallo e (−1,90; 3,36) sulla facciata.
   - Il faro punta in alto a 45° dentro l'angolo.
   - L'ombra della scala è tornata, ma leggera: intensità 0,45 (`?fi=`) e sfocata (raggio 4). `?fo=0` la toglie.
+- Francesco: il faretto non dovrebbe proiettare l'ombra della scala sul muro? A 0,45 l'ombra quasi non si vedeva. Portata a 0,75: i montanti proiettano due cunei d'ombra sui muri, ai lati della luce, senza spegnere l'angolo. A 1 i cunei diventano neri.
