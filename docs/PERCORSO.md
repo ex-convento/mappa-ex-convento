@@ -799,3 +799,28 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 - **Pistola a spruzzo** (Francesco: "è blu ed è collegata al filo ed ha un piccolo serbatoio bianco"). Il modello di Sketchfab aveva solo due materiali, quindi l'ho tolto (anche da FONTI.md) e rifatto a mano:
   - corpo e impugnatura blu, tazza bianca col coperchio, ugello e cappello d'aria di metallo, grilletto;
   - in piedi sul cielo della cabina, con il tubo blu attaccato sotto l'impugnatura.
+
+### Giro 75: l'esterno, si comincia dalla chiesa (19 dicembre 2026)
+- Francesco: "iniziamo a migliorare l'esterno", con quattro foto:
+  - una frontale del sagrato;
+  - una dal drone;
+  - una cartolina;
+  - una di Street View sull'angolo del vicolo.
+
+  Le foto trovate online servono solo per forme e misure, non entrano nel progetto.
+- **Misure dalla foto frontale** (verticali dritte; il portone, largo 2,34 m come nella mappa, fa da metro):
+  - la facciata sul vicolo è alta circa 7,1 m (la mappa usa 8,27 m);
+  - il vano del portone è alto circa 3,3 m;
+  - la chiesa è larga circa 7,1 m con le lesene, alta 8,5 m alla cornice e 10 m in cima al timpano.
+
+  È la seconda misura indipendente (dalla foto di Francesco veniva 7,3 m) che dice che la mappa è alta il 13–16% in più. **Non corretto in questo giro**: cambierebbe anche terrazze, piano alto e le aperture del portone viste da dentro, e va deciso con Francesco. Intanto tutto il nuovo usa la scala verticale della facciata attuale (`K = ALTO/7,13` in `prova/stanze/esterno.js`), così basterà cambiare un numero.
+- **Nuovo, solo nella mappa nuova** (`prova/stanze/esterno.js`, funzione `chiesa`):
+  - **chiesa:** fronte tra due lesene di pietra con zoccolo e capitello, fascia, timpano con le cornici inclinate; portale con la cornice ad arco e la nicchia nella lunetta, porta di legno a riquadri; finestra a due ante con il davanzale; corpo dietro con il tetto piano;
+  - **ala che viene avanti a destra:** porticina ad arco con la cornice di pietra, targa bianca, cornicione, muretto più basso verso la strada;
+  - **palazzo degli Istituti dietro l'ala:** tre ordini di finestre (in alto ad arco), fascia chiara della scritta, cornicione;
+  - **campanile:** fusto di tufo, cella con le arcate, cuspide a piramide;
+  - **sagrato davanti alla chiesa:** lastre chiare a giunti sfalsati, gradino sul davanti.
+- **Materiali procedurali** (niente foto):
+  - intonaco rosa consumato: chiazze più scure e più chiare, colature, in basso l'intonaco caduto che mostra il tufo;
+  - pietra leccese con la grana.
+- Le cornici delle porte sono una sola sagoma a U: un foro che tocca il bordo della sagoma non si triangola e lasciava la porta coperta.

@@ -41,3 +41,10 @@ Le altezze sono **stimate** dalle foto (il portone, 3,5 m, fa da metro).
 
 - La facciata sulla piazzetta è realistica (`prova/stanze/esterno.js`, giri 66–67): la foto frontale di Francesco (`esterno_facciata.webp`, da `tools/facciata_da_foto.py`) con cornice, sirena, pluviale, targhe e marcapiano. Portone e finestra sono vani veri. Il portone ha le ante dalla foto ravvicinata (`esterno_portone.webp`), 12 cm dentro. La finestra ha telaio in legno, vetro che specchia e inferriata antracite opaca. Lesena, terrazze, vicolo e sagrato restano disegnati.
 - Da misurare: in verticale la foto è stirata del 13% per arrivare agli 8,27 m stimati. A scala vera la facciata sarebbe 7,3 m e il vano del portone 3,45 m.
+
+## Mappa nuova: chiesa, ala, Istituti, campanile (giro 75)
+
+- In `prova/stanze/esterno.js` (funzione `chiesa`), con le forme e le misure prese dalle foto (il portone fa da metro). La chiesa va da `x = -10,22` (lesena sinistra) a `-17,6` (lesena destra), sullo stesso filo della facciata (`z = -19,45`).
+- L'ala viene avanti per 4,8 m sul filo `x = -17,9`; il palazzo degli Istituti va da `x = -17,6` a `-31,5`; il campanile è in `x = -18,6`, `z = -17,05`.
+- Le quote sono quelle vere moltiplicate per `K = ALTO/7,13`: la stessa scala della facciata attuale.
+- Da decidere con Francesco: riportare tutto all'altezza vera (facciata 7,1 m, portone 3,3 m).

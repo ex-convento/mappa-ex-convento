@@ -73,5 +73,109 @@ for(let i=0;i<6;i++){const [x,,z]=W(c-w/2+.1+i*(w-.2)/5,0,.04);C(G,.011,h-.02,fe
 
 /* sfuma con lo zoom come il resto dell'esterno */
 G.traverse(o=>{if(o.isMesh&&o.material===fac)o.receiveShadow=false});
+/* ---------- chiesa, ala con la porticina, palazzo degli Istituti e campanile (giro 75) ----------
+   Forme e proporzioni dalla foto frontale del sagrato e dalle viste dal drone (servono solo per le misure, non sono nel progetto):
+   il portone (2,34 m) fa da metro in orizzontale. In verticale la mappa usa la stessa scala della facciata (ALTO = 8,27 m dove
+   la foto dice 7,13): le quote qui sono quelle vere della foto moltiplicate per K, così tutto resta proporzionato e, quando si
+   correggerà l'altezza, basterà cambiare ALTO. Muri d'intonaco rosa consumato e pietra leccese, procedurali (nessuna foto). */
+chiesa(M,G);
 M.esterno?.(G,['zona-forni']);
+}
+
+const K=ALTO/7.13,Y=h=>h*K;
+function chiesa(M,G){
+const {THREE,B,TSL:T}=M;
+/* intonaco rosa: chiazze rosse più scure e lavate più chiare, colature, in basso l'intonaco caduto che mostra il tufo */
+function intonaco(colore,{tufo=1}={}){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.95}),p=T.positionWorld;
+  const n1=T.mx_noise_float(p.mul(.32)),n2=T.mx_noise_float(p.mul(1.4)),n3=T.mx_noise_float(p.mul(7)),
+    scure=T.smoothstep(.05,.6,n1.add(n2.mul(.45))),chiare=T.smoothstep(.2,.8,T.mx_noise_float(p.mul(.6)).negate().add(n1.mul(.3))),
+    righe=T.smoothstep(.3,.9,T.mx_noise_float(p.mul(T.vec3(2.5,.18,2.5)))).mul(.5),
+    basso=T.smoothstep(1.4,.2,p.y.add(n2.mul(.6))).mul(T.smoothstep(-.1,.5,n2.add(n1).add(n3.mul(.3)))).mul(tufo);
+  let c=T.materialColor.rgb.mul(n3.mul(.05).add(1));
+  c=T.mix(c,c.mul(T.vec3(.86,.74,.72)),scure.mul(.7));c=T.mix(c,T.mix(c,T.vec3(.82,.7,.64),.35),chiare.mul(.5));
+  c=c.mul(T.float(1).sub(righe.mul(.12)));c=T.mix(c,T.vec3(.72,.64,.54),basso.mul(.7));
+  m.colorNode=T.vec4(c,1);m.normalNode=T.bumpMap(n3.add(T.mx_noise_float(p.mul(30)).mul(.4)),T.float(.012));return M.polvere?M.polvere(m,.3,.2):m}
+/* pietra leccese delle lesene e delle cornici: crema, grana, qualche macchia */
+function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.9}),p=T.positionWorld;
+  const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
+  m.colorNode=T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1);
+  m.normalNode=T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01));return M.polvere?M.polvere(m,.3,.2):m}
+const rosa=intonaco(0xb47868),rosaVivo=intonaco(0xbb7e6e),leccese=pietra(),tufoTorre=pietra(0xcdbd9c),
+  legno=M.std(0x4a2f20,{roughness:.75}),legnoChiaro=M.std(0x6a4a30,{roughness:.65}),buio=M.std(0x14110f,{roughness:1}),
+  vetro=M.std(0x1f2a33,{roughness:.06,metalness:.3}),grigio=M.std(0x8d8a84,{roughness:.95});
+const g=new THREE.Group();G.add(g);
+/* sagoma di un vano con l'arco in cima (centro, larghezza, base, cima dell'arco), per cornici e porte */
+const arcata=(c,w,y0,top,n=20)=>{const r=w/2,yc=top-r,P=[[c-r,y0],[c+r,y0],[c+r,yc]];for(let i=1;i<n;i++){const t=Math.PI*i/n;P.push([c+r*Math.cos(t),yc+r*Math.sin(t)])}P.push([c-r,yc]);return P.map(([x,y])=>new THREE.Vector2(x,y))};
+/* cornice di pietra attorno a un vano che arriva a terra: una sola sagoma a U (un foro che tocca il bordo non si triangola).
+   Fuori: larga W con l'arco fino a top; dentro: il vano largo w, alto h, rettangolare o con l'arco */
+const cornice=(c,W,top,w,h,arcoDentro=false,n=20)=>{const R=W/2,yc=top-R,r=w/2,P=[[c-R,0],[c-r,0]];
+  if(arcoDentro){const yi=h-r;P.push([c-r,yi]);for(let i=1;i<n;i++){const t=Math.PI-Math.PI*i/n;P.push([c+r*Math.cos(t),yi+r*Math.sin(t)])}P.push([c+r,yi])}
+  else P.push([c-r,h],[c+r,h]);
+  P.push([c+r,0],[c+R,0],[c+R,yc]);for(let i=1;i<n;i++){const t=Math.PI*i/n;P.push([c+R*Math.cos(t),yc+R*Math.sin(t)])}P.push([c-R,yc]);
+  return P.map(([x,y])=>new THREE.Vector2(x,y))};
+/* lastra estrusa parallela alla facciata (spessore verso +z da z0), con fori */
+function lastra(P,fori,z0,sp,mat,padre=g){const sh=new THREE.Shape(P);fori.forEach(f=>sh.holes.push(new THREE.Path(f)));
+  const e=new THREE.ExtrudeGeometry(sh,{depth:sp,bevelEnabled:false,curveSegments:20});e.translate(0,0,z0);const o=new THREE.Mesh(e,mat);o.castShadow=o.receiveShadow=true;padre.add(o);return o}
+
+/* --- chiesa: fronte tra le due lesene (x da -10,97 a -16,85), timpano, portale con la nicchia, finestra --- */
+const XL=-10.22,XA=-10.97,XB=-16.85,XR=-17.6,XC=(XA+XB)/2,SP=.6,AP=Y(10.06),BT=Y(9.09);
+const colmo=x=>BT+(AP-BT)*(1-Math.abs(x-XC)/((XL-XR)/2));
+{const sh=[[XA,0],[XB,0],[XB,colmo(XB)],[XC,AP],[XA,colmo(XA)]].map(([x,y])=>new THREE.Vector2(x,y));
+  const fin=[[XC-.6,Y(4.76)],[XC+.6,Y(4.76)],[XC+.6,Y(6.59)],[XC-.6,Y(6.59)]].map(([x,y])=>new THREE.Vector2(x,y));
+  lastra(sh,[[new THREE.Vector2(XC-.675,0),new THREE.Vector2(XC+.675,0),new THREE.Vector2(XC+.675,Y(2.31)),new THREE.Vector2(XC-.675,Y(2.31))],fin],ZE,SP,rosaVivo)}
+/* lesene con zoccolo e capitello, fascia tra le lesene, cornici inclinate del timpano */
+[[XL,XA],[XB,XR]].forEach(([x0,x1])=>{const xc=(x0+x1)/2,w=Math.abs(x1-x0);
+  B(g,w+.08,Y(.45),.56,leccese,xc,0,ZE+.12);B(g,w,Y(8.52),.5,leccese,xc,0,ZE+.13);B(g,w+.12,Y(.57),.6,leccese,xc,Y(8.52),ZE+.1)});
+B(g,XA-XB,Y(.33),.24,leccese,XC,Y(8.17),ZE+.02);
+[[XL+.06,XC],[XR-.06,XC]].forEach(([x0,xc])=>{const y0=BT-.02,dx=xc-x0,dy=AP-y0,L=Math.hypot(dx,dy)+.25,hh=Y(.26);
+  B(g,L,hh,.62,leccese,(x0+xc)/2,(y0+AP)/2-hh/2+.1,ZE+.08).rotation.z=Math.atan(dy/dx)});
+/* portale: cornice di pietra con l'arco e la nicchia nella lunetta, porta di legno a riquadri 25 cm dentro */
+{const fr=lastra(cornice(XC,2.1,Y(3.93),1.35,Y(2.31)),[arcata(XC,.5,Y(2.75),Y(3.45))],ZE-.12,.13,leccese);
+  B(g,.46,Y(.7)-.02,.12,buio,XC,Y(2.75)+.01,ZE+.05);
+  B(g,1.35,Y(2.31),.06,legno,XC,0,ZE+.25);
+  [-1,1].forEach(s=>[.25,.62,.97].forEach(k=>B(g,.5,Y(.26),.03,legnoChiaro,XC+s*.33,Y(2.31)*k-Y(.13),ZE+.215)));
+  B(g,.02,Y(2.31),.03,buio,XC,0,ZE+.215)}
+/* finestra: telaio di legno a due ante, vetro, davanzale */
+{const y0=Y(4.76),h=Y(1.83),w=1.2;B(g,w,h,.02,vetro,XC,y0,ZE+.3);
+  [[XC-w/2+.04],[XC+w/2-.04],[XC]].forEach(([x])=>B(g,.07,h,.07,legnoChiaro,x,y0,ZE+.26));
+  [y0,y0+h-.07,y0+h*.7].forEach(y=>B(g,w,.07,.07,legnoChiaro,XC,y,ZE+.26));
+  B(g,w+.16,.07,.3,leccese,XC,y0-.07,ZE-.02)}
+/* corpo della chiesa dietro la facciata, con il tetto piano grigio */
+B(g,XA-XB,Y(8.5),13.4,rosa,XC,0,ZE+SP+6.7);B(g,XA-XB+.1,.12,13.5,grigio,XC,Y(8.5),ZE+SP+6.7);
+
+/* --- ala che viene avanti a destra della chiesa: porticina ad arco con la cornice di pietra, targa bianca, cornicione --- */
+const XW=-17.9,ZW=ZE-4.8,HW=Y(6.9);
+M.parete({da:[XW,ZW],a:[XW,ZE],h:HW,sp:.6,mat:rosa,fori:[{u:3.8,w:.86,h:Y(2.45),arco:true}],padre:g});
+{const f=new THREE.Group();f.position.set(XW+.3,0,ZW+3.8);f.rotation.y=-Math.PI/2;g.add(f);
+  lastra(cornice(0,1.3,Y(2.45)+.22,.86,Y(2.45),true),[],-.12,.13,leccese,f);
+  lastra(arcata(0,.86,0,Y(2.45)),[],.2,.05,legno,f);
+  B(g,.04,Y(.95),1.0,M.std(0xf1efe8,{roughness:.6}),XW+.32,Y(2.3),ZW+2.4)}
+B(g,6,HW,4.8,rosa,XW-.3-3,0,ZW+2.4);
+B(g,.75,Y(.3),5.1,leccese,XW+.05,HW,ZW+2.4);B(g,6.4,Y(.3),.6,leccese,XW-3,HW,ZW-.05);
+/* muretto più basso che continua verso la strada */
+B(g,.45,Y(3.2),4.2,rosa,XW,0,ZW-2.1);B(g,.55,Y(.15),4.2,leccese,XW,Y(3.2),ZW-2.1);
+
+/* --- palazzo degli Istituti dietro l'ala: tre ordini di finestre, la fascia chiara della scritta, cornicione --- */
+{const x0=XR,x1=-31.5,xc=(x0+x1)/2,HI=Y(11.1);B(g,x0-x1,HI,13,rosa,xc,0,ZE+6.5);B(g,x0-x1+.1,.12,13.1,grigio,xc,HI,ZE+6.5);
+  B(g,x0-x1+.3,Y(.35),.5,leccese,xc,HI-Y(.35),ZE-.1);B(g,10.5,Y(1.2),.05,M.std(0xd8c8b0,{roughness:.95}),xc+1.2,Y(9.15),ZE-.025);
+  const fin=(x,y,h,arco)=>{B(g,.95,h,.04,vetro,x,y,ZE-.02);B(g,1.15,.08,.18,leccese,x,y-.08,ZE-.06);
+    if(arco){const a=new THREE.Mesh(new THREE.CircleGeometry(.475,16,0,Math.PI),vetro);a.position.set(x,y+h,ZE-.021);a.rotation.y=Math.PI;g.add(a)}};
+  [-19.3,-21.2,-23.1,-25.1,-27.1,-29.1,-30.8].forEach(x=>{fin(x,Y(7.5),Y(1.15),true);if(x<-24){fin(x,Y(4.4),Y(1.4));fin(x,Y(1.3),Y(1.4))}})}
+
+/* --- campanile: fusto di tufo dietro l'angolo della chiesa, cella con le arcate, cornice e cuspide a piramide --- */
+{const x=-18.6,z=ZE+2.4,L=2.1,H0=Y(12.6),H1=Y(14);B(g,L,H0,L,tufoTorre,x,0,z);B(g,L+.2,Y(.2),L+.2,leccese,x,H0,z);
+  B(g,L,H1-H0-Y(.2),L,tufoTorre,x,H0+Y(.2),z);
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dz])=>{const a=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(arcata(0,.8,0,Y(1.05)))),buio);
+    a.position.set(x+dx*(L/2+.005),H0+Y(.3),z+dz*(L/2+.005));a.rotation.y=Math.atan2(dx,dz);g.add(a)});
+  B(g,L+.3,Y(.25),L+.3,leccese,x,H1,z);
+  const cu=new THREE.Mesh(new THREE.ConeGeometry(1.25,Y(1.5),4),tufoTorre);cu.rotation.y=Math.PI/4;cu.position.set(x,H1+Y(.25)+Y(.75),z);cu.castShadow=true;g.add(cu)}
+
+/* --- sagrato davanti alla chiesa e all'ala (a terra: non sfuma con lo zoom): lastre chiare in file parallele alla facciata, giunti sfalsati, gradino sul davanti --- */
+{const m=new THREE.MeshStandardNodeMaterial({color:0xdad3c5,roughness:.85}),p=T.positionWorld,u=p.x.div(.62),v=p.z.div(.42),
+    fila=T.floor(v),uu=u.add(T.fract(fila.mul(.37)).mul(.9)),giunto=T.max(T.smoothstep(.035,0,T.fract(uu)).add(T.smoothstep(.965,1,T.fract(uu))),T.smoothstep(.05,0,T.fract(v)).add(T.smoothstep(.95,1,T.fract(v)))),
+    tono=T.mx_noise_float(T.vec3(T.floor(uu),fila,0).mul(.7)).mul(.06),n=T.mx_noise_float(p.mul(3)).mul(.05);
+  m.colorNode=T.vec4(T.materialColor.rgb.mul(T.float(1).add(tono).add(n)).mul(T.float(1).sub(T.min(giunto,1).mul(.22))),1);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(14,7.8),m);s.rotation.x=-Math.PI/2;s.position.set(-16.8,.015,ZE-3.9);s.receiveShadow=true;M.S.add(s);
+  B(M.S,14,.14,.35,leccese,-16.8,0,ZE-7.8-.175)}
+
 }
