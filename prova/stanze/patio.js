@@ -198,13 +198,16 @@ M.luceCielo('patio_cielo_volume.png',{origine:[-2.4,.05,-4.75],passo:.15,n:[34,2
      quanto = più forte negli angoli e lungo i muri, poche macchie sparse dal rumore, nulla davanti all'arco (il pavimento entra pulito nei forni) */
   const T=M.TSL,pl=T.positionLocal,W=PAV[1]-PAV[0],L=PAV[3]-PAV[2];
   const dx=T.min(pl.x.sub(PAV[0]),T.float(PAV[1]).sub(pl.x)),dz=T.min(pl.z.sub(PAV[2]),T.float(PAV[3]).sub(pl.z));
-  const muro=T.float(1).sub(T.smoothstep(0,.55,T.min(dx,dz)));
+  const muro=T.float(1).sub(T.smoothstep(.1,1.1,T.min(dx,dz)));
   const angolo=T.float(1).sub(T.smoothstep(0,1.5,dx)).mul(T.float(1).sub(T.smoothstep(0,1.5,dz)));
   const macchie=T.smoothstep(.42,.75,T.mx_noise_float(T.vec3(pl.x,0,pl.z).mul(.55).add(7.3))).mul(.7);
   const arco=T.smoothstep(.9,1.8,T.length(T.vec2(pl.x.sub(.2),pl.z.sub(PAV[2]))));
   const mp=new THREE.MeshStandardNodeMaterial({aoMap:cielo,roughness:.92,aoMapIntensity:.8});
-  mp.colorNode=M.lastreMondo(MAT.lastre.map);
-  M.muschio(mp,muro.mul(.45).add(angolo.mul(.95)).add(macchie).mul(arco).sub(.3),{forza:.85,grana:5});
+  /* la muffa scurisce e inverdisce la pietra senza coprirne la trama (giro 64: il colore pieno di M.muschio sembrava vernice) */
+  const q=muro.mul(+(M.Q?.get('mm')||.9)).add(angolo.mul(.9)).add(macchie).mul(arco).sub(.15),
+    n=T.mx_noise_float(pl.mul(5)).mul(.5).add(T.mx_noise_float(pl.mul(15.5)).mul(.25)),
+    k=T.smoothstep(.2,.85,q.add(n)).mul(.95);
+  mp.colorNode=M.lastreMondo(MAT.lastre.map).rgb.mul(T.mix(T.vec3(1),T.vec3(.5,.56,.4),k));
   const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
 lato(fotoMuro({...FM.giallo,fori:FORI_GIALLO,alfa:true}),'giallo');
 lato(fotoMuro({...FM.est,fori:[...FIN_EST,PORTA_SCALA]}),'est');
