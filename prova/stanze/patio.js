@@ -193,15 +193,18 @@ M.luceCielo('patio_cielo_volume.png',{origine:[-2.4,.05,-4.75],passo:.15,n:[34,2
   /* luce del cielo cotta (pavimento_cielo.webp, lineare): scurisce solo la luce diffusa, vicino ai muri alti, sotto la scala e attorno agli oggetti;
      il sole resta dinamico. L'immagine ha in alto il lato dell'arco (v = 0), da qui flipY = false */
   const cielo=M.texture('pavimento_cielo.webp',{srgb:false});cielo.channel=1;cielo.flipY=false;
-  /* giro 61: le pietre sono quelle ripetibili della zona forni (M.lastreMondo: stessa misura, stesso verso, nessuna giunta sotto l'arco).
-     Dalla foto del pavimento intero (pavimento_patio.webp, fatta da Francesco con l'intelligenza artificiale, 18 dicembre 2026) resta solo
-     la velatura di muffa e sporco: la foto sfocata (mip 4, circa 7 cm), divisa per il suo colore medio al centro, tinge le lastre.
-     Verso l'arco la velatura si spegne in 60 cm, così il pavimento entra pulito nella zona forni */
-  const T=M.TSL,fp=M.foto('pavimento_patio.webp');fp.flipY=false;
-  const vel=T.texture(fp,T.uv(1)).level(4).rgb.div(T.vec3(.501,.399,.289));
-  const tinta=T.mix(T.vec3(1),vel,T.smoothstep(0,.075,T.uv(1).y));
+  /* giro 61–62: le pietre sono quelle ripetibili della zona forni (M.lastreMondo: stessa misura, stesso verso, nessuna giunta sotto l'arco).
+     La muffa non viene più dalla foto del pavimento intero (la sua fascia centrale si ripeteva): è disegnata (M.muschio) con
+     quanto = più forte negli angoli e lungo i muri, poche macchie sparse dal rumore, nulla davanti all'arco (il pavimento entra pulito nei forni) */
+  const T=M.TSL,pl=T.positionLocal,W=PAV[1]-PAV[0],L=PAV[3]-PAV[2];
+  const dx=T.min(pl.x.sub(PAV[0]),T.float(PAV[1]).sub(pl.x)),dz=T.min(pl.z.sub(PAV[2]),T.float(PAV[3]).sub(pl.z));
+  const muro=T.float(1).sub(T.smoothstep(0,.55,T.min(dx,dz)));
+  const angolo=T.float(1).sub(T.smoothstep(0,1.5,dx)).mul(T.float(1).sub(T.smoothstep(0,1.5,dz)));
+  const macchie=T.smoothstep(.42,.75,T.mx_noise_float(T.vec3(pl.x,0,pl.z).mul(.55).add(7.3))).mul(.7);
+  const arco=T.smoothstep(.9,1.8,T.length(T.vec2(pl.x.sub(.2),pl.z.sub(PAV[2]))));
   const mp=new THREE.MeshStandardNodeMaterial({aoMap:cielo,roughness:.92,aoMapIntensity:.8});
-  mp.colorNode=M.lastreMondo(MAT.lastre.map).rgb.mul(tinta);
+  mp.colorNode=M.lastreMondo(MAT.lastre.map);
+  M.muschio(mp,muro.mul(.45).add(angolo.mul(.95)).add(macchie).mul(arco).sub(.3),{forza:.85,grana:5});
   const pav=metti(S,g,mp,false);pav.name='pavimento_patio'}
 lato(fotoMuro({...FM.giallo,fori:FORI_GIALLO,alfa:true}),'giallo');
 lato(fotoMuro({...FM.est,fori:[...FIN_EST,PORTA_SCALA]}),'est');
