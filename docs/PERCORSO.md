@@ -876,3 +876,10 @@ Francesco: "per le scaffalature non si riesce a trovare un modello più bello su
   - La cassetta rossa e quella nera (Poly Haven), le scatole di cartone (Poly Haven).
 - **Cosa resta fatto a mano.** I pezzi unici del video: il vaso a onde, la scultura bianca, la testa rosa, l'anfora.
 - `modello()` ora accetta il gruppo in cui mettere il modello, così gli oggetti si evidenziano con la loro zona. Crediti in `prova/texture/FONTI.md`.
+
+### Giro 81 — ombre degli oggetti e luce che esce dal portone (19 dicembre 2026)
+Francesco: "mancano le ombre degli oggetti, e le luci della zona forni dovrebbero proiettarsi anche fuori, sul piazzale, attraverso la porta".
+- **Perché mancavano.** La zona forni non ha il volume della luce del cielo del patio, e le sue luci (cielo, applique) non facevano ombra.
+- **Ombre dentro.** Ci sono due faretti sotto la volta (`prova/stanze/forni.js`) che fanno ombre morbide (`morbida`) di tavoli, scaffali e pezzi. Sono sempre accesi, più forti di notte e più deboli di giorno, perché di giorno la sala prende luce dal portone.
+- **Luce fuori.** Di notte un faretto dentro la sala, all'altezza della porticina, punta verso il piazzale. I muri e le ante fanno ombra anche quando lo spaccato li nasconde, quindi sul piazzale esce solo la sagoma della porticina aperta.
+- `faretto()` in `prova/attrezzi.js` ora accetta `lontano` (portata dell'ombra), `morbida` (sfocatura) e un'intensità che cambia con l'ora.

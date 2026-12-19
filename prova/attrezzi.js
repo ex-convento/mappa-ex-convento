@@ -163,15 +163,17 @@ const FARETTI=new Set();
 /* rimbalzo: {da, verso, colore, intensita} la luce che il muro colpito dal faretto rimanda nella stanza: una luce larghissima (quasi mezza
    sfera, che sfuma verso i bordi come una superficie opaca) sulla chiazza illuminata, rivolta verso la stanza, con ombre morbide: arriva solo
    dove il muro "vede" (non dietro i muretti né dentro gli oggetti) e non illumina il muro da cui parte. Si accende con il faretto */
-function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0}){
+/* intensita: un numero, o una funzione dell'ora (per una luce sempre accesa che cambia dal giorno alla sera); lontano: fin dove fa ombra;
+   morbida: raggio della sfumatura dell'ombra */
+function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0,lontano=8,morbida=1}){
   const l=new THREE.SpotLight(colore,0,distanza,angolo,penombra,2);l.position.set(...da);l.target.position.set(...verso);
   l.castShadow=ombra;l.shadow.mapSize.setScalar(telefono?1024:2048);l.shadow.bias=-.0005;l.shadow.normalBias=.02;
-  l.shadow.camera.near=.05;l.shadow.camera.far=8;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
+  l.shadow.camera.near=.05;l.shadow.camera.far=lontano;l.shadow.radius=morbida;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
   S.add(l,l.target);if(ombra)FARETTI.add(l);
   let r=null;if(rimbalzo){r=new THREE.SpotLight(rimbalzo.colore??0xf0b088,0,10,1.4,1,2);r.position.set(...rimbalzo.da);r.target.position.set(...rimbalzo.verso);
     r.castShadow=true;r.shadow.mapSize.setScalar(telefono?512:1024);r.shadow.radius=6;r.shadow.bias=-.001;r.shadow.normalBias=.03;
     r.shadow.camera.near=.05;r.shadow.camera.far=10;r.shadow.autoUpdate=false;r.shadow.camera.layers.enableAll();S.add(r,r.target);FARETTI.add(r)}
-  allOra(h=>{const on=h>=dalle||h<alle,v=on?intensita:0;if(l.intensity!==v){l.intensity=v;if(ombra)l.shadow.needsUpdate=true;
+  allOra(h=>{const on=h>=dalle||h<alle,v=on?(typeof intensita==='function'?intensita(h):intensita):0;if(l.intensity!==v){l.intensity=v;if(ombra)l.shadow.needsUpdate=true;
     if(r){r.intensity=on?rimbalzo.intensita:0;r.shadow.needsUpdate=true}sporca()}});return l}
 /* modelli 3D CC0 di Poly Haven (prova/modelli/<nome>/): un file si scarica una volta sola, ogni uso ne riceve una copia */
 const MODELLI={};
