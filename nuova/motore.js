@@ -235,7 +235,7 @@ function addPart(pt){const sc=room.scan||{},SCANZ=sc.zone||{};
   const g=build(pt.p,pt.i,pl.cls,pl.diag);
   const mats=((sc.materiali||{})[pt.id]||pl.mats).map(k=>mk(k));
   const me=new THREE.Mesh(g,mats);me.userData=pt;
-  me.castShadow=['table','chair'].includes(pt.k);me.receiveShadow=pt.k!=='window';
+  me.castShadow=!['floor','window'].includes(pt.k);   /* muri e volte fanno ombra: l'edificio è uno solo (giro 88) */me.receiveShadow=pt.k!=='window';
   const sp=(sc.sposta||{})[pt.id];if(sp)me.position.set(...sp);
   cur.grp.add(me);
   if(pt.k==='window')addWindowFrame(pt);
@@ -286,12 +286,13 @@ function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();c
 /* materiali propri e trasparenti per un pezzo che si dissolve (op0: l'opacità di partenza) */
 function trasparente(o){o.material=[].concat(o.material).map(m=>{m=m.clone();m.userData.op0=m.transparent?m.opacity:1;m.transparent=true;return velato(m)});if(o.material.length===1)o.material=o.material[0]}
 function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.push({me:o,c:new THREE.Vector3(...c),appeso:true})}})}
+/* fanno ombra anche quando sfumano (giro 88): l'edificio è uno solo, sole e applique passano solo dalle aperture */
 /* pezzi dell'esterno (facciate, tetti, terrazze): interi da lontano; avvicinando la camera (zoom) sfumano tutti insieme,
    a poco a poco, fino a lasciar vedere dentro (vedi SFUMA); i tetti spariscono anche nella vista dall'alto.
    copre = id delle stanze coperte: nella vista "Dentro" sparisce ciò che copre la stanza in cui si è.
    tetto = 'muro': muro esterno addossato a una stanza, sfuma solo quando sta tra la camera e la stanza (come i muri dello scan);
    nella vista "Dentro" e con la camera dentro una delle stanze coperte resta pieno */
-function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=false;
+function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=true;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
 /* quanta mappa entra nello schermo (metri, sul lato corto, al punto che la camera guarda): così telefono e computer
    si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
