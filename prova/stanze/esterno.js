@@ -203,58 +203,49 @@ B(g,.45,Y(3.2),4.2,rosa,XW,0,ZW-2.1);B(g,.55,Y(.15),4.2,leccese,XW,Y(3.2),ZW-2.1
 const LAB_W=2.675,LAB_H=13.85;
 function convento(M){
 const {THREE,TSL:T}=M,ZT=-3.73,PATIO=['patio'];
-let TLAB;
-/* colore e rilievo del muro del convento in un punto del mondo */
-function muroLab(){const p=T.positionWorld,N=T.normalWorld;
-  if(!TLAB){TLAB=M.foto('esterno_muro_lab.webp');TLAB.wrapS=THREE.RepeatWrapping;TLAB.wrapT=THREE.ClampToEdgeWrapping}
-  /* sotto i 6 m la foto ha l'intonaco caduto del patio, che ripetuto lungo il vicolo fa una fila di macchie uguali: lì si prende
-     la stessa foto 6 m più in alto (muro pulito), e si sporca a parte il piede del muro (umido che risale) */
-  const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))).div(LAB_W),
-    f=(uu,vv)=>T.mix(T.texture(TLAB,T.vec2(uu,vv.add(6).div(LAB_H).min(.993))),T.texture(TLAB,T.vec2(uu,vv.div(LAB_H).min(.998))),T.smoothstep(5.9,7.2,p.y)).rgb,
-    a=f(u,p.y),b=f(u.negate().add(.43),p.y),
-    n1=T.mx_noise_float(p.mul(T.vec3(.21,.05,.21)).add(3.1)),k=T.smoothstep(-.2,.2,n1),
-    n2=T.mx_noise_float(p.mul(T.vec3(.9,.35,.9))),
-    piede=T.smoothstep(1.6,.1,p.y.add(n2.mul(.5))),
-    c=T.mix(a,b,k).mul(T.mx_noise_float(p.mul(.35)).mul(.06).add(1)).mul(T.mix(T.vec3(1),T.vec3(.62,.56,.52),piede.mul(.8)));
-  return {colore:c,rilievo:T.dot(c,T.vec3(.3,.5,.2)).add(T.mx_noise_float(p.mul(30)).mul(.15))}}
-/* pietra leccese di fasce e copertine: crema, grana, macchie scure del tempo */
-function leccese(){const p=T.positionWorld,n=T.mx_noise_float(p.mul(1.6)),g=T.mx_noise_float(p.mul(24));
-  return {colore:T.vec3(.62,.55,.43).mul(g.mul(.07).add(1)).mul(T.float(1).sub(T.smoothstep(.1,.8,n).mul(.22))),rilievo:g.add(T.mx_noise_float(p.mul(8)).mul(.5))}}
-/* terrazze e tetti: lastre di pietra vecchie (Poly Haven, precast_stone_paving, CC0: chianche_diff.jpg, tessera 2,24 m), grigio scuro
-   antico come nel video dal drone; due campionature girate e mescolate a chiazze perché la tessera non si ripeta, licheni quasi neri,
-   qualche lastra più chiara */
-let LASTRE;
-function terrazza(){const p=T.positionWorld,q=T.vec2(p.x,p.z);
-  if(!LASTRE){LASTRE=M.texture('chianche_diff.jpg');LASTRE.wrapS=LASTRE.wrapT=THREE.RepeatWrapping}
-  const n1=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(.45)),n2=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(2.3)),n3=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(9)),
-    t1=T.texture(LASTRE,q.div(2.24)).rgb,t2=T.texture(LASTRE,T.vec2(p.z.negate(),p.x).div(2.24).add(.37)).rgb,
-    t=T.mix(t1,t2,T.smoothstep(-.25,.25,T.mx_noise_float(T.vec3(p.x,0,p.z).mul(.23).add(5)))),l=T.dot(t,T.vec3(.3,.5,.2)),
-    licheni=T.smoothstep(.2,.65,n1.add(n2.mul(.5)).add(n3.mul(.2))),chiaro=T.smoothstep(.35,.75,n2.negate().add(n1.mul(.4)));
+/* Velocità (giro 96): ogni tipo di materiale ha un solo grafo di nodi, condiviso da tutti i pezzi (un solo programma da compilare
+   per tipo, invece di uno per pezzo); l'opacità della tela di ogni pezzo arriva da materialColor (colore × mappa del materiale).
+   Pochi rumori per pixel: sono i calcoli più cari sul telefono. Texture a 512 px sul telefono (-tel.webp) */
+const tess=(f,wt=THREE.RepeatWrapping)=>{const t=M.foto(f);t.wrapS=THREE.RepeatWrapping;t.wrapT=wt;return t};
+const p=T.positionWorld,N=T.normalWorld,lungo=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
+  /* due rumori a bassa frequenza, condivisi dai muri: chiazze larghe e chiazze medie */
+  nL=T.mx_noise_float(p.mul(T.vec3(.16,.12,.16)).add(3.1)),nM=T.mx_noise_float(p.mul(T.vec3(.8,.5,.8)));
+/* muri del convento (parapetti, comignoli, fianchi dell'edificio del Laboratorio): la foto del patio senza finestre. Sotto i 6 m la
+   foto ha l'intonaco caduto del patio, che ripetuto fa una fila di macchie uguali: lì la stessa foto 6 m più in alto; piede sporcato a parte.
+   Le scelte tra due campionature sono mescolanze, non select: un salto nelle uv lascia una riga sottile sul bordo */
+function muroLab(){const t=tess('esterno_muro_lab.webp',THREE.ClampToEdgeWrapping),u=lungo.div(LAB_W),
+    a=T.mix(T.texture(t,T.vec2(u,p.y.add(6).div(LAB_H).min(.993))),T.texture(t,T.vec2(u,p.y.div(LAB_H).min(.998))),T.step(6.5,p.y)).rgb,
+    piede=T.smoothstep(1.6,.1,p.y.add(nM.mul(.5))),
+    c=a.mul(nM.mul(.05).add(1)).mul(T.mix(T.vec3(1),T.vec3(.62,.56,.52),piede.mul(.8)));
+  return {colore:c,rilievo:T.dot(a,T.vec3(.3,.5,.2))}}
+/* pietra leccese di fasce e copertine: crema, macchie scure del tempo */
+function leccese(){return {colore:T.vec3(.62,.55,.43).mul(T.float(1).sub(T.smoothstep(-.1,.6,nM).mul(.2))),rilievo:nM}}
+/* terrazze e tetti: lastre di pietra vecchie (Poly Haven, precast_stone_paving, CC0: chianche_diff.webp, tessera 2,24 m), grigio scuro
+   antico come nel video dal drone; la tessera è girata a chiazze perché non si ripeta, licheni quasi neri, qualche zona più chiara */
+function terrazza(){const t=tess('chianche_diff.webp'),q=T.vec2(p.x,p.z),
+    n1=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(.45)),n2=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(2.3)),
+    tx=T.mix(T.texture(t,q.div(2.24)),T.texture(t,T.vec2(p.z.negate(),p.x).add(.83).div(2.24)),T.smoothstep(.1,.2,n1)).rgb,l=T.dot(tx,T.vec3(.3,.5,.2)),
+    licheni=T.smoothstep(.2,.65,n1.add(n2.mul(.5))),chiaro=T.smoothstep(.35,.75,n2.negate().add(n1.mul(.4)));
   /* valori lineari: grigio scuro sporco (circa #6a665f), licheni quasi neri */
-  let c=T.mix(t,T.vec3(l),.75).mul(.75);
+  let c=T.mix(tx,T.vec3(l),.75).mul(.75);
   c=T.mix(c,T.vec3(.035,.035,.03),licheni.mul(.6));c=T.mix(c,c.mul(1.5),chiaro.mul(.3));
-  return {colore:c,rilievo:l.add(n3.mul(.2))}}
+  return {colore:c,rilievo:l}}
 /* fianco sul vicolo: la foto ripetuta per 30 m si vedeva incollata (Francesco). Qui intonaco consumato (Poly Haven, red_plaster_weathered,
-   CC0: intonaco_diff.jpg reso grigio, tessera 2 m) a due scale, tinto del rosa della foto del patio, con chiazze larghe più chiare e più
-   scure, colature sotto le copertine e l'umido che risale al piede */
-let INTO;
-function fianco(){const p=T.positionWorld,N=T.normalWorld;
-  if(!INTO){INTO=M.texture('intonaco_diff.jpg');INTO.wrapS=INTO.wrapT=THREE.RepeatWrapping}
-  const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
-    d1=T.texture(INTO,T.vec2(u,p.y).div(2.0)).r,d2=T.texture(INTO,T.vec2(u.negate(),p.y).div(3.3).add(.41)).r,
-    k=T.smoothstep(-.3,.3,T.mx_noise_float(p.mul(.3).add(1.7))),d=T.mix(d1,d2,k).div(.6),
-    m1=T.mx_noise_float(p.mul(T.vec3(.12,.2,.12))),m2=T.mx_noise_float(p.mul(T.vec3(.6,.5,.6))),
-    colate=T.smoothstep(.1,.6,T.mx_noise_float(T.vec3(u.mul(2.2),p.y.mul(.12),0))).mul(.5),
-    piede=T.smoothstep(1.7,.1,p.y.add(m2.mul(.5)));
-  /* chiazze dove l'intonaco è più slavato (più chiaro e più rosa) e dove è annerito */
-  const slavato=T.smoothstep(.05,.45,m1.add(m2.mul(.35))),annerito=T.smoothstep(.15,.55,m2.negate().add(m1.mul(-.3)));
-  let c=T.vec3(...MEDIA_B).mul(.9).mul(d.sub(1).mul(1.25).add(1)).mul(m2.mul(.08).add(1));
+   CC0: intonaco_diff.webp reso grigio, tessera 2 m) a due scale, tinto del rosa della foto del patio, con chiazze larghe più chiare e più
+   scure e l'umido che risale al piede */
+function fianco(){const t=tess('intonaco_diff.webp'),
+    d=T.mix(T.texture(t,T.vec2(lungo,p.y).div(2.0)).r,T.texture(t,T.vec2(lungo.negate(),p.y).div(3.3).add(.41)).r,T.smoothstep(-.1,.1,nL)).div(.6),
+    piede=T.smoothstep(1.7,.1,p.y.add(nM.mul(.5))),
+    slavato=T.smoothstep(.05,.45,nL.add(nM.mul(.35))),annerito=T.smoothstep(.15,.55,nM.negate().sub(nL.mul(.3)));
+  let c=T.vec3(...MEDIA_B).mul(.9).mul(d.sub(1).mul(1.25).add(1)).mul(nM.mul(.08).add(1));
   c=T.mix(c,T.vec3(.68,.40,.32),slavato.mul(.45));c=T.mix(c,c.mul(T.vec3(.7,.66,.64)),annerito.mul(.5));
-  c=T.mix(c,c.mul(T.vec3(.8,.78,.8)),colate);c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));
-  return {colore:c,rilievo:d.add(m2.mul(.3))}}
-/* cambia il materiale di un pezzo disegnato tenendo l'opacità della sua tela (sfumature ai bordi, dissolvenza con lo zoom) */
-function veste(o,f,ruvido=.95,forza=.012){[].concat(o.material).forEach(m=>{if(!m.isNodeMaterial)return;const r=f();
-  m.colorNode=T.vec4(r.colore,m.map?T.texture(m.map).a:1);m.normalNode=T.bumpMap(r.rilievo,T.float(forza));m.roughness=ruvido;m.color?.set(0xffffff);m.needsUpdate=true})}
+  c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));
+  return {colore:c,rilievo:d}}
+/* un grafo per tipo; cambia il materiale di un pezzo disegnato tenendo l'opacità della sua tela (sfumature, dissolvenza con lo zoom) */
+const GRAFI={};
+function grafo(f,forza){return GRAFI[f.name]??=(r=>({colore:T.vec4(r.colore,T.materialColor.a),normale:T.bumpMap(r.rilievo,T.float(forza))}))(f())}
+function veste(o,f,ruvido=.95,forza=.012){const g=grafo(f,forza);[].concat(o.material).forEach(m=>{if(!m.isNodeMaterial)return;
+  m.colorNode=g.colore;m.normalNode=g.normale;m.roughness=ruvido;m.color?.set(0xffffff);m.needsUpdate=true})}
 M.S.traverse(o=>{if(!o.isMesh)return;const d=o.userData;
   if(d.fianco)veste(o,fianco);else if(d.rosa)veste(o,muroLab);else if(d.pietra)veste(o,leccese,.9,.008);else if(d.terrazza)veste(o,terrazza,.97,.02)});
 
@@ -267,7 +258,7 @@ M.S.traverse(o=>{if(!o.isMesh)return;const d=o.userData;
 const FAC={file:'muro_facciata.webp',a0:-2.33,a1:2.42,H:13.85},FIN={basso:[-.11,1.0,6.82,2.11],alto:[-.107,.97,10.41,2.06]},
   DAV={basso:[-.643,.42,6.735,6.79],alto:[-.64,.43,10.325,10.38]};
 const VANI=[[1.85,6.62,2.31,'basso'],[1.85,10.41,2.06,'alto'],[-8,7.45,1.48,'basso'],[-9.68,7.45,1.48,'basso'],[-8,10.41,2.06,'alto'],[-9.68,10.41,2.06,'alto']];
-const FACCIA=ZT-.08,muro=new THREE.MeshStandardNodeMaterial({roughness:.95});{const r=muroLab();muro.colorNode=T.vec4(r.colore,1);muro.normalNode=T.bumpMap(r.rilievo,T.float(.012))}
+const FACCIA=ZT-.08,muro=new THREE.MeshStandardNodeMaterial({roughness:.95});{const g=grafo(muroLab,.012);muro.colorNode=g.colore;muro.normalNode=g.normale}
 const G=new THREE.Group();M.S.add(G);
 [[-0.9,5.08+0.3295*(ZT+0.275)+.4],[-10.97,-5.85]].forEach(([x0,x1])=>{const da=Math.min(x0,x1),a=Math.max(x0,x1);
   const fori=VANI.filter(([x])=>x>da&&x<a).map(([x,y0,h,k])=>({u:x-da,w:FIN[k][1],h,y0}));
@@ -276,7 +267,8 @@ const G=new THREE.Group();M.S.add(G);
 const fotoMat=new THREE.MeshStandardNodeMaterial({map:M.foto(FAC.file),roughness:.9});
 function ritaglio(geo,[x,y0,h,k]){const [c,,ys,hs]=FIN[k],q=geo.attributes.position,uv=geo.attributes.uv;
   for(let i=0;i<q.count;i++){const a=q.getX(i)-x+c,y=ys+(q.getY(i)-y0)*hs/h;uv.setXY(i,(a-FAC.a0)/(FAC.a1-FAC.a0),y/FAC.H)}return geo}
-const vetro=M.riflesso({centro:[-3,9,-10],min:[-12,6,-20],max:[6,16,ZT],map:fotoMat.map,colore:0x2e3438});
+/* il vetro è la foto (con i suoi riflessi veri), un po' lucido: niente ripresa a 360°, che costa (giro 96) */
+const vetro=new THREE.MeshStandardNodeMaterial({map:fotoMat.map,roughness:.35});
 const spalla=M.pietra('tufo',0xe8d2aa,{rilievo:1.2});
 VANI.forEach(f=>{const [x,y0,h,k]=f,w=FIN[k][1],t=.025;
   {const g=new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);g.translate(x,y0+h/2,FACCIA+.1);const me=new THREE.Mesh(ritaglio(g,f),vetro);me.receiveShadow=true;G.add(me)}
