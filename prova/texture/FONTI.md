@@ -26,4 +26,3 @@ Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchf
 - `sgabello_marius`: "IKEA MARIUS STOOL" di ZillaQuazar, https://sketchfab.com/3d-models/ikea-marius-stool-80c32bffcf7540229bb501291af1a0d0 — ridotto a 4000 triangoli, ritinto bianco nella mappa.
 - `vaso_terracotta`: "Terracotta Vase" di bilgehan.korkmaz, https://sketchfab.com/3d-models/terracotta-vase-37f514c1996f4a0f85687d99fbb1afb4.
 - `fiasca`: "Pottery Flask [3D Printable Proxy]" di Thomas Flynn (nebulousflynn), https://sketchfab.com/3d-models/pottery-flask-3d-printable-proxy-1f956a2e25f14394b8351f3d06067fb9 — ridotta a 4000 triangoli.
-- `forni_notte_rimbalzo.png`: calcolata con `tools/cuoci_notte_fuori.py` (Blender/Cycles) dalla geometria della mappa (giro 92).
