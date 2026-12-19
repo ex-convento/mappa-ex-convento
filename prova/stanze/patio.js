@@ -353,4 +353,9 @@ function sc([x,y,z]){const dx=x-SC.o[0],dz=z-SC.o[1],c=Math.cos(SC.t),s=Math.sin
     l.shadow.intensity=+(M.Q?.get('fi')||.75);l.shadow.radius=4}
   /* cavo: un tubo liscio che scende ondeggiando dal faro a terra */
   tubo(g,Array.from({length:10},(_,i)=>{const y=.95-i*.105;return[.04+Math.sin(y*9)*.03,Math.max(.004,y),-.1]}),.0045,cavo,48)}
+/* la facciata rosa è la facciata dell'edificio del Laboratorio e il muro dell'arco è anche della zona forni (giro 98): si comportano come
+   le parti dell'esterno dello stesso edificio. Con la camera dal lato del patio sfumano con lo zoom e lasciano vedere la stanza dietro;
+   dall'altra parte le toglie lo spaccato; da dentro la stanza coperta e nella vista "Dentro" restano pieni */
+const ACCANTO={facciata:['laboratorio'],arco:['zona-forni']};
+[...S.children].forEach(o=>{const l=o.userData.lati?.find(k=>ACCANTO[k]);if(l)M.esterno?.(o,ACCANTO[l],'muro')})
 }

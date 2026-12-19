@@ -3,7 +3,7 @@
 Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Frantoio). Referente: Francesco. Tutto in **italiano** (interfaccia, documenti, risposte).
 
 ## Prima di tutto
-- Leggi `docs/PERCORSO.md` (decisioni e perché) e la scheda della stanza in `docs/stanze/`. Non rimettere in discussione le decisioni prese (tra le altre: niente foto 360° né foto proiettate sul modello, etichette solo con lo zoom, scheda sovrapposta che si chiude trascinando, evidenziazione solo su singoli elementi, tutte le stanze in un'unica mappa con i pavimenti alla stessa quota).
+- Leggi `docs/PERCORSO.md` (decisioni e perché) e la scheda della stanza in `docs/stanze/`. Non rimettere in discussione le decisioni prese (tra le altre: niente foto 360° né foto proiettate sul modello, etichette solo con lo zoom (per ora tolte del tutto, giro 98: `?etichette=1`), scheda sovrapposta che si chiude trascinando, evidenziazione solo su singoli elementi, tutte le stanze in un'unica mappa con i pavimenti alla stessa quota).
 - Si lavora **solo sulla mappa nuova** realistica: `nuova/index.html` + `nuova/motore.js` (three.js 0.187 WebGPU, moduli ES, nessuna build), attrezzi comuni in `prova/attrezzi.js`, stanze realistiche in `prova/stanze/<id>.js`, descrizioni e oggetti disegnati in `stanze/<id>.js`. La mappa vecchia (`index.html`) e la prova (`prova/index.html`) non si toccano.
 - Metodo per rifare una stanza: `docs/METODO-SCAN.md` (skill `scan-to-threejs`) e `docs/NUOVA-STANZA.md`.
 

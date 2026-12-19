@@ -206,7 +206,7 @@ B(g,.45,Y(3.2),4.2,rosa,XW,0,ZW-2.1);B(g,.55,Y(.15),4.2,leccese,XW,Y(3.2),ZW-2.1
    - Fasce, copertine e cappelli dei comignoli: pietra leccese. */
 const LAB_W=2.675,LAB_H=13.85;
 function convento(M){
-const {THREE,TSL:T}=M,ZT=-3.73,PATIO=['patio'];
+const {THREE,TSL:T}=M,ZT=-3.73;
 /* Velocità (giro 96): ogni tipo di materiale ha un solo grafo di nodi, condiviso da tutti i pezzi (un solo programma da compilare
    per tipo, invece di uno per pezzo); l'opacità della tela di ogni pezzo arriva da materialColor (colore × mappa del materiale).
    Pochi rumori per pixel: sono i calcoli più cari sul telefono. Texture a 512 px sul telefono (-tel.webp) */
@@ -280,5 +280,7 @@ VANI.forEach(f=>{const [x,y0,h,k]=f,w=FIN[k][1],t=.025;
   /* davanzale dalla foto: largo come quello vero, sporge 6 cm */
   const [u0,u1,b,tp]=DAV[k],dx=x-FIN[k][0],yb=y0-(FIN[k][2]-b),g=new THREE.BoxGeometry(u1-u0,tp-b,.08);
   g.translate((u0+u1)/2+dx,yb+(tp-b)/2,FACCIA-.02);const me=new THREE.Mesh(ritaglio(g,[x,y0,h,k]),fotoMat);me.castShadow=me.receiveShadow=true;G.add(me)});
-M.esterno?.(G,PATIO);
+/* le fasce ai lati della facciata sul patio si comportano come la facciata stessa (giro 98: un solo edificio): dal lato del patio
+   sfumano con lo zoom, dal lato del Laboratorio le toglie lo spaccato del patio insieme alla facciata */
+M.esterno?.(G,['laboratorio'],'muro');M.lato?.(G,'patio:facciata');
 }

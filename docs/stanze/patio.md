@@ -54,3 +54,7 @@ Schizzo di riferimento: `docs/insieme/schizzo-francesco.jpg`; pianta ricostruita
 ## Facciata sul Laboratorio
 
 La facciata rosa verso il Laboratorio è quella dell'edificio del Laboratorio (terra e due piani): alta 15 m, con le finestre in colonna sopra P3 (una piccola tra la porta e il primo piano, poi una per piano, circa 1 × 2,1 m, in fila con quelle del resto dell'edificio); sfuma con lo zoom come l'esterno, ma resta piena con la camera dentro il patio, stessa pietra intonacata di rosa dell'esterno (`TX.rosa`). Le sue parti a destra e a sinistra e il tetto sono in `stanze/esterno.js`.
+
+## Facciata e arco come l'esterno (giro 98)
+
+Nella mappa nuova la facciata rosa (lato `facciata`) e il muro dell'arco (lato `arco`) sono registrati anche come muri dell'esterno (`M.esterno(o,['laboratorio'|'zona-forni'],'muro')`, in fondo a `costruisci` in `prova/stanze/patio.js`): con la camera dal lato del patio sfumano con lo zoom e lasciano vedere Laboratorio e zona forni. Le fasce laterali della facciata (in `prova/stanze/esterno.js`) seguono la stessa regola e lo spaccato del patio (`patio:facciata`).
