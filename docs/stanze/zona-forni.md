@@ -134,3 +134,10 @@ Dalle foto di Francesco:
 - **Di sera** le applique vicine al portone sono puntate verso il portone, quelle vicine all'arco verso il patio.
 - **La luce che esce:** la sola luce diretta passa dalla porticina in due fasci diagonali, uno per applique, e fisicamente è giusto. Il fascio "dritto" che si vede dal vero è la luce rimbalzata da muri, volta e pavimento chiari della sala. È cotta in Blender (Cycles) sull'edificio vero esportato dalla mappa, con le 4 applique come sorgenti (`tools/cuoci_notte_fuori.py`). Le unità sono controllate con la luce diretta: Cycles dà E/π come three.js. Si aggiunge al pavimento di patio e piazzale solo di sera (`forni_notte_rimbalzo.png`); dentro la sala restano le luci di prima. Non è una luce in più: non usa ombre né posti del telefono.
 - **Ombre della chiesa sul piazzale:** con il sole della mappa (pomeriggio da sud-ovest) la chiesa e l'ala fanno ombra soprattutto verso la facciata. I raggi dal piazzale lo confermano: ombra solo in una striscia vicino alla chiesa. Facciate e tetti fanno già ombra dal giro 88.
+
+## Giro 90 — applique verticali e fascio dalla porticina del giro 81 (19 dicembre 2026)
+
+Francesco: il pavimento del patio era lattiginoso e con un taglio netto sulla soglia, le applique sparavano a 45° e il fascio dalla porticina non si vedeva. Le sue foto notturne: le applique illuminano in verticale (volta sopra, muro sotto), il patio resta buio, dalla porticina esce un fascio centrato. Ha indicato come giusto il fascio del giro 81.
+- Le applique tornano verticali, su e giù. Quelle verso il basso fanno le ombre (cono 0,9).
+- Tolta la mappa del rimbalzo cotta al giro 89 (`forni_notte_rimbalzo.png`). Aggiungeva lo stesso grigio su lastre di colori diversi, e sbiancava il patio. Resta lo script `tools/cuoci_notte_fuori.py`, se un giorno servisse. Torna la luce propria del pavimento della sala, che sfuma verso l'arco (giro 60).
+- Torna il faretto del giro 81 dentro la sala davanti al portone, con le ombre, che esce solo da porticina e finestrella. È la settima luce con le ombre: sole, faretto del patio, 4 applique, questa.

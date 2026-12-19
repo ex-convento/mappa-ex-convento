@@ -85,9 +85,9 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   lato(B(S,.5,.07,.13,corpo,x,HL-.035,zi),muro);
   /* pannelli luminosi sopra e sotto */
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false);
-  faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*1.8],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4,dalle:18,alle:7});
-  /* la luce verso il basso fa le ombre di forni, tavoli e scaffali (giro 87); è puntata verso l'apertura più vicina (portone o arco, giro 89), così esce dritta sul piazzale e nel patio: sono le sole luci della sala, con il sole */
-  faretto({da:[x,HL-.06,zi-s*.04],verso:[Math.sign(x)*5,0,0],colore:0xfff0dc,intensita:8,angolo:1.3,penombra:1,distanza:10,lontano:10,morbida:3,dalle:18,alle:7})});
+  faretto({da:[x,HL+.05,zi-s*.08],verso:[x,5,zw-s*.6],colore:0xffd3a0,intensita:7,angolo:1.05,penombra:1,ombra:false,distanza:4,dalle:18,alle:7});
+  /* la luce verso il basso fa le ombre di forni, tavoli e scaffali (giro 87); su e giù in verticale, come quelle vere (giro 90): sono le sole luci della sala, con il sole */
+  faretto({da:[x,HL-.06,zi-s*.04],verso:[x,0,zw-s*.45],colore:0xfff0dc,intensita:8,angolo:.9,penombra:1,distanza:6,lontano:6,morbida:3,dalle:18,alle:7})});
 /* di sera la stanza è molto più chiara di quello che fanno le sole applique (foto di Francesco del 18 dicembre 2026, dopo le 19):
    muri quasi bianchi, volta dorata, luce uniforme. La luce che muri, volta e pavimento chiari si rimandano non la calcoliamo:
    - le foto di muri e volta si illuminano un poco da sole (emissive con la foto stessa), così restano chiare anche lontano dalle lampade;
@@ -108,16 +108,10 @@ const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe
 luceCielo('forni_luce_volume.png',{origine:[-3.5,.1,-2.1],passo:.2,n:[36,23,22]});
 /* giro 87: tolti i fasci finti del giorno dalla porticina e dall'arco (e quello di sera verso il patio): di giorno c'è solo il sole,
    che entra dove entra davvero, più la luce rimbalzata cotta nel volume */
-/* giro 87: niente luce apposta per il piazzale: è quella delle applique che esce dalle aperture */
-/* di sera la luce delle applique rimbalzata da muri, volta e pavimento della sala, che esce dall'arco e dalla porticina e si posa su patio e piazzale
-   (giro 89): cotta in Blender (Cycles, 256 campioni, 4 rimbalzi) sull'edificio vero esportato dalla mappa, con le applique come sorgenti;
-   la luce diretta resta quella delle applique, con le ombre. Mappa 26 × 12 m nelle coordinate della sala, 10 px/m, valore = radice di E/π
-   normalizzato (massimo 0,676); dentro la sala è vuota (lì ci sono già le luci). Si aggiunge al pavimento come luce: × albedo 0,6 */
-const NOTTE_FUORI=M.TSL.uniform(0);
-{const T=M.TSL,t=M.texture('forni_notte_rimbalzo.png',{srgb:false}),v=T.texture(t).r,
-  m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
-  m.colorNode=T.vec4(T.vec3(1,.94,.86).mul(v.mul(v).mul(.676*.94*.6)).mul(NOTTE_FUORI),1);
-  const g=new THREE.PlaneGeometry(26,12);g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.y=.03;o.renderOrder=2;o.name='notte_rimbalzo';S.add(o)}
-allOra(h=>{const on=h>=18||h<7;NOTTE_FUORI.value=on?1:0;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
+/* di sera la luce della sala esce dalla porticina e dalla finestrella del portone e si posa sul piazzale (giro 81, rimessa al giro 90:
+   Francesco preferisce questo fascio centrato a quello calcolato con i rimbalzi): un faretto dentro, davanti al portone, con l'ombra,
+   così passa solo dai due vani. È la settima luce con le ombre (sole, faretto del patio, 4 applique, questa) */
+faretto({da:[2.1,1.9,-.55],verso:[9,0,-.55],colore:0xffe2b8,intensita:28,angolo:.75,penombra:.6,dalle:18,distanza:14,lontano:14,morbida:2});
+allOra(h=>{const on=h>=18||h<7;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;NOTTE_PAV.value=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }
