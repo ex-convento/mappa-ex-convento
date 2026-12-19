@@ -510,9 +510,12 @@ const attendiCaricamenti=AT.attesaCaricamenti();
 const camL=new THREE.Vector3();
 function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
+/* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
+   tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
+const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
   a.LATI=AT.preparaLati(st.lati);
-  const A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);ombre()}});a.catturaRiflessi=A.catturaRiflessi;
+  const A=attrezziDi(a);a.catturaRiflessi=A.catturaRiflessi;
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
   const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre,
     /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
@@ -558,7 +561,7 @@ try{
   attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);size();
   const geos=await Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?fetch('../'+AMB[id].def.geo).then(r=>r.json()):null));
   for(const [i,id] of AMBIENTI.entries()){const a=AMB[id];if(!a)continue;usa(a);
-    if(geos[i])geos[i].parts.forEach(addPart);if(a.def.oggetti)a.def.oggetti(a.M);
+    if(geos[i])geos[i].parts.forEach(addPart);if(moduli[i])a.M.A=attrezziDi(a);if(a.def.oggetti)a.def.oggetti(a.M);
     if(moduli[i])await realistica(a,moduli[i]);
     /* il numero di una zona di un'altra stanza rende attiva quella stanza */
     Object.values(ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}

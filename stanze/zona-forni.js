@@ -69,10 +69,16 @@ registraStanza({
       /* forni rifatti sul video di Francesco (19 dicembre 2026, solo nella mappa nuova): sportello più grande del corpo, centralina
          sul fianco con il display, i dettagli di ciascuno (chiusura e colature del rosso, feritoie e targhetta del Protec, griglie e
          colonna di comando nera del Colorobbia), tavoli con il ripiano pieno di refrattari */
-      const scuro=std({color:0x141516,roughness:.4}),acciaio=std({color:0xb9bcbf,metalness:.7,roughness:.35}),
-        fibra=std({color:0xefe9dc,roughness:1}),giallo=std({color:0xd8b660,roughness:.95}),cotto=std({color:0xcfc3ad,roughness:.95});
+      /* giro 71: materiali e primitive degli attrezzi del patio (M.A, prova/attrezzi.js): spigoli smussati, polvere ai piedi, luce del
+         cielo cotta, vernici con usura, buccia d'arancia e polvere sulle facce in alto; l'acciaio è metallo, i refrattari sono porosi */
+      const A=M.A,B=A?A.B:M.B,C=A?A.C:M.C,
+        std=o=>A?A.std(o.color,{roughness:.6,...o}):M.std(o),
+        vern=(c,o)=>A?A.vernice(c,o):M.std({color:c,roughness:o?.ruvido,metalness:o?.metallo}),
+        grigio=vern(0x8e9193,{ruvido:.45,metallo:.55,buccia:.4}),nero=vern(0x2a2c2f,{ruvido:.6}),bianco=vern(0xf1eee6,{ruvido:.4,buccia:.3});
+      const scuro=vern(0x161718,{ruvido:.5,buccia:.6}),acciaio=vern(0xa9adb0,{metallo:.9,ruvido:.38,buccia:0,polvere:.5}),
+        fibra=vern(0xe9e2d3,{ruvido:.97,buccia:4,usura:.5}),giallo=vern(0xd2b062,{ruvido:.95,buccia:4}),cotto=vern(0xcbbea6,{ruvido:.95,buccia:4});
       /* corpo del forno (sportello verso +z, cerniere dal lato -lato), restituisce il gruppo e le misure */
-      function corpo(p,{x,z,w,d,h,y0,col,lato,lucido=.45}){const m=std({color:col,roughness:lucido,metalness:.15}),g=gruppo(x,y0,z,p);
+      function corpo(p,{x,z,w,d,h,y0,col,lato,lucido=.45}){const m=vern(col,{ruvido:lucido}),g=gruppo(x,y0,z,p);
         B(g,w,h,d,m,0,0,0);
         /* sportello: 2 cm più largo, spesso 5, con il bordo di fibra ceramica che si vede dal lato delle cerniere */
         B(g,w+.02,h*.94,.05,m,0,h*.03,d/2+.025);B(g,.012,h*.9,.05,fibra,-lato*(w/2+.006),h*.05,d/2+.01);
@@ -89,19 +95,19 @@ registraStanza({
 
       /* 1 · forno rosso: chiusura a vite al centro in alto, colature bianche di smalto che scendono, centralina rossa a destra */
       {const g=zone('1');tavolo(g,1.99,2.81,-2.05,-1.04,.71,grigio,grigio,.05);B(g,.78,.025,.95,grigio,2.4,.16,-1.55);
-        const {g:f,m}=corpo(g,{x:2.4,z:-1.58,w:.78,d:.84,h:.86,y0:.71,col:0xd42a20,lato:1});
+        const {g:f,m}=corpo(g,{x:2.4,z:-1.58,w:.78,d:.84,h:.86,y0:.71,col:0xd42a20,lato:1,lucido:.48});
         C(f,.045,.03,acciaio,0,.7,.47,16).rotation.x=Math.PI/2;C(f,.018,.07,scuro,0,.7,.51,10).rotation.x=Math.PI/2;
-        const colata=std({color:0xe9c9bf,roughness:.5});for(let i=0;i<6;i++){const l=.2+q()*.4,x=(q()-.5)*.09;for(let k=0;k<4;k++){const lk=l*(1-k*.22);B(f,.007-k*.0012,lk/4,.004,colata,x+(q()-.5)*.006,.66-lk/4*(k+1)-l*k*.03,.473)}}
+        const colata=std({color:0xe9c9bf,roughness:.22});for(let i=0;i<6;i++){const l=.2+q()*.4,x=(q()-.5)*.09;for(let k=0;k<4;k++){const lk=l*(1-k*.22);B(f,.007-k*.0012,lk/4,.004,colata,x+(q()-.5)*.006,.66-lk/4*(k+1)-l*k*.03,.473)}}
         B(f,.08,.08,.02,scuro,.39,.38,.45);C(f,.03,.05,scuro,.41,.38,.47,10).rotation.x=Math.PI/2;
         centralina(f,{x:.43,y:.25,z:.25,mat:m,tasto:0x2fb04a});
         lastreR(g,2.1,-1.55,4,.185);lastreR(g,2.5,-1.6,3,.185)}
       /* 2 · forno bianco Protec: due file di feritoie a trattini, targhetta in alto a sinistra, pomello nero, centralina grigia */
       {const g=zone('2');B(g,.86,.025,.8,nero,1.475,.15,-1.55);tavolo(g,1.03,1.92,-1.96,-1.13,.6,nero);
-        const {g:f}=corpo(g,{x:1.475,z:-1.55,w:.9,d:.84,h:.95,y0:.6,col:0xeee8d8,lato:1,lucido:.6});
+        const {g:f}=corpo(g,{x:1.475,z:-1.55,w:.9,d:.84,h:.95,y0:.6,col:0xeee8d8,lato:1,lucido:.55});
         [.86,.1].forEach(k=>{for(let i=0;i<7;i++)B(f,.075,.008,.004,scuro,-.33+i*.11,.95*k,.472)});
         B(f,.14,.045,.004,acciaio,-.25,.78,.473);B(f,.1,.012,.002,scuro,-.25,.795,.476);
         C(f,.035,.06,scuro,.4,.5,.48,12).rotation.x=Math.PI/2;
-        centralina(f,{x:.49,y:.35,z:.2,w:.08,h:.42,mat:std({color:0xb8b8b4,roughness:.5}),tasto:0x222222});
+        centralina(f,{x:.49,y:.35,z:.2,w:.08,h:.42,mat:vern(0xb8b8b4,{ruvido:.5}),tasto:0x222222});
         /* sopra, due lastre refrattarie; sotto, colonnine, piatti, la scatola "fragile" e i guanti */
         B(g,.7,.02,.5,cotto,1.475,1.555,-1.6).rotation.z=.04;B(g,.6,.02,.45,cotto,1.43,1.58,-1.55).rotation.y=.1;
         refrattari(g,1.1,1.6,-1.55,.175,fibra,12);
@@ -110,8 +116,8 @@ registraStanza({
         B(g,.16,.05,.24,std({color:0xcdbb98,roughness:1}),1.78,.335,-1.7).rotation.y=.4}
       /* 3 · forno blu Colorobbia: due colonne di feritoie, stemma al centro, colonna di comando nera sul fianco sinistro */
       {const g=zone('3');tavolo(g,0.02,0.88,-1.98,-1.2,.6,nero);B(g,.82,.025,.74,nero,.45,.15,-1.59);
-        const {g:f}=corpo(g,{x:.45,z:-1.6,w:.86,d:.8,h:.95,y0:.6,col:0x1f63c8,lato:-1,lucido:.3});
-        [-.3,.3].forEach(cx=>{for(let i=0;i<16;i++)B(f,.13,.009,.004,std({color:0x0d2550}),cx,.1+i*.048,.452)});
+        const {g:f}=corpo(g,{x:.45,z:-1.6,w:.86,d:.8,h:.95,y0:.6,col:0x1f63c8,lato:-1,lucido:.42});
+        [-.3,.3].forEach(cx=>{for(let i=0;i<16;i++)B(f,.13,.009,.004,std({color:0x0d2550,roughness:.7}),cx,.1+i*.048,.452)});
         B(f,.14,.04,.004,acciaio,0,.48,.453);['#e53','#f90','#ec3','#4a4','#36c','#839'].forEach((c,i)=>B(f,.018,.01,.002,std({color:c}),-.045+i*.018,.47,.456));
         /* colonna di comando nera, alta e stretta, con display e interruttore rosso */
         B(f,.13,.75,.24,scuro,-.53,.12,.12);B(f,.004,.06,.1,std({color:0x2a2a2a}),-.531,.7,.12);
