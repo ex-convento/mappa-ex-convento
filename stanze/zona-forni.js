@@ -139,7 +139,7 @@ registraStanza({
       lastre(g,.15,-1.6,3,.18);rialzini(g,.5,.8,-1.6,.18)}
     }
     /* 4 · cabina a spruzzo Magnolfi Bigalli con turbina, compressore PowerX con la pistola, quadro delle prese (giro 72, dal video).
-       Mappa nuova: materiali degli attrezzi del patio; il compressore e la pistola sono modelli di Sketchfab (FONTI.md) */
+       Mappa nuova: materiali degli attrezzi del patio; la pistola è un modello di Sketchfab (FONTI.md) */
     if(M.realistica&&M.A){const A=M.A,B=A.B,C=A.C,V=A.vernice,g=zone('4'),
         blu=V(0x2f5fae,{ruvido:.5}),zinco=V(0xb4b8ba,{metallo:.8,ruvido:.42,buccia:0,usura:.7}),
         allu=V(0xc9ccce,{metallo:.75,ruvido:.5,buccia:0,usura:1.2}),scuro=V(0x1c1d1f,{ruvido:.55}),grigioQ=V(0xbfc0bb,{ruvido:.6,buccia:.3}),
@@ -161,19 +161,52 @@ registraStanza({
       C(g,.23,.2,blu,XC,Y0+H,ZC-.15,32);C(g,.235,.015,blu,XC,Y0+H+.2,ZC-.15,32);
       C(g,.1,.17,V(0x9aa0a4,{metallo:.5,ruvido:.5}),XC,Y0+H+.215,ZC-.15,20);C(g,.06,.03,scuro,XC,Y0+H+.385,ZC-.15,16);
       for(let i=0;i<8;i++){const a=i/8*Math.PI*2;B(g,.008,.13,.02,V(0x9aa0a4,{metallo:.5,ruvido:.5}),XC+Math.cos(a)*.1,Y0+H+.23,ZC-.15+Math.sin(a)*.1).rotation.y=-a}
-      /* compressore (modello): tra la cabina e il forno blu, lungo il muro */
-      A.modello('compressore',m=>{m.position.set(-.18,0,-1.0);queueMicrotask(()=>g.add(m))});
-      /* tubo dell'aria a spirale blu, dal compressore alla pistola appesa al fianco della cabina */
-      const sp=[];for(let i=0;i<=220;i++){const t=i/220,a=t*Math.PI*2*11;sp.push([-.33+Math.cos(a)*.045,.55+t*.75,-.56+Math.sin(a)*.045])}
-      A.tubo(g,[[-.2,.5,-.8],[-.28,.5,-.62],...sp,[-.35,1.33,-.5]],.006,V(0x3b8fd0,{ruvido:.35,buccia:0,usura:.4}),900);
-      A.modello('pistola',m=>{m.position.set(-.36,1.18,-.46);A.tinta(m,0x8f9599,{roughness:.4});m.rotation.set(0,Math.PI/2,Math.PI/2);queueMicrotask(()=>g.add(m))});
-      /* cavo della prolunga arancione arrotolato per terra */
-      for(let i=0;i<5;i++)A.anello(g,.14+i*.006,.006,V(0xe0661e,{ruvido:.5,buccia:0}),[-.02+i*.01,.012+i*.012,-.62],{rot:[Math.PI/2,0,i*.3]});
+      /* compressore (giro 73, fatto a mano: il modello di Sketchfab ridotto aveva le facce rovinate). Dal video: serbatoio giallo con
+         l'asse verso la stanza, maniglia a U davanti, due ruote dietro e il piede davanti; sopra il gruppo motore nero con la ventola
+         grigia sul fianco, la testata alettata e il pressostato con i due manometri */
+      {const cx=-.15,cz=-1.0,giallo=V(0xf2c21b,{ruvido:.34,usura:.7,buccia:.15}),nero=V(0x222325,{ruvido:.5,buccia:.5}),gomma=V(0x161616,{ruvido:.9,buccia:2}),
+          grigio=V(0x7d8184,{metallo:.6,ruvido:.45,buccia:0}),alu=V(0xb9bdbf,{metallo:.8,ruvido:.38,buccia:0}),R=.15,LT=.56,YC=.21,
+          k=new THREE.Group();k.position.set(cx,0,cz);g.add(k);
+        /* serbatoio: cilindro con i fondi bombati (profilo girato attorno all'asse, poi coricato lungo z) */
+        const pr=[];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;pr.push([Math.sin(a)*R,-LT/2-Math.cos(a)*.07])}
+        for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;pr.push([Math.cos(a)*R,LT/2+Math.sin(a)*.07])}
+        const tk=A.tornito(k,pr,giallo,0,YC,0,40);tk.rotation.x=Math.PI/2;
+        A.anello(k,R+.002,.006,giallo,[0,YC,-.16],{rot:[0,0,0]});A.anello(k,R+.002,.006,giallo,[0,YC,.16],{rot:[0,0,0]});
+        /* ruote dietro, piede di gomma davanti */
+        [-1,1].forEach(s=>{const w=C(k,.07,.035,gomma,s*(R+.02),0,-.22,24);w.rotation.z=Math.PI/2;w.position.y=.07;
+          const m=C(k,.035,.04,grigio,s*(R+.02),0,-.22,16);m.rotation.z=Math.PI/2;m.position.y=.07});
+        C(k,.012,.33,grigio,0,0,-.22,8).rotation.z=Math.PI/2;k.children.at(-1).position.y=.07;
+        B(k,.14,.06,.05,gomma,0,0,.24);B(k,.18,.012,.06,grigio,0,.055,.24);
+        /* maniglia a U gialla davanti */
+        A.tubo(k,[[-.09,YC+.1,.12],[-.1,YC+.2,.2],[-.09,YC+.28,.24],[0,YC+.29,.25],[.09,YC+.28,.24],[.1,YC+.2,.2],[.09,YC+.1,.12]],.011,giallo,40);
+        /* gruppo motore: piastra, motore nero, ventola grigia rotonda sul fianco, testata alettata, filtro */
+        B(k,.2,.012,.3,grigio,0,YC+R-.01,-.05);
+        B(k,.16,.15,.2,nero,-.01,YC+R,-.07);
+        const vt=C(k,.08,.04,grigio,.1,0,-.07,28);vt.rotation.z=Math.PI/2;vt.position.y=YC+R+.08;
+        for(let i=0;i<6;i++){const r=C(k,.012+i*.012,.004,nero,.122,0,-.07,24);r.rotation.z=Math.PI/2;r.position.y=YC+R+.08;r.scale.set(1,1,1)}
+        B(k,.1,.07,.08,alu,-.02,YC+R+.15,.06);for(let i=0;i<5;i++)B(k,.12,.004,.1,alu,-.02,YC+R+.16+i*.012,.06);
+        C(k,.035,.05,nero,-.02,YC+R+.22,.06,16);
+        /* pressostato con due manometri e l'uscita dell'aria, sul davanti del serbatoio */
+        B(k,.07,.06,.05,nero,.05,YC+R+.005,.12);
+        [[-.03,.13],[.04,.16]].forEach(([dx,dz])=>{const m=C(k,.025,.015,alu,.05+dx,0,dz,20);m.rotation.x=Math.PI/2;m.position.y=YC+R+.08;
+          const f=C(k,.021,.002,V(0xf4f2ea,{ruvido:.4,buccia:0}),.05+dx,0,dz+.008,20);f.rotation.x=Math.PI/2;f.position.y=YC+R+.08});
+        C(k,.008,.04,alu,-.05,YC+R,.14,8)}
+      /* tubo dell'aria a spirale blu: dall'uscita del compressore sale lungo il montante della cabina e arriva alla pistola sopra la cabina.
+         Una vera elica avvolta attorno al percorso: passo largo dove pende, stretto dove il tubo si accumula in basso */
+      {const via=new THREE.CatmullRomCurve3([[-.2,.39,-.86],[-.3,.46,-.62],[-.34,.75,-.45],[-.34,1.2,-.43],[-.35,1.62,-.44],[-.45,1.72,-.5],[-.62,1.7,-.62]].map(a=>new THREE.Vector3(...a))),
+          N=1400,giri=34,pt=[],fr=via.computeFrenetFrames(N,false);
+        for(let i=0;i<=N;i++){const t=i/N,u=t<.08||t>.9?0:1,a=(t<.5?t*1.25:.625+(t-.5)*.75)*giri*Math.PI*2,r=.035*u,
+            c=via.getPointAt(t),n=fr.normals[i],b=fr.binormals[i];
+          pt.push(c.clone().addScaledVector(n,Math.cos(a)*r).addScaledVector(b,Math.sin(a)*r))}
+        const cur=new THREE.CatmullRomCurve3(pt);const o=new THREE.Mesh(new THREE.TubeGeometry(cur,N*2,.0055,8,false),V(0x3b8fd0,{ruvido:.3,buccia:0,usura:.4}));
+        o.castShadow=o.receiveShadow=true;g.add(o)}
+      /* pistola appoggiata sul cielo della cabina, coricata sul fianco */
+      A.modello('pistola',m=>{m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,.4,0);m.position.set(-.72,1.665+.03,-.66);A.tinta(m,0x8f9599,{roughness:.4});queueMicrotask(()=>g.add(m))});
       /* quadro delle prese sul muro, tra il forno blu e la cabina: scatola grigia, presa industriale blu e presa rossa, spine bianche */
       const qx=-.27,qy=1.05,qz=-2.05;B(g,.3,.42,.11,grigioQ,qx,qy,qz+.055);B(g,.26,.08,.005,V(0x8c8f92,{ruvido:.4}),qx,qy+.3,qz+.113);
       [[-.06,0x2f6fd8],[.07,0xc83226]].forEach(([dx,c])=>{const pr=C(g,.045,.06,V(c,{ruvido:.4,buccia:0}),qx+dx,qy+.12,qz+.11,20);pr.rotation.x=Math.PI/2;
         C(g,.03,.05,V(0xf2efe8,{ruvido:.5,buccia:0}),qx+dx,qy+.04,qz+.13,14).rotation.x=Math.PI/2});
-      A.tubo(g,[[qx-.06,qy+.03,qz+.15],[qx-.08,qy-.2,qz+.16],[qx-.1,.5,qz+.2],[qx-.05,.02,qz+.35],[-.1,.01,-.9]],.006,V(0xe8e6e0,{ruvido:.5,buccia:0}),40)}
+      A.tubo(g,[[qx-.06,qy+.03,qz+.15],[qx-.08,qy-.2,qz+.16],[qx-.1,.5,qz+.2],[qx-.05,.02,qz+.35],[-.1,.01,-1.1],[-.1,.36,-.9]],.006,V(0xe8e6e0,{ruvido:.5,buccia:0}),40)}
     else{const g=zone('4'),blu=std({color:0x2d63b5});
       tavolo(g,-1.48,-0.39,-1.41,-0.48,.8,blu);
       B(g,1.09,.9,.06,blu,-.935,.8,-1.38);[-1.455,-.415].forEach(x=>B(g,.05,.9,.9,blu,x,.8,-.945));B(g,1.09,.05,.9,blu,-.935,1.65,-.945);
