@@ -824,3 +824,13 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - intonaco rosa consumato: chiazze più scure e più chiare, colature, in basso l'intonaco caduto che mostra il tufo;
   - pietra leccese con la grana.
 - Le cornici delle porte sono una sola sagoma a U: un foro che tocca il bordo della sagoma non si triangola e lasciava la porta coperta.
+
+### Giro 76: cabina a spruzzo sul modello vero (19 dicembre 2026)
+- Francesco ha mandato la foto del modello esatto della cabina (da un negozio online: serve solo per la forma, non è nel progetto).
+- Rifatta in `stanze/zona-forni.js`, zona 4, solo nella mappa nuova:
+  - **telaio:** tubo quadro blu da terra fino al cielo (1,85 m), traversi in basso, sotto il piano e in cima;
+  - **cabina:** d'acciaio, aperta davanti, piano a 90 cm; fascia blu in alto con la feritoia d'aspirazione scura sotto; fondo rientrato col filtro e la vaschetta di raccolta inclinata; girello sul piano;
+  - **sotto il piano:** tramoggia a piramide rovescia con lo scarico, vasca bianca a terra con la pompa blu, quadretto sul montante davanti a destra col pulsante rosso di emergenza;
+  - **sopra:** cassone d'acciaio verso il fondo con il condotto tondo sul fianco sinistro, motore blu verticale alettato con il cavo nero;
+  - **tubo:** corrugato bianco dal cassone giù lungo il fianco destro fino alla vasca.
+- La pistola resta appoggiata sul cielo della cabina, davanti al cassone, col tubo blu a spirale.
