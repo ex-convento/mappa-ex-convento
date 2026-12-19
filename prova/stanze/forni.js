@@ -27,7 +27,7 @@ export default {
 };
 
 function costruisci(M){
-const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fotoTassello,uvMetri,metti}=M;
+const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fotoTassello,uvMetri,metti,volumeCielo}=M;
 /* muri: dietro le foto, con le facce interne sul filo del pavimento dello scan; esterni dove stavano i muri disegnati.
    La testata dell'arco è sottile: dietro c'è il muro del patio (faccia a x = −3,5), che sparisce guardando dalla zona forni */
 lato(parete({da:[-3.55,-2.125],a:[3.57,-2.125],h:IMP+.02,sp:.05,mat:MAT.intonaco}),'forni');
@@ -98,11 +98,16 @@ const pav=MAT.lastre;pav.emissiveMap=pav.map;pav.emissive=new THREE.Color(0xfff0
 FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
 const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
 faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8,dalle:18});
-/* ombre degli oggetti (giro 81): la luce piena e uguale del cielo non ne fa. Due luci dall'alto della volta, larghe e con l'ombra
-   morbida, sempre accese: di giorno deboli e fredde (la luce che entra dall'arco e rimbalza sulla volta), di sera calde (le applique
-   riflesse dalla volta chiara). Così tavoli, scaffali, forni e secchi hanno la loro ombra sul pavimento */
-[-1.5,1.6].forEach(x=>faretto({da:[x,4.4,0],verso:[x,0,0],colore:0xfff0e0,angolo:1.15,penombra:1,dalle:0,distanza:8,lontano:6,morbida:4,
-  intensita:h=>h>=18||h<6?14:h>=7&&h<17?6:3}));
+/* ombre degli oggetti (giri 81 e 83). La luce del cielo (emisfero e riflessi d'ambiente) è uguale dentro e fuori e non fa ombre:
+   dentro la sala era lei a illuminare quasi tutto, e le ombre non si vedevano. Ora:
+   - il cielo dentro è attenuato, di più al centro della sala e meno verso il portone (x = 3,5) e l'arco (x = −3,5), da cui entra;
+   - una luce dalla chiave della volta, sempre accesa (di giorno la luce rimandata dalla volta chiara, di sera le applique): ombra
+     netta sotto ogni oggetto, mappa delle ombre a 2048 px anche sul telefono (5 mm per pixel sul pavimento);
+   - di giorno una luce dal portone, bassa e radente verso l'arco: le ombre lunghe di tavoli, scaffali e forni verso il fondo */
+volumeCielo([100,50,28,18,18,24,45,100],{origine:[-3.5,0,0],passo:1,n:[8,1,1]});
+faretto({da:[0,4.45,0],verso:[0,0,0],colore:0xfff0e0,angolo:.9,penombra:.35,dalle:0,distanza:9,lontano:6,morbida:1.5,mappa:2048,
+  intensita:h=>h>=18||h<6?120:h>=7&&h<17?70:55});
+faretto({da:[3.25,2.9,-.4],verso:[-3.5,0,.1],colore:0xfff4e6,angolo:1.0,penombra:.5,dalle:0,distanza:12,lontano:9,morbida:2,mappa:2048,intensita:h=>h>=7&&h<18?90:0});
 /* di sera la luce della sala esce dalla porticina e dalla finestrella del portone aperte e si posa sul piazzale (giro 81):
    un faretto dentro, davanti al portone, con l'ombra, così passa solo dai due vani */
 faretto({da:[2.1,1.9,-.55],verso:[9,0,-.55],colore:0xffe2b8,intensita:28,angolo:.75,penombra:.6,dalle:18,distanza:14,lontano:14,morbida:2});

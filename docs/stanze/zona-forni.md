@@ -107,3 +107,4 @@ Fatte a mano dal video della sala (IMG_3683), con gli attrezzi del patio:
 Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa.
 
 - Ombre e luce sul piazzale (giro 81): due faretti sotto la volta con ombre morbide; di notte la luce esce dalla porticina sul piazzale.
+- Ombre (giro 83): cielo attenuato dentro la sala; due luci con ombre definite, dalla volta (sempre) e dal portone (di giorno).

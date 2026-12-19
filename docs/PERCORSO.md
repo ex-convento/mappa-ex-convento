@@ -900,3 +900,17 @@ Francesco: "il modello è troppo lento ad aprirsi e bugga spesso al primo carica
   - Una stanza realistica che non si carica non ferma più tutta la mappa.
 - **Preparazione.** I moduli principali (motore, attrezzi, stanze realistiche) si chiedono subito, tutti insieme.
 - **Non fatto, da misurare su un iPhone vero:** avviare il caricamento delle stanze insieme alla scheda grafica, e controllare se la preparazione dei programmi (`compileAsync`) serve davvero alla post-produzione.
+
+### Giro 83 — ombre vere nella zona forni e meno traduzioni dei materiali all'apertura (19 dicembre 2026)
+Francesco (foto dal telefono): "nella zona forni l'unica ombra è quella del tavolino; tavoli grandi, forni, oggetti e scaffali non ne fanno. Vorrei ombre realistiche, anche abbastanza definite"; "è ancora lentissimo ad aprirsi, alleggeriscilo senza rinunciare alla qualità dei modelli".
+- **Perché mancavano le ombre.** Gli oggetti erano impostati per proiettarle (488 su 509), ma dentro la sala quasi tutta la luce veniva dal cielo (emisfero e riflessi d'ambiente), uguale a quella di fuori e senza ombre. I due faretti del giro 81 erano larghi 130° e troppo deboli in confronto.
+- **Cielo attenuato dentro la sala** (`volumeCielo()` in `prova/attrezzi.js`, la stessa idea della luce del cielo del patio): una riga lungo la sala, più luce verso il portone e l'arco, da cui entra, e poca al centro.
+- **Due luci con ombre definite, mappa delle ombre a 2048 px anche sul telefono** (5 mm per pixel sul pavimento):
+  - dalla chiave della volta, sempre accesa e più forte di sera: l'ombra netta sotto ogni oggetto;
+  - di giorno, dal portone verso l'arco, bassa: le ombre lunghe e oblique di forni, tavoli, scaffali e pezzi.
+  - I due faretti larghi del giro 81 sono tolti.
+- **Apertura più veloce, a parità di qualità.** three.js traduce in programma ogni materiale che ha un grafo di nodi suo, e grafi uguali fatti di nodi nuovi contano come diversi. Erano 1420 traduzioni per 230 programmi veri, tutte prima che la mappa compaia.
+  - Ora `polvere()`, `vernice()`, `grana()` e il materiale velato del motore riusano gli stessi nodi: le traduzioni scendono a 937.
+  - Le restanti sono soprattutto le passate delle ombre e le varianti vere di `vernice()`.
+  - Immagini identiche a prima.
+

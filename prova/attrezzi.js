@@ -48,8 +48,14 @@ const foto=file=>texture(perTelefono(file));
 /* polvere e sporco ai piedi di oggetti e pietre: il colore sfuma verso la polvere del patio negli ultimi h metri sopra il pavimento
    (tutti i pavimenti sono a quota 0). Senza, gli oggetti sembrano appena usciti dal negozio */
 const POLVERE=vec3(.56,.51,.44);
-function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor,k=float(1).sub(smoothstep(float(0),float(h),positionWorld.y)).mul(forza);
-  m.colorNode=vec4(mix(c.rgb,POLVERE,k),c.a);m.aoNode=m.aoNode?m.aoNode.mul(CIELO_VOL):CIELO_VOL;return m}
+/* I nodi si riusano (giro 83): three.js traduce in programma un materiale per ogni grafo di nodi diverso, e due grafi uguali fatti
+   di nodi nuovi contano come diversi. Rifatti a ogni materiale erano 1420 traduzioni per 230 programmi veri, secondi di attesa
+   all'apertura sul telefono. Si riusano quando il colore di partenza è lo stesso nodo (materialColor, o il colore di vernice()) */
+const NODI=new Map(),nodo=(k,f)=>{if(!NODI.has(k))NODI.set(k,f());return NODI.get(k)},idNodo=new WeakMap();let nNodi=0;
+const chiave=n=>{if(!idNodo.has(n))idNodo.set(n,++nNodi);return idNodo.get(n)};
+function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor;
+  m.colorNode=nodo(`polvere ${chiave(c)} ${h} ${forza}`,()=>{const k=float(1).sub(smoothstep(float(0),float(h),positionWorld.y)).mul(forza);return vec4(mix(c.rgb,POLVERE,k),c.a)});
+  m.aoNode=m.aoNode?nodo(`ao ${chiave(m.aoNode)}`,()=>m.aoNode.mul(CIELO_VOL)):CIELO_VOL;return m}
 /* luce del cielo per gli oggetti (volume cotto con Blender, tools/cuoci_volume.py; PERCORSO.md giro 42): una texture 3D con, per ogni
    punto della stanza, quanta luce del cielo arriva lì (1 libero, verso 0 vicino ai muri alti, sotto la scala, tra gli oggetti).
    Ogni materiale std e pietra la legge dove si trova e la usa come aoNode: scurisce solo la luce diffusa, il sole resta dinamico.
@@ -98,13 +104,16 @@ function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
 let primaRipresa=true;
 function catturaRiflessi(){if(!RIFLESSI.length)return;riprendi();if(primaRipresa)[1500,5000].forEach(t=>setTimeout(riprendi,t));primaRipresa=false}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
+/* d: valori 0–255 in ordine x, poi z, poi y (fette orizzontali); n e passo come in luceCielo. Per una stanza senza volume cotto basta
+   una riga lungo x (giro 83, zona forni: il cielo entra dal portone e dall'arco, al centro della sala ne arriva poco) */
+function volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){VOLUME.image={data:Uint8Array.from(d),width:nx,height:nz,depth:ny};VOLUME.needsUpdate=true;
+  /* centri dei texel sui punti della griglia */
+  VOL_O.value.set(x0-passo/2,y0-passo/2,z0-passo/2);VOL_D.value.set(nx*passo,ny*passo,nz*passo)}
 function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
   new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
     const g=c.getContext('2d');g.drawImage(img,0,0);const px=g.getImageData(0,0,c.width,c.height).data,d=new Uint8Array(nx*ny*nz);
     for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)d[i+k*nx+j*nx*nz]=px[4*(k*c.width+j*nx+i)];
-    VOLUME.image={data:d,width:nx,height:nz,depth:ny};VOLUME.needsUpdate=true;
-    /* centri dei texel sui punti della griglia */
-    VOL_O.value.set(x0-passo/2,y0-passo/2,z0-passo/2);VOL_D.value.set(nx*passo,ny*passo,nz*passo);GESTORE.itemEnd('volume')},
+    volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]});GESTORE.itemEnd('volume')},
     undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')})}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
@@ -166,10 +175,10 @@ const FARETTI=new Set();
    sfera, che sfuma verso i bordi come una superficie opaca) sulla chiazza illuminata, rivolta verso la stanza, con ombre morbide: arriva solo
    dove il muro "vede" (non dietro i muretti né dentro gli oggetti) e non illumina il muro da cui parte. Si accende con il faretto */
 /* intensita: un numero, o una funzione dell'ora (per una luce sempre accesa che cambia dal giorno alla sera); lontano: fin dove fa ombra;
-   morbida: raggio della sfumatura dell'ombra */
-function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0,lontano=8,morbida=1}){
+   morbida: raggio della sfumatura dell'ombra; mappa: lato della mappa delle ombre in pixel (di solito 1024 sul telefono, 2048 sul computer) */
+function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0,lontano=8,morbida=1,mappa}){
   const l=new THREE.SpotLight(colore,0,distanza,angolo,penombra,2);l.position.set(...da);l.target.position.set(...verso);
-  l.castShadow=ombra;l.shadow.mapSize.setScalar(telefono?1024:2048);l.shadow.bias=-.0005;l.shadow.normalBias=.02;
+  l.castShadow=ombra;l.shadow.mapSize.setScalar(mappa??(telefono?1024:2048));l.shadow.bias=-.0005;l.shadow.normalBias=.02;
   l.shadow.camera.near=.05;l.shadow.camera.far=lontano;l.shadow.radius=morbida;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
   S.add(l,l.target);if(ombra)FARETTI.add(l);
   let r=null;if(rimbalzo){r=new THREE.SpotLight(rimbalzo.colore??0xf0b088,0,10,1.4,1,2);r.position.set(...rimbalzo.da);r.target.position.set(...rimbalzo.verso);
@@ -205,7 +214,9 @@ const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeM
    polvere (chiara e opaca) e ai piedi resta quella di polvere(). metallo per acciaio e alluminio (ruvido più basso), buccia 0 per le
    superfici lisce, buccia alta per i refrattari. Coordinate del mondo: gli oggetti non si muovono */
 function vernice(color,{ruvido=.55,metallo=0,usura=1,polvere:pv=1,buccia=1}={}){
-  const m=new THREE.MeshStandardNodeMaterial({color,roughness:ruvido,metalness:metallo}),p=positionWorld,N=TSL.normalWorld,
+  const m=new THREE.MeshStandardNodeMaterial({color,roughness:ruvido,metalness:metallo});
+  Object.assign(m,nodo(`vernice ${ruvido} ${usura} ${pv} ${buccia}`,()=>nodiVernice({ruvido,usura,pv,buccia})));return polvere(m)}
+function nodiVernice({ruvido,usura,pv,buccia}){const p=positionWorld,N=TSL.normalWorld,
     n1=mx_noise_float(p.mul(3.1)),n2=mx_noise_float(p.mul(17)),chiazze=smoothstep(.05,.7,n1.add(n2.mul(.35))).mul(usura),
     /* colature: rumore stirato in verticale, più fitte in basso */
     rigo=smoothstep(.25,.85,mx_noise_float(p.mul(vec3(14,.9,14))).add(mx_noise_float(p.mul(40)).mul(.25))).mul(usura).mul(.55),
@@ -216,10 +227,9 @@ function vernice(color,{ruvido=.55,metallo=0,usura=1,polvere:pv=1,buccia=1}={}){
     base=mix(vec3(grigio),tinta,.86).mul(n1.mul(.09).add(1)).mul(float(1).sub(chiazze.mul(.22))),
     sporca=mix(base,base.mul(vec3(.62,.58,.52)),rigo),
     consumata=mix(sporca,sporca.mul(1.35).add(.06),spigolo.mul(.8));
-  m.colorNode=vec4(mix(consumata,POLVERE,su),1);
-  m.roughnessNode=min(float(1),float(ruvido).add(n2.mul(.07)).add(chiazze.mul(.25)).add(rigo.mul(.25)).sub(spigolo.mul(.15)).add(su.mul(.7)));
-  if(buccia)m.normalNode=TSL.bumpMap(mx_noise_float(p.mul(240)).add(mx_noise_float(p.mul(55)).mul(.5)),float(.0025*buccia));
-  return polvere(m)}
+  return {colorNode:vec4(mix(consumata,POLVERE,su),1),
+    roughnessNode:min(float(1),float(ruvido).add(n2.mul(.07)).add(chiazze.mul(.25)).add(rigo.mul(.25)).sub(spigolo.mul(.15)).add(su.mul(.7))),
+    normalNode:buccia?TSL.bumpMap(mx_noise_float(p.mul(240)).add(mx_noise_float(p.mul(55)).mul(.5)),float(.0025*buccia)):null}}
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
 /* mesh già pronta: ombre portate e ricevute, aggiunta al padre */
 const metti=(p,g,m,ombra=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=ombra;o.receiveShadow=true;p.add(o);return o};
@@ -311,8 +321,8 @@ function rilievoFoto({file,asse,val,a0,a1,H,s},[c,w,y0,h],da,fino,ruvido=.95){co
 let GRANA=null;
 function grana(m,canale=0,forza=.9,metri=2.4){
   if(!GRANA){GRANA=foto('pavimento_grana.webp');GRANA.colorSpace=THREE.NoColorSpace;GRANA.wrapS=GRANA.wrapT=THREE.RepeatWrapping}
-  const f=nodoTexture(GRANA,nodoUv(canale).div(metri)).r.sub(.5).mul(forza).add(1);
-  m.colorNode=materialColor.mul(vec4(f,f,f,1));return m}
+  m.colorNode=nodo(`grana ${canale} ${forza} ${metri}`,()=>{const f=nodoTexture(GRANA,nodoUv(canale).div(metri)).r.sub(.5).mul(forza).add(1);
+    return materialColor.mul(vec4(f,f,f,1))});return m}
 
 /* pavimento unico di patio e zona forni (giro 61): le stesse lastre allineate al mondo, filari lungo x, una tessera = 3,2 m
    (pietre di circa 40 × 30 cm); stesse coordinate in tutte e due le stanze, così al passaggio sotto l'arco non c'è giunta */
@@ -364,7 +374,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {polvere,vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
+return {polvere,vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,volumeCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================
