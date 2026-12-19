@@ -142,7 +142,9 @@ const GM=(()=>{const t=new THREE.DataTexture(new Uint8Array([118,104,96,255,192,
 const std=(o)=>velato(new THREE.MeshStandardNodeMaterial(Object.assign({roughness:.85},o)));
 /* un materiale trasparente (muri che si dissolvono) non scrive la sua normale per il GTAO: lascia quella di ciò che sta dietro,
    come fa con la profondità; altrimenti normali e profondità non combaciano e il GTAO riempie il muro di puntini */
-function velato(m){if(m.transparent&&m.isNodeMaterial){m.mrtNode=mrt({normal:vec4(normalView,0)});m.needsUpdate=true}return m}
+/* un solo nodo per tutti (giro 83: un nodo nuovo per materiale vuol dire una traduzione in programma in più all'apertura) */
+let MRT_VELATO=null;
+function velato(m){if(m.transparent&&m.isNodeMaterial){m.mrtNode=MRT_VELATO??=mrt({normal:vec4(normalView,0)});m.needsUpdate=true}return m}
 const MK={
   wall:()=>std({map:TX.plaster,roughness:.95,side:THREE.DoubleSide,transparent:true}),
   vault:()=>std({map:TX.tufo,roughness:.95,side:THREE.DoubleSide,transparent:true}),
@@ -542,7 +544,7 @@ const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:.2,ao
   const q=parseFloat(Q.get('ora'));if(isFinite(q))metti(Math.max(+sl.min,Math.min(+sl.max,q)))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
-window.scena=S;/* per gli strumenti di diagnostica */
+window.scena=S;window.renderer=R;/* per gli strumenti di diagnostica */
 window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();inquadraOmbre();sporco=true};
 window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).click()};
 
