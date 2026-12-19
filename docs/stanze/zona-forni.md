@@ -117,3 +117,11 @@ Francesco: le luci della sala devono essere quelle che ci sono davvero. Di giorn
 - La luce sul piazzale è quella delle applique che esce da porticina, finestrella e arco: nessuna luce apposta.
 - Il rimbalzo del faretto del patio resta senza ombre (`rimbalzo.ombra:false` in `faretto`); le luci di riempimento della sala sono scese da 16 a 8, così si vedono le ombre.
 - Il fascio finto della porticina era stretto: per 75 cm dalla soglia il pavimento restava buio e la chiazza sembrava tagliata.
+
+## Giro 88 — l'edificio fa ombra tutto intero (19 dicembre 2026)
+
+Francesco: il sole passava dal tetto, e di sera la luce usciva dalla porticina in modo strano. Considerare l'edificio come un solo blocco in muratura, con la luce che entra ed esce solo dalle aperture.
+- La causa era nel motore. I pezzi dell'esterno (facciate, tetti, terrazze) avevano le ombre spente, per non lasciare ombre quando sfumano con lo zoom, e i muri dello scan (Laboratorio) non facevano ombra. Per sole e applique quei pezzi non esistevano.
+- Ora fanno ombra sempre, anche quando sono sfumati alla vista: l'ombra resta quella dell'edificio vero. I pavimenti e le finestre dello scan non fanno ombra.
+- Verificato con raggi dal pavimento della zona forni verso il sole (alle 8, alle 12 e alle 16): nessun punto riceve sole diretto attraverso muri o volta. Dalla porticina il sole entra solo quando arriva quasi di fronte, perché lo spessore del muro lo taglia. Dalla sala, la luce esce solo dall'arco e dalla porticina.
+- Di giorno la luce diffusa della sala è quella cotta in Blender con i rimbalzi (giro 84), che arriva dalle aperture.
