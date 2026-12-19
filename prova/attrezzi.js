@@ -184,6 +184,26 @@ const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeM
   for(const k of ['name','map','normalMap','roughnessMap','metalnessMap','aoMap','aoMapIntensity','emissiveMap','roughness','metalness','alphaTest','transparent','opacity','side','vertexColors'])n[k]=m[k];
   n.color.copy(m.color);n.emissive.copy(m.emissive);n.normalScale.copy(m.normalScale);return n};
 
+/* vernice su lamiera (forni, scaffali, cabine; giro 71): una tinta unita con un lucido unico sembra plastica. Qui il tono e il lucido
+   cambiano a chiazze larghe (usura, ditate), una buccia d'arancia finissima rompe i riflessi, sulle facce rivolte in alto si posa la
+   polvere (chiara e opaca) e ai piedi resta quella di polvere(). metallo per acciaio e alluminio (ruvido più basso), buccia 0 per le
+   superfici lisce, buccia alta per i refrattari. Coordinate del mondo: gli oggetti non si muovono */
+function vernice(color,{ruvido=.55,metallo=0,usura=1,polvere:pv=1,buccia=1}={}){
+  const m=new THREE.MeshStandardNodeMaterial({color,roughness:ruvido,metalness:metallo}),p=positionWorld,N=TSL.normalWorld,
+    n1=mx_noise_float(p.mul(3.1)),n2=mx_noise_float(p.mul(17)),chiazze=smoothstep(.05,.7,n1.add(n2.mul(.35))).mul(usura),
+    /* colature: rumore stirato in verticale, più fitte in basso */
+    rigo=smoothstep(.25,.85,mx_noise_float(p.mul(vec3(14,.9,14))).add(mx_noise_float(p.mul(40)).mul(.25))).mul(usura).mul(.55),
+    /* spigoli smussati (normale a metà tra due assi): la vernice consumata schiarisce e diventa più liscia */
+    asse=max(max(N.x.abs(),N.y.abs()),N.z.abs()),spigolo=smoothstep(.985,.9,asse).mul(smoothstep(-.1,.4,n2)).mul(usura),
+    su=smoothstep(.55,.95,N.y).mul(smoothstep(-.5,.7,mx_noise_float(p.mul(16))).mul(.35).add(.65)).mul(.38*pv);
+  const tinta=materialColor.rgb,grigio=dot(tinta,vec3(.3,.59,.11)),
+    base=mix(vec3(grigio),tinta,.86).mul(n1.mul(.09).add(1)).mul(float(1).sub(chiazze.mul(.22))),
+    sporca=mix(base,base.mul(vec3(.62,.58,.52)),rigo),
+    consumata=mix(sporca,sporca.mul(1.35).add(.06),spigolo.mul(.8));
+  m.colorNode=vec4(mix(consumata,POLVERE,su),1);
+  m.roughnessNode=min(float(1),float(ruvido).add(n2.mul(.07)).add(chiazze.mul(.25)).add(rigo.mul(.25)).sub(spigolo.mul(.15)).add(su.mul(.7)));
+  if(buccia)m.normalNode=TSL.bumpMap(mx_noise_float(p.mul(240)).add(mx_noise_float(p.mul(55)).mul(.5)),float(.0025*buccia));
+  return polvere(m)}
 /* ---------- primitive: base appoggiata a y0 (come nella mappa) ---------- */
 /* mesh già pronta: ombre portate e ricevute, aggiunta al padre */
 const metti=(p,g,m,ombra=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=ombra;o.receiveShadow=true;p.add(o);return o};
@@ -328,7 +348,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
+return {vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================

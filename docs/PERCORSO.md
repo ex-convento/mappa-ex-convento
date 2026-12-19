@@ -728,3 +728,20 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
   - **Rosso:** chiusura a vite in alto, colature di smalto chiare, centralina rossa.
   - **Protec:** due file di feritoie a trattini, targhetta, pomello nero, centralina grigia; sopra le lastre refrattarie, sotto colonnine, piatti, scatola "fragile" e guanti.
   - **Colorobbia:** due colonne di feritoie, stemma con i colori, colonna di comando nera a sinistra; sotto i refrattari gialli.
+
+### Giro 71: i forni con i materiali del patio (19 dicembre 2026)
+- Francesco: i forni del giro 70 "sembrano molto plasticosi"; vanno fatti con lo stesso motore grafico del patio, con materiali che reagiscono alla luce in modo realistico.
+- Il motore (`nuova/motore.js`) crea gli attrezzi del patio (`prova/attrezzi.js`) di una stanza realistica prima dei suoi oggetti disegnati e li passa in `M.A`. Il modulo realistico usa poi gli stessi attrezzi (`attrezziDi`).
+- Con `M.A`, i forni (zone 1–3) usano le primitive degli attrezzi (spigoli smussati) e i loro materiali. Ricevono così la polvere ai piedi e la luce del cielo cotta, come gli oggetti del patio.
+- Nuovo materiale `vernice(colore,{ruvido,metallo,usura,polvere,buccia})` in `prova/attrezzi.js`, per la lamiera verniciata. Una tinta unita con un lucido unico sembra plastica, quindi la vernice ha:
+  - tono e lucido che cambiano a chiazze larghe;
+  - colature verticali di sporco;
+  - spigoli consumati, più chiari e più lisci;
+  - polvere fine e opaca sulle facce in alto;
+  - "buccia d'arancia" (rilievo finissimo) che rompe i riflessi;
+  - colori un poco meno saturi.
+- Gli altri materiali:
+  - l'acciaio (cerniere, chiusure, targhette) è metallico;
+  - i refrattari sono porosi e opachi;
+  - le colature di smalto sono lucide.
+- La stessa vernice servirà per scaffali, cabina a spruzzo e compressore, quando si rifanno.
