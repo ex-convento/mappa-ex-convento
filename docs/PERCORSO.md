@@ -490,3 +490,9 @@ Francesco: il pavimento del patio era lattiginoso e con un taglio netto sulla so
 - Le applique tornano verticali, su e giù. Quelle verso il basso fanno le ombre (cono 0,9).
 - Tolta la mappa del rimbalzo cotta al giro 89 (`forni_notte_rimbalzo.png`). Aggiungeva lo stesso grigio su lastre di colori diversi, e sbiancava il patio. Resta lo script `tools/cuoci_notte_fuori.py`, se un giorno servisse. Torna la luce propria del pavimento della sala, che sfuma verso l'arco (giro 60).
 - Torna il faretto del giro 81 dentro la sala davanti al portone, con le ombre, che esce solo da porticina e finestrella. È la settima luce con le ombre: sole, faretto del patio, 4 applique, questa.
+
+### Giro 91 — la luce delle applique esce anche dall'arco (19 dicembre 2026)
+
+Francesco: gli oggetti del patio di sera sono troppo scuri. Nella sua foto la luce delle applique passa dall'arco, illumina il patio e si vedono le ombre per terra. Chiede che la luce delle applique non resti chiusa nella sala ed esca da porticina e arco.
+- **Perché serve una luce che parte dall'apertura:** le applique sono sui muri laterali, quindi la loro luce diretta esce dalle aperture solo in diagonale. Il fascio centrato è la luce che la sala bianca rimanda fuori. Per questo è fatta come due luci dentro la sala, una davanti al portone (giro 81) e una davanti all'arco (come al giro 54), accese con le applique (18–7). Con le ombre passano solo dalle aperture, e sedie, bidoni e scala del patio fanno ombra per terra.
+- **Limite del telefono:** ora le luci con le ombre sono 8. Il programma più pesante arriva a 14 texture su 16, e lo script degli screenshot non segnala errori. La regola di CLAUDE.md passa da 7 a 8.
