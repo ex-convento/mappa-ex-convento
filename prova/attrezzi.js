@@ -102,7 +102,9 @@ function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
   const vetri=[];sc.traverse(o=>{if(o.material&&o.visible&&(MAT_RIFLESSO.has(o.material)||[].concat(o.material).some(m=>m.mrtNode))){vetri.push(o);o.visible=false}});
   RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
 let primaRipresa=true;
-function catturaRiflessi(){if(!RIFLESSI.length)return;riprendi();if(primaRipresa)[1500,5000].forEach(t=>setTimeout(riprendi,t));primaRipresa=false}
+/* ?riflessi=0: niente riprese (le usano gli script di screenshot per i controlli veloci: senza scheda grafica sono 36 disegni di tutta la mappa) */
+const SENZA_RIFLESSI=new URLSearchParams(location.search).get('riflessi')==='0';
+function catturaRiflessi(){if(!RIFLESSI.length||SENZA_RIFLESSI)return;riprendi();if(primaRipresa)[1500,5000].forEach(t=>setTimeout(riprendi,t));primaRipresa=false}
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 /* d: valori 0–255 in ordine x, poi z, poi y (fette orizzontali); n e passo come in luceCielo. Per una stanza senza volume cotto basta
    una riga lungo x (giro 83, zona forni: il cielo entra dal portone e dall'arco, al centro della sala ne arriva poco) */

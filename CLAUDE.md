@@ -23,7 +23,7 @@ python3 -m http.server 8123 &
 python3 tools/controlla_contenuti.py
 node tools/schermata_nuova.js '?stanza=zona-forni' shots prova occhio tel
 ```
-Guarda lo screenshot: un errore JavaScript svuota la pagina e lo script lo stampa. Se jsDelivr è bloccato: `npm pack three@0.187.0`, scompatta e indica la cartella `package` in `MAPPA_CDN187` (vedi `tools/schermate_comune.js`).
+Lo script salta i riflessi dei vetri (`?riflessi=0`, molto più veloce); `MAPPA_RIFLESSI=1` per vederli. Giri vecchi in `docs/PERCORSO-archivio.md`: cercarci con grep. Guarda lo screenshot: un errore JavaScript svuota la pagina e lo script lo stampa. Se jsDelivr è bloccato: `npm pack three@0.187.0`, scompatta e indica la cartella `package` in `MAPPA_CDN187` (vedi `tools/schermate_comune.js`).
 
 ## Pubblicazione
 Francesco ha chiesto di pubblicare da solo ogni modifica reversibile: commit sul ramo di lavoro, PR verso `main` e merge squash, poi riallinea il ramo a `main`. Ogni decisione nuova va in `docs/PERCORSO.md` (un "giro" con il perché) e nella scheda della stanza.
