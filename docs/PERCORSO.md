@@ -496,3 +496,9 @@ Francesco: il pavimento del patio era lattiginoso e con un taglio netto sulla so
 Francesco: gli oggetti del patio di sera sono troppo scuri. Nella sua foto la luce delle applique passa dall'arco, illumina il patio e si vedono le ombre per terra. Chiede che la luce delle applique non resti chiusa nella sala ed esca da porticina e arco.
 - **Perché serve una luce che parte dall'apertura:** le applique sono sui muri laterali, quindi la loro luce diretta esce dalle aperture solo in diagonale. Il fascio centrato è la luce che la sala bianca rimanda fuori. Per questo è fatta come due luci dentro la sala, una davanti al portone (giro 81) e una davanti all'arco (come al giro 54), accese con le applique (18–7). Con le ombre passano solo dalle aperture, e sedie, bidoni e scala del patio fanno ombra per terra.
 - **Limite del telefono:** ora le luci con le ombre sono 8. Il programma più pesante arriva a 14 texture su 16, e lo script degli screenshot non segnala errori. La regola di CLAUDE.md passa da 7 a 8.
+
+### Giro 93 — si torna al giro 91, ombre più morbide, niente cono di faro sul portone (19 dicembre 2026)
+
+Francesco: il giro 92 (luce rimbalzata cotta in Blender al posto delle due luci davanti alle aperture) era peggio, quindi si torna al giro 91.
+- Ombre un po' più morbide (4 invece di 2) per le luci che escono dall'arco sul patio e dalla porticina sul piazzale.
+- **Il cono sul portone:** da dentro si vedeva il cono della luce della porticina proiettato sul portone. Ora la luce parte dal centro della sala (prima era a 1,4 m dal portone), con il cono largo (1,1) e tutto sfumato. Il portone è illuminato in modo uniforme, e la forma del fascio sul piazzale la fa solo il vano della porticina.
