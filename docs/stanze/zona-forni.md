@@ -125,3 +125,12 @@ Francesco: il sole passava dal tetto, e di sera la luce usciva dalla porticina i
 - Ora fanno ombra sempre, anche quando sono sfumati alla vista: l'ombra resta quella dell'edificio vero. I pavimenti e le finestre dello scan non fanno ombra.
 - Verificato con raggi dal pavimento della zona forni verso il sole (alle 8, alle 12 e alle 16): nessun punto riceve sole diretto attraverso muri o volta. Dalla porticina il sole entra solo quando arriva quasi di fronte, perché lo spessore del muro lo taglia. Dalla sala, la luce esce solo dall'arco e dalla porticina.
 - Di giorno la luce diffusa della sala è quella cotta in Blender con i rimbalzi (giro 84), che arriva dalle aperture.
+
+## Giro 89 — ombre giuste sulla facciata, portone senza ombra dipinta, luce di sera che esce dritta (19 dicembre 2026)
+
+Dalle foto di Francesco:
+- **Il rettangolo strano sulla facciata** era l'ombra del "tetto solo per il sole" del giro 46. Era una lastra invisibile sopra la sala forni, lunga 10 m, che sporgeva 2,4 m davanti alla facciata. L'ho trovato con raggi dalla facciata verso il sole e l'ho tolto: ora fa ombra il tetto vero (giro 88).
+- **Il portone:** la foto delle ante aveva l'ombra dell'arco "bruciata" (una fascia scura a sinistra e lungo la curva). L'ho schiarita nella foto, mantenendo le venature. Ora l'ombra la fanno le spalle in pietra, che seguono l'arco, e si muove con il sole.
+- **Di sera** le applique vicine al portone sono puntate verso il portone, quelle vicine all'arco verso il patio.
+- **La luce che esce:** la sola luce diretta passa dalla porticina in due fasci diagonali, uno per applique, e fisicamente è giusto. Il fascio "dritto" che si vede dal vero è la luce rimbalzata da muri, volta e pavimento chiari della sala. È cotta in Blender (Cycles) sull'edificio vero esportato dalla mappa, con le 4 applique come sorgenti (`tools/cuoci_notte_fuori.py`). Le unità sono controllate con la luce diretta: Cycles dà E/π come three.js. Si aggiunge al pavimento di patio e piazzale solo di sera (`forni_notte_rimbalzo.png`); dentro la sala restano le luci di prima. Non è una luce in più: non usa ombre né posti del telefono.
+- **Ombre della chiesa sul piazzale:** con il sole della mappa (pomeriggio da sud-ovest) la chiesa e l'ala fanno ombra soprattutto verso la facciata. I raggi dal piazzale lo confermano: ombra solo in una striscia vicino alla chiesa. Facciate e tetti fanno già ombra dal giro 88.
