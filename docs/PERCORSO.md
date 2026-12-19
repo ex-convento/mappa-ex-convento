@@ -787,3 +787,15 @@ Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona
 - La pistola è coricata sul cielo della cabina, accanto alla turbina.
 - Il cavo del quadro prese arriva al compressore.
 - Il lavoro sugli scaffali degli smalti (zone 5–6) era stato interrotto: riprende nel prossimo giro.
+
+### Giro 74: scaffali degli smalti, sacchi neri, tavolino della smaltatura, pistola fatta a mano (19 dicembre 2026)
+- **Zone 5–6** (dal video), solo nella mappa nuova, con gli attrezzi del patio:
+  - **Scaffali:** due scaffali di angolari zincati forati. Le asole sono righe scure nel materiale; i ripiani sono di lamiera con il bordo piegato.
+  - **Secchi:** pieni di secchi bianchi col coperchio, vaschette colorate di smalto (anche una sull'altra) e barattoli. Sono tre forme fatte al tornio, ciascuna disegnata come copie in una sola chiamata, col colore per copia: decine di secchi restano leggeri sul telefono.
+  - **Etichette:** carta bianca con la fascia rossa, curve sulla parete del secchio. Le etichette piatte finivano dentro la curva e se ne vedevano solo due puntini rossi.
+  - **Davanti:** pile di secchi grandi; in cima, bottiglie.
+  - **Sacchi neri:** non sono sacchi della spazzatura ma due pile di dischi larghi avvolti nel nylon nero, grinzoso e sporco di gesso. I modelli di Sketchfab (sacchi chiusi col nodo) non somigliavano, quindi sono fatti a mano.
+  - **Tavolino della smaltatura:** piano giallino su gambe di metallo, vassoio giallo con lo smalto, brocca bianca, pennello rosso.
+- **Pistola a spruzzo** (Francesco: "è blu ed è collegata al filo ed ha un piccolo serbatoio bianco"). Il modello di Sketchfab aveva solo due materiali, quindi l'ho tolto (anche da FONTI.md) e rifatto a mano:
+  - corpo e impugnatura blu, tazza bianca col coperchio, ugello e cappello d'aria di metallo, grilletto;
+  - in piedi sul cielo della cabina, con il tubo blu attaccato sotto l'impugnatura.
