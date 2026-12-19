@@ -644,3 +644,8 @@ Screenshot di Francesco dal telefono alle 22 (stanza troppo buia) e sette foto d
   - due luci tenui nella stanza per forni, scaffali e pavimento (intensità 16, `?lr=`), con la distanza che non arriva al muro del patio;
   - **una luce con ombre che esce dall'arco verso il patio**: la chiazza chiara sul pavimento del patio, con la forma dell'arco (rimandata dal giro 54). È l'unica luce della zona forni con le ombre (una mappa delle ombre in più).
 - Calibrata a occhio confrontando gli screenshot con le foto (muro dei forni, muro dei pezzi, arco visto dal patio). Da rivedere con Francesco sul telefono.
+
+### Giro 59: il pavimento della zona forni di sera (19 dicembre 2026)
+Screenshot di Francesco alle 22: muri e volta giusti, ma il pavimento della zona forni molto più scuro di quello del patio appena oltre l'arco.
+- Le applique sono in alto e le due luci di riempimento arrivano al pavimento quasi alla fine della loro distanza: il pavimento restava al buio.
+- Ora anche il pavimento, di sera, si illumina un poco da solo come muri e volta (emissive con la sua texture, intensità 0,45; `?lp=` per provare). Con 0,9 era troppo chiaro.

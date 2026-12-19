@@ -55,7 +55,7 @@ if(M.mappa){const g=new THREE.PlaneGeometry(7,4.2);g.rotateX(-Math.PI/2);g.trans
 /* applique (foto di Francesco della sera, giro 57): due per muro lungo, a 2,65 m, bianche, luce verso la volta e verso il basso
    lungo il muro. Accese dalle 19 alle 6 con lo slider dell'ora. Luci senza ombre e con la distanza limitata (non passano i muri):
    in su calda e larga (la chiazza chiara sulla volta), in giù più bianca e stretta (il cono sul muro sotto la lampada) */
-const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||16)};
+const LUCE={foto:+(M.Q?.get('lf')||.6),riempi:+(M.Q?.get('lr')||16),pav:+(M.Q?.get('lp')||.45)};
 const APPLIQUE=[[-1.77,-1],[1.53,-1],[1.82,1],[-1.53,1]],HL=2.65;
 const corpo=std(0xf2f0ea,{roughness:.4}),vetro=new THREE.MeshStandardMaterial({color:0xfff6e8,emissive:0xfff0d8,emissiveIntensity:0});
 APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
@@ -69,9 +69,12 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
    - le foto di muri e volta si illuminano un poco da sole (emissive con la foto stessa), così restano chiare anche lontano dalle lampade;
    - due luci tenui nella stanza per forni, scaffali e pavimento, con la distanza che non arriva al muro del patio oltre l'arco;
    - una luce con ombre che esce dall'arco verso il patio: la chiazza chiara sul pavimento del patio davanti all'arco (giro 54) */
+/* anche il pavimento (giro 59): le applique sono in alto e le luci di riempimento non ci arrivano piene, e senza questo
+   restava molto più scuro del pavimento del patio appena oltre l'arco */
+const pav=MAT.lastre;pav.emissiveMap=pav.map;pav.emissive=new THREE.Color(0xfff0dc);pav.emissiveIntensity=0;
 FOTO.forEach(o=>{const m=o.material;m.emissiveMap=m.map;m.emissive=new THREE.Color(0xfff1e0);m.emissiveIntensity=0});
 const riemp=[[-.6,2.6,0],[1.8,2.6,0]].map(p=>{const r=new THREE.PointLight(0xffe2bc,0,3,2);r.position.set(...p);S.add(r);return r});
 faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.65,penombra:.8});
-allOra(h=>{const on=h>=19||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});
+allOra(h=>{const on=h>=19||h<6;riemp.forEach(r=>{r.intensity=on?LUCE.riempi:0});FOTO.forEach(o=>{o.material.emissiveIntensity=on?LUCE.foto:0});pav.emissiveIntensity=on?LUCE.pav:0;
   vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 }
