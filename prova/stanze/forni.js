@@ -39,8 +39,10 @@ const PORTICINA=[-.34,.56,.01,2.0],FINESTRELLA=[-.905,.39,2.65,.35];
 lato(parete({da:[3.535,-2.1],a:[3.535,2.1],h:u=>vy(u-W),sp:.07,mat:MAT.intonaco,
   fori:[PORTICINA,FINESTRELLA].map(([c,w,y0,h])=>({u:c+W,w,y0,h}))}),'portone');
 /* aperte verso dentro, girate sul lato verso la chiesa (−z): l'anta della porticina e lo sportellino della finestrella */
-{const legno=std(0x4b2c1f,{roughness:.7}),[c,w,y0,h]=PORTICINA,[c2,w2,y2,h2]=FINESTRELLA;
-  lato(B(S,w,h-.01,.045,legno,3.49-w/2,y0,c-w/2+.025),'portone');lato(B(S,w2,h2,.03,legno,3.49-w2/2,y2,c2-w2/2+.017),'portone')}
+/* sulle due facce, i riquadri presi dalla foto della testata nel punto del vano (giro 69): la stessa anta, vista da dentro */
+{const T=M.TSL,ritaglio=([c,w,y0,h])=>{const m=new THREE.MeshStandardNodeMaterial({roughness:.7});
+    m.colorNode=T.texture(foto('forni_muro_portone.webp'),T.uv().mul(T.vec2(w/(2*W),h/HK)).add(T.vec2((c-w/2+W)/(2*W),y0/HK)));return m},[c,w,y0,h]=PORTICINA,[c2,w2,y2,h2]=FINESTRELLA;
+  lato(B(S,w,h-.01,.045,ritaglio(PORTICINA),3.49-w/2,y0,c-w/2+.025),'portone');lato(B(S,w2,h2,.03,ritaglio(FINESTRELLA),3.49-w2/2,y2,c2-w2/2+.017),'portone')}
 /* foto (tools/forni_da_foto.py): muri lunghi 7,0 × 3,0 m fino all'imposta, testate 4,2 × 5,2 m tagliate sul profilo della volta.
    Il portone chiuso e la porta bianca a doghe sono nella foto */
 const FOTO=[lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-3.5,a1:3.5,H:IMP}),'forni'),
