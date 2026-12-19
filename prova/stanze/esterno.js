@@ -79,16 +79,17 @@ G.traverse(o=>{if(o.isMesh&&o.material===fac)o.receiveShadow=false});
    la facciata è 8,27, confermati al giro 78 dalla porticina misurata): le quote lette sulla foto sono moltiplicate per K. Muri d'intonaco rosa dalle foto della facciata e del muro alto del patio (giro 77), pietra leccese procedurale. */
 chiesa(M,G);
 M.esterno?.(G,['zona-forni']);
+convento(M);
 }
 
 const K=ALTO/7.13,Y=h=>h*K;
+const MEDIA_A=[.415,.239,.196],MEDIA_B=[.542,.259,.181];
 function chiesa(M,G){
 const {THREE,B,TSL:T}=M;
 /* intonaco rosa dalle foto (giro 77): le stesse superfici della facciata sulla piazzetta (tessera A, 3,83 × 3,02 m) e del muro
    alto del patio (tessera B, 3 × 7,83 m, contrasto ridotto al 60%: è più segnata), da tools/intonaco_da_foto.py. UV in metri sul piano del muro (x o z, e la quota);
    le due tessere si alternano a grandi chiazze, così la ripetizione non si vede. Il colore è quello medio della facciata
    (tinta lo schiarisce o lo scurisce), la tessera porta solo il disegno; in basso resta il tufo dove l'intonaco è caduto. */
-const MEDIA_A=[.415,.239,.196],MEDIA_B=[.542,.259,.181];
 let TESSERE;
 function rosaFoto(tinta=1,tufo=1){const p=T.positionWorld,N=T.normalWorld;
   if(!TESSERE){TESSERE=['a','b'].map(f=>{const t=M.foto('esterno_intonaco_'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})}
@@ -108,10 +109,6 @@ function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({col
   const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
   m.colorNode=T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1);
   m.normalNode=T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01));return M.polvere?M.polvere(m,.3,.2):m}
-/* i muri rosa disegnati (vicolo, terrazze, fianco, facciata sul patio): stesso intonaco dalle foto; la tela resta solo
-   per l'opacità, così le sfumature ai bordi e la dissolvenza con lo zoom restano quelle di prima */
-M.S.traverse(o=>{if(!o.userData.rosa)return;[].concat(o.material).forEach(m=>{if(!m.isNodeMaterial||!m.map)return;
-  const r=rosaFoto(1,0);m.colorNode=T.vec4(r.colore,T.texture(m.map).a);m.normalNode=T.bumpMap(r.rilievo,T.float(.012));m.roughness=.95;m.needsUpdate=true})});
 const rosa=intonaco(),rosaVivo=intonaco(1.06),leccese=pietra(),tufoTorre=pietra(0xcdbd9c),
   legno=M.std(0x4a2f20,{roughness:.75}),legnoChiaro=M.std(0x6a4a30,{roughness:.65}),buio=M.std(0x14110f,{roughness:1}),
   vetro=M.std(0x1f2a33,{roughness:.06,metalness:.3}),grigio=M.std(0x8d8a84,{roughness:.95});
@@ -190,4 +187,102 @@ B(g,.45,Y(3.2),4.2,rosa,XW,0,ZW-2.1);B(g,.55,Y(.15),4.2,leccese,XW,Y(3.2),ZW-2.1
   const s=new THREE.Mesh(new THREE.PlaneGeometry(14,7.8),m);s.rotation.x=-Math.PI/2;s.position.set(-16.8,.015,ZE-3.9);s.receiveShadow=true;M.S.add(s);
   B(M.S,14,.14,.35,leccese,-16.8,0,ZE-7.8-.175)}
 
+}
+
+/* ---------- il convento attorno ai forni e al patio (giro 95) ----------
+   Francesco: la facciata alta (l'edificio del Laboratorio) deve avere la texture, l'altezza (13,85 m) e le finestre della fascia
+   centrale, quella sul patio; poi terrazze, tetti, parapetti e il fianco sul vicolo, rivisti sul video dal drone.
+   - Muri del convento (vicolo, fianchi, parapetti, comignoli, fasce del Laboratorio): la foto del muro alto del patio senza la colonna
+     delle finestre (esterno_muro_lab.webp, tools/muro_lab_da_foto.py), a tutta altezza: v = quota / 13,85 m, così le file dei conci,
+     il chiaro della cornice in cima e l'intonaco caduto in basso stanno alla quota vera; in orizzontale si ripete ogni 2,675 m,
+     mescolata a chiazze con la sua copia specchiata perché la ripetizione non si veda.
+   - Finestre delle fasce laterali: ritagli della stessa foto (vetro, telaio, davanzale) nei vani veri, come sul patio.
+   - Terrazze e tetti: lastre di pietra grigio scuro, antiche, con le chiazze dei licheni (texture CC0 di Poly Haven).
+   - Fianco sul vicolo: intonaco consumato CC0 tinto del rosa della foto (la foto ripetuta si vedeva incollata).
+   - Fasce, copertine e cappelli dei comignoli: pietra leccese. */
+const LAB_W=2.675,LAB_H=13.85;
+function convento(M){
+const {THREE,TSL:T}=M,ZT=-3.73,PATIO=['patio'];
+let TLAB;
+/* colore e rilievo del muro del convento in un punto del mondo */
+function muroLab(){const p=T.positionWorld,N=T.normalWorld;
+  if(!TLAB){TLAB=M.foto('esterno_muro_lab.webp');TLAB.wrapS=THREE.RepeatWrapping;TLAB.wrapT=THREE.ClampToEdgeWrapping}
+  /* sotto i 6 m la foto ha l'intonaco caduto del patio, che ripetuto lungo il vicolo fa una fila di macchie uguali: lì si prende
+     la stessa foto 6 m più in alto (muro pulito), e si sporca a parte il piede del muro (umido che risale) */
+  const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))).div(LAB_W),
+    f=(uu,vv)=>T.mix(T.texture(TLAB,T.vec2(uu,vv.add(6).div(LAB_H).min(.993))),T.texture(TLAB,T.vec2(uu,vv.div(LAB_H).min(.998))),T.smoothstep(5.9,7.2,p.y)).rgb,
+    a=f(u,p.y),b=f(u.negate().add(.43),p.y),
+    n1=T.mx_noise_float(p.mul(T.vec3(.21,.05,.21)).add(3.1)),k=T.smoothstep(-.2,.2,n1),
+    n2=T.mx_noise_float(p.mul(T.vec3(.9,.35,.9))),
+    piede=T.smoothstep(1.6,.1,p.y.add(n2.mul(.5))),
+    c=T.mix(a,b,k).mul(T.mx_noise_float(p.mul(.35)).mul(.06).add(1)).mul(T.mix(T.vec3(1),T.vec3(.62,.56,.52),piede.mul(.8)));
+  return {colore:c,rilievo:T.dot(c,T.vec3(.3,.5,.2)).add(T.mx_noise_float(p.mul(30)).mul(.15))}}
+/* pietra leccese di fasce e copertine: crema, grana, macchie scure del tempo */
+function leccese(){const p=T.positionWorld,n=T.mx_noise_float(p.mul(1.6)),g=T.mx_noise_float(p.mul(24));
+  return {colore:T.vec3(.62,.55,.43).mul(g.mul(.07).add(1)).mul(T.float(1).sub(T.smoothstep(.1,.8,n).mul(.22))),rilievo:g.add(T.mx_noise_float(p.mul(8)).mul(.5))}}
+/* terrazze e tetti: lastre di pietra vecchie (Poly Haven, precast_stone_paving, CC0: chianche_diff.jpg, tessera 2,24 m), grigio scuro
+   antico come nel video dal drone; due campionature girate e mescolate a chiazze perché la tessera non si ripeta, licheni quasi neri,
+   qualche lastra più chiara */
+let LASTRE;
+function terrazza(){const p=T.positionWorld,q=T.vec2(p.x,p.z);
+  if(!LASTRE){LASTRE=M.texture('chianche_diff.jpg');LASTRE.wrapS=LASTRE.wrapT=THREE.RepeatWrapping}
+  const n1=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(.45)),n2=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(2.3)),n3=T.mx_noise_float(T.vec3(p.x,0,p.z).mul(9)),
+    t1=T.texture(LASTRE,q.div(2.24)).rgb,t2=T.texture(LASTRE,T.vec2(p.z.negate(),p.x).div(2.24).add(.37)).rgb,
+    t=T.mix(t1,t2,T.smoothstep(-.25,.25,T.mx_noise_float(T.vec3(p.x,0,p.z).mul(.23).add(5)))),l=T.dot(t,T.vec3(.3,.5,.2)),
+    licheni=T.smoothstep(.2,.65,n1.add(n2.mul(.5)).add(n3.mul(.2))),chiaro=T.smoothstep(.35,.75,n2.negate().add(n1.mul(.4)));
+  /* valori lineari: grigio scuro sporco (circa #6a665f), licheni quasi neri */
+  let c=T.mix(t,T.vec3(l),.75).mul(.75);
+  c=T.mix(c,T.vec3(.035,.035,.03),licheni.mul(.6));c=T.mix(c,c.mul(1.5),chiaro.mul(.3));
+  return {colore:c,rilievo:l.add(n3.mul(.2))}}
+/* fianco sul vicolo: la foto ripetuta per 30 m si vedeva incollata (Francesco). Qui intonaco consumato (Poly Haven, red_plaster_weathered,
+   CC0: intonaco_diff.jpg reso grigio, tessera 2 m) a due scale, tinto del rosa della foto del patio, con chiazze larghe più chiare e più
+   scure, colature sotto le copertine e l'umido che risale al piede */
+let INTO;
+function fianco(){const p=T.positionWorld,N=T.normalWorld;
+  if(!INTO){INTO=M.texture('intonaco_diff.jpg');INTO.wrapS=INTO.wrapT=THREE.RepeatWrapping}
+  const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
+    d1=T.texture(INTO,T.vec2(u,p.y).div(2.0)).r,d2=T.texture(INTO,T.vec2(u.negate(),p.y).div(3.3).add(.41)).r,
+    k=T.smoothstep(-.3,.3,T.mx_noise_float(p.mul(.3).add(1.7))),d=T.mix(d1,d2,k).div(.6),
+    m1=T.mx_noise_float(p.mul(T.vec3(.12,.2,.12))),m2=T.mx_noise_float(p.mul(T.vec3(.6,.5,.6))),
+    colate=T.smoothstep(.1,.6,T.mx_noise_float(T.vec3(u.mul(2.2),p.y.mul(.12),0))).mul(.5),
+    piede=T.smoothstep(1.7,.1,p.y.add(m2.mul(.5)));
+  /* chiazze dove l'intonaco è più slavato (più chiaro e più rosa) e dove è annerito */
+  const slavato=T.smoothstep(.05,.45,m1.add(m2.mul(.35))),annerito=T.smoothstep(.15,.55,m2.negate().add(m1.mul(-.3)));
+  let c=T.vec3(...MEDIA_B).mul(.9).mul(d.sub(1).mul(1.25).add(1)).mul(m2.mul(.08).add(1));
+  c=T.mix(c,T.vec3(.68,.40,.32),slavato.mul(.45));c=T.mix(c,c.mul(T.vec3(.7,.66,.64)),annerito.mul(.5));
+  c=T.mix(c,c.mul(T.vec3(.8,.78,.8)),colate);c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));
+  return {colore:c,rilievo:d.add(m2.mul(.3))}}
+/* cambia il materiale di un pezzo disegnato tenendo l'opacità della sua tela (sfumature ai bordi, dissolvenza con lo zoom) */
+function veste(o,f,ruvido=.95,forza=.012){[].concat(o.material).forEach(m=>{if(!m.isNodeMaterial)return;const r=f();
+  m.colorNode=T.vec4(r.colore,m.map?T.texture(m.map).a:1);m.normalNode=T.bumpMap(r.rilievo,T.float(forza));m.roughness=ruvido;m.color?.set(0xffffff);m.needsUpdate=true})}
+M.S.traverse(o=>{if(!o.isMesh)return;const d=o.userData;
+  if(d.fianco)veste(o,fianco);else if(d.rosa)veste(o,muroLab);else if(d.pietra)veste(o,leccese,.9,.008);else if(d.terrazza)veste(o,terrazza,.97,.02)});
+
+/* --- le due fasce dell'edificio del Laboratorio ai lati di quella del patio: stesso muro, stessa altezza, stesse finestre ---
+   Le colonne di finestre sono quelle della foto frontale dal drone (vicolo: x = 1,85; verso la chiesa: x = -8 e -9,68), le quote
+   quelle della fascia centrale: in alto da 10,41 a 12,47 m, in basso fino a 8,93 m. Sopra la terrazza dietro la scala (6,6 m)
+   la finestra bassa è una porta finestra; sopra il tetto verso la chiesa (7,3 m) le finestre basse partono 15 cm sopra il tetto.
+   Ogni finestra è il ritaglio della finestra corrispondente della foto (FIN: [centro sul patio, larghezza, quota, altezza]),
+   adattato al vano: vetro 10 cm dentro, spalle in pietra, davanzale di 6 cm */
+const FAC={file:'muro_facciata.webp',a0:-2.33,a1:2.42,H:13.85},FIN={basso:[-.11,1.0,6.82,2.11],alto:[-.107,.97,10.41,2.06]},
+  DAV={basso:[-.643,.42,6.735,6.79],alto:[-.64,.43,10.325,10.38]};
+const VANI=[[1.85,6.62,2.31,'basso'],[1.85,10.41,2.06,'alto'],[-8,7.45,1.48,'basso'],[-9.68,7.45,1.48,'basso'],[-8,10.41,2.06,'alto'],[-9.68,10.41,2.06,'alto']];
+const FACCIA=ZT-.08,muro=new THREE.MeshStandardNodeMaterial({roughness:.95});{const r=muroLab();muro.colorNode=T.vec4(r.colore,1);muro.normalNode=T.bumpMap(r.rilievo,T.float(.012))}
+const G=new THREE.Group();M.S.add(G);
+[[-0.9,5.08+0.3295*(ZT+0.275)+.4],[-10.97,-5.85]].forEach(([x0,x1])=>{const da=Math.min(x0,x1),a=Math.max(x0,x1);
+  const fori=VANI.filter(([x])=>x>da&&x<a).map(([x,y0,h,k])=>({u:x-da,w:FIN[k][1],h,y0}));
+  M.parete({da:[da,ZT],a:[a,ZT],h:LAB_H,sp:.16,mat:muro,fori,padre:G})});
+/* ritaglio della foto: uv di ogni vertice (in coordinate del mondo) dalla finestra della foto k, messa nel vano [x, y0, h] */
+const fotoMat=new THREE.MeshStandardNodeMaterial({map:M.foto(FAC.file),roughness:.9});
+function ritaglio(geo,[x,y0,h,k]){const [c,,ys,hs]=FIN[k],q=geo.attributes.position,uv=geo.attributes.uv;
+  for(let i=0;i<q.count;i++){const a=q.getX(i)-x+c,y=ys+(q.getY(i)-y0)*hs/h;uv.setXY(i,(a-FAC.a0)/(FAC.a1-FAC.a0),y/FAC.H)}return geo}
+const vetro=M.riflesso({centro:[-3,9,-10],min:[-12,6,-20],max:[6,16,ZT],map:fotoMat.map,colore:0x2e3438});
+const spalla=M.pietra('tufo',0xe8d2aa,{rilievo:1.2});
+VANI.forEach(f=>{const [x,y0,h,k]=f,w=FIN[k][1],t=.025;
+  {const g=new THREE.PlaneGeometry(w,h);g.rotateY(Math.PI);g.translate(x,y0+h/2,FACCIA+.1);const me=new THREE.Mesh(ritaglio(g,f),vetro);me.receiveShadow=true;G.add(me)}
+  [[x-w/2+t/2,t,y0,h],[x+w/2-t/2,t,y0,h],[x,w,y0+h-t,t],[x,w,y0,t]].forEach(([cx,ww,yy,hh])=>M.B(G,ww,hh,.1,spalla,cx,yy,FACCIA+.05));
+  /* davanzale dalla foto: largo come quello vero, sporge 6 cm */
+  const [u0,u1,b,tp]=DAV[k],dx=x-FIN[k][0],yb=y0-(FIN[k][2]-b),g=new THREE.BoxGeometry(u1-u0,tp-b,.08);
+  g.translate((u0+u1)/2+dx,yb+(tp-b)/2,FACCIA-.02);const me=new THREE.Mesh(ritaglio(g,[x,y0,h,k]),fotoMat);me.castShadow=me.receiveShadow=true;G.add(me)});
+M.esterno?.(G,PATIO);
 }

@@ -50,3 +50,8 @@ Le altezze sono stimate dalle foto, con una misura sul posto: la porticina del p
 
 ## Mappa nuova: intonaco dalle foto (giro 77)
 Tutti i muri rosa dell'esterno (chiesa, ala, Istituti, muretto, muri del vicolo, delle terrazze e del fianco) usano lo stesso intonaco della facciata sulla piazzetta e del muro alto del patio: due tessere ricavate da quelle foto con `tools/intonaco_da_foto.py` (`prova/texture/esterno_intonaco_a.webp` e `_b.webp`, più le versioni `-tel`), alternate a chiazze. Per rifarle (per esempio da una foto migliore) si cambiano i ritagli nello script e le misure delle tessere in `rosaFoto()`.
+
+## Mappa nuova: facciata alta, terrazze e fianco (giro 95)
+- L'edificio del Laboratorio verso la piazzetta è alto **13,85 m** come la fascia centrale sul patio (prima 15). Le fasce ai lati sono in `prova/stanze/esterno.js` (funzione `convento`): muro dalla foto del patio senza finestre (`esterno_muro_lab.webp`, `tools/muro_lab_da_foto.py`) e finestre ritagliate dalla stessa foto, con le quote della fascia centrale (in alto 10,41–12,47 m, in basso cima a 8,93 m).
+- Fianco sul vicolo: intonaco consumato CC0 (`intonaco_diff.jpg`) tinto del rosa della foto, niente foto ripetute.
+- Terrazze e tetti: lastre di pietra CC0 (`chianche_diff.jpg`) grigio scuro antico con i licheni; copertine in pietra leccese su parapetti e fianco.
