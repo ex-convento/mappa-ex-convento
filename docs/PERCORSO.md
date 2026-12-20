@@ -574,3 +574,12 @@ Francesco: "cerca il gatto e rimuovi l'ombra del gatto per ora".
   Nessuno dei due ha corsa e salto: la corsa sarà la camminata più veloce, il salto una posa fatta nel codice.
 - **Com'è Totore** (foto di Francesco, solo riferimento, non nel repository): tigrata "torbie", pelo bruno-grigio con strisce scure, chiazze color rame su fronte, muso, petto e fianchi, mento bianco, naso rosa, occhi verdi, corporatura snella. Il candidato giusto è quindi il **somalo**: ha una texture del pelo da ridipingere come lei (512 px). Il tuxedo ha i colori a zone nette e non farebbe le strisce.
 - Intanto la gattina semplice ha i colori di Totore.
+
+### Giro 102 — Totore diventa il gatto animato (20 dicembre 2026)
+
+Francesco: "vai" (carica il somalo animato e ridipingilo come Totore).
+- **Modello**: "Somali Cat Animated ver 1.2" di DreamNoms (Sketchfab, CC-BY 4.0, crediti in `prova/texture/FONTI.md` e `gatta/modelli/FONTE.txt`). `tools/prepara_totore.py` lo scarica (controllando la licenza) e scrive `gatta/modelli/totore.glb` (circa 900 KB, quasi tutto animazioni). Toglie la lastra sotto le zampe, il vetro trasparente degli occhi e i baffi trasparenti (ogni trasparente è un programma in più), le vernici lucide degli occhi e la luce propria del pelo.
+- **Pelo ridipinto come Totore** a 512 px. Il disegno non si fa sulla texture piatta, dove le parti del corpo sono sparse e tagliate, ma sul corpo: per ogni pixel della texture lo script trova il punto del gatto in posa di riposo e lì decide il colore. Strisce trasversali sul corpo (tigrato "mackerel"), riga scura sulla schiena, anelli su zampe e coda, punta della coda scura, righe sulla fronte, chiazze rame leggere su fianchi, petto e muso. Restano quelli del disegno originale: bianchi di mento e muso, cuscinetti, ombreggiature. Occhi verde chiaro.
+- **Animazioni** (`gatta/totore.js`): ferma (Idle), cammina (WalkClean, più veloce con la velocità: la corsa è la camminata accelerata), dopo 3 s ferma si siede (SitDown, poi SittingIdle). Il salto è una posa: camminata ferma a metà passo, corpo inclinato in su salendo e in giù scendendo. Alta 32 cm alle orecchie, nessuna ombra (giro 101).
+- Il modello si scarica insieme alla mappa, non dopo: all'avvio del gioco di solito è già arrivato. Se non arriva, o con `?gatta=semplice`, resta la gattina fatta di forme.
+- **Misure** (iPhone simulato, `?riflessi=0`): visibile in ~4,9 s con 58 programmi (3 in più, per i pezzi con le ossa), tutto pronto in ~73 s con 150 programmi.

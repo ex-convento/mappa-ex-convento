@@ -1,0 +1,267 @@
+"""Prepara Totore per il gioco della gatta (gatta/, giro 102): il gatto somalo animato di DreamNoms (Sketchfab, CC-BY 4.0)
+ridipinto come Totore e alleggerito per il telefono.
+
+  python3 tools/prepara_totore.py [file.glb]
+
+Senza file scarica il modello con l'API di Sketchfab (nel cloud il proxy aggiunge il token) e controlla la licenza.
+Scrive gatta/modelli/totore.glb e gatta/modelli/FONTE.txt.
+
+- Tolti: la lastra sotto le zampe, il vetro trasparente degli occhi, i baffi trasparenti (ogni trasparente è un programma in più)
+  e le vernici lucide degli occhi (KHR_materials_clearcoat); il pelo non è più "luminoso" (il modello usava la texture anche come luce propria).
+- Pelo ridipinto a 512 px come Totore (dalle foto di Francesco, solo riferimento, non nel progetto): tigrata "torbie", bruno-grigio
+  con strisce scure, chiazze rame, mento bianco. Il disegno non si dipinge sulla texture piatta ma sul corpo: per ogni pixel della texture
+  si trova il punto del gatto (posa di riposo) e lì si decide il colore. Coordinate del modello: y in alto, testa verso -z, coda verso +z.
+  Strisce trasversali sul corpo (tigrato "mackerel"), riga scura sulla schiena, anelli su zampe e coda, punta della coda scura,
+  righe sulla fronte. Restano quelli del disegno originale: bianchi (mento, muso, petto), cuscinetti delle zampe, ombreggiature.
+- Occhi verde chiaro come i suoi.
+"""
+import io
+import json
+import os
+import struct
+import sys
+import urllib.request
+
+import numpy as np
+from PIL import Image
+
+UID = 'e185c3fd92b64c32b4515a32b29252fc'
+FONTE = ('"Somali Cat Animated ver 1.2" di DreamNoms, https://sketchfab.com/3d-models/'
+         'somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc. Licenza CC-BY 4.0 '
+         '(http://creativecommons.org/licenses/by/4.0/). Modificato: pelo ridipinto come Totore, texture 512 px, '
+         'tolti lastra, vetro degli occhi, baffi e vernici lucide.\n')
+LATO = 512
+OUT = os.path.join('gatta', 'modelli')
+
+
+def scarica():
+    api = lambda p: json.load(urllib.request.urlopen(f'https://api.sketchfab.com/v3/{p}'))
+    lic = (api(f'models/{UID}').get('license') or {}).get('label', '')
+    if lic != 'CC Attribution':
+        sys.exit(f'licenza cambiata: {lic}')
+    d = api(f'models/{UID}/download')
+    return urllib.request.urlopen(d.get('glb', d['gltf'])['url']).read()
+
+
+raw = open(sys.argv[1], 'rb').read() if len(sys.argv) > 1 else scarica()
+n = struct.unpack('<I', raw[12:16])[0]
+J = json.loads(raw[20:20 + n])
+BIN = raw[20 + n + 8:]
+TIPI = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}
+COMP = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+
+
+def acc(i):
+    a = J['accessors'][i]
+    v = J['bufferViews'][a['bufferView']]
+    o = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+    t, k = np.dtype(TIPI[a['componentType']]), COMP[a['type']]
+    passo = v.get('byteStride', t.itemsize * k)
+    righe = np.frombuffer(BIN, np.uint8, (a['count'] - 1) * passo + t.itemsize * k, o)
+    return np.lib.stride_tricks.as_strided(righe, (a['count'], t.itemsize * k), (passo, 1)).copy().view(t).reshape(a['count'], k)
+
+
+def vista(i):
+    v = J['bufferViews'][i]
+    o = v.get('byteOffset', 0)
+    return BIN[o:o + v['byteLength']]
+
+
+# ---------- materiali e pezzi ----------
+nomi = {m.get('name'): i for i, m in enumerate(J['materials'])}
+PELO, VETRO, BAFFI, OCCHI, PUPILLE = (nomi[k] for k in ('SomaliTexture', 'Glass', 'Whiskers', 'material', 'Pupils.001'))
+via = set()
+for i, m in enumerate(J['meshes']):
+    mats = {p.get('material') for p in m['primitives']}
+    pelle = all('JOINTS_0' in p['attributes'] for p in m['primitives'])
+    if mats & {VETRO, BAFFI} or not pelle:   # vetro, baffi, lastra (l'unico pezzo senza ossa)
+        via.add(i)
+for nd in J['nodes']:
+    if nd.get('mesh') in via:
+        nd.pop('mesh')
+        nd.pop('skin', None)
+m = J['materials']
+m[PELO] = {'name': 'Pelo', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': .85}}
+m[OCCHI] = {'name': 'Occhi', 'pbrMetallicRoughness': {'baseColorFactor': [.42, .55, .24, 1], 'metallicFactor': 0, 'roughnessFactor': .15}}
+m[PUPILLE] = {'name': 'Pupille', 'pbrMetallicRoughness': {'baseColorFactor': [.02, .02, .02, 1], 'metallicFactor': 0, 'roughnessFactor': .2}}
+J.pop('extensionsUsed', None)
+J.pop('extensionsRequired', None)
+
+# ---------- pelo: mappa dei punti del corpo per ogni pixel della texture ----------
+orig = np.asarray(Image.open(io.BytesIO(vista(J['images'][0]['bufferView']))).convert('RGB').resize((LATO, LATO), Image.LANCZOS)) / 255.0
+pos = np.zeros((LATO, LATO, 3))
+dentro = np.zeros((LATO, LATO), bool)
+pezzo = np.zeros((LATO, LATO), np.int8)   # 1 corpo e testa, 2 coda
+for mi, mesh in enumerate(J['meshes']):
+    if mi in via:
+        continue
+    for p in mesh['primitives']:
+        if p.get('material') != PELO:
+            continue
+        P = acc(p['attributes']['POSITION']).astype(float)
+        UV = acc(p['attributes']['TEXCOORD_0']).astype(float) * LATO - .5
+        I = acc(p['indices']).reshape(-1, 3)
+        coda = P[:, 2].min() > 1.0
+        for a, b, c in I:
+            ua, ub, uc = UV[a], UV[b], UV[c]
+            x0, y0 = np.floor(np.minimum(np.minimum(ua, ub), uc)).astype(int)
+            x1, y1 = np.ceil(np.maximum(np.maximum(ua, ub), uc)).astype(int)
+            x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, LATO - 1), min(y1, LATO - 1)
+            if x1 < x0 or y1 < y0:
+                continue
+            X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+            d = (ub[1] - uc[1]) * (ua[0] - uc[0]) + (uc[0] - ub[0]) * (ua[1] - uc[1])
+            if abs(d) < 1e-9:
+                continue
+            l1 = ((ub[1] - uc[1]) * (X - uc[0]) + (uc[0] - ub[0]) * (Y - uc[1])) / d
+            l2 = ((uc[1] - ua[1]) * (X - uc[0]) + (ua[0] - uc[0]) * (Y - uc[1])) / d
+            l3 = 1 - l1 - l2
+            k = (l1 > -.02) & (l2 > -.02) & (l3 > -.02)
+            if not k.any():
+                continue
+            q = l1[k, None] * P[a] + l2[k, None] * P[b] + l3[k, None] * P[c]
+            pos[Y[k], X[k]] = q
+            dentro[Y[k], X[k]] = True
+            pezzo[Y[k], X[k]] = 2 if coda else 1
+
+
+# rumore a valori in 3D (griglia con valori a caso, interpolata), qualche ottava
+def rumore(p, scala, seme):
+    g = np.random.default_rng(seme).random((64, 64, 64))
+    q = p * scala + 32
+    i = np.floor(q).astype(int)
+    f = q - i
+    f = f * f * (3 - 2 * f)
+    out = 0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (f[..., 0] if dx else 1 - f[..., 0]) * (f[..., 1] if dy else 1 - f[..., 1]) * (f[..., 2] if dz else 1 - f[..., 2])
+                out = out + w * g[(i[..., 0] + dx) % 64, (i[..., 1] + dy) % 64, (i[..., 2] + dz) % 64]
+    return out
+
+
+def frattale(p, scala, seme):
+    return (rumore(p, scala, seme) * .55 + rumore(p, scala * 2.1, seme + 1) * .3 + rumore(p, scala * 4.3, seme + 2) * .15)
+
+
+x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
+col = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+BASE, CHIARO, SCURO, RAME = col('#907e67'), col('#c2b39a'), col('#2e251e'), col('#b4733c')
+n1 = frattale(pos, .9, 1)
+n2 = frattale(pos, 3.5, 7)
+# base con il pelo "ticchettato": un po' più chiara sotto (pancia, gola)
+sotto = np.clip((-.2 - y) / 1.2, 0, 1) * (np.abs(x) < .45)
+c = BASE[None, None] * (.85 + .3 * n2[..., None])
+c = c * (1 - sotto[..., None] * .5) + CHIARO * sotto[..., None] * .5
+# strisce
+testa = (z < -1.2) & (y > .55)
+zampe = y < -.55
+s = np.zeros_like(x)
+corpo = ~testa & ~zampe & (pezzo == 1)
+fase = z * 10 + (n1 - .5) * 5 + np.abs(x) * 1.5
+s = np.where(corpo, np.clip((np.sin(fase) - .15) * 2.2, 0, 1) * np.clip((y + .8) / .9, 0, 1), s)
+s = np.where(corpo & (np.abs(x) < .16) & (y > .35), np.maximum(s, .85), s)                    # riga sulla schiena
+s = np.where(zampe & (pezzo == 1), np.clip((np.sin(y * 11 + n1 * 3) - .3) * 2.5, 0, 1) * .85, s)  # anelli sulle zampe
+s = np.where(pezzo == 2, np.clip((np.sin(z * 6 + n1 * 2) - .1) * 2.2, 0, 1), s)                 # anelli sulla coda
+s = np.where((pezzo == 2) & (z > 4.7), 1, s)                                                   # punta scura
+s = np.where(testa & (y > 1.0), np.clip((np.sin(x * 30) - .45) * 3, 0, 1) * np.clip((y - 1.0) / .4, 0, 1), s)  # righe sulla fronte
+s = s * (.6 + .35 * n2)
+c = c * (1 - s[..., None]) + SCURO * s[..., None]
+# chiazze rame: grandi macchie sul corpo, sul petto e sulla fronte (muso compreso)
+r = np.clip((n1 - .6) * 5, 0, 1) * .55
+r = np.maximum(r, testa * np.clip((n2 - .45) * 3, 0, 1) * .45)
+r = np.maximum(r, ((z < -1.4) & (y < .6) & (y > -.5)) * .35 * n2)
+c = c * (1 - r[..., None]) + RAME * (c.mean(-1, keepdims=True) / BASE.mean() * .9 + .1) * r[..., None]
+# dal disegno originale: bianchi, cuscinetti, ombreggiature
+lum = orig.mean(-1)
+sat = orig.max(-1) - orig.min(-1)
+bianco = np.clip((lum - .62) * 5, 0, 1) * np.clip((.35 - sat) * 5, 0, 1)
+cuscinetto = (lum < .14) & (sat < .2)
+ombra = np.clip((lum / .45) ** .35, .55, 1.12)
+c = c * ombra[..., None]
+c = c * (1 - bianco[..., None]) + np.array([.92, .9, .86]) * bianco[..., None]
+c[cuscinetto] = orig[cuscinetto] * .8 + .03
+c = np.where(dentro[..., None], c, 0)
+# bordi delle isole allargati di qualche pixel, perché i filtri della scheda grafica non prendano il nero intorno
+f = dentro.copy()
+for _ in range(6):
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        sh = np.roll(np.roll(f, dy, 0), dx, 1)
+        cs = np.roll(np.roll(c, dy, 0), dx, 1)
+        nuovo = sh & ~f
+        c[nuovo] = cs[nuovo]
+        f = f | nuovo
+img = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))
+buf = io.BytesIO()
+img.save(buf, 'JPEG', quality=88)
+os.makedirs(OUT, exist_ok=True)
+img.save(os.path.join('/tmp', 'totore_pelo.png')) if os.environ.get('ANTEPRIMA') else None
+
+# ---------- nuovo file: solo ciò che serve (pezzi rimasti, ossa, animazioni, texture nuova) ----------
+usati = set()
+for i, mesh in enumerate(J['meshes']):
+    if i in via:
+        continue
+    for p in mesh['primitives']:
+        usati.update(p['attributes'].values())
+        if 'indices' in p:
+            usati.add(p['indices'])
+for sk in J.get('skins', []):
+    if 'inverseBindMatrices' in sk:
+        usati.add(sk['inverseBindMatrices'])
+for an in J.get('animations', []):
+    for sm in an['samplers']:
+        usati.update((sm['input'], sm['output']))
+dati = bytearray()
+viste, accessori, mappa_acc = [], [], {}
+
+
+def aggiungi(b, **kw):
+    while len(dati) % 4:
+        dati.append(0)
+    viste.append({'buffer': 0, 'byteOffset': len(dati), 'byteLength': len(b), **kw})
+    dati.extend(b)
+    return len(viste) - 1
+
+
+for i in sorted(usati):
+    a = dict(J['accessors'][i])
+    v = J['bufferViews'][a['bufferView']]
+    ext = {k: v[k] for k in ('target',) if k in v}
+    a['bufferView'] = aggiungi(acc(i).tobytes(), **ext)   # solo i dati di questo accessore, senza passo
+    a.pop('byteOffset', None)
+    mappa_acc[i] = len(accessori)
+    accessori.append(a)
+img_vista = aggiungi(buf.getvalue())
+meshes, mappa_mesh = [], {}
+for i, mesh in enumerate(J['meshes']):
+    if i in via:
+        continue
+    for p in mesh['primitives']:
+        p['attributes'] = {k: mappa_acc[v] for k, v in p['attributes'].items()}
+        if 'indices' in p:
+            p['indices'] = mappa_acc[p['indices']]
+    mappa_mesh[i] = len(meshes)
+    meshes.append(mesh)
+for nd in J['nodes']:
+    if 'mesh' in nd:
+        nd['mesh'] = mappa_mesh[nd['mesh']]
+for sk in J.get('skins', []):
+    if 'inverseBindMatrices' in sk:
+        sk['inverseBindMatrices'] = mappa_acc[sk['inverseBindMatrices']]
+for an in J.get('animations', []):
+    for sm in an['samplers']:
+        sm['input'], sm['output'] = mappa_acc[sm['input']], mappa_acc[sm['output']]
+J.update(accessors=accessori, bufferViews=viste, meshes=meshes, buffers=[{'byteLength': len(dati)}],
+         images=[{'bufferView': img_vista, 'mimeType': 'image/jpeg', 'name': 'pelo_totore'}])
+J['textures'] = [{'source': 0, **({'sampler': J['textures'][0]['sampler']} if 'sampler' in J['textures'][0] else {})}]
+J['materials'] = [mt for mt in J['materials']]   # gli indici dei materiali restano quelli di prima
+js = json.dumps(J, separators=(',', ':')).encode()
+js += b' ' * (-len(js) % 4)
+while len(dati) % 4:
+    dati.append(0)
+out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(dati)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(dati), 0x004E4942) + bytes(dati)
+open(os.path.join(OUT, 'totore.glb'), 'wb').write(out)
+open(os.path.join(OUT, 'FONTE.txt'), 'w').write(FONTE)
+print('gatta/modelli/totore.glb', len(out) // 1024, 'KB ·', len(meshes), 'pezzi ·', [a['name'] for a in J['animations']])
