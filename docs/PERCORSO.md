@@ -589,3 +589,12 @@ Francesco: "vai" (carica il somalo animato e ridipingilo come Totore).
 Francesco: "usa questa mappa per la texture; il gatto ha il collo molto allungato e la coda un po' troppo paffuta". E sul collo: "invece di modificare ogni frame del gioco conviene modificare direttamente il modello".
 - **Pelo:** la mappa fornita da Francesco, con la stessa disposizione della texture del modello (tigrato realistico, petto e mento chiari, cuscinetti rosa). Si tiene in `gatta/modelli/pelo_totore.jpg` a 512 px; `tools/prepara_totore.py` la mette nel modello con i bordi delle isole allargati (niente nero sulle cuciture). Il pelo calcolato del giro 102 resta con `--disegnato`.
 - **Proporzioni nel modello, non nel gioco** (`tools/prepara_totore.py`): il collo è accorciato nello scheletro (la posizione dell'osso della testa rispetto al collo × 0,62, a riposo e in tutte le animazioni); la coda è assottigliata nella geometria (vertici avvicinati al suo asse, × 0,62, sfumando verso la radice). `gatta/totore.js` usa il modello così com'è. Altezza alle orecchie 30 cm.
+
+### Giro 104 — niente zoom per sbaglio, partenza dall'ingresso, occhi e coda (20 dicembre 2026)
+
+Francesco: "ho zoomato sulla pagina e mi ha zoomato pure il gioco e non riuscivo a dezoomare"; "fai partire il gatto da fuori, dall'ingresso, già in direzione della porticina"; "occhi meno verdi, sembra posseduta; coda un po' più corta".
+- **Zoom della pagina bloccato** (`gatta/index.html`): `maximum-scale=1` e `user-scalable=no` (che Safari sul telefono ignora), `touch-action:none` su tutta la pagina, e in più si fermano i gesti di pizzico di Safari, i pizzichi a due dita, il doppio tocco, Ctrl + rotella e Ctrl + / −. La distanza della camera resta sulla rotella del computer.
+- **Partenza:** senza `?stanza` si parte dal piazzale, 3,4 m davanti alla porticina del portone (x −3,56, z −19,09 nel mondo), girati verso di lei. Camminando dritti si entra nella zona forni.
+- **Occhi** verde oliva spento e poco lucidi (i colori dei materiali glTF sono lineari: il verde di prima sullo schermo era chiaro e acceso).
+- **Coda più corta** (× 0,72) nel modello: vertici e ossa della coda più vicini alla radice, nella posa di riposo, nella posa di legame (matrici inverse) e in tutte le animazioni.
+- Misure con la partenza da fuori (iPhone simulato): visibile in ~5,1 s con 66 programmi (si apre per primo l'esterno, come nella mappa).

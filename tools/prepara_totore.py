@@ -89,8 +89,9 @@ for nd in J['nodes']:
         nd.pop('skin', None)
 m = J['materials']
 m[PELO] = {'name': 'Pelo', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': .85}}
-m[OCCHI] = {'name': 'Occhi', 'pbrMetallicRoughness': {'baseColorFactor': [.42, .55, .24, 1], 'metallicFactor': 0, 'roughnessFactor': .15}}
-m[PUPILLE] = {'name': 'Pupille', 'pbrMetallicRoughness': {'baseColorFactor': [.02, .02, .02, 1], 'metallicFactor': 0, 'roughnessFactor': .2}}
+# occhi verde spento e poco lucidi (giro 104, Francesco: "verde troppo brillante, sembra posseduta")
+m[OCCHI] = {'name': 'Occhi', 'pbrMetallicRoughness': {'baseColorFactor': [.09, .12, .045, 1], 'metallicFactor': 0, 'roughnessFactor': .55}}
+m[PUPILLE] = {'name': 'Pupille', 'pbrMetallicRoughness': {'baseColorFactor': [.02, .02, .02, 1], 'metallicFactor': 0, 'roughnessFactor': .5}}
 J.pop('extensionsUsed', None)
 J.pop('extensionsRequired', None)
 
@@ -105,6 +106,29 @@ for an in J['animations']:
         if ch['target']['node'] == TESTA and ch['target']['path'] == 'translation':
             o = an['samplers'][ch['sampler']]['output']
             dati_mod[o] = acc(o).astype(np.float32) * COLLO
+
+# ---------- coda più corta (giro 104): ossa della coda più vicine alla radice, a riposo, nelle animazioni e nella posa di legame ----------
+LUNGA = .72
+nodo = {nd.get('name'): i for i, nd in enumerate(J['nodes'])}
+RADICE = nodo['TailBase_11']
+SEGUENTI = [nodo[k] for k in ('TailBaseMiddle_10', 'TailTipMiddle_9', 'TailTip_8')]
+for i in SEGUENTI:
+    J['nodes'][i]['translation'] = [v * LUNGA for v in J['nodes'][i].get('translation', [0, 0, 0])]
+for an in J['animations']:
+    for ch in an['channels']:
+        if ch['target']['node'] in SEGUENTI and ch['target']['path'] == 'translation':
+            o = an['samplers'][ch['sampler']]['output']
+            dati_mod[o] = acc(o).astype(np.float32) * LUNGA
+sk = J['skins'][0]
+ibm = acc(sk['inverseBindMatrices']).astype(np.float32).reshape(-1, 4, 4).copy()   # colonne (glTF): la traslazione sta in [3, :3]
+legame = {j: np.linalg.inv(ibm[k].T) for k, j in enumerate(sk['joints'])}           # ossa nella posa di legame, coordinate del modello
+r0 = legame[RADICE][:3, 3].copy()
+for k, j in enumerate(sk['joints']):
+    if j in SEGUENTI:
+        B = legame[j].copy()
+        B[:3, 3] = r0 + (B[:3, 3] - r0) * LUNGA
+        ibm[k] = np.linalg.inv(B).T
+dati_mod[sk['inverseBindMatrices']] = ibm.reshape(-1, 16)
 
 # ---------- coda più sottile ----------
 CODA = .62
@@ -124,6 +148,7 @@ for mi, mesh in enumerate(J['meshes']):
             f = 1 - (1 - CODA) * np.clip((zz - 1.3) / .7, 0, 1)
             P[k, 0] = cx + (P[k, 0] - cx) * f
             P[k, 1] = cy + (P[k, 1] - cy) * f
+        P[:, 2] = np.where(P[:, 2] > r0[2], r0[2] + (P[:, 2] - r0[2]) * LUNGA, P[:, 2])   # più corta
         dati_mod[ia] = P
         a = J['accessors'][ia]
         a['min'], a['max'] = P.min(0).tolist(), P.max(0).tolist()

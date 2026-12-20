@@ -2,14 +2,23 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Totore · la gattina dell'Ex Convento</title>
 <meta name="claude:search" content="Minigioco nella mappa 3D dell'Ex Convento: si è Totore, la gattina del convento, e si esplorano patio, zona forni ed esterno a livello del pavimento, saltando su sedie, tavoli e ripiani.">
+<script>
+/* la pagina non si ingrandisce per sbaglio (giro 104: con un pizzico la pagina si ingrandiva insieme al gioco e non si tornava indietro).
+   Safari sul telefono ignora user-scalable=no: si fermano i gesti di pizzico, il doppio tocco e Ctrl + rotella */
+['gesturestart','gesturechange','gestureend'].forEach(k=>document.addEventListener(k,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+let ultimoTocco=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-ultimoTocco<350&&!e.target.closest('a'))e.preventDefault();ultimoTocco=t},{passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^(Equal|Minus|NumpadAdd|NumpadSubtract|Digit0)$/.test(e.code))e.preventDefault()});
+</script>
 <script>/* il motore la legge (versione incorporata della mappa): il gioco non lo è */const EMBED=false;</script>
 <style>
 :root{color-scheme:dark;--acc:#d8642e}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#6fa8dc;font:15px/1.4 Inter,system-ui,sans-serif;color:#f1ece4;
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa8dc;font:15px/1.4 Inter,system-ui,sans-serif;color:#f1ece4;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #stage{position:fixed;inset:0}
 #c{display:block;width:100%;height:100%;touch-action:none}
@@ -54,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6fa8dc;font:15px/1.4 
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js">
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261220h';
+const V='20261220k';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div>Il gioco non si è caricato.<br><button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 16px">Riprova</button></div>'};
