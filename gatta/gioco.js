@@ -6,10 +6,12 @@
      se il loro materiale non sfuma: l'ombra resta).
    - Comandi: telefono, levetta a sinistra (dove si appoggia il pollice) e pulsante "salta"; trascinando a destra si gira la vista.
      Computer: WASD o frecce, spazio per saltare, Maiusc per correre, trascinando con il mouse si gira la vista, rotella per la distanza.
+   - Aggrapparsi (giro 106): un salto che arriva poco sotto un bordo finisce con Totore che si tira su.
+   - Posti preferiti (posti.js, giro 106): fermandosi lì si accuccia e fa le fusa; quelli trovati si contano.
    Diagnostica: window.gatta (stato, comanda, salta, metti). ===== */
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 const Q=new URLSearchParams(location.search);
-const [{creaMondo},{creaTotore},T0]=await Promise.all([import('./mondo.js?v='+V),import('./totore.js?v='+V),import('three/webgpu')]);
+const [{creaMondo},{creaTotore},{POSTI,postoIn,trovati,segnaTrovato,creaFusa},T0]=await Promise.all([import('./mondo.js?v='+V),import('./totore.js?v='+V),import('./posti.js?v='+V),import('three/webgpu')]);
 /* Totore si carica subito, insieme alla mappa: all'avvio del gioco di solito è già arrivata */
 const TOTORE=creaTotore(T0,{V});
 
@@ -27,9 +29,10 @@ const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[
 const $=id=>document.getElementById(id);
 let G,T,mondo,gatta,cam;
 const pos={x:0,y:0,z:0},vel={x:0,y:0,z:0};
-let suolo=false,tSuolo=0,yaw=0,camYaw=0,camPitch=.3,camD=CAMDIST,ultimoT=0,tManuale=-9,salvo=null,rifatto=false;
+let presa=null,suolo=false,tSuolo=0,yaw=0,camYaw=0,camPitch=.3,camD=CAMDIST,ultimoT=0,tManuale=-9,salvo=null,rifatto=false;
 const ingresso={x:0,y:0,corsa:false,salta:false};
-const sfumabili=new Map(),sfumati=new Set();
+const sfumabili=new Map(),sfumati=new Set(),FUSA=creaFusa();
+let posto=null,tPosto=0,tAvviso=0,fusa=false;
 
 /* ---------- avvio: il motore consegna la scena ---------- */
 async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateProjectionMatrix();
@@ -38,17 +41,18 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],.5,p[1],p[2]);
-  window.gatta={T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
+  window.gatta={posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
     /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
   comandi();aggiornaCamera(1,true)}
 function segna(o){o?.traverse?.(m=>{if(m.isMesh)sfumabili.set(m,[].concat(m.material).every(x=>x.transparent)?'sfuma':'nascondi')})}
 function metti(x,y,z,dir=yaw){pos.x=x;pos.y=y;pos.z=z;vel.x=vel.y=vel.z=0;yaw=camYaw=dir;salvo=null}
-function stato(){return{pos:[pos.x,pos.y,pos.z].map(v=>+v.toFixed(3)),vel:[vel.x,vel.y,vel.z].map(v=>+v.toFixed(2)),suolo,yaw:+yaw.toFixed(2),cam:cam.position.toArray().map(v=>+v.toFixed(2)),pezzi:mondo.pezzi.length,alberi:mondo.pezzi.filter(p=>p.g.boundsTree).length}}
+function stato(){return{presa:!!presa,pos:[pos.x,pos.y,pos.z].map(v=>+v.toFixed(3)),vel:[vel.x,vel.y,vel.z].map(v=>+v.toFixed(2)),suolo,yaw:+yaw.toFixed(2),cam:cam.position.toArray().map(v=>+v.toFixed(2)),pezzi:mondo.pezzi.length,alberi:mondo.pezzi.filter(p=>p.g.boundsTree).length}}
 
 /* ---------- movimento: velocità voluta dai comandi, gravità, capsula spinta fuori dai pezzi, a passi piccoli ---------- */
 let a3,b3;
 function muovi(dt){
+  if(presa){tiraSu(dt);return}
   const fx=Math.sin(camYaw),fz=Math.cos(camYaw),ix=ingresso.x,iy=ingresso.y,mag=Math.min(1,Math.hypot(ix,iy));
   const vmax=(ingresso.corsa||mag>.92&&!tastiera.size?VCORSA:VPASSO)*mag;
   let wx=0,wz=0;if(mag>.08){const dx=fx*iy-fz*ix,dz=fz*iy+fx*ix,l=Math.hypot(dx,dz);wx=dx/l*vmax;wz=dz/l*vmax}
@@ -69,7 +73,10 @@ function muovi(dt){
       if(n.y>.55){suolo=true;if(vel.y<0)vel.y=0}
       else{const vn=vel.x*n.x+vel.y*n.y+vel.z*n.z;if(vn<0){vel.x-=n.x*vn;vel.y-=n.y*vn;vel.z-=n.z*vn}
         /* gradino (scale, soglie): urtato in basso camminando a terra; si guarda dall'alto se subito oltre c'è un piano entro 22 cm */
-        if(!gr&&(aTerra||suolo)&&vel.y<.5&&k.y-pos.y<GRADINO&&-(n.x*vx+n.z*vz)>.05)gr=gradino(k,n)}}
+        if(!gr&&(aTerra||suolo)&&vel.y<.5&&k.y-pos.y<GRADINO&&-(n.x*vx+n.z*vz)>.05)gr=gradino(k,n)
+        /* in aria contro un bordo, spingendo verso di esso: si aggrappa e si tira su (giro 106) */
+        else if(!presa&&!aTerra&&vel.y<3.5&&wx*n.x+wz*n.z<-.5*Math.hypot(wx,wz))presa=aggrappa(n)}}
+    if(presa)return;
     if(gr!==null&&gr!==false){pos.x=a3.x;pos.y=gr+.005;pos.z=a3.z;vel.x=vx;vel.z=vz;suolo=true;continue}
     pos.x=a3.x;pos.y=a3.y-RAGGIO;pos.z=a3.z}
   /* rete di sicurezza: se cade sotto il terreno torna all'ultimo punto sicuro */
@@ -84,6 +91,20 @@ function gradino(k,n){const l=Math.hypot(n.x,n.z)||1;g3.set(a3.x-n.x/l*(RAGGIO+.
   if(!h||h.p.y<=pos.y+.012)return false;
   /* sopra il gradino ci deve stare la gatta: niente pezzi tra il piano e la sua testa */
   return mondo.raggio(g3.set(g3.x,h.p.y+.02,g3.z),gs,ALTO+.06).length?false:h.p.y}
+
+/* ---------- aggrapparsi (giro 106): se un salto finisce con il corpo contro il fianco di un piano il cui bordo è al massimo
+   30 cm sopra la testa, Totore ci si tira su con le zampe davanti: prima sale, poi avanza sul piano. Il piano deve avere posto per lei
+   (sonda 28 cm oltre il fianco), niente sopra la testa e niente in mezzo tra lei e il piano (un muro più alto, una tramezza). */
+const PRESA=.36,SOPRA=.3;
+function aggrappa(n){const l=Math.hypot(n.x,n.z);if(l<.6)return null;const nx=n.x/l,nz=n.z/l,y0=a3.y-RAGGIO,cima=y0+ALTO+SOPRA;
+  g3.set(a3.x-nx*(2*RAGGIO+.04),cima,a3.z-nz*(2*RAGGIO+.04));
+  const h=mondo.raggio(g3,gd,cima-y0-.06)[0];if(!h||h.d<.02)return null;const y1=h.p.y;
+  if(mondo.raggio(g3.set(g3.x,y1+.02,g3.z),gs,ALTO+.06).length)return null;
+  if(mondo.raggio(t3.set(a3.x,y1+.1,a3.z),d3.set(-nx,0,-nz),2*RAGGIO+.04).length)return null;
+  vel.x=vel.y=vel.z=0;return{t:0,x0:a3.x,y0,z0:a3.z,x1:g3.x,y1:y1+.005,z1:g3.z}}
+function tiraSu(dt){const p=presa;p.t+=dt;const u=Math.min(1,p.t/PRESA),su=Math.min(1,u/.6),av=Math.max(0,(u-.45)/.55),s=av*av*(3-2*av);
+  pos.y=p.y0+(p.y1-p.y0)*(1-(1-su)*(1-su));pos.x=p.x0+(p.x1-p.x0)*s;pos.z=p.z0+(p.z1-p.z0)*s;
+  if(u>=1){presa=null;suolo=true;tSuolo=0;vel.y=0}}
 
 /* ---------- camera: dietro e sopra la gatta; non entra nei pezzi; i muri tra camera e gatta sfumano ---------- */
 let t3,d3,v3;
@@ -107,12 +128,23 @@ function aggiornaCamera(dt,subito){
     if(sfumabili.get(o)==='sfuma'){G.fade(o,dentro?.12:1);if(!dentro&&[].concat(o.material)[0].opacity>.99)sfumati.delete(o)}
     else{o.layers.set(dentro?G.NASCOSTO:0);if(!dentro)sfumati.delete(o)}}}
 
+/* ---------- posti preferiti: ferma lì per un secondo, si accuccia e fa le fusa; la prima volta un avviso ---------- */
+function preferiti(dt,v){
+  const p=suolo&&!presa&&v<.05?postoIn(pos.x,pos.y,pos.z):null;
+  if(p!==posto){posto=p;tPosto=0}
+  tPosto+=dt;const f=!!posto&&tPosto>1;
+  if(f!==fusa){fusa=f;FUSA.fusa(f);if(f){const nuovo=segnaTrovato(posto.id),n=trovati().filter(id=>POSTI.some(q=>q.id===id)).length;
+    avviso(nuovo?`Un posto preferito di Totore: ${posto.nome}! (${n} di ${POSTI.length})`+(n===POSTI.length?' — li hai trovati tutti':''):`Totore fa le fusa ${posto.nome}`)}}
+  if(tAvviso&&performance.now()>tAvviso){$('avviso').classList.remove('su');tAvviso=0}}
+function avviso(testo){const a=$('avviso');a.textContent=testo;a.classList.add('su');tAvviso=performance.now()+4500}
+
 /* ---------- a ogni fotogramma ---------- */
 let conta=0;
 function passo(t){const dt=Math.min(.05,ultimoT?(t-ultimoT)/1000:.016);ultimoT=t;
   leggiTastiera();muovi(dt);
   gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;
-  gatta.anima(dt,{v:Math.hypot(vel.x,vel.z),suolo,vy:vel.y,v0:V0});
+  const v=presa?0:Math.hypot(vel.x,vel.z);preferiti(dt,v);
+  gatta.anima(dt,{v,suolo:!presa&&suolo,vy:presa?V0*(.7-presa.t/PRESA*1.4):vel.y,v0:V0,fusa});
   aggiornaCamera(dt);
   /* i modelli che arrivano dopo l'apertura entrano nel mondo; una volta in più quando la mappa è pronta */
   if(++conta%60===0&&!rifatto){mondo.aggiorna();if(window.pronto){rifatto=true;mondo.aggiorna()}}}
@@ -124,7 +156,11 @@ function leggiTastiera(){if(!tastiera.size&&!levetta)return;if(levetta)return;
   ingresso.corsa=k('ShiftLeft')||k('ShiftRight')}
 let levetta=null;
 function comandi(){
-  const box=$('comandi'),base=$('levetta'),pomo=$('pomo'),bt=$('salta');
+  const box=$('comandi'),base=$('levetta'),pomo=$('pomo'),bt=$('salta'),au=$('audio');
+  /* l'audio si apre al primo gesto (regola dei browser); il pulsante toglie e rimette le fusa */
+  ['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>FUSA.sblocca(),{capture:true}));
+  const segnaAudio=()=>{au.textContent=FUSA.muto?'🔇':'🔊';au.setAttribute('aria-label',FUSA.muto?'Rimetti i suoni':'Togli i suoni')};segnaAudio();
+  au.addEventListener('click',()=>{au.blur();FUSA.muto=!FUSA.muto;segnaAudio();FUSA.fusa(fusa)});
   addEventListener('keydown',e=>{if(e.code==='Space'){ingresso.salta=true;e.preventDefault()}else if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){tastiera.add(e.code);e.preventDefault()}});
   addEventListener('keyup',e=>{tastiera.delete(e.code);if(!tastiera.size&&!levetta){ingresso.x=ingresso.y=0;ingresso.corsa=false}});
   addEventListener('blur',()=>{tastiera.clear();ingresso.x=ingresso.y=0});

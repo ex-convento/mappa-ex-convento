@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
 #tags{display:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#6fa8dc;color:#fff;z-index:5;padding:24px}
 #comandi{position:absolute;inset:0;z-index:2;touch-action:none}
-#hint{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;max-width:calc(100% - 140px);font-size:12px;color:#e8e1d5;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none;z-index:3}
+#hint{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;max-width:calc(100% - 190px);font-size:12px;color:#e8e1d5;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none;z-index:3}
 .titolo{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:3;display:flex;gap:8px;align-items:center}
 .titolo a{font:600 13px Inter,system-ui,sans-serif;color:#f1ece4;text-decoration:none;background:rgba(20,18,15,.7);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;min-height:40px;display:flex;align-items:center}
 /* levetta: nasce dove si appoggia il pollice sinistro; a riposo se ne vede l'impronta in basso a sinistra */
@@ -35,6 +35,11 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
 #pomo{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(241,236,228,.85);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #salta{position:absolute;right:calc(22px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));z-index:3;width:92px;height:92px;border-radius:50%;
   border:2px solid rgba(255,255,255,.4);background:rgba(216,100,46,.85);color:#fff;font:700 16px Inter,system-ui,sans-serif;touch-action:none;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+#avviso{position:absolute;left:50%;width:max-content;top:calc(92px + env(safe-area-inset-top));transform:translate(-50%,-8px);max-width:min(86%,420px);text-align:center;
+  font:600 14px/1.35 Inter,system-ui,sans-serif;color:#fff;background:rgba(20,18,15,.78);border:1px solid rgba(216,100,46,.7);border-radius:12px;padding:9px 14px;
+  opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:3}
+#avviso.su{opacity:1;transform:translate(-50%,0)}
+.titolo button{font:16px Inter,system-ui,sans-serif;color:#f1ece4;background:rgba(20,18,15,.7);border:1px solid rgba(255,255,255,.18);border-radius:10px;min-width:42px;min-height:40px;cursor:pointer}
 #salta.giu{transform:scale(.92);background:var(--acc)}
 @media (pointer:fine){#levetta{display:none}#salta{width:76px;height:76px;font-size:14px}}
 </style>
@@ -45,7 +50,8 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
   <div id="tags"></div>
   <div id="comandi" aria-hidden="true"><div id="levetta"><div id="pomo"></div></div></div>
   <button id="salta" type="button" aria-label="Salta">Salta</button>
-  <div class="titolo"><a href="../nuova/" aria-label="Torna alla mappa">← Mappa</a></div>
+  <div class="titolo"><a href="../nuova/" aria-label="Torna alla mappa">← Mappa</a><button id="audio" type="button">🔊</button></div>
+  <div id="avviso" role="status" aria-live="polite"></div>
   <div id="hint">Caricamento…</div>
   <div id="load">Totore si sta svegliando…<br>(il convento si carica)</div>
 </section>
@@ -63,7 +69,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js">
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261220m';
+const V='20261220n';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div>Il gioco non si è caricato.<br><button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 16px">Riprova</button></div>'};

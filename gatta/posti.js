@@ -1,0 +1,45 @@
+/* ===== I posti preferiti di Totore (giro 106) =====
+   Quando Totore si ferma in uno di questi posti si accuccia subito e fa le fusa. La prima volta compare un avviso e il posto
+   si conta tra quelli trovati (salvati nel telefono, localStorage). Le misure vengono dalla mappa: quota del piano (y, m),
+   e la zona: cerchio (x, z, r) o rettangolo (x0..x1, z0..z1). Va bene stare fino a 25 cm sopra o 15 sotto la quota. */
+export const POSTI=[
+  {id:'sedia',nome:'sulle sedie rosse del patio',y:.4,x:-2.4,z:-6.4,r:.75},
+  {id:'tavolo',nome:'sul tavolo nero della zona forni',y:.82,x:-2.3,z:-15.7,r:.5},
+  {id:'scaffale',nome:'in cima alla scaffalatura del Laboratorio',y:1.9,x:4.8,z:-.5,r:1.3},
+  {id:'muretto',nome:'sul muretto dall\'altra parte del vicolo',y:.95,x0:3.6,x1:7.2,z0:-25,z1:-11}];
+
+export function postoIn(x,y,z){return POSTI.find(p=>y>p.y-.15&&y<p.y+.25&&
+  (p.r?Math.hypot(x-p.x,z-p.z)<p.r:x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1))||null}
+
+const CHIAVE='totore-posti';
+export function trovati(){try{return JSON.parse(localStorage.getItem(CHIAVE))||[]}catch(e){return[]}}
+export function segnaTrovato(id){const t=trovati();if(t.includes(id))return false;t.push(id);try{localStorage.setItem(CHIAVE,JSON.stringify(t))}catch(e){}return true}
+
+/* ---------- le fusa: sintetizzate (nessun file audio, nessuna licenza). Rumore scuro filtrato, pulsato a 25 colpi al secondo
+   come le fusa vere, con il respiro lento (più forte in uscita). Il suono parte solo dopo un tocco o un tasto (regola dei browser). */
+export function creaFusa(){
+  let ctx=null,out=null,on=false,muto=false;
+  try{muto=localStorage.getItem('totore-muto')==='1'}catch(e){}
+  function prepara(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();const sr=ctx.sampleRate,n=sr*2,buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0);
+    let b=0;for(let i=0;i<n;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5}
+    const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.Q.value=.9;
+    /* colpi: onda a 25 Hz con armoniche in fase (picchi stretti); il guadagno va da 0 a 1 */
+    const am=ctx.createGain();am.gain.value=.5;const colpi=ctx.createOscillator();colpi.frequency.value=25;
+    colpi.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0,1,.7,.45,.25,.12]),new Float32Array(6)));
+    const prof=ctx.createGain();prof.gain.value=.5;colpi.connect(prof).connect(am.gain);
+    /* respiro: 0,4 al secondo */
+    const resp=ctx.createGain();resp.gain.value=.65;const lfo=ctx.createOscillator();lfo.frequency.value=.4;
+    const lfoG=ctx.createGain();lfoG.gain.value=.35;lfo.connect(lfoG).connect(resp.gain);
+    out=ctx.createGain();out.gain.value=0;
+    src.connect(hp).connect(lp).connect(am).connect(resp).connect(out).connect(ctx.destination);
+    src.start();colpi.start();lfo.start()}
+  /* il contesto, aperto da un gesto, resta acceso a volume zero: Safari sul telefono non lo riaccenderebbe fuori da un gesto */
+  function fusa(si){si=si&&!muto;if(!ctx||si===on)return;on=si;const t=ctx.currentTime;
+    if(ctx.state==='suspended')ctx.resume();
+    out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.setTargetAtTime(si?.9:0,t,si?.5:.2)}
+  return{sblocca(){prepara();if(ctx?.state==='suspended')ctx.resume()},fusa,
+    get muto(){return muto},set muto(v){muto=v;try{localStorage.setItem('totore-muto',v?'1':'0')}catch(e){}if(v)fusa(false)},
+    get attive(){return on}}}
