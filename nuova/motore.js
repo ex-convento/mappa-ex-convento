@@ -14,6 +14,10 @@ const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 const AT=await import('../prova/attrezzi.js?v='+V);
 const {NASCOSTO}=AT;
 const Q=new URLSearchParams(location.search);
+/* un gioco che usa la mappa (es. gatta/, giro 100): la pagina mette window.GIOCO prima di caricare il motore. Il motore costruisce
+   le stesse stanze, ma niente OrbitControls, clic sugli oggetti, limiti della vista, sfumature e spaccato: camera e muri li guida il gioco.
+   GIOCO.avvia(api) prima della preparazione dei programmi, GIOCO.passo(t) a ogni fotogramma, GIOCO.fov(w,h) per l'apertura della camera */
+const GIOCO=window.GIOCO||null;
 /* i file delle stanze disegnate sono script classici scritti per three.js 0.147: usano THREE come variabile globale
    e t.encoding = THREE.sRGBEncoding per le texture a colori (oggi colorSpace) */
 const THREE={...T,sRGBEncoding:3001};window.THREE=THREE;
@@ -72,7 +76,7 @@ const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,+(Q.get("near")||0.05),400);
 const ctl=new OrbitControls(cam,cv);
-ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;
+ctl.enabled=!GIOCO;ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;
 let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);ctl.addEventListener('end',()=>setTimeout(()=>inquadraOmbre(),300));
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
@@ -392,7 +396,7 @@ $('zl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 /* tocco / click */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
 cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];closeOv()});
-cv.addEventListener('pointerup',e=>{
+cv.addEventListener('pointerup',e=>{if(GIOCO)return;
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
   const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(ptr,cam);
@@ -421,7 +425,7 @@ $('vin').onclick=()=>{setOn('vin');clearSel();inside=true;size();ctl.minDistance
   const [ex,ey,ez]=cur.grp.localToWorld(new THREE.Vector3(...room.viste.occhio)).toArray();fly([ex+0.02,ey,ez],[ex-0.2,ey,ez])};
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(pixel());R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
-  cam.fov=inside?(w<560?62:50):(w<560?46:34);cam.updateProjectionMatrix()}
+  cam.fov=GIOCO?.fov?GIOCO.fov(w,h):inside?(w<560?62:50):(w<560?46:34);cam.updateProjectionMatrix()}
 
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),hintEl=$('hint');
 /* versione incorporata: la mappa non deve bloccare lo scorrimento della pagina che la contiene.
@@ -449,6 +453,7 @@ function frame(t){
   if(telefono){const d=cam.position.distanceTo(ctl.target),k=inside?1:Math.max(0,Math.min(1,(22-d)/8));if(Math.abs(k-aoForza.value)>.01)aoForza.value=k}
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
+  if(GIOCO){GIOCO.passo(t);inquadraOmbre();sporco=false;rp?rp.render():R.render(S,cam);return}
   ctl.update();
   /* il centro della vista resta sopra il convento */
   if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
@@ -615,6 +620,8 @@ try{
     if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
   if(Q.get('unisci')!=='0'){const n=Object.values(AMB).map(unisciFermi);window.uniti=n.map(([p,d])=>p+'→'+d).join(' ')}
   usa(AMB[ID]);S.updateMatrixWorld(true);
+  /* il gioco riceve la scena prima della preparazione dei programmi: i suoi materiali si preparano con quelli della mappa */
+  if(GIOCO)await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO});
   /* apertura a tappe (giro 84). Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica (centinaia).
      Si mostra subito solo la stanza di partenza (di solito l'esterno), poi le altre una alla volta, preparate in sottofondo.
      Le luci di tutte le stanze passano in un gruppo sempre visibile: l'insieme delle luci entra in ogni programma, e una luce che
