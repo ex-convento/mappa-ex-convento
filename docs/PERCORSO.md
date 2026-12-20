@@ -563,3 +563,12 @@ Francesco: un minigioco in una pagina a parte in cui si è Totore, la gattina de
 - **Totore per ora** è una gattina fatta di forme (`gatta/totore.js`), con camminata, corsa, salto, seduta dopo un po' ferma e coda che ondeggia. Poi un gatto 3D animato con licenza libera, ricolorato come Totore dalle foto di Francesco (solo riferimento, mai nel repository). Il modello Sketchfab proposto ("Cat in Motion", CC-BY) non ha animazioni né scheletro ed è di 390 000 triangoli: non va bene come gatta animata.
 - **Misure** (Chromium, iPhone simulato, `?riflessi=0`, `tools/schermata_gatta.js`): gioco visibile in ~4,8 s con 55 programmi, mappa completa in ~72 s con 147 programmi (come la mappa: la gatta ne aggiunge 1–2). Provati: muro del patio (si ferma a 12 cm), salto sul tavolo della zona forni (atterra a 0,87 m), scala del patio salita camminando fino a 1,5 m.
 - Indirizzo: `gatta/?stanza=patio` (anche `zona-forni`, `esterno`).
+
+### Giro 101 — la gatta senza ombra, e la ricerca del gatto animato (20 dicembre 2026)
+
+Francesco: "cerca il gatto e rimuovi l'ombra del gatto per ora".
+- **Ombra:** la gattina non fa più ombra (`gatta/totore.js`); riceve ancora quelle della mappa.
+- **Gatto animato da Sketchfab** (ricerca con l'API: animati, scaricabili, CC0, CC-BY o CC-BY-SA). Quasi tutti hanno una sola animazione o sono personaggi (Cartoon Cat, Maxwell, Pop Cat…). I due adatti sono dello stesso autore (DreamNoms, CC-BY), quadrupedi realistici e leggeri:
+  - *Somali Cat Animated ver 1.2* (7 600 triangoli, scheletro di 35 ossa, una texture del pelo): Idle, WalkClean, SitDown, SittingIdle, StandUp;
+  - *Tuxedo Cat Animated 2.0* (6 400 triangoli, 47 ossa, nessuna texture: i colori sono materiali, si ricolora cambiando un colore): IdleNorm, WalkCycle, IdleTailSwoosh, SitDown, IdleSit, StandUp.
+  Nessuno dei due ha corsa e salto: la corsa sarà la camminata più veloce, il salto una posa fatta nel codice. La scelta dipende da come è Totore (pelo a macchie o tigrato: il somalo, ritoccando la texture; a due colori netti: il tuxedo).

@@ -6,7 +6,7 @@ export function creaTotore(T,{pelo=0x8a7a68,bianco=0xf2ede4,scuro=0x2a221c,stris
   const M=c=>new T.MeshStandardMaterial({color:c,roughness:.9});
   const mP=M(pelo),mB=M(bianco),mS=new T.MeshStandardMaterial({color:scuro,roughness:.35}),mR=M(strisce);
   const grp=new T.Group();grp.name='totore';
-  const sfera=(r,mat,p,s=[1,1,1],par=grp)=>{const o=new T.Mesh(new T.SphereGeometry(r,14,10),mat);o.position.set(...p);o.scale.set(...s);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
+  const sfera=(r,mat,p,s=[1,1,1],par=grp)=>{const o=new T.Mesh(new T.SphereGeometry(r,14,10),mat);o.position.set(...p);o.scale.set(...s);o.receiveShadow=true;par.add(o);return o};
   const corpo=new T.Group();grp.add(corpo);
   /* corpo e petto bianco; tre strisce sulla schiena */
   sfera(.1,mP,[0,.19,0],[1.15,1,2.25],corpo);
@@ -18,17 +18,18 @@ export function creaTotore(T,{pelo=0x8a7a68,bianco=0xf2ede4,scuro=0x2a221c,stris
   sfera(.036,mB,[0,-.022,.058],[1.25,.85,.8],testa);
   sfera(.009,mS,[0,-.008,.088],[1.3,.8,1],testa);
   [-1,1].forEach(s=>{sfera(.013,mS,[s*.03,.014,.062],[1,1.1,.6],testa);
-    const o=new T.Mesh(new T.ConeGeometry(.03,.06,4),mP);o.position.set(s*.042,.068,-.005);o.rotation.set(-.15,Math.PI/4,s*-.32);o.castShadow=true;testa.add(o)});
+    const o=new T.Mesh(new T.ConeGeometry(.03,.06,4),mP);o.position.set(s*.042,.068,-.005);o.rotation.set(-.15,Math.PI/4,s*-.32);testa.add(o)});
   /* zampe: un perno alla spalla o all'anca, la zampa che pende, il piede bianco */
   const zampe=[[-.048,.15,1],[.048,.15,1],[-.05,-.14,-1],[.05,-.14,-1]].map(([x,z,dav])=>{
     const p=new T.Group();p.position.set(x,.17,z);corpo.add(p);
-    const g=new T.Mesh(new T.CylinderGeometry(.022,.019,.16,8),mP);g.position.y=-.08;g.castShadow=true;p.add(g);
+    const g=new T.Mesh(new T.CylinderGeometry(.022,.019,.16,8),mP);g.position.y=-.08;p.add(g);
     sfera(.024,mB,[0,-.16,.008],[1,.6,1.3],p);p.userData.dav=dav;return p});
   /* coda: catena di perni dalla base, si alza e ondeggia */
   const coda=[];let par=corpo,pos=[0,.23,-.2];
   for(let i=0;i<5;i++){const p=new T.Group();p.position.set(...pos);par.add(p);
-    const c=new T.Mesh(new T.CylinderGeometry(.017-i*.002,.019-i*.002,.075,7),i%2?mR:mP);c.position.y=.037;c.castShadow=true;p.add(c);coda.push(p);par=p;pos=[0,.075,0]}
-  grp.traverse(o=>{if(o.isMesh)o.userData.gatta=true});
+    const c=new T.Mesh(new T.CylinderGeometry(.017-i*.002,.019-i*.002,.075,7),i%2?mR:mP);c.position.y=.037;p.add(c);coda.push(p);par=p;pos=[0,.075,0]}
+  /* per ora la gatta non fa ombra (giro 101, Francesco) */
+  grp.traverse(o=>{if(o.isMesh){o.userData.gatta=true;o.castShadow=false}});
   let fase=0,ferma=0,seduta=0,tempo=0;
   /* stato: {v: velocità orizzontale (m/s), suolo, vy} */
   function anima(dt,{v,suolo,vy}){tempo+=dt;
