@@ -73,15 +73,39 @@ export async function creaTotore(T,{V='dev'}={}){
     const vai=(nome,dur=.25)=>{const a=A[nome];if(ora===a)return;a.reset().setEffectiveWeight(1).play();if(ora)ora.crossFadeTo(a,dur,false);ora=a};
     mix.addEventListener('finished',e=>{if(e.action===A.SitDown)vai('SittingIdle',.3)});
     vai('Idle',0);
-    function anima(dt,{v,suolo,vy}){
+    /* ---------- salto (giro 104): sopra la posa da ferma, le gambe ruotano (asse x delle ossa): alla spinta zampe davanti piegate sotto il petto e
+       dietro distese all'indietro, poi scendendo quelle dietro si raccolgono sotto e quelle davanti si allungano verso il basso per atterrare.
+       Piedi e cuscinetti (ossa a sé, bersagli delle animazioni) seguono la fine della gamba. Schiacciamento alla spinta e all'atterraggio. */
+    const osso=n=>{let r=null;m.traverse(o=>{if(o.isBone&&o.name.startsWith(n))r=o});return r};
+    const GAMBE=[['UpperArmL','ArmL','PawL',1],['UpperArmR','ArmR','PawR',1],['ThighL','HeelL','FootL',-1],['ThighR','HeelR','FootR',-1]]
+      .map(([a,b,c,dav])=>({su:osso(a),giu:osso(b),piede:osso(c),dav})).filter(x=>x.su&&x.giu&&x.piede);
+    mix.update(0);m.updateMatrixWorld(true);
+    const w3=new T.Vector3();GAMBE.forEach(x=>{x.off=x.giu.worldToLocal(x.piede.getWorldPosition(w3).clone())});
+    let aria=0,schiaccia=0,eraSuolo=true;
+    function salto(dt,suolo,vy,v0){
+      aria+=((suolo?0:1)-aria)*Math.min(1,dt*(suolo?14:16));
+      if(eraSuolo&&!suolo&&vy>v0*.5)schiaccia=1;   /* spinta */
+      if(!eraSuolo&&suolo)schiaccia=-1;            /* atterraggio */
+      eraSuolo=suolo;schiaccia+=(0-schiaccia)*Math.min(1,dt*9);
+      /* schiaccia > 0: si allunga partendo; < 0: si abbassa atterrando */
+      const sy=1-Math.abs(schiaccia)*(schiaccia<0?.16:.06),sz=1+Math.max(0,schiaccia)*.1;perno.scale.set(1,sy,sz);
+      if(aria<.01)return;
+      const u=Math.max(0,Math.min(1,(v0-vy)/(2*v0)));   /* 0 alla spinta, 0,5 in cima, 1 in caduta */
+      m.updateMatrixWorld(true);
+      for(const x of GAMBE){const a=x.dav>0?.45+.25*u:-1.1+1.5*u;x.su.rotation.x+=a*aria;
+        x.giu.rotation.x+=(x.dav>0?-1.1*(1-u)*(1-u):-.5*u)*aria;
+        x.su.updateMatrixWorld(true);
+        x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
+    const diag={mix,A,m,ferma:false,salto};
+    function anima(dt,{v,suolo,vy,v0=6.3}){if(diag.ferma)return;
       ferma=v<.05&&suolo?ferma+dt:0;
-      if(!suolo){vai('WalkClean',.12);A.WalkClean.time=.35;A.WalkClean.timeScale=0;seduta=false}
-      else if(v>.05){vai('WalkClean',seduta?.35:.2);A.WalkClean.timeScale=Math.max(.6,Math.min(3.2,v/.45));seduta=false}
+      if(!suolo){vai('Idle',.1);seduta=false}
+      else if(v>.05){vai('WalkClean',seduta?.35:.15);A.WalkClean.timeScale=Math.max(.6,Math.min(3.2,v/.45));seduta=false}
       else if(ferma>3&&!seduta){seduta=true;vai('SitDown',.3)}
       else if(!seduta)vai('Idle',.3);
-      /* in aria il corpo segue la traiettoria; correndo si allunga un po' in avanti */
-      const voluto=suolo?0:Math.max(-.5,Math.min(.5,-vy*.09));incl+=(voluto-incl)*Math.min(1,dt*10);perno.rotation.x=incl;
+      /* in aria il corpo segue la traiettoria */
+      const voluto=suolo?0:Math.max(-.45,Math.min(.45,-vy*.08));incl+=(voluto-incl)*Math.min(1,dt*10);perno.rotation.x=incl;
       perno.position.y=Math.max(0,incl)*.05;
-      mix.update(dt)}
-    return {grp,anima,altezza:ALTEZZA}}
+      mix.update(dt);salto(dt,suolo,vy,v0)}
+    return {grp,anima,altezza:ALTEZZA,diag}}
   catch(e){console.warn('Totore: modello non caricato, uso la gattina semplice',e);return creaSemplice(T)}}

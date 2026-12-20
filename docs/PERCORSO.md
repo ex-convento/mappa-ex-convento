@@ -598,3 +598,11 @@ Francesco: "ho zoomato sulla pagina e mi ha zoomato pure il gioco e non riuscivo
 - **Occhi** verde oliva spento e poco lucidi (i colori dei materiali glTF sono lineari: il verde di prima sullo schermo era chiaro e acceso).
 - **Coda più corta** (× 0,72) nel modello: vertici e ossa della coda più vicini alla radice, nella posa di riposo, nella posa di legame (matrici inverse) e in tutte le animazioni.
 - Misure con la partenza da fuori (iPhone simulato): visibile in ~5,1 s con 66 programmi (si apre per primo l'esterno, come nella mappa).
+
+### Giro 105 — un salto da gatto (20 dicembre 2026)
+
+Francesco: "migliora l'animazione del salto". Prima era la camminata ferma a metà passo, inclinata.
+- Il modello non ha un'animazione di salto, e la camminata non ha momenti "distesi" o "raccolti" (andatura laterale: provato misurando le zampe lungo tutto il ciclo). Il salto si fa quindi nel gioco (`gatta/totore.js`, `salto()`), sopra la posa da ferma: le ossa delle gambe ruotano sul loro asse x seguendo la velocità verticale. Alla spinta le zampe davanti si piegano sotto il petto e quelle dietro si distendono all'indietro; in cima e scendendo quelle dietro si raccolgono sotto la pancia e quelle davanti si allungano verso il basso per atterrare. Il corpo si inclina seguendo la traiettoria.
+- Nel modello piedi e cuscinetti sono ossa a sé (i bersagli delle animazioni), non attaccate alle gambe: nel salto vengono riportati in fondo alla gamba, altrimenti restavano a terra staccati.
+- Piccolo allungamento alla spinta e schiacciamento all'atterraggio; il passaggio da terra all'aria e ritorno è sfumato.
+- Verificato: pose ferme alla spinta, in cima e in caduta; salto vero sul tavolo della zona forni (atterra a 0,87 m), nessun errore. Con `window.gatta.totore.diag` si possono bloccare e fotografare le pose.
