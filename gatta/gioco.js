@@ -1,0 +1,149 @@
+/* ===== GIOCO DELLA GATTA (gatta/index.html, giro 100): si è Totore, la gattina del convento, e si esplorano gli ambienti della mappa nuova.
+   La mappa è quella vera: questo modulo mette window.GIOCO e carica nuova/motore.js, che costruisce le stesse stanze e poi lascia
+   al gioco camera e muri (niente OrbitControls, schede, clic). Ogni miglioramento alla mappa arriva così anche qui.
+   - Movimento senza motore fisico: una capsula (gatta) contro i triangoli dei pezzi della mappa (mondo.js, three-mesh-bvh), gravità e salto.
+   - Camera in terza persona bassa, dietro la gatta; non entra nei pezzi; i muri tra la camera e la gatta sfumano (o spariscono alla vista,
+     se il loro materiale non sfuma: l'ombra resta).
+   - Comandi: telefono, levetta a sinistra (dove si appoggia il pollice) e pulsante "salta"; trascinando a destra si gira la vista.
+     Computer: WASD o frecce, spazio per saltare, Maiusc per correre, trascinando con il mouse si gira la vista, rotella per la distanza.
+   Diagnostica: window.gatta (stato, comanda, salta, metti). ===== */
+const V=new URL(import.meta.url).searchParams.get('v')||'dev';
+const Q=new URLSearchParams(location.search);
+const [{creaMondo},{creaTotore}]=await Promise.all([import('./mondo.js?v='+V),import('./totore.js?v='+V)]);
+
+/* misure della gatta e del salto (metri, secondi) */
+const RAGGIO=.12,ALTO=.24,          /* capsula: sfere di raggio 0,12 m da 0,12 a 0,24 m da terra (gatta alta 0,31 m alla testa) */
+  GRAV=20,SALTO=1.0,                /* salto: i piedi arrivano a 1 m (una sedia o un tavolo sì; un forno alto, due salti) */
+  GRADINO=.22,                      /* gradini che sale camminando (scale, soglie) */
+  VPASSO=1.1,VCORSA=2.8,            /* camminata e corsa */
+  CAMDIST=1.45;                     /* camera: 1,45 m dalla testa della gatta, guardando un po' dall'alto (camPitch) */
+const V0=Math.sqrt(2*GRAV*SALTO);
+/* punti di partenza nel mondo: x, z, direzione (0 = verso +z) */
+const PARTENZE={patio:[-4.1,-8.3,Math.PI],'zona-forni':[-5.2,-15.4,Math.PI/2],esterno:[-2.6,-27,0],laboratorio:[-0.5,0,-Math.PI/2]};
+
+const $=id=>document.getElementById(id);
+let G,T,mondo,gatta,cam;
+const pos={x:0,y:0,z:0},vel={x:0,y:0,z:0};
+let suolo=false,tSuolo=0,yaw=0,camYaw=0,camPitch=.3,camD=CAMDIST,ultimoT=0,tManuale=-9,salvo=null,rifatto=false;
+const ingresso={x:0,y:0,corsa:false,salta:false};
+const sfumabili=new Map(),sfumati=new Set();
+
+/* ---------- avvio: il motore consegna la scena ---------- */
+async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateProjectionMatrix();
+  const tot=creaTotore(T,{});gatta=tot;api.S.add(tot.grp);
+  /* pezzi che sfumano o spariscono quando stanno tra la camera e la gatta: muri, volte, lati dello spaccato, pezzi dell'esterno */
+  for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
+  mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
+  const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.patio;metti(p[0],.5,p[1],p[2]);
+  window.gatta={T,stato,comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
+    /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
+    simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
+  comandi();aggiornaCamera(1,true)}
+function segna(o){o?.traverse?.(m=>{if(m.isMesh)sfumabili.set(m,[].concat(m.material).every(x=>x.transparent)?'sfuma':'nascondi')})}
+function metti(x,y,z,dir=yaw){pos.x=x;pos.y=y;pos.z=z;vel.x=vel.y=vel.z=0;yaw=camYaw=dir;salvo=null}
+function stato(){return{pos:[pos.x,pos.y,pos.z].map(v=>+v.toFixed(3)),vel:[vel.x,vel.y,vel.z].map(v=>+v.toFixed(2)),suolo,yaw:+yaw.toFixed(2),cam:cam.position.toArray().map(v=>+v.toFixed(2)),pezzi:mondo.pezzi.length,alberi:mondo.pezzi.filter(p=>p.g.boundsTree).length}}
+
+/* ---------- movimento: velocità voluta dai comandi, gravità, capsula spinta fuori dai pezzi, a passi piccoli ---------- */
+let a3,b3;
+function muovi(dt){
+  const fx=Math.sin(camYaw),fz=Math.cos(camYaw),ix=ingresso.x,iy=ingresso.y,mag=Math.min(1,Math.hypot(ix,iy));
+  const vmax=(ingresso.corsa||mag>.92&&!tastiera.size?VCORSA:VPASSO)*mag;
+  let wx=0,wz=0;if(mag>.08){const dx=fx*iy-fz*ix,dz=fz*iy+fx*ix,l=Math.hypot(dx,dz);wx=dx/l*vmax;wz=dz/l*vmax}
+  /* a terra la velocità segue subito i comandi, in aria un po' meno */
+  const k=Math.min(1,dt*(suolo?12:3));vel.x+=(wx-vel.x)*k;vel.z+=(wz-vel.z)*k;
+  if(mag>.08){const vy=Math.atan2(wx,wz);let d=vy-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*10)}
+  tSuolo=suolo?0:tSuolo+dt;
+  if(ingresso.salta&&tSuolo<.12){vel.y=V0;suolo=false;tSuolo=1}
+  ingresso.salta=false;
+  vel.y=Math.max(-12,vel.y-GRAV*dt);
+  /* passi da al massimo 4 cm: la capsula non salta oltre un muro sottile */
+  const n=Math.max(1,Math.ceil(Math.hypot(vel.x,vel.y,vel.z)*dt/.04)),h=dt/n;
+  const aTerra=suolo;suolo=false;
+  for(let i=0;i<n;i++){
+    a3.set(pos.x+vel.x*h,pos.y+vel.y*h+RAGGIO,pos.z+vel.z*h);b3.set(a3.x,a3.y+ALTO-RAGGIO,a3.z);
+    const c=mondo.urta(a3,b3,RAGGIO),vx=vel.x,vz=vel.z;let gr=null;
+    for(const k of c){const n=k.n;
+      if(n.y>.55){suolo=true;if(vel.y<0)vel.y=0}
+      else{const vn=vel.x*n.x+vel.y*n.y+vel.z*n.z;if(vn<0){vel.x-=n.x*vn;vel.y-=n.y*vn;vel.z-=n.z*vn}
+        /* gradino (scale, soglie): urtato in basso camminando a terra; si guarda dall'alto se subito oltre c'è un piano entro 22 cm */
+        if(!gr&&(aTerra||suolo)&&vel.y<.5&&k.y-pos.y<GRADINO&&-(n.x*vx+n.z*vz)>.05)gr=gradino(k,n)}}
+    if(gr!==null&&gr!==false){pos.x=a3.x;pos.y=gr+.005;pos.z=a3.z;vel.x=vx;vel.z=vz;suolo=true;continue}
+    pos.x=a3.x;pos.y=a3.y-RAGGIO;pos.z=a3.z}
+  /* rete di sicurezza: se cade sotto il terreno torna all'ultimo punto sicuro */
+  if(suolo&&mag<.08)salvo=[pos.x,pos.y,pos.z];
+  if(pos.y<-1.5){const s=salvo||[...(PARTENZE[Q.get('stanza')]||PARTENZE.patio)].slice(0,2);if(s.length===3)metti(s[0],s[1]+.3,s[2]);else metti(s[0],.5,s[1])}
+}
+
+/* quota del piano del gradino toccato nel contatto k (spinta n), o false se non c'è (un muro, un gradino troppo alto) */
+let g3,gd,gs;
+function gradino(k,n){const l=Math.hypot(n.x,n.z)||1;g3.set(a3.x-n.x/l*(RAGGIO+.04),pos.y+GRADINO+.08,a3.z-n.z/l*(RAGGIO+.04));
+  const h=mondo.raggio(g3,gd,GRADINO+.08-.012)[0];
+  if(!h||h.p.y<=pos.y+.012)return false;
+  /* sopra il gradino ci deve stare la gatta: niente pezzi tra il piano e la sua testa */
+  return mondo.raggio(g3.set(g3.x,h.p.y+.02,g3.z),gs,ALTO+.06).length?false:h.p.y}
+
+/* ---------- camera: dietro e sopra la gatta; non entra nei pezzi; i muri tra camera e gatta sfumano ---------- */
+let t3,d3,v3;
+function aggiornaCamera(dt,subito){
+  const mov=Math.hypot(vel.x,vel.z);
+  /* quando la gatta cammina e la vista non è stata girata a mano da poco, la camera torna pian piano dietro di lei */
+  if(mov>.3&&performance.now()-tManuale>1500){let d=yaw-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*Math.min(1,dt*1.6*Math.min(1,mov/VPASSO))}
+  t3.set(pos.x,pos.y+.26,pos.z);
+  d3.set(-Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),-Math.cos(camYaw)*Math.cos(camPitch));
+  let dist=camD;const colpi=mondo.raggio(t3,d3,camD+.15),via=new Set();
+  for(const h of colpi){const m=sfumabili.get(h.o);
+    if(m){via.add(h.o);continue}
+    /* un pezzo che non sfuma (mobile, pavimento, oggetto): la camera si ferma davanti */
+    dist=Math.max(.32,h.d-.12);break}
+  v3.copy(t3).addScaledVector(d3,dist);
+  if(subito)cam.position.copy(v3);else cam.position.lerp(v3,Math.min(1,dt*10));
+  cam.lookAt(t3.x,t3.y+.04,t3.z);G.ctl.target.copy(t3);
+  /* sfumano i muri colpiti; gli altri tornano pieni piano piano */
+  via.forEach(o=>sfumati.add(o));
+  for(const o of sfumati){const dentro=via.has(o);
+    if(sfumabili.get(o)==='sfuma'){G.fade(o,dentro?.12:1);if(!dentro&&[].concat(o.material)[0].opacity>.99)sfumati.delete(o)}
+    else{o.layers.set(dentro?G.NASCOSTO:0);if(!dentro)sfumati.delete(o)}}}
+
+/* ---------- a ogni fotogramma ---------- */
+let conta=0;
+function passo(t){const dt=Math.min(.05,ultimoT?(t-ultimoT)/1000:.016);ultimoT=t;
+  leggiTastiera();muovi(dt);
+  gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;
+  gatta.anima(dt,{v:Math.hypot(vel.x,vel.z),suolo,vy:vel.y});
+  aggiornaCamera(dt);
+  /* i modelli che arrivano dopo l'apertura entrano nel mondo; una volta in più quando la mappa è pronta */
+  if(++conta%60===0&&!rifatto){mondo.aggiorna();if(window.pronto){rifatto=true;mondo.aggiorna()}}}
+
+/* ---------- comandi ---------- */
+const tastiera=new Set();
+function leggiTastiera(){if(!tastiera.size&&!levetta)return;if(levetta)return;
+  const k=c=>tastiera.has(c);ingresso.x=(k('KeyD')||k('ArrowRight')?1:0)-(k('KeyA')||k('ArrowLeft')?1:0);ingresso.y=(k('KeyW')||k('ArrowUp')?1:0)-(k('KeyS')||k('ArrowDown')?1:0);
+  ingresso.corsa=k('ShiftLeft')||k('ShiftRight')}
+let levetta=null;
+function comandi(){
+  const box=$('comandi'),base=$('levetta'),pomo=$('pomo'),bt=$('salta');
+  addEventListener('keydown',e=>{if(e.code==='Space'){ingresso.salta=true;e.preventDefault()}else if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){tastiera.add(e.code);e.preventDefault()}});
+  addEventListener('keyup',e=>{tastiera.delete(e.code);if(!tastiera.size&&!levetta){ingresso.x=ingresso.y=0;ingresso.corsa=false}});
+  addEventListener('blur',()=>{tastiera.clear();ingresso.x=ingresso.y=0});
+  bt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ingresso.salta=true;bt.classList.add('giu')});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>bt.addEventListener(k,()=>bt.classList.remove('giu')));
+  let giro=null;const R=60;
+  box.addEventListener('pointerdown',e=>{const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    box.setPointerCapture(e.pointerId);
+    /* il pollice sinistro (tocco nella metà sinistra) fa nascere la levetta dove si appoggia */
+    if(e.pointerType!=='mouse'&&x<r.width/2&&!levetta){levetta={id:e.pointerId,x,y};base.style.left=x+'px';base.style.top=y+'px';base.classList.add('su');pomo.style.transform='';return}
+    if(!giro)giro={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  box.addEventListener('pointermove',e=>{
+    if(levetta&&e.pointerId===levetta.id){const r=box.getBoundingClientRect();let dx=e.clientX-r.left-levetta.x,dy=e.clientY-r.top-levetta.y;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}
+      pomo.style.transform=`translate(${dx}px,${dy}px)`;ingresso.x=dx/R;ingresso.y=-dy/R;ingresso.corsa=false;return}
+    if(giro&&e.pointerId===giro.id){camYaw-=(e.clientX-giro.x)*.008;camPitch=Math.max(-.25,Math.min(.9,camPitch+(e.clientY-giro.y)*.005));giro.x=e.clientX;giro.y=e.clientY;tManuale=performance.now()}});
+  const fine=e=>{if(levetta&&e.pointerId===levetta.id){levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');pomo.style.transform=''}
+    if(giro&&e.pointerId===giro.id)giro=null};
+  box.addEventListener('pointerup',fine);box.addEventListener('pointercancel',fine);
+  box.addEventListener('wheel',e=>{camD=Math.max(.7,Math.min(3,camD*(1+Math.sign(e.deltaY)*.1)));e.preventDefault()},{passive:false});
+  $('hint').textContent=matchMedia('(pointer:coarse)').matches?'Levetta a sinistra · Salta a destra · trascina per girare la vista':'WASD o frecce · Spazio salta · Maiusc corre · trascina per girare la vista'}
+
+window.GIOCO={avvia:async api=>{T=api.THREE;a3=new T.Vector3();b3=new T.Vector3();g3=new T.Vector3();gd=new T.Vector3(0,-1,0);gs=new T.Vector3(0,1,0);t3=new T.Vector3();d3=new T.Vector3();v3=new T.Vector3();return avvia(api)},passo,
+  /* apertura verticale della camera: più larga sul telefono in verticale, perché si veda intorno alla gatta */
+  fov:(w,h)=>w<h?72:58};
+await import('../nuova/motore.js?v='+V);
