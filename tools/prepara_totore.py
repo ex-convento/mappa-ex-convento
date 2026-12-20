@@ -1,7 +1,12 @@
 """Prepara Totore per il gioco della gatta (gatta/, giro 102): il gatto somalo animato di DreamNoms (Sketchfab, CC-BY 4.0)
 ridipinto come Totore e alleggerito per il telefono.
 
-  python3 tools/prepara_totore.py [file.glb]
+  python3 tools/prepara_totore.py [file.glb] [--disegnato]
+
+Il pelo è la mappa di Francesco (gatta/modelli/pelo_totore.jpg, 512 px, stessa disposizione della texture del modello; giro 103).
+Con --disegnato si usa invece il pelo calcolato sul corpo (giro 102, descritto sotto).
+Proporzioni (giro 103, Francesco): la coda è assottigliata nella geometria (era troppo paffuta) e il collo accorciato nello scheletro:
+la testa sta più vicina alle spalle, a riposo e in tutte le animazioni.
 
 Senza file scarica il modello con l'API di Sketchfab (nel cloud il proxy aggiunge il token) e controlla la licenza.
 Scrive gatta/modelli/totore.glb e gatta/modelli/FONTE.txt.
@@ -43,7 +48,9 @@ def scarica():
     return urllib.request.urlopen(d.get('glb', d['gltf'])['url']).read()
 
 
-raw = open(sys.argv[1], 'rb').read() if len(sys.argv) > 1 else scarica()
+ARG = [a for a in sys.argv[1:] if not a.startswith('--')]
+DISEGNATO = '--disegnato' in sys.argv
+raw = open(ARG[0], 'rb').read() if ARG else scarica()
 n = struct.unpack('<I', raw[12:16])[0]
 J = json.loads(raw[20:20 + n])
 BIN = raw[20 + n + 8:]
@@ -86,6 +93,40 @@ m[OCCHI] = {'name': 'Occhi', 'pbrMetallicRoughness': {'baseColorFactor': [.42, .
 m[PUPILLE] = {'name': 'Pupille', 'pbrMetallicRoughness': {'baseColorFactor': [.02, .02, .02, 1], 'metallicFactor': 0, 'roughnessFactor': .2}}
 J.pop('extensionsUsed', None)
 J.pop('extensionsRequired', None)
+
+dati_mod = {}
+# ---------- collo più corto: la posizione dell'osso della testa (rispetto al collo) scalata, a riposo e in ogni animazione ----------
+COLLO = .62
+TESTA = next(i for i, nd in enumerate(J['nodes']) if nd.get('name', '').startswith('Head'))
+nd = J['nodes'][TESTA]
+nd['translation'] = [v * COLLO for v in nd.get('translation', [0, 0, 0])]
+for an in J['animations']:
+    for ch in an['channels']:
+        if ch['target']['node'] == TESTA and ch['target']['path'] == 'translation':
+            o = an['samplers'][ch['sampler']]['output']
+            dati_mod[o] = acc(o).astype(np.float32) * COLLO
+
+# ---------- coda più sottile ----------
+CODA = .62
+for mi, mesh in enumerate(J['meshes']):
+    if mi in via:
+        continue
+    for p in mesh['primitives']:
+        ia = p['attributes']['POSITION']
+        P = acc(ia).astype(np.float32).copy()
+        if P[:, 2].min() <= 1.0 or ia in dati_mod:
+            continue
+        # asse della coda: centro di x e y a ogni quota z, poi i vertici gli si avvicinano (meno alla radice, per non fare gradini)
+        zs = np.round(P[:, 2], 1)
+        for zz in np.unique(zs):
+            k = zs == zz
+            cx, cy = P[k, 0].mean(), P[k, 1].mean()
+            f = 1 - (1 - CODA) * np.clip((zz - 1.3) / .7, 0, 1)
+            P[k, 0] = cx + (P[k, 0] - cx) * f
+            P[k, 1] = cy + (P[k, 1] - cy) * f
+        dati_mod[ia] = P
+        a = J['accessors'][ia]
+        a['min'], a['max'] = P.min(0).tolist(), P.max(0).tolist()
 
 # ---------- pelo: mappa dei punti del corpo per ogni pixel della texture ----------
 orig = np.asarray(Image.open(io.BytesIO(vista(J['images'][0]['bufferView']))).convert('RGB').resize((LATO, LATO), Image.LANCZOS)) / 255.0
@@ -182,6 +223,8 @@ ombra = np.clip((lum / .45) ** .35, .55, 1.12)
 c = c * ombra[..., None]
 c = c * (1 - bianco[..., None]) + np.array([.92, .9, .86]) * bianco[..., None]
 c[cuscinetto] = orig[cuscinetto] * .8 + .03
+if not DISEGNATO:
+    c = np.asarray(Image.open(os.path.join(OUT, 'pelo_totore.jpg')).convert('RGB').resize((LATO, LATO), Image.LANCZOS)) / 255.0
 c = np.where(dentro[..., None], c, 0)
 # bordi delle isole allargati di qualche pixel, perché i filtri della scheda grafica non prendano il nero intorno
 f = dentro.copy()
@@ -229,7 +272,7 @@ for i in sorted(usati):
     a = dict(J['accessors'][i])
     v = J['bufferViews'][a['bufferView']]
     ext = {k: v[k] for k in ('target',) if k in v}
-    a['bufferView'] = aggiungi(acc(i).tobytes(), **ext)   # solo i dati di questo accessore, senza passo
+    a['bufferView'] = aggiungi((dati_mod[i] if i in dati_mod else acc(i)).tobytes(), **ext)   # solo i dati di questo accessore, senza passo
     a.pop('byteOffset', None)
     mappa_acc[i] = len(accessori)
     accessori.append(a)
