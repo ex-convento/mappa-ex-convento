@@ -583,3 +583,9 @@ Francesco: "vai" (carica il somalo animato e ridipingilo come Totore).
 - **Animazioni** (`gatta/totore.js`): ferma (Idle), cammina (WalkClean, più veloce con la velocità: la corsa è la camminata accelerata), dopo 3 s ferma si siede (SitDown, poi SittingIdle). Il salto è una posa: camminata ferma a metà passo, corpo inclinato in su salendo e in giù scendendo. Alta 32 cm alle orecchie, nessuna ombra (giro 101).
 - Il modello si scarica insieme alla mappa, non dopo: all'avvio del gioco di solito è già arrivato. Se non arriva, o con `?gatta=semplice`, resta la gattina fatta di forme.
 - **Misure** (iPhone simulato, `?riflessi=0`): visibile in ~4,9 s con 58 programmi (3 in più, per i pezzi con le ossa), tutto pronto in ~73 s con 150 programmi.
+
+### Giro 103 — il pelo di Francesco e proporzioni giuste (20 dicembre 2026)
+
+Francesco: "usa questa mappa per la texture; il gatto ha il collo molto allungato e la coda un po' troppo paffuta". E sul collo: "invece di modificare ogni frame del gioco conviene modificare direttamente il modello".
+- **Pelo:** la mappa fornita da Francesco, con la stessa disposizione della texture del modello (tigrato realistico, petto e mento chiari, cuscinetti rosa). Si tiene in `gatta/modelli/pelo_totore.jpg` a 512 px; `tools/prepara_totore.py` la mette nel modello con i bordi delle isole allargati (niente nero sulle cuciture). Il pelo calcolato del giro 102 resta con `--disegnato`.
+- **Proporzioni nel modello, non nel gioco** (`tools/prepara_totore.py`): il collo è accorciato nello scheletro (la posizione dell'osso della testa rispetto al collo × 0,62, a riposo e in tutte le animazioni); la coda è assottigliata nella geometria (vertici avvicinati al suo asse, × 0,62, sfumando verso la radice). `gatta/totore.js` usa il modello così com'è. Altezza alle orecchie 30 cm.

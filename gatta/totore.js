@@ -56,7 +56,7 @@ export function creaSemplice(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,str
 /* ---------- il gatto animato ----------
    Animazioni del modello: Idle, WalkClean, SitDown, SittingIdle, StandUp. La corsa è la camminata accelerata; il salto una posa:
    la camminata ferma a metà passo, con il corpo che si inclina in su salendo e in giù scendendo. Dopo un po' ferma si siede. */
-const ALTEZZA=.32;   /* dalle zampe alla punta delle orecchie (m) */
+const ALTEZZA=.3;    /* dalle zampe alla punta delle orecchie (m) */
 export async function creaTotore(T,{V='dev'}={}){
   if(new URLSearchParams(location.search).get('gatta')==='semplice')return creaSemplice(T);
   try{const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
