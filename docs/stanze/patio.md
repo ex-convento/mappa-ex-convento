@@ -58,3 +58,4 @@ La facciata rosa verso il Laboratorio è quella dell'edificio del Laboratorio (t
 ## Facciata e arco come l'esterno (giro 98)
 
 Nella mappa nuova la facciata rosa (lato `facciata`) e il muro dell'arco (lato `arco`) sono registrati anche come muri dell'esterno (`M.esterno(o,['laboratorio'|'zona-forni'],'muro')`, in fondo a `costruisci` in `prova/stanze/patio.js`): con la camera dal lato del patio sfumano con lo zoom e lasciano vedere Laboratorio e zona forni. Le fasce laterali della facciata (in `prova/stanze/esterno.js`) seguono la stessa regola e lo spaccato del patio (`patio:facciata`).
+- Giro 99: con la camera dentro il patio (sotto i 6,5 m) facciata e arco restano pieni; sfumano solo da sopra o da fuori.
