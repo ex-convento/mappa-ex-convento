@@ -282,5 +282,5 @@ VANI.forEach(f=>{const [x,y0,h,k]=f,w=FIN[k][1],t=.025;
   g.translate((u0+u1)/2+dx,yb+(tp-b)/2,FACCIA-.02);const me=new THREE.Mesh(ritaglio(g,[x,y0,h,k]),fotoMat);me.castShadow=me.receiveShadow=true;G.add(me)});
 /* le fasce ai lati della facciata sul patio si comportano come la facciata stessa (giro 98: un solo edificio): dal lato del patio
    sfumano con lo zoom, dal lato del Laboratorio le toglie lo spaccato del patio insieme alla facciata */
-M.esterno?.(G,['laboratorio'],'muro');M.lato?.(G,'patio:facciata');
+M.esterno?.(G,['laboratorio','patio'],'muro');M.lato?.(G,'patio:facciata');
 }
