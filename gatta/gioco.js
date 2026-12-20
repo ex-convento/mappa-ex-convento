@@ -21,7 +21,8 @@ const RAGGIO=.12,ALTO=.24,          /* capsula: sfere di raggio 0,12 m da 0,12 a
   CAMDIST=1.45;                     /* camera: 1,45 m dalla testa della gatta, guardando un po' dall'alto (camPitch) */
 const V0=Math.sqrt(2*GRAV*SALTO);
 /* punti di partenza nel mondo: x, z, direzione (0 = verso +z) */
-const PARTENZE={patio:[-4.1,-8.3,Math.PI],'zona-forni':[-5.2,-15.4,Math.PI/2],esterno:[-2.6,-27,0],laboratorio:[-0.5,0,-Math.PI/2]};
+/* senza ?stanza si parte da fuori, sul piazzale, girati verso la porticina del portone (giro 104: porticina a x −3,56, z −19,09) */
+const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[-5.2,-15.4,Math.PI/2],laboratorio:[-0.5,0,-Math.PI/2]};
 
 const $=id=>document.getElementById(id);
 let G,T,mondo,gatta,cam;
@@ -36,7 +37,7 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   /* pezzi che sfumano o spariscono quando stanno tra la camera e la gatta: muri, volte, lati dello spaccato, pezzi dell'esterno */
   for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
-  const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.patio;metti(p[0],.5,p[1],p[2]);
+  const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],.5,p[1],p[2]);
   window.gatta={T,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
     /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
@@ -73,7 +74,7 @@ function muovi(dt){
     pos.x=a3.x;pos.y=a3.y-RAGGIO;pos.z=a3.z}
   /* rete di sicurezza: se cade sotto il terreno torna all'ultimo punto sicuro */
   if(suolo&&mag<.08)salvo=[pos.x,pos.y,pos.z];
-  if(pos.y<-1.5){const s=salvo||[...(PARTENZE[Q.get('stanza')]||PARTENZE.patio)].slice(0,2);if(s.length===3)metti(s[0],s[1]+.3,s[2]);else metti(s[0],.5,s[1])}
+  if(pos.y<-1.5){const s=salvo||[...(PARTENZE[Q.get('stanza')]||PARTENZE.esterno)].slice(0,2);if(s.length===3)metti(s[0],s[1]+.3,s[2]);else metti(s[0],.5,s[1])}
 }
 
 /* quota del piano del gradino toccato nel contatto k (spinta n), o false se non c'è (un muro, un gradino troppo alto) */
