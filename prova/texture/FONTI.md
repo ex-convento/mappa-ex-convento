@@ -31,3 +31,7 @@ Esterno, giro 95 (Poly Haven, CC0, scaricate con `fetch_textures.py`, solo la ma
 - `chianche_diff.webp`: precast_stone_paving di Dimitrios Savva (tessera 2,24 m). Terrazze e tetti sopra forni, patio e Laboratorio, resa grigio scuro in pagina.
 - `intonaco_diff.webp`: red_plaster_weathered di Amal Kumar (tessera 2 m), resa grigia (`neutral`) e tinta in pagina del rosa della foto del patio. Fianco sul vicolo.
 - `esterno_muro_lab.webp` (non scaricata): dalla foto del muro alto del patio, con `tools/muro_lab_da_foto.py`. Fasce dell'edificio del Laboratorio, parapetti, comignoli.
+
+Gioco della gatta (`gatta/modelli/`, giro 102):
+- `totore.glb`: "Somali Cat Animated ver 1.2" di DreamNoms, https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc — licenza CC-BY 4.0. Modificato con `tools/prepara_totore.py`: pelo ridipinto come Totore (tigrata bruno-grigia con strisce, chiazze rame, mento bianco; texture 512 px), occhi verde chiaro, tolti lastra, vetro degli occhi, baffi e vernici lucide. Fonte anche in `gatta/modelli/FONTE.txt`.
+- Libreria three-mesh-bvh (licenza MIT, da jsDelivr) per le collisioni della gatta.

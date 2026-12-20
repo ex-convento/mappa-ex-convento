@@ -9,7 +9,9 @@
    Diagnostica: window.gatta (stato, comanda, salta, metti). ===== */
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 const Q=new URLSearchParams(location.search);
-const [{creaMondo},{creaTotore}]=await Promise.all([import('./mondo.js?v='+V),import('./totore.js?v='+V)]);
+const [{creaMondo},{creaTotore},T0]=await Promise.all([import('./mondo.js?v='+V),import('./totore.js?v='+V),import('three/webgpu')]);
+/* Totore si carica subito, insieme alla mappa: all'avvio del gioco di solito è già arrivata */
+const TOTORE=creaTotore(T0,{V});
 
 /* misure della gatta e del salto (metri, secondi) */
 const RAGGIO=.12,ALTO=.24,          /* capsula: sfere di raggio 0,12 m da 0,12 a 0,24 m da terra (gatta alta 0,31 m alla testa) */
@@ -30,12 +32,12 @@ const sfumabili=new Map(),sfumati=new Set();
 
 /* ---------- avvio: il motore consegna la scena ---------- */
 async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateProjectionMatrix();
-  const tot=creaTotore(T,{});gatta=tot;api.S.add(tot.grp);
+  const tot=await TOTORE;gatta=tot;api.S.add(tot.grp);
   /* pezzi che sfumano o spariscono quando stanno tra la camera e la gatta: muri, volte, lati dello spaccato, pezzi dell'esterno */
   for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.patio;metti(p[0],.5,p[1],p[2]);
-  window.gatta={T,stato,comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
+  window.gatta={T,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
     /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
   comandi();aggiornaCamera(1,true)}

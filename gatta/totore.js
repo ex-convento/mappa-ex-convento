@@ -1,9 +1,9 @@
-/* ===== TOTORE, la gattina del convento: per il prototipo (giro 100) una gattina semplice fatta di forme, con un'animazione
-   disegnata a mano (cammina, corre, salta, si siede, coda che ondeggia). Più avanti la sostituirà un gatto 3D animato con licenza libera,
-   ricolorato come Totore: chi la usa vede solo creaTotore() → {grp, anima(dt, stato)}.
+/* ===== TOTORE, la gattina del convento. Dal giro 102 è il gatto somalo animato di DreamNoms (Sketchfab, CC-BY), ridipinto come Totore
+   da tools/prepara_totore.py (gatta/modelli/totore.glb): creaTotore(). La gattina semplice fatta di forme del giro 100 (creaSemplice)
+   resta come riserva, se il modello non arriva, e con ?gatta=semplice. Chi la usa vede solo {grp, anima(dt, stato)}.
    Misure di una gattina: lunga circa 45 cm senza la coda, alta circa 25 cm alla schiena. Origine tra le zampe, a terra; avanti = +z. ===== */
 /* colori di Totore (dalle foto di Francesco, giro 101): tigrata bruno-grigia con chiazze rame (torbie), mento bianco, naso rosa, occhi verdi */
-export function creaTotore(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,strisce=0x3b3027,rame=0xb5793f,occhi=0x9aa86a,naso=0xc98f80}={}){
+export function creaSemplice(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,strisce=0x3b3027,rame=0xb5793f,occhi=0x9aa86a,naso=0xc98f80}={}){
   const M=c=>new T.MeshStandardMaterial({color:c,roughness:.9});
   const mP=M(pelo),mB=M(bianco),mS=new T.MeshStandardMaterial({color:scuro,roughness:.35}),mR=M(strisce),mC=M(rame),mO=new T.MeshStandardMaterial({color:occhi,roughness:.25}),mN=M(naso);
   const grp=new T.Group();grp.name='totore';
@@ -52,3 +52,36 @@ export function creaTotore(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,stris
     coda.forEach((p,i)=>{p.rotation.x=(i?.42:-2.1+.5*seduta)+(i?Math.sin(tempo*2.2-i*.5)*.06:0)-corsa*(i?.25:-.5);
       p.rotation.z=Math.sin(tempo*(1.6+passo*2)-i*.6)*(.12+.1*passo)})}
   return {grp,anima,altezza:.31}}
+
+/* ---------- il gatto animato ----------
+   Animazioni del modello: Idle, WalkClean, SitDown, SittingIdle, StandUp. La corsa è la camminata accelerata; il salto una posa:
+   la camminata ferma a metà passo, con il corpo che si inclina in su salendo e in giù scendendo. Dopo un po' ferma si siede. */
+const ALTEZZA=.32;   /* dalle zampe alla punta delle orecchie (m) */
+export async function creaTotore(T,{V='dev'}={}){
+  if(new URLSearchParams(location.search).get('gatta')==='semplice')return creaSemplice(T);
+  try{const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+    const g=await new GLTFLoader().loadAsync(new URL('./modelli/totore.glb?v='+V,import.meta.url).href);
+    const grp=new T.Group(),perno=new T.Group(),m=g.scene;grp.name='totore';grp.add(perno);perno.add(m);
+    m.traverse(o=>{if(o.isMesh){o.userData.gatta=true;o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false}});
+    /* misure e verso: la testa del modello guarda verso -z, nel gioco avanti è +z */
+    m.rotation.y=Math.PI;m.updateMatrixWorld(true);
+    const b=new T.Box3().setFromObject(m,true),k=ALTEZZA/(b.max.y-b.min.y);m.scale.setScalar(k);m.updateMatrixWorld(true);
+    b.setFromObject(m,true);m.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2+.04);
+    const mix=new T.AnimationMixer(m),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
+    A.SitDown.setLoop(T.LoopOnce,1);A.SitDown.clampWhenFinished=true;
+    let ora=null,ferma=0,seduta=false,incl=0;
+    const vai=(nome,dur=.25)=>{const a=A[nome];if(ora===a)return;a.reset().setEffectiveWeight(1).play();if(ora)ora.crossFadeTo(a,dur,false);ora=a};
+    mix.addEventListener('finished',e=>{if(e.action===A.SitDown)vai('SittingIdle',.3)});
+    vai('Idle',0);
+    function anima(dt,{v,suolo,vy}){
+      ferma=v<.05&&suolo?ferma+dt:0;
+      if(!suolo){vai('WalkClean',.12);A.WalkClean.time=.35;A.WalkClean.timeScale=0;seduta=false}
+      else if(v>.05){vai('WalkClean',seduta?.35:.2);A.WalkClean.timeScale=Math.max(.6,Math.min(3.2,v/.45));seduta=false}
+      else if(ferma>3&&!seduta){seduta=true;vai('SitDown',.3)}
+      else if(!seduta)vai('Idle',.3);
+      /* in aria il corpo segue la traiettoria; correndo si allunga un po' in avanti */
+      const voluto=suolo?0:Math.max(-.5,Math.min(.5,-vy*.09));incl+=(voluto-incl)*Math.min(1,dt*10);perno.rotation.x=incl;
+      perno.position.y=Math.max(0,incl)*.05;
+      mix.update(dt)}
+    return {grp,anima,altezza:ALTEZZA}}
+  catch(e){console.warn('Totore: modello non caricato, uso la gattina semplice',e);return creaSemplice(T)}}
