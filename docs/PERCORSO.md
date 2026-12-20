@@ -571,4 +571,6 @@ Francesco: "cerca il gatto e rimuovi l'ombra del gatto per ora".
 - **Gatto animato da Sketchfab** (ricerca con l'API: animati, scaricabili, CC0, CC-BY o CC-BY-SA). Quasi tutti hanno una sola animazione o sono personaggi (Cartoon Cat, Maxwell, Pop Cat…). I due adatti sono dello stesso autore (DreamNoms, CC-BY), quadrupedi realistici e leggeri:
   - *Somali Cat Animated ver 1.2* (7 600 triangoli, scheletro di 35 ossa, una texture del pelo): Idle, WalkClean, SitDown, SittingIdle, StandUp;
   - *Tuxedo Cat Animated 2.0* (6 400 triangoli, 47 ossa, nessuna texture: i colori sono materiali, si ricolora cambiando un colore): IdleNorm, WalkCycle, IdleTailSwoosh, SitDown, IdleSit, StandUp.
-  Nessuno dei due ha corsa e salto: la corsa sarà la camminata più veloce, il salto una posa fatta nel codice. La scelta dipende da come è Totore (pelo a macchie o tigrato: il somalo, ritoccando la texture; a due colori netti: il tuxedo).
+  Nessuno dei due ha corsa e salto: la corsa sarà la camminata più veloce, il salto una posa fatta nel codice.
+- **Com'è Totore** (foto di Francesco, solo riferimento, non nel repository): tigrata "torbie", pelo bruno-grigio con strisce scure, chiazze color rame su fronte, muso, petto e fianchi, mento bianco, naso rosa, occhi verdi, corporatura snella. Il candidato giusto è quindi il **somalo**: ha una texture del pelo da ridipingere come lei (512 px). Il tuxedo ha i colori a zone nette e non farebbe le strisce.
+- Intanto la gattina semplice ha i colori di Totore.
