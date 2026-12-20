@@ -278,9 +278,6 @@ for i, mesh in enumerate(J['meshes']):
 for sk in J.get('skins', []):
     if 'inverseBindMatrices' in sk:
         usati.add(sk['inverseBindMatrices'])
-for an in J.get('animations', []):
-    for sm in an['samplers']:
-        usati.update((sm['input'], sm['output']))
 dati = bytearray()
 viste, accessori, mappa_acc = [], [], {}
 
@@ -318,9 +315,51 @@ for nd in J['nodes']:
 for sk in J.get('skins', []):
     if 'inverseBindMatrices' in sk:
         sk['inverseBindMatrices'] = mappa_acc[sk['inverseBindMatrices']]
+# animazioni più leggere (giro 106): via i fotogrammi chiave che si ricavano da quelli vicini (interpolazione lineare, scarto
+# sotto 0,0005), un solo valore per i canali fermi, tempi uguali condivisi, tutto in un blocco solo (meno voci nell'indice del file)
+def semplifica(t, v, toll=5e-4):
+    if len(t) < 3 or np.all(np.abs(v - v[0]) < toll):
+        return (t[:1], v[:1]) if np.all(np.abs(v - v[0]) < toll) else (t, v)
+    tieni = [0]
+    for i in range(1, len(t) - 1):
+        a = tieni[-1]
+        f = (t[i] - t[a]) / (t[i + 1] - t[a])
+        if np.max(np.abs(v[a] + (v[i + 1] - v[a]) * f - v[i])) > toll:
+            tieni.append(i)
+    tieni.append(len(t) - 1)
+    return t[tieni], v[tieni]
+
+
+blocco, tempi, chiavi = bytearray(), {}, [0, 0]
+def nuovo_acc(arr, tipo, minmax=False):
+    while len(blocco) % 4:
+        blocco.append(0)
+    a = {'bufferView': None, 'byteOffset': len(blocco), 'componentType': 5126, 'count': len(arr), 'type': tipo}
+    if minmax:
+        a.update(min=[float(arr.min())], max=[float(arr.max())])
+    blocco.extend(arr.astype(np.float32).tobytes())
+    accessori.append(a)
+    return len(accessori) - 1
+
+
 for an in J.get('animations', []):
     for sm in an['samplers']:
-        sm['input'], sm['output'] = mappa_acc[sm['input']], mappa_acc[sm['output']]
+        t = acc(sm['input']).astype(np.float32).ravel()
+        v = (dati_mod[sm['output']] if sm['output'] in dati_mod else acc(sm['output'])).astype(np.float32)
+        v = v.reshape(len(t), -1)
+        chiavi[0] += len(t)
+        t, v = semplifica(t, v)
+        chiavi[1] += len(t)
+        k = t.tobytes()
+        if k not in tempi:
+            tempi[k] = nuovo_acc(t, 'SCALAR', True)
+        sm['input'] = tempi[k]
+        sm['output'] = nuovo_acc(v, {1: 'SCALAR', 3: 'VEC3', 4: 'VEC4'}[v.shape[1]])
+vista_anim = aggiungi(bytes(blocco))
+for a in accessori:
+    if a['bufferView'] is None:
+        a['bufferView'] = vista_anim
+print('fotogrammi chiave', chiavi[0], '→', chiavi[1], '· tempi diversi', len(tempi))
 J.update(accessors=accessori, bufferViews=viste, meshes=meshes, buffers=[{'byteLength': len(dati)}],
          images=[{'bufferView': img_vista, 'mimeType': 'image/jpeg', 'name': 'pelo_totore'}])
 J['textures'] = [{'source': 0, **({'sampler': J['textures'][0]['sampler']} if 'sampler' in J['textures'][0] else {})}]

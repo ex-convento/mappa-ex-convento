@@ -69,7 +69,7 @@ export async function creaTotore(T,{V='dev'}={}){
     b.setFromObject(m,true);m.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2+.04);
     const mix=new T.AnimationMixer(m),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
     A.SitDown.setLoop(T.LoopOnce,1);A.SitDown.clampWhenFinished=true;
-    let ora=null,ferma=0,seduta=false,incl=0;
+    let ora=null,ferma=0,seduta=false,incl=0,resp=0,fu=0;
     const vai=(nome,dur=.25)=>{const a=A[nome];if(ora===a)return;a.reset().setEffectiveWeight(1).play();if(ora)ora.crossFadeTo(a,dur,false);ora=a};
     mix.addEventListener('finished',e=>{if(e.action===A.SitDown)vai('SittingIdle',.3)});
     vai('Idle',0);
@@ -97,15 +97,17 @@ export async function creaTotore(T,{V='dev'}={}){
         x.su.updateMatrixWorld(true);
         x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
     const diag={mix,A,m,ferma:false,salto};
-    function anima(dt,{v,suolo,vy,v0=6.3}){if(diag.ferma)return;
+    function anima(dt,{v,suolo,vy,v0=6.3,fusa=false}){if(diag.ferma)return;
       ferma=v<.05&&suolo?ferma+dt:0;
       if(!suolo){vai('Idle',.1);seduta=false}
       else if(v>.05){vai('WalkClean',seduta?.35:.15);A.WalkClean.timeScale=Math.max(.6,Math.min(3.2,v/.45));seduta=false}
-      else if(ferma>3&&!seduta){seduta=true;vai('SitDown',.3)}
+      else if(ferma>(fusa?.1:3)&&!seduta){seduta=true;vai('SitDown',.3)}
       else if(!seduta)vai('Idle',.3);
       /* in aria il corpo segue la traiettoria */
       const voluto=suolo?0:Math.max(-.45,Math.min(.45,-vy*.08));incl+=(voluto-incl)*Math.min(1,dt*10);perno.rotation.x=incl;
       perno.position.y=Math.max(0,incl)*.05;
-      mix.update(dt);salto(dt,suolo,vy,v0)}
+      mix.update(dt);salto(dt,suolo,vy,v0);
+      /* fusa: il respiro, il petto che si gonfia piano (0,4 al secondo, come il suono) */
+      resp+=dt;fu+=((fusa?1:0)-fu)*Math.min(1,dt*2);if(fu>.01){const k=Math.sin(resp*2.513)*.018*fu;perno.scale.x*=1+k;perno.scale.y*=1+k*.6}}
     return {grp,anima,altezza:ALTEZZA,diag}}
   catch(e){console.warn('Totore: modello non caricato, uso la gattina semplice',e);return creaSemplice(T)}}
