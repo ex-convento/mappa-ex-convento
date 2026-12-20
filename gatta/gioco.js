@@ -38,7 +38,7 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],.5,p[1],p[2]);
-  window.gatta={T,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
+  window.gatta={T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,
     /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
   comandi();aggiornaCamera(1,true)}
@@ -112,7 +112,7 @@ let conta=0;
 function passo(t){const dt=Math.min(.05,ultimoT?(t-ultimoT)/1000:.016);ultimoT=t;
   leggiTastiera();muovi(dt);
   gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;
-  gatta.anima(dt,{v:Math.hypot(vel.x,vel.z),suolo,vy:vel.y});
+  gatta.anima(dt,{v:Math.hypot(vel.x,vel.z),suolo,vy:vel.y,v0:V0});
   aggiornaCamera(dt);
   /* i modelli che arrivano dopo l'apertura entrano nel mondo; una volta in più quando la mappa è pronta */
   if(++conta%60===0&&!rifatto){mondo.aggiorna();if(window.pronto){rifatto=true;mondo.aggiorna()}}}
