@@ -552,8 +552,10 @@ function frame(t){
           via=t>0.05&&t<0.97&&Math.hypot(px-t*vx,pz-t*vz)<1.6}}
       /* muro in comune con una stanza in cui si è entrati (Laboratorio e Deposito, giro 113): via del tutto, come il suo lato di là */
       const comune=!inside&&(w.presso||(w.presso=CONFINI.filter(c=>Math.abs(c.n.dot(a.grp.localToWorld(pW.copy(w.c)))-c.d)<.4))).some(c=>c.l.nascosto);
-      fade(w.me,comune?0:via?0.1:1);if(w.presso.length)svanisci(w.me,comune&&[].concat(w.me.material)[0].opacity<=.03);if(comune)aperta=true});
-    a.volte.forEach(v=>{fade(v,inside?1:high||aperta?0.0:a===cur?0.25:0.1);svanisci(v,v.material.opacity<=0.02)});
+      /* via del tutto, come i lati delle altre stanze: lasciati al 10% erano un velo grigio a grana davanti al Laboratorio (giro 118) */
+      const no=comune||via;fade(w.me,no?0:1);svanisci(w.me,no&&[].concat(w.me.material)[0].opacity<=.03);if(comune)aperta=true});
+    /* la volta c'è finché la camera sta sotto l'imposta, come nelle altre sale */
+    a.volte.forEach(v=>{fade(v,inside?1:aperta||lc.y>3.2?0:1);svanisci(v,v.material.opacity<=0.02)});
     a.sospesi.forEach(r=>{const v=inside||!high;if(r.visible!==v){r.visible=v;sporco=true}})});
   tagBox.style.visibility=inside?'hidden':'';
   if(!sporco){aggiornaSuggerimento();return}
@@ -690,6 +692,8 @@ try{
        salvo quelli che il modulo tiene (tieni: ['geo','oggetti'] nella zona forni, giro 56: rifatti solo muri e volta) */
     if(moduli[i])['geo','struttura','oggetti'].forEach(k=>{if(!moduli[i].default.tieni?.includes(k))def[k]=null});
     const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i],occhio:moduli[i]?.default.viste?.occhio};
+    /* il modulo realistico può dare la sua vista d'insieme (Laboratorio, giro 118); la mappa vecchia tiene quella della descrizione */
+    if(moduli[i]?.default.insieme)def.viste.insieme=moduli[i].default.insieme;
     const pz=def.posizione||{};a.grp.position.set(pz.x||0,0,pz.z||0);a.grp.rotation.y=pz.rot||0;a.grp.userData.amb=id;S.add(a.grp);a.grp.updateMatrixWorld(true);
     a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
   if(!AMB[ID])ID=Object.keys(AMB)[0];

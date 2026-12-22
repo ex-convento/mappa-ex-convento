@@ -37,6 +37,7 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 - **Pezzi:** ogni zona è una mesh sola fatta con `pezzi()` di `prova/attrezzi.js`: colore, ruvidezza, usura e venatura stanno nei vertici, tutti gli arredi hanno un programma e una texture (`dep_dettagli.webp`). Le cose che si toccano hanno una copia del materiale, per accendersi da sole.
 - **Luce:** volume `dep_luce_volume.png`. Per rifarlo (se si spostano muri, faretti o mobili grandi): `node tools/esporta_luce_sala.js cartella deposito` e poi `python3 tools/cuoci_volume_sala.py cartella prova/texture/dep_luce_volume.png .2 1536 deposito` (circa un minuto e mezzo).
 - I faretti restano accesi anche di giorno, come nelle foto: la sala ha solo una finestrella. Va bene così (Francesco, giro 114).
+- Il faretto sulla scala d'alluminio ha forza 0,2 (quinto numero in `FARETTI`, uguale in `tools/cuoci_volume_sala.py`): era troppo forte (Francesco, giro 118). Nel volume attuale il rosso (giorno) è quello del giro 113, verde e blu (sera) sono del giro 118: rifacendolo tutto, il giorno viene un po' più scuro, perché ora attorno ci sono gli edifici.
 
 ## Da completare
 

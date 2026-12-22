@@ -15,6 +15,8 @@ export default {
   /* nella mappa i muri del Laboratorio si dissolvono con le regole dello scan: lo spaccato per lati serve solo alla prova */
   lati:new URL(location.href).pathname.includes('/prova/')?[{id:'ovest',asse:'x',piano:-6.05,s:-1},{id:'est',n:EST.n,d:EST.d+.05},{id:'sud',asse:'z',piano:-2.55,s:-1},{id:'nord',asse:'z',piano:2.55,s:1},
     {id:'volta',n:[0,1,0],d:3.25,banda:[-.4,2]}]:[],
+  /* nella mappa si parte dal lato del patio (giro 118): il muro in comune con il Deposito resta chiuso in fondo finché non si va di là, come fa il Deposito */
+  insieme:[[9,10.5,-11.5],[0,1,.3]],
   viste:{insieme:{p:[8.5,10,11.5],t:[0,1,0],etichetta:'3D'},alto:{p:[0,30,.01],t:[0,0,0],etichetta:"Dall'alto"},
     occhio:{p:[-3.27,1.55,-2.0],t:[2,1.3,1],etichetta:'Dentro',interna:true}},
   costruisci

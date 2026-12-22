@@ -132,7 +132,7 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
    giorno: la luce diffusa cotta con i rimbalzi, da porte e finestre; sera: i faretti del binario. La luce diretta (cono, distanza, inclinazione
    della superficie) si calcola qui, nei soli materiali della stanza; ombre e rimbalzi sono nel volume (tools/cuoci_volume_sala.py).
    Non sono luci di three.js: non pesano sul resto della mappa e non usano ombre.
-   file, griglia: come luceCielo; faretti: [x, z, ax, az] (rotazione del corpo); quota: altezza della lente; lampade: intensità della sera.
+   file, griglia: come luceCielo; faretti: [x, z, ax, az (rotazione del corpo), forza (1)]; quota: altezza della lente; lampade: intensità della sera.
    Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
 const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/cuoci_volume_sala.py */
 function luceFaretti({file,griglia,faretti,quota}){
@@ -148,9 +148,9 @@ function luceFaretti({file,griglia,faretti,quota}){
   /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
   const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=T.cameraPosition.sub(positionWorld).normalize().toVar(),
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
-    for(const [x,z,ax,az] of faretti){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
+    for(const [x,z,ax,az,forza=1] of faretti){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
         l=vec3(x+a.x*.1,quota+a.y*.1,z+a.z*.1).sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).toVar();
+        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).mul(forza).toVar();
       e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(T.normalWorld),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
     return e})().toVar();
   const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
@@ -404,7 +404,8 @@ function fotoMuro({file,asse,val,a0,a1,H,fori=[],alfa=false,cima}){
   /* uv1 in metri sul muro, per la grana fine della pietra (la foto copre il muro una volta, circa 200 pixel per metro sul telefono) */
   const m1=[];for(let i=0;i<q.count;i++)m1.push(q.getX(i),q.getY(i));g.setAttribute('uv1',new THREE.Float32BufferAttribute(m1,2));
   if(asse==='x'){g.rotateY(-Math.PI/2);g.translate(val,0,0)}else g.translate(0,0,val);
-  const m=new THREE.MeshStandardNodeMaterial({map:foto(file),alphaTest:alfa?.5:0,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  /* solo unità, mai il fattore: cresce con l'inclinazione, e un muro visto di taglio finiva davanti alla facciata (lame di luce ai lati del portone, giro 118) */
+  const m=new THREE.MeshStandardNodeMaterial({map:foto(file),alphaTest:alfa?.5:0,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-3});
   return metti(S,g,grana(m,1,.6),false)}
 
 /* pezzo in rilievo (o incassato) di un muro fotografato: una scatola davanti al muro (da, fino: distanze dalla faccia del muro verso la stanza,

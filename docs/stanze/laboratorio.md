@@ -85,4 +85,5 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Pavimento:** piastrelle diritte per x < -2,36, in diagonale oltre; fughe chiare.
 - **Tavoli:** Carrara; marmo grigio nella zona mista, più scuro nella zona gesso. Texture simili, non le lastre vere.
 - **Luce:** volume cotto con `tools/esporta_luce_sala.js` e poi `tools/cuoci_volume_sala.py`. Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
+- **Muri e vista di partenza (giro 118):** la vista «3D» parte dal lato del patio (`insieme` in `prova/stanze/laboratorio.js`), con il muro verso il Deposito chiuso in fondo; si apre andando di là. I muri tra camera e stanza spariscono del tutto: al 10% facevano una grana grigia.
 - **Nelle foto ma non nel modello:** icona, morsetti diversi, bidoni gialli e blu, faretti a muro.
