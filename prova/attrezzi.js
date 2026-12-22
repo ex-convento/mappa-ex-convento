@@ -128,6 +128,94 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
     for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)for(let q=0;q<c4;q++)d[(i+k*nx+j*nx*nz)*c4+q]=px[4*(k*c.width+j*nx+i)+q];
     volumeCielo(d,griglia);sporca();GESTORE.itemEnd('volume')},
     undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')})}
+/* ---------- sala con i faretti (Laboratorio giro 111, Deposito giro 113) ----------
+   giorno: la luce diffusa cotta con i rimbalzi, da porte e finestre; sera: i faretti del binario. La luce diretta (cono, distanza, inclinazione
+   della superficie) si calcola qui, nei soli materiali della stanza; ombre e rimbalzi sono nel volume (tools/cuoci_volume_sala.py).
+   Non sono luci di three.js: non pesano sul resto della mappa e non usano ombre.
+   file, griglia: come luceCielo; faretti: [x, z, ax, az] (rotazione del corpo); quota: altezza della lente; lampade: intensità della sera.
+   Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
+const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/cuoci_volume_sala.py */
+function luceFaretti({file,griglia,faretti,quota}){
+  luceCielo(file,{colori:true,...griglia});
+  const T=TSL,SERA=uniform(0),CALDA=vec3(1,.87,.70),
+    /* si legge 12 cm davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
+    V=leggiVolume(PS.add(T.normalWorld.mul(.12))),
+    /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
+       accanto alle porte non si brucia */
+    GIORNO=V.r.mul(1.75).div(V.r.add(.5)).add(.22),
+    /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
+    RIMBALZO=(g=>g.mul(.4).div(g.add(.2)))(V.g.mul(V.g));
+  /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
+  const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=T.cameraPosition.sub(positionWorld).normalize().toVar(),
+      a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
+    for(const [x,z,ax,az] of faretti){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
+        l=vec3(x+a.x*.1,quota+a.y*.1,z+a.z*.1).sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
+        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).toVar();
+      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(T.normalWorld),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
+    return e})().toVar();
+  const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
+  return {SERA,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
+/* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 42 cm, di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
+   altrove sono in diagonale (foto). Ognuna prende un pezzo diverso della lastra, con un tono un po' suo; fughe chiare e appena incavate */
+function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,dg=T.vec2(q.x.add(q.y),q.x.sub(q.y)).mul(Math.SQRT1_2),u=mix(dg,q,dritte).div(.42),
+    id=u.floor(),f=u.fract(),b=min(min(f.x,f.x.oneMinus()),min(f.y,f.y.oneMinus())),dentro=smoothstep(.006,.016,b),
+    h=T.hash(id.x.add(id.y.mul(57)).add(4000)).toVar(),n=N(P.mul(1.7)).toVar(),
+    lastra=nodoTexture(texture('lab_piastrella.webp',{metri:1}),f.mul(.46).add(T.vec2(h,h.mul(7.3).fract()))).rgb;
+  return {map:null,colorNode:vec4(mix(vec3(.62,.58,.50),lastra.mul(mix(vec3(.93,.94,.96),vec3(1.06,1.02,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
+    roughnessNode:mix(float(.9),float(.34).add(n.mul(.10)).add(h.mul(.06)),dentro),normalNode:T.bumpMap(dentro.mul(.0012))}}
+
+/* ---------- tanti pezzi in una mesh sola (Deposito, giro 113) ----------
+   Una stanza piena di cose vere sono centinaia di pezzi e decine di materiali: qui ogni gruppo di oggetti è una mesh, e colore, ruvidezza, metallo,
+   usura e venatura (pino, cartone, truciolato: i tre canali di dep_dettagli.webp) stanno nei vertici. Un materiale, un programma, un disegno.
+   Sostanza: {c: colore, r: ruvidezza, m: metallo, u: usura, p: polvere sulle facce in alto, g: [pino, cartone, truciolato]} oppure solo il colore.
+   Ogni pezzo ha la base in (x, y0, z) e gira attorno a quel punto: rot = [y, x, z]. UV in metri, con la venatura lungo il lato più lungo.
+   con(x, y, z, ry, f): dentro f le coordinate sono quelle di un oggetto spostato e girato; mesh(padre) chiude il gruppo */
+function materialePezzi(){const m=new THREE.MeshStandardNodeMaterial({roughness:1,metalness:1});m.name='pezzi';
+  return Object.assign(m,nodo('pezzi',()=>{const T=TSL,P=positionWorld,t=T.attribute('tinta','vec4'),d=T.attribute('dati','vec4'),g=T.attribute('grana','vec4'),
+    det=nodoTexture(texture('dep_dettagli.webp',{metri:.8,srgb:false})).rgb.mul(2).sub(1),k=T.dot(det,g.xyz).add(1),
+    n1=mx_noise_float(P.mul(3.1)).toVar(),n2=mx_noise_float(P.mul(17)).toVar(),
+    sporco=smoothstep(.05,.7,n1.add(n2.mul(.35))).mul(d.z),su=smoothstep(.6,.95,TSL.normalWorld.y).mul(d.w).mul(n2.mul(.5).add(.75)).toVar(),
+    base=t.rgb.mul(t.rgb).mul(k).mul(n1.mul(.09).add(1)).mul(float(1).sub(sporco.mul(.28)));
+    return {colorNode:vec4(mix(base,POLVERE,su.mul(.45)),1),roughnessNode:min(float(1),d.x.add(n2.mul(.06)).add(sporco.mul(.2)).add(su.mul(.4))),metalnessNode:d.y.mul(su.mul(.6).oneMinus())}}))}
+let MAT_PEZZI=null;
+function pezzi(){
+  const V=[],N=[],U=[],TI=[],DA=[],GR=[],I=[],mx=new THREE.Matrix4(),mq=new THREE.Quaternion(),me=new THREE.Euler(),v=new THREE.Vector3(),uno=new THREE.Vector3(1,1,1),col=new THREE.Color(),mn=new THREE.Matrix3();
+  let base=new THREE.Matrix4();const b8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
+  function agg(g,s,x,y,z,rot=[0,0,0],scala){
+    if(typeof s==='number')s={c:s};mx.compose(v.set(x,y,z),mq.setFromEuler(me.set(rot[1]||0,rot[0]||0,rot[2]||0,'YXZ')),uno).premultiply(base);mn.getNormalMatrix(mx);
+    const q=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,k=V.length/3;col.set(s.c);
+    const ti=[b8(Math.sqrt(col.r)),b8(Math.sqrt(col.g)),b8(Math.sqrt(col.b)),255],da=[b8(s.r??.65),b8(s.m??0),b8(s.u??.4),b8(s.p??.6)],gr=[...(s.g||[0,0,0]).map(b8),0];
+    for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(mx);V.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(mn).normalize();if(!(v.lengthSq()>.5))v.set(0,1,0);N.push(v.x,v.y,v.z);
+      U.push(uv.getX(i)+k*.137%1,uv.getY(i)+k*.071%1);TI.push(...ti);DA.push(...da);GR.push(...gr)}
+    if(g.index)for(let i=0;i<g.index.count;i++)I.push(k+g.index.getX(i));else for(let i=0;i<q.count;i++)I.push(k+i);
+    return P}
+  /* scatola con UV in metri; smusso: raggio degli spigoli (cuscini, polistirolo) */
+  const scatola=(w,h,d,smusso)=>geo(`pz${w},${h},${d},${smusso||0}`,()=>{const g=smusso?new RoundedBoxGeometry(w,h,d,1,Math.min(smusso,w/2.01,h/2.01,d/2.01)):new THREE.BoxGeometry(w,h,d),
+      D=[w,h,d],l=D.indexOf(Math.max(w,h,d)),q=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+    for(let i=0;i<q.count;i++){const c=[q.getX(i),q.getY(i),q.getZ(i)],nn=[n.getX(i),n.getY(i),n.getZ(i)].map(Math.abs),k=nn.indexOf(Math.max(...nn)),a=[0,1,2].filter(j=>j!==k),vv=a.includes(l)?l:a[1],uu=a.find(j=>j!==vv);uv.setXY(i,c[uu],c[vv])}
+    return g.translate(0,h/2,0)});
+  const metriTondi=(g,r,h)=>{const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*r*6.28,uv.getY(i)*h);return g};
+  const P={agg,
+    b:(w,h,d,s,x,y0,z,rot,smusso)=>agg(scatola(w,h,d,smusso),s,x,y0,z,rot),
+    /* cilindro: rb raggio in basso, aperto: senza coperchi */
+    c:(r,h,s,x,y0,z,{rb=r,seg=14,rot,aperto=false}={})=>agg(geo(`pzc${r},${h},${rb},${seg},${aperto}`,()=>metriTondi(new THREE.CylinderGeometry(r,rb,h,seg,1,aperto),r,h).translate(0,h/2,0)),s,x,y0,z,rot),
+    /* tornito: profilo [[raggio, quota], ...] per la scala k (ceramiche, secchi) */
+    t:(prof,s,x,y0,z,k=1,{seg=k<.16?11:16,rot}={})=>agg(geo(`pzt${prof},${k},${seg}`,()=>metriTondi(new THREE.LatheGeometry(prof.map(([r,h])=>new THREE.Vector2(r*k,h*k)),seg),.1,.3)),s,x,y0,z,rot),
+    /* sacco, straccio, busta: una palla schiacciata e ammaccata con la base piana */
+    s:(w,h,d,s,x,y0,z,{ry=0,seme=1,ammacca=.22,quadro=.55}={})=>agg(geo(`pzs${w},${h},${d},${seme},${ammacca},${quadro}`,()=>{const g=new THREE.SphereGeometry(1,...(Math.max(w,h,d)<.2?[9,6]:ammacca>.5&&w<.5?[20,14]:[15,10])),q=g.attributes.position,p=x=>Math.sign(x)*Math.abs(x)**quadro;
+      for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),Z=q.getZ(i),e=1+ammacca*(2*rumore3(X*2.1+9,Y*2.1+9,Z*2.1+9,seme)-1)+ammacca*.5*(2*rumore3(X*5+9,Y*5+9,Z*5+9,seme+5)-1);
+        q.setXYZ(i,p(X)*w/2*e,Math.max(0,(p(Y)*e+1)*h/2),p(Z)*d/2*e)}
+      g.computeVertexNormals();return metriTondi(g,w/2,h)}),s,x,y0,z,[ry]),
+    tubo:(punti,r,s,seg)=>agg(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(a=>new THREE.Vector3(...a)),false,'catmullrom',.05),seg||punti.length*4,r,6,false),s,0,0,0),
+    con(x,y,z,ry,f){const prima=base;base=prima.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z));f(P);base=prima;return P},
+    mesh(p=S){const g=new THREE.BufferGeometry(),a=(k,A,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,n)),u=(k,A)=>g.setAttribute(k,new THREE.BufferAttribute(new Uint8Array(A),4,true));
+      a('position',V,3);a('normal',N,3);a('uv',U,2);u('tinta',TI);u('dati',DA);u('grana',GR);
+      /* via i triangoli schiacciati (punte dei torniti, fondi piatti dei sacchi) */
+      const J=[],e=new THREE.Vector3(),f=new THREE.Vector3();for(let i=0;i<I.length;i+=3){const [a,b,c]=[I[i]*3,I[i+1]*3,I[i+2]*3];
+        e.set(V[b]-V[a],V[b+1]-V[a+1],V[b+2]-V[a+2]).cross(f.set(V[c]-V[a],V[c+1]-V[a+1],V[c+2]-V[a+2]));if(e.lengthSq()>1e-18)J.push(I[i],I[i+1],I[i+2])}
+      g.setIndex(J);
+      const o=metti(p,g,MAT_PEZZI??=materialePezzi());[V,N,U,TI,DA,GR,I].forEach(l=>{l.length=0});return o}};
+  return P}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
 /* la texture del legno è molto scura: si schiariscono moltiplicando il colore */
@@ -391,7 +479,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {polvere,vernice,verniciato,leggiVolume,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,volumeCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
+return {polvere,vernice,verniciato,leggiVolume,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,luceFaretti,piastrelle,pezzi,volumeCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================

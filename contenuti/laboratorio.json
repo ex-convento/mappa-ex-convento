@@ -20,8 +20,8 @@
   },
 
   "porte": {
-    "P1": { "collegaA": "", "note": "" },
-    "P2": { "collegaA": "", "note": "" },
+    "P1": { "collegaA": "Deposito", "note": "" },
+    "P2": { "collegaA": "Deposito", "note": "" },
     "P3": { "collegaA": "Patio", "note": "Ingresso, porta a vetri" },
     "P4": { "collegaA": "Studio", "note": "" }
   },

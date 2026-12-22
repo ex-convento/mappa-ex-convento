@@ -160,9 +160,9 @@ registraStanza({
       for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.3,sp=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.38,8),mk('wheel'));sp.rotation.x=a;sp.position.set(0,.19*Math.cos(a),.19*Math.sin(a));wh.add(sp)}
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.12,14),mk('wheel'));hub.rotation.z=Math.PI/2;hub.position.x=.06;wh.add(hub);}
     /* 10 zona mista: solo il tavolo in marmo dello scan */
-    /* 11 zona gesso: secchio sul tavolo e morsetti alla parete */
+    /* 11 zona gesso: secchio sul tavolo e morsetti alla parete (spariscono con il muro entrando nel Deposito, giro 113) */
     g=zone('11');C(g,.14,.26,'white',-1.55,.91,1.65,20,.12);
-    for(let i=0;i<8;i++){const x=-1.85+i*.12;B(g,.025,.72,.025,'steel',x,1.15,2.42);B(g,.07,.05,.06,'sponge',x,1.8,2.39);B(g,.07,.05,.06,'sponge',x,1.28,2.39)}
+    for(let i=0;i<8;i++){const x=-1.85+i*.12;[B(g,.025,.72,.025,'steel',x,1.15,2.42),B(g,.07,.05,.06,'sponge',x,1.8,2.39),B(g,.07,.05,.06,'sponge',x,1.28,2.39)].forEach(o=>{o.userData.lati=['deposito:sud']})}
     /* sgabello bianco con fori (come quelli del lab) */
     const stool=(p,x,z,y0=0)=>{C(p,.16,.035,'white',x,y0+.43,z,28);
       [[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08],[.057,.057],[-.057,-.057]].forEach(([a,b])=>C(p,.016,.004,'dark',x+a,y0+.465,z+b,10));

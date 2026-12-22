@@ -1,0 +1,235 @@
+{
+  "_leggimi": "Testi della mappa del Deposito. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md. Descrizioni scritte guardando le foto dello scan (dicembre 2026): da correggere dove serve.",
+  "stanza": {
+    "nome": "Deposito",
+    "descrizione": "Deposito accanto al Laboratorio · sala con volta a botte e pedane",
+    "numeri": [
+      {
+        "valore": "64",
+        "unita": "m²",
+        "etichetta": "Superficie"
+      },
+      {
+        "valore": "4,8",
+        "unita": "m",
+        "etichetta": "Altezza in chiave"
+      },
+      {
+        "valore": "4,9",
+        "unita": "m",
+        "etichetta": "Larghezza"
+      },
+      {
+        "valore": "12,2–13,8",
+        "unita": "m",
+        "etichetta": "Lunghezza"
+      }
+    ],
+    "caratteristiche": [
+      {
+        "voce": "Volta",
+        "valore": "a botte in tufo, imposta a 3,1 m"
+      },
+      {
+        "voce": "Porte",
+        "valore": "3 (P1 e P2 verso il Laboratorio, P5 in cima alla scala)"
+      },
+      {
+        "voce": "Finestre",
+        "valore": "1 in nicchia, in alto sulla parete est"
+      },
+      {
+        "voce": "Pedane",
+        "valore": "lungo le pareti, alte 58 cm"
+      },
+      {
+        "voce": "Scala",
+        "valore": "in muratura, 12 gradini"
+      }
+    ]
+  },
+  "porte": {
+    "P1": {
+      "collegaA": "Laboratorio",
+      "note": ""
+    },
+    "P2": {
+      "collegaA": "Laboratorio",
+      "note": ""
+    },
+    "P5": {
+      "collegaA": "",
+      "note": "In cima alla scala in muratura, due ante in legno scuro"
+    }
+  },
+  "zone": [
+    {
+      "numero": "1",
+      "nome": "Scaffali dei pezzi",
+      "descrizione": "Quattro scaffali metallici lungo la parete nord: vasi, piatti e ciotole, scatole, secchi e sacchi. Tocca un ripiano per sapere che cosa contiene.",
+      "cosaSiFaQui": "riporre e ritrovare pezzi e materiali."
+    },
+    {
+      "numero": "2",
+      "nome": "Scaffale blu",
+      "descrizione": "Scaffale basso ad angolo con borse, buste e attrezzi; sopra, due vasi grandi. Accanto lo sgabello alto da modellazione.",
+      "cosaSiFaQui": "prendere e riporre attrezzi e materiali."
+    },
+    {
+      "numero": "3",
+      "nome": "Scala e cuscini",
+      "descrizione": "Pianerottolo ai piedi della scala in muratura: cuscini da seduta impilati, scatolone con i cuscini, scala di alluminio, griglie per esporre.",
+      "cosaSiFaQui": "prendere cuscini, scala e griglie."
+    },
+    {
+      "numero": "4",
+      "nome": "Scaffale delle ceramiche",
+      "descrizione": "Scaffale basso e lungo tra P1 e P2: ceramiche smaltite in vista, tazzine e piatti, scatole di piastrelle in basso.",
+      "cosaSiFaQui": "riporre le ceramiche finite."
+    },
+    {
+      "numero": "5",
+      "nome": "Batteria e pannelli",
+      "descrizione": "Tamburi e aste della batteria, pannelli di legno appoggiati al muro, gommapiuma.",
+      "cosaSiFaQui": "riporre strumenti musicali e pannelli."
+    },
+    {
+      "numero": "6",
+      "nome": "Stampi in gesso",
+      "descrizione": "Scaffale nell'angolo accanto a P2 con stampi in gesso, spugne e tazze.",
+      "cosaSiFaQui": "riporre e prendere gli stampi in gesso."
+    },
+    {
+      "numero": "7",
+      "nome": "Tavolo dei gessi",
+      "descrizione": "Due piani di legno su cavalletti sotto la finestra: stampi legati, lastre di gesso e una scultura in lavorazione. Sotto, dischi e blocchi di gesso.",
+      "cosaSiFaQui": "appoggiare gessi e sculture."
+    },
+    {
+      "numero": "8",
+      "nome": "Imballaggi",
+      "descrizione": "Scatole di cartone e di polistirolo, buste e materiale per imballare.",
+      "cosaSiFaQui": "prendere e riporre il materiale per gli imballaggi."
+    },
+    {
+      "numero": "9",
+      "nome": "Scaffali al centro",
+      "descrizione": "Due scaffali metallici nel corridoio, il tornio da tavolo, gli sgabelli bianchi impilati, il carrello a mano e la lampada su treppiede.",
+      "cosaSiFaQui": "riporre cassette, sgabelli e attrezzature."
+    },
+    {
+      "numero": "10",
+      "nome": "Bancali e tavolo",
+      "descrizione": "Bancali con casse di polistirolo e bidone, piano con trapano e morsetti, tavolo con la grancassa e il tamburo a calice.",
+      "cosaSiFaQui": "appoggiare attrezzi e materiali di passaggio."
+    }
+  ],
+  "scaffali": {
+    "_leggimi": "Quattro moduli guardandoli di fronte: sinistro, centro sinistro, centro destro, destro. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
+    "sinistro": [
+      {
+        "titolo": "Sacchi e barattoli",
+        "descrizione": "Sacchi, una scatola e barattoli."
+      },
+      {
+        "titolo": "Piatti e ciotole",
+        "descrizione": "Piatti, ciotole impilate e vasetti."
+      },
+      {
+        "titolo": "Terracotte",
+        "descrizione": "Bicchieri, brocche e vasi in terracotta."
+      },
+      {
+        "titolo": "Pezzi bianchi",
+        "descrizione": "Ciotole e piatti bianchi."
+      },
+      {
+        "titolo": "Pezzi bianchi",
+        "descrizione": "Ciotole e vasi bianchi."
+      }
+    ],
+    "centro sinistro": [
+      {
+        "titolo": "Rotoli e cassette",
+        "descrizione": "Rotoli di carta, cassetta nera e scatole."
+      },
+      {
+        "titolo": "Piatti",
+        "descrizione": "Piatti impilati e una ciotola azzurra."
+      },
+      {
+        "titolo": "Cassetta nera",
+        "descrizione": "Cassetta nera e sottovasi."
+      },
+      {
+        "titolo": "Forme bianche",
+        "descrizione": "Un tamburo, coni e un cilindro azzurro."
+      },
+      {
+        "titolo": "Ciotole grandi",
+        "descrizione": "Ciotole grandi blu e bianche; in cima scatole e una busta."
+      }
+    ],
+    "centro destro": [
+      {
+        "titolo": "Secchi verdi",
+        "descrizione": "Secchi con coperchio e una scatola."
+      },
+      {
+        "titolo": "Bicchieri in terracotta",
+        "descrizione": "Bicchieri e vasi in terracotta."
+      },
+      {
+        "titolo": "Scatole",
+        "descrizione": "Scatole di cartone."
+      },
+      {
+        "titolo": "Vasi e libri",
+        "descrizione": "Vasi in terracotta, libri e cartelle."
+      },
+      {
+        "titolo": "Vasi in terracotta",
+        "descrizione": "Vasi e ciotole; in cima un telo giallo."
+      }
+    ],
+    "destro": [
+      {
+        "titolo": "Sacco",
+        "descrizione": "Un sacco bianco e azzurro."
+      },
+      {
+        "titolo": "Buste",
+        "descrizione": "Buste di materiali."
+      },
+      {
+        "titolo": "Sacchetti di carta",
+        "descrizione": "Sacchetti di carta e un secchiello."
+      },
+      {
+        "titolo": "Barattoli e flaconi",
+        "descrizione": "Barattoli bianchi, scatole piatte e flaconi azzurri."
+      },
+      {
+        "titolo": "Sacchi di carta",
+        "descrizione": "Sacchi bianchi impilati."
+      }
+    ]
+  },
+  "elementi": {
+    "estintore": {
+      "categoria": "Sicurezza",
+      "nome": "Estintore",
+      "descrizione": "Sul muro accanto a P1, sopra la pedana."
+    },
+    "batteria": {
+      "categoria": "Strumenti musicali",
+      "nome": "Tamburi della batteria",
+      "descrizione": "Tre tamburi impilati, accanto a P2. La grancassa è sul tavolo del corridoio."
+    },
+    "finestra": {
+      "categoria": "Finestra",
+      "nome": "Finestra della parete est",
+      "descrizione": "In nicchia, verso il vicolo, infisso scuro. Circa 1,00 × 0,75 m, da 3,70 a 4,50 m da terra."
+    }
+  }
+}

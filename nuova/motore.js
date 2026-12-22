@@ -25,17 +25,17 @@ Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){re
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
 const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js',
   /* geometria e oggetti restano quelli disegnati, il modulo cambia materiali e luce (giro 111) */
-  laboratorio:'../prova/stanze/laboratorio.js'};
+  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
-const AMBIENTI=['laboratorio','patio','zona-forni','esterno'];
+const AMBIENTI=['laboratorio','patio','zona-forni','deposito','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
 /* ordine in cui le stanze compaiono dopo la prima: dalla facciata verso dentro */
-const ORDINE=['esterno','zona-forni','patio','laboratorio'];
+const ORDINE=['esterno','zona-forni','patio','laboratorio','deposito'];
 const CONTENUTI=id=>`../contenuti/${id}.json`;
 const DEF={},AMB={};let cur=null;   /* descrizioni registrate, stato di ogni stanza, stanza attiva */
 let room=null,CT=null,ZONES=[],ZBY={};
@@ -94,8 +94,9 @@ const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
 /* la mappa delle ombre copre un riquadro fisso (x min, x max, z min, z max, altezza), visto dal sole: da vicino gli edifici, da lontano anche
    i dintorni. Mai solo ciò che sta attorno al punto guardato: fuori dalla mappa delle ombre tutto risulta al sole, e guardando lontano da vicino
    il patio e l'arco si accendevano (giro 110) */
-const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
-function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),q=d>(riquadro===1?18:21)?1:0;
+/* il terzo riquadro è per Laboratorio e Deposito (giro 113): stessa misura del primo, spostato in fondo; senza, il sole entrava nel Deposito dal tetto */
+const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14],[-13,9,-20,12,14]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
+function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),q=d>(riquadro===1?18:21)?1:ctl.target.z>(riquadro===2?-3.6:-3)?2:0;
   if(!forza&&q===riquadro)return;riquadro=q;
   const [x0,x1,z0,z1,h]=RIQUADRI[q],c=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),mn=new THREE.Vector3(1e9,1e9,1e9),mx=mn.clone().negate();
   mSole.lookAt(dirSole,vSole.set(0,0,0),sun.up).transpose();
@@ -523,7 +524,7 @@ function frame(t){
   const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   confini(cm);
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
-    const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;
+    const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;let aperta=false;
     a.walls.forEach(w=>{
       if(w.copre){let op;
         if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
@@ -538,8 +539,10 @@ function frame(t){
       if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=estremi(w.me));
         for(let k=0;k<=4&&!via;k++){const f=k/4,px=e0.x+(e1.x-e0.x)*f-cam.position.x,pz=e0.z+(e1.z-e0.z)*f-cam.position.z,t=(px*vx+pz*vz)/vl;
           via=t>0.05&&t<0.97&&Math.hypot(px-t*vx,pz-t*vz)<1.6}}
-      fade(w.me,via?0.1:1)});
-    a.volte.forEach(v=>{fade(v,inside?1:high?0.0:a===cur?0.25:0.1);svanisci(v,v.material.opacity<=0.02)});
+      /* muro in comune con una stanza in cui si è entrati (Laboratorio e Deposito, giro 113): via del tutto, come il suo lato di là */
+      const comune=!inside&&(w.presso||(w.presso=CONFINI.filter(c=>Math.abs(c.n.dot(a.grp.localToWorld(pW.copy(w.c)))-c.d)<.4))).some(c=>c.k<.05);
+      fade(w.me,comune?0:via?0.1:1);if(w.presso.length)svanisci(w.me,comune&&[].concat(w.me.material)[0].opacity<=.03);if(comune)aperta=true});
+    a.volte.forEach(v=>{fade(v,inside?1:high||aperta?0.0:a===cur?0.25:0.1);svanisci(v,v.material.opacity<=0.02)});
     a.sospesi.forEach(r=>{const v=inside||!high;if(r.visible!==v){r.visible=v;sporco=true}})});
   tagBox.style.visibility=inside?'hidden':'';
   if(!sporco){aggiornaSuggerimento();return}
@@ -593,7 +596,8 @@ const camL=new THREE.Vector3();
 function unisciFermi(a){
   const tenuti=new Set(),tieni=o=>o&&o.traverse?.(m=>tenuti.add(m));
   pick.forEach(tieni);a.walls.forEach(w=>tieni(w.me));a.volte.forEach(tieni);a.sospesi.forEach(tieni);Object.values(a.ZBY).forEach(z=>z.objs.forEach(o=>tenuti.add(o)));
-  const lati=new Map();(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!lati.has(o))lati.set(o,[]);lati.get(o).push(l)}));
+  /* anche i lati delle altre stanze: ciò che è appeso al muro in comune sparisce con quello (giro 113) */
+  const lati=new Map();Object.values(AMB).flatMap(b=>b.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!lati.has(o))lati.set(o,[]);lati.get(o).push(l)}));
   const firma=g=>Object.keys(g.attributes).sort().map(k=>{const at=g.attributes[k];return at.isInterleavedBufferAttribute?null:k+at.itemSize+at.normalized+at.array.constructor.name}).join()+(g.index?'i'+g.index.array.constructor.name:'');
   /* il pezzo unito va nell'antenato più vicino che conta (la stanza, una zona, un gruppo tenuto o con dati propri): i gruppi intermedi
      senza ruolo servono solo a costruire e non separano i pezzi */
@@ -612,7 +616,7 @@ function unisciFermi(a){
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||tenuti.has(o)||o.name||Object.keys(o.userData).some(k=>k!=='lati')||Array.isArray(m)||
       !g||Object.keys(g.morphAttributes).length||g.attributes.position.count>20000||o.renderOrder||!o.frustumCulled||o.customDepthMaterial)return;
     const p=ancora(o),mt=inv.copy(p.matrixWorld).invert().multiply(o.matrixWorld);if(mt.determinant()<=0)return;const f=firma(g);if(f.includes('null'))return;
-    const lt=(lati.get(o)||[]).map(l=>l.id).join('|'),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt,ripianoDi.get(o)??''].join('/');
+    const lt=(lati.get(o)||[]).map(id).join('|'),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt,ripianoDi.get(o)??''].join('/');
     if(!per.has(k))per.set(k,{p,l:[],mt:[]});const e=per.get(k);e.l.push(o);e.mt.push(mt.clone())});
   let prima=0,dopo=0;
   for(const {p,l,mt} of per.values()){if(l.length<2)continue;
@@ -658,7 +662,8 @@ cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListene
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
 window.scena=S;window.renderer=R;/* per gli strumenti di diagnostica */
 window.stato=()=>[cam.position.toArray(),ctl.target.toArray()];
-window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();inquadraOmbre();sporco=true};
+window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();rVista=null;   /* non è uno zoom: niente cammina() (giro 113) */
+  inquadraOmbre();sporco=true};
 window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).click()};
 
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */

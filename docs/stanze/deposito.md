@@ -1,0 +1,43 @@
+# Stanza: Deposito
+
+Sala voltata accanto al Laboratorio, oltre P1 e P2 (giro 113, dicembre 2026). Rifatta dallo scan dell'app 3D Model Anything (stanza "Room": RoomPlan, nuvola di punti, 323 foto con la posizione della fotocamera).
+Lo scan e le foto restano sul computer di chi lavora (`data/`, ignorata da git): **mai su GitHub**.
+
+- Descrizione, arredi e cose da toccare: `stanze/deposito.js`. Muri, volta, scala, pedane, materiali e luce: `prova/stanze/deposito.js`. Testi: `contenuti/deposito.json`.
+
+## Coordinate
+
+Quelle del Laboratorio (posizione 0): metri, y in alto, pavimento a 0. Lo scan comprende anche il Laboratorio: le due stanze sono state allineate sui muri e sulle porte in comune.
+
+| Cosa | Misura |
+|---|---|
+| Interno | x da -5,95 alla parete est obliqua (`x = 5,23 + 0,3295·(z + 0,275)`), z da 2,90 a 7,78 |
+| Volta | a botte, chiave a 4,77 m, imposta a 3,07 m, raggio 2,60, asse z = 5,34 |
+| Pedane | alte 0,58 m lungo le pareti; corridoio z 4,15–6,68 |
+| Scala | larga 1,05 m, 12 gradini da 0,58 a 2,62 m, lungo la parete ovest; parapetto a x = -4,85 |
+| P1, P2 | vani del Laboratorio; dal lato del Deposito 0,97 × 2,40 e 1,24 × 2,08 m |
+| P5 | porta scura in cima alla scala, 0,98 × 1,90 m. Non si sa dove porta: da scrivere in `contenuti/deposito.json` |
+| Finestra est | nicchia a z = 5,17, vetro da 3,72 a 4,48 m |
+| Binario | bianco, a 3,63 m, cinque faretti accesi (`FARETTI`) |
+
+## Che cosa è misurato, modellato, stimato
+
+- **Misurato** (scan, pochi centimetri): muri, volta, pedane, scala, porte, finestra, posto e ingombro di scaffali, tavoli e oggetti grandi.
+- **Modellato guardando le foto**: forma degli scaffali, vasi, tamburi, scatole, materassini, carrello, tornio da tavolo. Il numero e il posto preciso delle cose piccole sui ripiani è indicativo; scritte ed etichette non sono riportate.
+- **Stimato**: chiazze di intonaco caduto (posizione a occhio), profondità dei muri dalla parte che non si vede, soffitto sopra la scala.
+- **Scelte diverse dallo scan**: pavimento alla stessa quota del Laboratorio (nello scan il Laboratorio risulta 13 cm più basso); parete est circa 15 cm più in dentro, per restare allineata al muro del vicolo già disegnato.
+
+## Zone
+
+1 Scaffali dei pezzi (nord, 4 moduli × 5 ripiani che si toccano) · 2 Scaffale blu · 3 Scala e cuscini · 4 Scaffale delle ceramiche · 5 Batteria e pannelli · 6 Stampi in gesso · 7 Tavolo dei gessi · 8 Imballaggi · 9 Scaffali al centro · 10 Bancali e tavolo.
+Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono di Claude, dalle foto: **da correggere a cura di Francesco**.
+
+## Materiali e luce
+
+- **Pezzi:** ogni zona è una mesh sola fatta con `pezzi()` di `prova/attrezzi.js`: colore, ruvidezza, usura e venatura stanno nei vertici, tutti gli arredi hanno un programma e una texture (`dep_dettagli.webp`). Le cose che si toccano hanno una copia del materiale, per accendersi da sole.
+- **Luce:** volume `dep_luce_volume.png`. Per rifarlo (se si spostano muri, faretti o mobili grandi): `node tools/esporta_luce_sala.js cartella deposito` e poi `python3 tools/cuoci_volume_sala.py cartella prova/texture/dep_luce_volume.png .2 1536 deposito` (circa un minuto e mezzo).
+- I faretti restano accesi anche di giorno, come nelle foto: la sala ha solo una finestrella. Scelta da confermare.
+
+## Da completare
+
+- Nomi e usi veri delle zone e dei ripiani; dove porta P5.

@@ -82,5 +82,5 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Muri e volta:** intonaco con rilievo vero, volta grigio-oliva. Intonaco caduto e umidità nei punti visti nelle foto (`CADUTO_N`, `UMIDO_S`, `UMIDO_E`): posizione stimata a occhio.
 - **Pavimento:** piastrelle diritte per x < -2,36, in diagonale oltre; fughe chiare.
 - **Tavoli:** Carrara; marmo grigio nella zona mista, più scuro nella zona gesso. Texture simili, non le lastre vere.
-- **Luce:** volume cotto con `tools/esporta_luce_laboratorio.js` e poi `tools/cuoci_volume_laboratorio.py`. Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
+- **Luce:** volume cotto con `tools/esporta_luce_sala.js` e poi `tools/cuoci_volume_sala.py`. Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
 - **Nelle foto ma non nel modello:** icona, morsetti diversi, bidoni gialli e blu, faretti a muro.
