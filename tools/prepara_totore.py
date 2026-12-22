@@ -322,9 +322,10 @@ def semplifica(t, v, toll=5e-4):
         return (t[:1], v[:1]) if np.all(np.abs(v - v[0]) < toll) else (t, v)
     tieni = [0]
     for i in range(1, len(t) - 1):
+        # il tratto dall'ultimo tenuto al prossimo deve ridare tutti quelli saltati, non solo il corrente (giro 107: l'errore si sommava)
         a = tieni[-1]
-        f = (t[i] - t[a]) / (t[i + 1] - t[a])
-        if np.max(np.abs(v[a] + (v[i + 1] - v[a]) * f - v[i])) > toll:
+        f = ((t[a + 1:i + 1] - t[a]) / (t[i + 1] - t[a]))[:, None]
+        if np.max(np.abs(v[a] + (v[i + 1] - v[a]) * f - v[a + 1:i + 1])) > toll:
             tieni.append(i)
     tieni.append(len(t) - 1)
     return t[tieni], v[tieni]

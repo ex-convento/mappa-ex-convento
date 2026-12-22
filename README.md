@@ -2,7 +2,11 @@
 
 Mappa 3D illustrata e navigabile degli ambienti dell'Ex Convento (Ex Frantoio, Grottaglie), pensata per i soci e da integrare nel gestionale.
 
-Oggi contiene il **Laboratorio**: forme e misure dallo scan LiDAR (Polycam, modalità Planimetria), oggetti e materiali disegnati a partire da foto e video. Toccando una zona la vista ci zooma sopra e si apre una scheda con cosa c'è e cosa si fa lì. In arrivo: la stanza dei forni.
+Contiene **Laboratorio, patio, zona forni ed esterno**, in un'unica mappa: forme e misure dagli scan LiDAR, oggetti e materiali da foto e video.
+
+- **Mappa nuova** (`nuova/`), realistica: è quella su cui si lavora. Patio, zona forni ed esterno sono già rifatti; il Laboratorio è ancora quello disegnato.
+- **Mappa vecchia** (`index.html`), illustrata: resta com'è.
+- **Gioco di Totore** (`gatta/`): si è la gattina del convento e si esplorano le stanze della mappa nuova.
 
 ## Da dove partire
 
@@ -18,7 +22,9 @@ Oggi contiene il **Laboratorio**: forme e misure dallo scan LiDAR (Polycam, moda
 
 | Percorso | Cosa contiene |
 |---|---|
-| `index.html` | Pagina e **motore** della mappa: rendering, stile, interazione, schede, selettore degli ambienti |
+| `nuova/index.html`, `nuova/motore.js` | Pagina e motore della **mappa nuova** (three.js WebGPU); attrezzi e stanze realistiche in `prova/attrezzi.js` e `prova/stanze/` |
+| `gatta/` | Gioco di Totore (scheda: `docs/stanze/gatta.md`) |
+| `index.html` | Pagina e **motore** della mappa vecchia: rendering, stile, interazione, schede, selettore degli ambienti |
 | `stanze/laboratorio.js` | **Descrizione del Laboratorio**: porte, etichette delle zone, viste, volta, oggetti disegnati |
 | `stanze/patio.js`, `stanze/zona-forni.js` | Descrizione del patio e della zona forni (posizione nella mappa unica, muri, oggetti) |
 | `stanze/esterno.js` | Esterno del convento disegnato a mano (senza scan): facciata col portone, terrazza e piano alto, vicolo, piazzetta |

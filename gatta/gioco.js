@@ -22,6 +22,9 @@ const RAGGIO=.12,ALTO=.24,          /* capsula: sfere di raggio 0,12 m da 0,12 a
   VPASSO=1.1,VCORSA=2.8,            /* camminata e corsa */
   CAMDIST=1.45;                     /* camera: 1,45 m dalla testa della gatta, guardando un po' dall'alto (camPitch) */
 const V0=Math.sqrt(2*GRAV*SALTO);
+/* terreno attorno al convento (il disco del motore, a -3 cm): fa da fondo ovunque, così oltre il bordo dei pavimenti non si cade nel vuoto;
+   limiti: x min, x max, z min, z max, un po' oltre il piazzale e il vicolo (giro 107) */
+const FONDO=-.03,CONFINI=[-22,12,-36,8];
 /* punti di partenza nel mondo: x, z, direzione (0 = verso +z) */
 /* senza ?stanza si parte da fuori, sul piazzale, girati verso la porticina del portone (giro 104: porticina a x −3,56, z −19,09) */
 const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[-5.2,-15.4,Math.PI/2],laboratorio:[-0.5,0,-Math.PI/2]};
@@ -46,7 +49,7 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
   comandi();aggiornaCamera(1,true)}
 function segna(o){o?.traverse?.(m=>{if(m.isMesh)sfumabili.set(m,[].concat(m.material).every(x=>x.transparent)?'sfuma':'nascondi')})}
-function metti(x,y,z,dir=yaw){pos.x=x;pos.y=y;pos.z=z;vel.x=vel.y=vel.z=0;yaw=camYaw=dir;salvo=null}
+function metti(x,y,z,dir=yaw){presa=null;pos.x=x;pos.y=y;pos.z=z;vel.x=vel.y=vel.z=0;yaw=camYaw=dir;salvo=null}
 function stato(){return{presa:!!presa,pos:[pos.x,pos.y,pos.z].map(v=>+v.toFixed(3)),vel:[vel.x,vel.y,vel.z].map(v=>+v.toFixed(2)),suolo,yaw:+yaw.toFixed(2),cam:cam.position.toArray().map(v=>+v.toFixed(2)),pezzi:mondo.pezzi.length,alberi:mondo.pezzi.filter(p=>p.g.boundsTree).length}}
 
 /* ---------- movimento: velocità voluta dai comandi, gravità, capsula spinta fuori dai pezzi, a passi piccoli ---------- */
@@ -69,6 +72,8 @@ function muovi(dt){
   for(let i=0;i<n;i++){
     a3.set(pos.x+vel.x*h,pos.y+vel.y*h+RAGGIO,pos.z+vel.z*h);b3.set(a3.x,a3.y+ALTO-RAGGIO,a3.z);
     const c=mondo.urta(a3,b3,RAGGIO),vx=vel.x,vz=vel.z;let gr=null;
+    a3.x=Math.max(CONFINI[0],Math.min(CONFINI[1],a3.x));a3.z=Math.max(CONFINI[2],Math.min(CONFINI[3],a3.z));
+    if(a3.y-RAGGIO<FONDO){a3.y=FONDO+RAGGIO;suolo=true;if(vel.y<0)vel.y=0}
     for(const k of c){const n=k.n;
       if(n.y>.55){suolo=true;if(vel.y<0)vel.y=0}
       else{const vn=vel.x*n.x+vel.y*n.y+vel.z*n.z;if(vn<0){vel.x-=n.x*vn;vel.y-=n.y*vn;vel.z-=n.z*vn}
@@ -94,15 +99,15 @@ function gradino(k,n){const l=Math.hypot(n.x,n.z)||1;g3.set(a3.x-n.x/l*(RAGGIO+.
 
 /* ---------- aggrapparsi (giro 106): se un salto finisce con il corpo contro il fianco di un piano il cui bordo è al massimo
    30 cm sopra la testa, Totore ci si tira su con le zampe davanti: prima sale, poi avanza sul piano. Il piano deve avere posto per lei
-   (sonda 28 cm oltre il fianco), niente sopra la testa e niente in mezzo tra lei e il piano (un muro più alto, una tramezza). */
+   (sonda 28 cm avanti; se lì non c'è niente, 23: i piani stretti come il muretto del vicolo, spesso 22 cm, giro 107), niente sopra la testa e niente in mezzo tra lei e il piano (un muro più alto, una tramezza). */
 const PRESA=.36,SOPRA=.3;
 function aggrappa(n){const l=Math.hypot(n.x,n.z);if(l<.6)return null;const nx=n.x/l,nz=n.z/l,y0=a3.y-RAGGIO,cima=y0+ALTO+SOPRA;
-  g3.set(a3.x-nx*(2*RAGGIO+.04),cima,a3.z-nz*(2*RAGGIO+.04));
-  const h=mondo.raggio(g3,gd,cima-y0-.06)[0];if(!h||h.d<.02)return null;const y1=h.p.y;
+  let h,oltre;for(oltre of [2*RAGGIO+.04,RAGGIO+.11]){h=mondo.raggio(g3.set(a3.x-nx*oltre,cima,a3.z-nz*oltre),gd,cima-y0-.06)[0];if(h)break}
+  if(!h||h.d<.02)return null;const y1=h.p.y;
   if(mondo.raggio(g3.set(g3.x,y1+.02,g3.z),gs,ALTO+.06).length)return null;
-  if(mondo.raggio(t3.set(a3.x,y1+.1,a3.z),d3.set(-nx,0,-nz),2*RAGGIO+.04).length)return null;
+  if(mondo.raggio(t3.set(a3.x,y1+.1,a3.z),d3.set(-nx,0,-nz),oltre).length)return null;
   vel.x=vel.y=vel.z=0;return{t:0,x0:a3.x,y0,z0:a3.z,x1:g3.x,y1:y1+.005,z1:g3.z}}
-function tiraSu(dt){const p=presa;p.t+=dt;const u=Math.min(1,p.t/PRESA),su=Math.min(1,u/.6),av=Math.max(0,(u-.45)/.55),s=av*av*(3-2*av);
+function tiraSu(dt){ingresso.salta=false;const p=presa;p.t+=dt;const u=Math.min(1,p.t/PRESA),su=Math.min(1,u/.6),av=Math.max(0,(u-.45)/.55),s=av*av*(3-2*av);
   pos.y=p.y0+(p.y1-p.y0)*(1-(1-su)*(1-su));pos.x=p.x0+(p.x1-p.x0)*s;pos.z=p.z0+(p.z1-p.z0)*s;
   if(u>=1){presa=null;suolo=true;tSuolo=0;vel.y=0}}
 
@@ -110,8 +115,9 @@ function tiraSu(dt){const p=presa;p.t+=dt;const u=Math.min(1,p.t/PRESA),su=Math.
 let t3,d3,v3;
 function aggiornaCamera(dt,subito){
   const mov=Math.hypot(vel.x,vel.z);
-  /* quando la gatta cammina e la vista non è stata girata a mano da poco, la camera torna pian piano dietro di lei */
-  if(mov>.3&&performance.now()-tManuale>1500){let d=yaw-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*Math.min(1,dt*1.6*Math.min(1,mov/VPASSO))}
+  /* quando la gatta cammina e la vista non è stata girata a mano da poco, la camera torna pian piano dietro di lei; sempre meno quanto più
+     viene verso la camera (giro 107: con la levetta indietro la camera la inseguiva e Totore girava in tondo invece di tornare indietro) */
+  if(mov>.3&&performance.now()-tManuale>1500){let d=yaw-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*(1+Math.cos(d))/2*Math.min(1,dt*1.6*Math.min(1,mov/VPASSO))}
   t3.set(pos.x,pos.y+.26,pos.z);
   d3.set(-Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),-Math.cos(camYaw)*Math.cos(camPitch));
   let dist=camD;const colpi=mondo.raggio(t3,d3,camD+.15),via=new Set();
@@ -157,8 +163,8 @@ function leggiTastiera(){if(!tastiera.size&&!levetta)return;if(levetta)return;
 let levetta=null;
 function comandi(){
   const box=$('comandi'),base=$('levetta'),pomo=$('pomo'),bt=$('salta'),au=$('audio');
-  /* l'audio si apre al primo gesto (regola dei browser); il pulsante toglie e rimette le fusa */
-  ['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>FUSA.sblocca(),{capture:true}));
+  /* l'audio si apre al primo gesto (regola dei browser: con il dito vale quando si alza, non quando si appoggia); il pulsante toglie e rimette le fusa */
+  ['pointerdown','pointerup','touchend','click','keydown'].forEach(k=>addEventListener(k,()=>FUSA.sblocca(),{capture:true}));
   const segnaAudio=()=>{au.textContent=FUSA.muto?'🔇':'🔊';au.setAttribute('aria-label',FUSA.muto?'Rimetti i suoni':'Togli i suoni')};segnaAudio();
   au.addEventListener('click',()=>{au.blur();FUSA.muto=!FUSA.muto;segnaAudio();FUSA.fusa(fusa)});
   addEventListener('keydown',e=>{if(e.code==='Space'){ingresso.salta=true;e.preventDefault()}else if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){tastiera.add(e.code);e.preventDefault()}});
