@@ -44,6 +44,8 @@ Le altezze sono stimate dalle foto, con una misura sul posto: la porticina del p
 
 ## Mappa nuova: chiesa, ala, Istituti, campanile (giro 75)
 
+**Misure superate dal giro 116**: vedi in fondo.
+
 - In `prova/stanze/esterno.js` (funzione `chiesa`), con le forme e le misure prese dalle foto (il portone fa da metro). La chiesa va da `x = -10,22` (lesena sinistra) a `-17,6` (lesena destra), sullo stesso filo della facciata (`z = -19,45`).
 - L'ala viene avanti per 4,8 m sul filo `x = -17,9`; il palazzo degli Istituti va da `x = -17,6` a `-31,5`; il campanile è in `x = -18,6`, `z = -17,05`.
 - Le quote lette sulla foto frontale sono moltiplicate per `K = ALTO/7,13`, che corregge l'accorciamento della foto presa da terra. È la scala confermata al giro 78 dalla porticina misurata (circa 2 m).
@@ -74,3 +76,21 @@ Misure prese dai due video dal drone di Francesco (non nel progetto), calcolando
 
 Come si comporta: retro, giardino, portale, chiesa, Istituti e corpo dietro restano pieni anche da vicino e si aprono solo se coprono la stanza che si sta guardando (`es`, `davanti`: quarto argomento di `M.esterno`, vedi `esterno()` in `nuova/motore.js`).
 Da verificare con Francesco: posizione esatta del portale, finestre del fianco ovest degli Istituti (messe a occhio), chiostro (non disegnato).
+
+## Mappa nuova: fronte, vicolo e sagrato dalla foto sovrapposta (giro 116)
+
+Metodo e margini di errore in `docs/PERCORSO.md`, giro 116. Dove una misura qui sotto è diversa dalle tabelle sopra, vale questa.
+
+| Pezzo | Dove | Note |
+|---|---|---|
+| Chiesa | lesene da `x = -10,75` a `-18,3`, cornice 10,5 m, colmo 11,62 | fianchi di conci chiari: 10,2 m fino a `z = -12,75`, poi 9,22 fino a `-3,1`, con la finestrella incassata |
+| Portale e finestra | centro `x = -14,4`; porta 1,40 × 2,72, arco fino a 4,66; finestra 1,32 × 2,02 da 5,74 | ghiera con dentelli, mensoline, nicchia con davanzale |
+| Ala | da `x = -18,3` verso la strada per 5,95 m, ruotata di 4 gradi, alta 5,1 | lato sulla piazzetta liscio e arancione; muretto 2,24 → 2,72, poi pietra a vista a 1,86 |
+| Istituti | da `x = -17,7` a `-34,75`, filo `z = -18,3`; gronda da 13,45 a 12,85 | balconcino a `x = -31,35`; scritta 13,9 × 1,46 m a quota 11,79 |
+| Corpo basso | `x` da -33,65 a -39,55, `z` da -23,3 a -11, alto 5 m | pianta incerta fino a 1 m |
+| Campanile | `x = -18,27`, `z = -14,6`; 1,02 × 1,78, gronda 15,9 | arco largo 62 cm da 13,3 a 15,52 |
+| Vicolo | quota `VY`: 0 allo spigolo della facciata, 1,3 a `z = -12`, 2,4 a `-4`, 5 al portale; muretto `BM(z) = 0,281·z + 10,15` | oltre il Deposito `BM` si raccorda alla curva del portale |
+| Sagrato | da `x = -9,65` a `-18,4`, profondo 10,7 m; cinque alzate da 15 cm | muretto di bordo 32 cm sopra il piano dalla rientranza in poi |
+| Struttura in corten | base `x` da -8,25 a -9,65, `z` da -29,75 a -31,85, alta 32 cm sul sagrato; telaio fino a 3,25 m | funzioni `piazzetta()`, `logo()`, `striscione()`, `cantiere()` in `prova/stanze/esterno.js` |
+
+Da verificare con Francesco: le righe piccole del cartello, la parte alta dello striscione e il codice QR vero, se lo vuole.
