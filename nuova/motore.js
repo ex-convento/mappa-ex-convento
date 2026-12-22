@@ -1,8 +1,8 @@
 /* ===== MOTORE della MAPPA NUOVA (nuova/index.html): la mappa unica dell'Ex Convento verso lo stile realistico (PERCORSO.md giro 33).
    È il motore di index.html portato su three.js 0.187 con il renderer WebGPU (ripiega da solo su WebGL2) e la luce della prova:
    sole fisso con ombre, cielo azzurro, luce diffusa, post-produzione (GTAO, bloom, grading, FXAA).
-   Le stanze ancora disegnate (Laboratorio, zona forni, esterno) sono gli stessi file della mappa (../stanze/<id>.js) con gli stessi testi
-   (../contenuti/<id>.json): cambiano solo i materiali, da "fumetto" a fisici. Le stanze già rifatte realistiche (oggi il patio) sono moduli
+   Le stanze ancora disegnate (oggi il Laboratorio) sono gli stessi file della mappa (../stanze/<id>.js) con gli stessi testi
+   (../contenuti/<id>.json): cambiano solo i materiali, da "fumetto" a fisici. Le stanze già rifatte realistiche (patio, zona forni, esterno) sono moduli
    in prova/stanze/ e ricevono gli attrezzi di prova/attrezzi.js; della stanza disegnata usano solo la descrizione per la mappa
    (posizione, porte, viste, riquadro "dentro"). */
 import * as T from 'three/webgpu';
@@ -279,14 +279,16 @@ function niche(a,p,rotY,si,nw,nh,y0,dep,ww,wh,wy,glass,bars,info){
   selezionabile(g,{k:'window',sz:[ww,wh,.1],info});return g;
 }
 /* oggetto cliccabile come elemento: ogni sua parte apre la stessa scheda (k = chiave in contenuti → elementi) */
-function selezionabile(obj,ud){obj.traverse(o=>{if(o.isMesh){o.userData={...ud};pick.push(o)}});return obj}
+const INSIEME=new WeakMap();   /* da un pezzo a tutti i pezzi del suo oggetto: si evidenziano insieme */
+function selezionabile(obj,ud){const l=[];obj.traverse(o=>{if(o.isMesh){o.userData={...ud};pick.push(o);l.push(o);INSIEME.set(o,l)}});return obj}
 /* tavolo semplice: piano spesso 4 cm a quota h, quattro gambe di lato s agli angoli */
 function tavolo(p,x0,x1,z0,z1,h,piano,gambe=piano,s=.04){
   B(p,x1-x0,.04,z1-z0,piano,(x0+x1)/2,h-.04,(z0+z1)/2);
   [[x0+s,z0+s],[x1-s,z0+s],[x0+s,z1-s],[x1-s,z1-s]].forEach(([x,z])=>B(p,s,h-.04,s,gambe,x,0,z))}
 /* ripiano cliccabile di uno scaffale: titolo e descrizione da contenuti → scaffali → modulo */
 function ripiano(zona,modulo,i){const r=((CT.scaffali||{})[modulo]||[])[i]||{};zoneData(zona).slots=true;
-  return{zona,modulo,i,title:r.titolo||('Ripiano '+(i+1)),desc:r.descrizione||'',meshes:[]}}
+  const sl={zona,modulo,i,title:r.titolo||('Ripiano '+(i+1)),desc:r.descrizione||'',meshes:[]};RIPIANI.push(sl);return sl}
+const RIPIANI=[];
 /* attrezzi a disposizione dei file delle stanze: S è il gruppo della stanza (coordinate della stanza) */
 function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();const c=new THREE.Vector3();me.geometry.boundingBox.getCenter(c);c.applyMatrix4(me.matrix);a.walls.push({me,c})}
 /* oggetti appesi a un muro (finestre, porte): si dissolvono con lui; c = punto del muro nelle coordinate della stanza */
@@ -385,7 +387,7 @@ function select(hit){
   if(o&&o.userData.zone)return selectZone(o.userData.zone,focus===o.userData.zone);
   const u=hit.userData;clearSel();const box=$('sel');box.hidden=false;
   if(u.k==='door'){box.innerHTML=`<div class="k">Porta · parete ${esc(u.d.wall)}</div><h3>${esc(u.id)}</h3><p>Larghezza ${fmt(u.d.w)} m · altezza ${fmt(u.d.h)} m<br>Collega a: ${esc(((CT.porte||{})[u.id]||{}).collegaA||'da indicare')}${((CT.porte||{})[u.id]||{}).note?'<br>'+esc(CT.porte[u.id].note):''}</p>`;mirror();return}
-  selList=[hit];glow(selList,true);const s=u.sz;
+  selList=INSIEME.get(hit)||[hit];glow(selList,true);const s=u.sz;
   const key=u.k==='window'?u.info:u.k;
   const name=el(key,'nome')||NAMES[u.k]||'Elemento';
   const txt=el(key,'descrizione')||(s?`Ingombro ${fmt(s[0])} × ${fmt(s[2])} m · altezza ${fmt(s[1])} m`:'');
@@ -401,7 +403,11 @@ cv.addEventListener('pointerup',e=>{if(GIOCO)return;
   const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(ptr,cam);
   const targets=[...pick],muri=new Set();Object.values(AMB).forEach(a=>{a.ZONES.forEach(z=>z.objs.forEach(o=>targets.push(o)));a.walls.forEach(w=>{if(!w.appeso)muri.add(w.me)})});
-  const h=ray.intersectObjects(targets,true).filter(i=>!muri.has(i.object));
+  /* un muro, una volta o una facciata che si vede copre ciò che sta dietro (giro 108: toccando la facciata si apriva la scheda di un forno).
+     Quelli sfumati o tolti dallo spaccato no: si tocca ciò che si vede. 10 cm di margine per ciò che è appeso */
+  const coprono=new Set(muri);Object.values(AMB).forEach(a=>{a.volte.forEach(v=>coprono.add(v));(a.LATI||[]).forEach(l=>l.objs.forEach(o=>coprono.add(o)))});
+  const muro=ray.intersectObjects([...coprono],false).find(i=>i.object.visible&&i.object.parent?.visible!==false&&[].concat(i.object.material)[i.face?.materialIndex||0]?.opacity>.5);
+  const h=ray.intersectObjects(targets,true).filter(i=>!muri.has(i.object)&&!(muro&&muro.distance<i.distance-.1));
   /* doppio tocco (o doppio clic) fuori dagli oggetti: la vista si avvicina al punto toccato */
   const ora=performance.now(),doppio=!h.length&&ultimoTocco&&ora-ultimoTocco.t<350&&Math.hypot(e.clientX-ultimoTocco.x,e.clientY-ultimoTocco.y)<30;
   ultimoTocco=doppio||h.length?null:{t:ora,x:e.clientX,y:e.clientY};
@@ -541,19 +547,23 @@ function unisciFermi(a){
   const NODI=['colorNode','normalNode','roughnessNode','metalnessNode','aoNode','emissiveNode','positionNode','opacityNode','mrtNode','alphaTestNode'];
   const firmaMat=m=>m.transparent||m.emissiveMap||m.emissive?.getHex()?m.uuid:[m.type,m.color?.getHex(),m.roughness,m.metalness,m.side,m.alphaTest,m.vertexColors,m.flatShading,
     m.depthWrite,m.opacity,m.normalScale?.x,m.normalScale?.y,m.bumpScale,m.aoMapIntensity,m.envMapIntensity,m.wireframe,...['map','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap','alphaMap'].map(k=>m[k]?.uuid),...NODI.map(k=>id(m[k])),JSON.stringify(m.userData)].join();
+  /* gli oggetti di un ripiano si uniscono solo tra loro, e il ripiano riceve il pezzo unito: è ciò che si accende toccandolo
+     (giro 108: dal giro 97 il ripiano teneva i pezzi vecchi, tolti dalla scena, e non si accendeva niente) */
+  const ripianoDi=new Map();RIPIANI.forEach((sl,i)=>sl.meshes.forEach(o=>ripianoDi.set(o,i)));
   const ancora=o=>{let p=o.parent;while(p!==a.grp&&!tenuti.has(p)&&!p.name&&!Object.keys(p.userData).length)p=p.parent;return p};
   a.grp.updateMatrixWorld(true);const inv=new THREE.Matrix4(),per=new Map();
   a.grp.traverseVisible(o=>{const g=o.geometry,m=o.material;
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||tenuti.has(o)||o.name||Object.keys(o.userData).some(k=>k!=='lati')||Array.isArray(m)||
       !g||Object.keys(g.morphAttributes).length||g.attributes.position.count>20000||o.renderOrder||!o.frustumCulled||o.customDepthMaterial)return;
     const p=ancora(o),mt=inv.copy(p.matrixWorld).invert().multiply(o.matrixWorld);if(mt.determinant()<=0)return;const f=firma(g);if(f.includes('null'))return;
-    const lt=(lati.get(o)||[]).map(l=>l.id).join('|'),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt].join('/');
+    const lt=(lati.get(o)||[]).map(l=>l.id).join('|'),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt,ripianoDi.get(o)??''].join('/');
     if(!per.has(k))per.set(k,{p,l:[],mt:[]});const e=per.get(k);e.l.push(o);e.mt.push(mt.clone())});
   let prima=0,dopo=0;
   for(const {p,l,mt} of per.values()){if(l.length<2)continue;
     const geo=mergeGeometries(l.map((o,i)=>{const g=o.geometry.clone();g.applyMatrix4(mt[i]);return g}));if(!geo)continue;
     const o0=l[0],me=new THREE.Mesh(geo,o0.material);me.castShadow=o0.castShadow;me.receiveShadow=o0.receiveShadow;me.layers.mask=o0.layers.mask;if(o0.userData.lati)me.userData.lati=o0.userData.lati;
     p.add(me);const via=new Set(l);(lati.get(o0)||[]).forEach(lt=>{lt.objs=lt.objs.filter(o=>!via.has(o));lt.objs.push(me)});
+    const sl=RIPIANI[ripianoDi.get(o0)];if(sl)sl.meshes=sl.meshes.filter(o=>!via.has(o)).concat(me);
     l.forEach(o=>o.removeFromParent());prima+=l.length;dopo++}
   return [prima,dopo]}
 function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
