@@ -14,7 +14,7 @@ export default {
      meno luce diffusa, così il sole non brucia la pietra chiara e le ombre restano profonde */
   luce:{sole:{az:-60,alt:52,centro:[0,0,-.6],colore:0xffd2a0,intensita:3.2},emisfero:.5,ambiente:.25,esposizione:1},
   /* spaccato: piano di ogni muro e verso dell'esterno */
-  lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1},{id:'facciata',asse:'z',piano:3.42,s:1}],
+  lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1,confine:true},{id:'facciata',asse:'z',piano:3.42,s:1,confine:true}],
   /* sopra i muri lo scorcio della zona forni oltre l'arco non si vede (sbucherebbe sopra il muro) */
   tetto:6.6,
   viste:{insieme:{p:[9,15,-11],t:[0,1.2,-.6],etichetta:'3D'},alto:{p:[.05,26,-.59],t:[.05,0,-.6],etichetta:"Dall'alto"},

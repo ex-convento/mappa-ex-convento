@@ -464,7 +464,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
      (di norma 16 cm dentro e 50 cm fuori). Un gruppo sparisce intero; vicino a un angolo un oggetto può appartenere a due lati.
    Tutto nelle coordinate della stanza (grp: il suo gruppo) */
 export const preparaLati=lati=>(lati||[]).map((l,i)=>({id:l.id??String(i),n:l.n?new THREE.Vector3(...l.n).normalize():new THREE.Vector3(l.asse==='x'?l.s:0,0,l.asse==='z'?l.s:0),
-  d:l.n?l.d:l.piano*l.s,banda:l.banda||[-.16,.5],objs:[]}));
+  d:l.n?l.d:l.piano*l.s,confine:!!l.confine,banda:l.banda||[-.16,.5],objs:[]}));
 export const lato=(o,...ids)=>{o.userData.lati=ids;return o};
 const bxL=new THREE.Box3(),ccL=new THREE.Vector3();
 /* assegna l'oggetto ai suoi lati; true se ne ha trovato almeno uno */
@@ -473,8 +473,10 @@ export function assegnaLati(LATI,o,grp){if(o.isLight)return false;
   if(!scelti){bxL.setFromObject(o);if(bxL.isEmpty())return false;grp.worldToLocal(bxL.getCenter(ccL));scelti=LATI.filter(l=>{const d=ccL.dot(l.n)-l.d;return d>l.banda[0]&&d<l.banda[1]})}
   if(!scelti.length)return false;const mesh=[];o.traverse(m=>{if(m.isMesh)mesh.push(m)});scelti.forEach(l=>l.objs.push(...mesh));return true}
 /* camL: la camera nelle coordinate della stanza. Prima tutto visibile, poi via i lati oltre i quali sta la camera */
-export function spaccaLati(LATI,camL){const fuori=LATI.map(l=>camL.dot(l.n)-l.d>.05);
-  LATI.forEach(l=>l.objs.forEach(o=>o.layers.set(0)));LATI.forEach((l,i)=>{if(fuori[i])l.objs.forEach(o=>o.layers.set(NASCOSTO))})}
+/* l.nascosto (vero o falso) lo decide il motore per i muri di confine tra due stanze (confine:true, giro 109), al posto della regola del piano;
+   svanito: pezzo sfumato del tutto, resta sul livello NASCOSTO (non si vede ma fa ombra) */
+export function spaccaLati(LATI,camL){const fuori=LATI.map(l=>l.nascosto??camL.dot(l.n)-l.d>.05);
+  LATI.forEach(l=>l.objs.forEach(o=>o.layers.set(o.userData.svanito?NASCOSTO:0)));LATI.forEach((l,i)=>{if(fuori[i])l.objs.forEach(o=>o.layers.set(NASCOSTO))})}
 
 /* ---------- attesa dei caricamenti: la pagina è "pronta" quando sono arrivati tutti (texture, foto, modelli) ----------
    Va chiamata prima che comincino; restituisce attendi(), una promessa che si risolve quando non c'è più niente in arrivo */

@@ -18,7 +18,7 @@ export default {
     togli:['Wall_0','Wall_1','Wall_2','Wall_3']},
   /* al chiuso: niente sole, luce diffusa dall'arco e dal portone */
   luce:{cielo:false,emisfero:1.7,ambiente:.7,esposizione:1.15},
-  lati:[{id:'arco',asse:'x',piano:-3.55,s:-1},{id:'portone',asse:'x',piano:3.57,s:1},{id:'forni',asse:'z',piano:-2.15,s:-1},{id:'pezzi',asse:'z',piano:2.15,s:1},
+  lati:[{id:'arco',asse:'x',piano:-3.55,s:-1,confine:true},{id:'portone',asse:'x',piano:3.57,s:1},{id:'forni',asse:'z',piano:-2.15,s:-1},{id:'pezzi',asse:'z',piano:2.15,s:1},
     /* la volta sparisce guardando dall'alto (sopra l'imposta) */
     {id:'volta',n:[0,1,0],d:IMP+.05,banda:[-.4,2.5]}],
   viste:{insieme:{p:[4.6,8.5,9.5],t:[.3,.8,0],etichetta:'3D'},alto:{p:[-.01,24,0],t:[0,0,0],etichetta:"Dall'alto"},
