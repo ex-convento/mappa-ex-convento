@@ -56,3 +56,19 @@ Tutti i muri rosa dell'esterno (chiesa, ala, Istituti, muretto, muri del vicolo,
 - Fianco sul vicolo: intonaco consumato CC0 (`intonaco_diff.webp`) tinto del rosa della foto, niente foto ripetute.
 - Terrazze e tetti: lastre di pietra CC0 (`chianche_diff.webp`) grigio scuro antico con i licheni; copertine in pietra leccese su parapetti e fianco.
 - Giro 98: le fasce ai lati della facciata sul patio sfumano come la facciata stessa (`'muro'`, copre il Laboratorio) e dal lato del Laboratorio le toglie lo spaccato del patio (`M.lato(G,'patio:facciata')`).
+
+## Mappa nuova: retro, giardino, Istituti e tetti (giro 114)
+Misure prese dai due video dal drone di Francesco (non nel progetto), calcolando la posizione della camera di alcuni fotogrammi sugli spigoli già noti; quote e posizioni con circa 10-20 cm di incertezza, il portale di più (circa mezzo metro).
+| Pezzo | Dove | Note |
+|---|---|---|
+| Retro | `z = 9,35`, da `x = -24,5` al vicolo | grigio, non rosa; due piani di finestre, porta al primo piano (`x = 6,17`, quota 5,75) e porta a ovest (`x = -17`, quota 4,5) con le loro scalette, pluviali; P5 a `x = -5,475`, quota 2,62 |
+| Giardino | da `z = 9,35` a `16,4` | quota 2,62 davanti a P5, sale fino a 5 m al portale; in fondo muro a secco e terreno erboso più alto. Senza pini, sdraio, palco e gazebo: coprono la vista o sono temporanei |
+| Portale ad arco | `x` da 10,2 a 10,95, `z` da 10,95 a 16,85 | alto 9,6 m, arco largo 2,2 m; dà sul vialetto |
+| Vicolo | sale da `z = -7` | 0 m alla facciata, circa 1 m sotto la finestra del Laboratorio, 5 m al portale; poi piega verso est |
+| Finestre sul vicolo | Laboratorio `z = -0,275`, Deposito `z = 5,17`, tre dei piani alti | |
+| Ala bassa accanto alla chiesa | alta **5 m** (prima 8), larga 4,3 | sul suo tetto si apre una porta degli Istituti |
+| Istituti Provinciali di Beneficenza | a L: fronte `x` da -17,6 a -31,5, profondo 6 m; ala lunga fino a `z = 9,35`, larga 7 m | arancio bruciato con l'intonaco caduto, scritta consumata, volte a cuscino sul tetto |
+| Corpo dietro la chiesa | `x` da -10,97 a -24,5 | blocco della scala più basso, poi corpo color crema; con l'edificio del Laboratorio fa un solo tetto |
+
+Come si comporta: retro, giardino, portale, chiesa, Istituti e corpo dietro restano pieni anche da vicino e si aprono solo se coprono la stanza che si sta guardando (`userData.es`, `userData.davanti`, vedi `esterno()` in `nuova/motore.js`).
+Da verificare con Francesco: posizione esatta del portale, finestre del fianco ovest degli Istituti (messe a occhio), chiostro (non disegnato).

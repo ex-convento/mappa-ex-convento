@@ -28,9 +28,14 @@ Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchf
 - `fiasca`: "Pottery Flask [3D Printable Proxy]" di Thomas Flynn (nebulousflynn), https://sketchfab.com/3d-models/pottery-flask-3d-printable-proxy-1f956a2e25f14394b8351f3d06067fb9 — ridotta a 4000 triangoli.
 
 Esterno, giro 95 (Poly Haven, CC0, scaricate con `fetch_textures.py`, solo la mappa colore, 1K e 512 px sul telefono):
-- `chianche_diff.webp`: precast_stone_paving di Dimitrios Savva (tessera 2,24 m). Terrazze e tetti sopra forni, patio e Laboratorio, resa grigio scuro in pagina.
 - `intonaco_diff.webp`: red_plaster_weathered di Amal Kumar (tessera 2 m), resa grigia (`neutral`) e tinta in pagina del rosa della foto del patio. Fianco sul vicolo.
 - `esterno_muro_lab.webp` (non scaricata): dalla foto del muro alto del patio, con `tools/muro_lab_da_foto.py`. Fasce dell'edificio del Laboratorio, parapetti, comignoli.
+
+Esterno, giro 114 (Poly Haven, CC0, solo la mappa colore; tinte in pagina guardando i video dal drone, che non sono nel progetto):
+- `tetto_diff.webp`: [rustic_stone_wall_02](https://polyhaven.com/a/rustic_stone_wall_02) di Amal Kumar (tessera 1,5 m). Tutti i tetti e le terrazze (al posto di precast_stone_paving, tolta).
+- `cortile_diff.webp`: [grass_path_2](https://polyhaven.com/a/grass_path_2) di Rob Tuytel. Giardino dietro il convento.
+- `erba_diff.webp`: [leafy_grass](https://polyhaven.com/a/leafy_grass) di Charlotte Baglioni (512 px, 256 sul telefono). Terreno sopra il muro a secco.
+- `muro_secco_diff.webp`: [broken_wall](https://polyhaven.com/a/broken_wall) di Rob Tuytel (tessera 3 m). Muro a secco del giardino.
 
 Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misurata nelle foto della stanza, che non sono nel progetto):
 - `lab_marmo.webp`: Marble012, tavoli e piano della zona argilla (Carrara). `lab_granito.webp`: Marble007, zona mista. `lab_granito_scuro.webp`: Marble013, zona gesso. Sono marmi simili, non le lastre vere.

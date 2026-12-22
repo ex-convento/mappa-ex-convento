@@ -310,6 +310,8 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    a poco a poco, fino a lasciar vedere dentro (vedi SFUMA); i tetti spariscono anche nella vista dall'alto.
    copre = id delle stanze coperte: nella vista "Dentro" sparisce ciò che copre la stanza in cui si è.
    tetto = 'muro': muro esterno addossato a una stanza, sfuma solo quando sta tra la camera e la stanza (come i muri dello scan);
+   (userData.es = estremi di un muro: finestre, porte e terreno addossati spariscono e tornano con lui, giro 114. userData.davanti = altre stanze
+   che copre; con questo il muro resta pieno anche da vicino e si apre solo davanti alla stanza che si sta guardando. Il muro davanti alla stanza attiva si apre già alla distanza della sua vista d'insieme: kMio);
    se copre due stanze è il confine tra loro e segue confini() (giro 109); nella vista "Dentro" resta pieno */
 function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=true;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
@@ -427,7 +429,7 @@ cv.addEventListener('pointerup',e=>{if(GIOCO)return;
 let ultimoTocco=null;
 function avvicina(){const p=ray.intersectObject(S,true).find(i=>i.object.visible&&i.object.isMesh&&[].concat(i.object.material)[0].opacity>0.5);
   /* da vicino, doppio tocco su un muro di confine (arco, facciata del patio): si passa nella stanza dietro (giro 109) */
-  const c=p&&campo()<CONFINE.lontano&&CONFINI?.find(c=>Math.abs(c.n.dot(p.point)-c.d)<.35);
+  const c=p&&campo()<CONFINE.tocco&&CONFINI?.find(c=>Math.abs(c.n.dot(p.point)-c.d)<.35);
   if(c){const verso=-Math.sign(c.n.dot(cam.position)-c.d),t=p.point.clone().addScaledVector(c.n,verso*2.5).setY(1),
     v=cam.position.clone().sub(ctl.target).setLength(Math.max(7,cam.position.distanceTo(ctl.target))).add(t);fly(v.toArray(),t.toArray());return}
   const t=p?p.point:ctl.target.clone(),d=Math.max(ctl.minDistance*3,cam.position.distanceTo(ctl.target)*0.55),
@@ -474,16 +476,16 @@ function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??
 function svanisci(m,via){if(!!m.userData.svanito===via)return;m.userData.svanito=via;m.layers.set(via?NASCOSTO:0);sporco=true}
 /* muri di confine tra due stanze (lati con confine:true: arco e facciata del patio, giro 109). Restano in piedi finché si guarda la stanza
    da questa parte: così si capisce in che stanza si è. Si dissolvono quando il punto guardato è entrato nella stanza dietro (40 cm
-   oltre il muro; si richiudono tornando indietro: mai a metà, giro 110) e la vista è abbastanza vicina (come SFUMA). k: opacità, da 0,04 a 1 */
-const CONFINE={apre:.4,chiude:0,vicino:15.5,lontano:21};
+   oltre il muro; si richiudono tornando indietro: mai a metà, giro 110) e la vista è abbastanza vicina: si aprono sotto `vicino` e si richiudono oltre `lontano`, senza restare mezzi
+   trasparenti davanti a un edificio pieno (giro 114). k: opacità a cui tendono, 0,04 o 1; o: quella di adesso, per la dissolvenza */
+const CONFINE={apre:.4,chiude:0,vicino:15.5,lontano:17.5,tocco:21};
 let CONFINI=null;const pW=new THREE.Vector3();
 function confini(cm){
   if(!CONFINI){CONFINI=[];Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>{if(!l.confine)return;
-    const n=l.n.clone().transformDirection(a.grp.matrixWorld),p=a.grp.localToWorld(l.n.clone().multiplyScalar(l.d));CONFINI.push({l,n,d:n.dot(p),k:1})}))}
-  const kz=sfuma(cm,CONFINE.vicino,CONFINE.lontano);
+    const n=l.n.clone().transformDirection(a.grp.matrixWorld),p=a.grp.localToWorld(l.n.clone().multiplyScalar(l.d));CONFINI.push({l,n,d:n.dot(p),k:1,o:1})}))}
   CONFINI.forEach(c=>{const dc=c.n.dot(cam.position)-c.d,dt=c.n.dot(ctl.target)-c.d,oltre=dc*dt<0?Math.abs(dt):-Math.abs(dt);
-    if(oltre>CONFINE.apre)c.aperto=true;else if(oltre<CONFINE.chiude)c.aperto=false;c.k=!inside&&c.aperto?kz:1;
-    const via=c.k<.05;if(c.l.nascosto!==via){c.l.nascosto=via;sporco=true}})}
+    if(oltre>CONFINE.apre)c.aperto=true;else if(oltre<CONFINE.chiude)c.aperto=false;if(cm<CONFINE.vicino)c.vicino=true;else if(cm>CONFINE.lontano)c.vicino=false;
+    c.k=!inside&&c.aperto&&c.vicino?.04:1;c.o+=(c.k-c.o)*.15;const via=c.o<.06;if(c.l.nascosto!==via){c.l.nascosto=via;sporco=true}})}
 /* il confine a cui appartiene un pezzo: il piano più vicino al suo centro */
 const confineDi=w=>w.confine||(w.confine=(()=>{const [e0,e1]=estremi(w.me);pW.addVectors(e0,e1).multiplyScalar(.5);
   return CONFINI.reduce((m,c)=>Math.abs(c.n.dot(pW)-c.d)<Math.abs(m.n.dot(pW)-m.d)?c:m)})());
@@ -521,7 +523,7 @@ function frame(t){
   /* per ogni stanza, nelle sue coordinate: le pareti tra la camera e il centro della stanza si dissolvono
      (non quando la camera guarda quasi dall'alto, come nella vista "Dall'alto") */
   /* i muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva */
-  const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
+  const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kMio=sfuma(cm,SFUMA.lontano+2,SFUMA.lontano+7),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   confini(cm);
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;let aperta=false;
@@ -529,18 +531,19 @@ function frame(t){
       if(w.copre){let op;
         if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
         else if(w.tetto==='muro'&&w.copre.length>1&&CONFINI.length)op=confineDi(w).k;
-        else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
-          op=w.copre.some(dentroDi)?1:w.copre.some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?kEst:1}
+        else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=w.me.userData.es||estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
+          const mio=w.copre.includes(cur.id)||!!w.me.userData.davanti?.includes(cur.id);
+          op=w.copre.some(dentroDi)?1:(mio?[...w.copre,cur.id]:w.me.userData.davanti?[]:w.copre).some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?(mio?kMio:kEst):1}
         else op=w.tetto?(high&&!lato?0.04:kTet):kEst;
         fade(w.me,op);svanisci(w.me,op<=0.05&&[].concat(w.me.material)[0].opacity<=0.05);return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
       /* un muro lungo conta per tutta la sua lunghezza, non solo per il centro: 5 punti tra i due estremi */
-      if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=estremi(w.me));
+      if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=w.me.userData.es||estremi(w.me));
         for(let k=0;k<=4&&!via;k++){const f=k/4,px=e0.x+(e1.x-e0.x)*f-cam.position.x,pz=e0.z+(e1.z-e0.z)*f-cam.position.z,t=(px*vx+pz*vz)/vl;
           via=t>0.05&&t<0.97&&Math.hypot(px-t*vx,pz-t*vz)<1.6}}
       /* muro in comune con una stanza in cui si è entrati (Laboratorio e Deposito, giro 113): via del tutto, come il suo lato di là */
-      const comune=!inside&&(w.presso||(w.presso=CONFINI.filter(c=>Math.abs(c.n.dot(a.grp.localToWorld(pW.copy(w.c)))-c.d)<.4))).some(c=>c.k<.05);
+      const comune=!inside&&(w.presso||(w.presso=CONFINI.filter(c=>Math.abs(c.n.dot(a.grp.localToWorld(pW.copy(w.c)))-c.d)<.4))).some(c=>c.l.nascosto);
       fade(w.me,comune?0:via?0.1:1);if(w.presso.length)svanisci(w.me,comune&&[].concat(w.me.material)[0].opacity<=.03);if(comune)aperta=true});
     a.volte.forEach(v=>{fade(v,inside?1:high||aperta?0.0:a===cur?0.25:0.1);svanisci(v,v.material.opacity<=0.02)});
     a.sospesi.forEach(r=>{const v=inside||!high;if(r.visible!==v){r.visible=v;sporco=true}})});
@@ -699,6 +702,10 @@ try{
      arriva dopo farebbe rifare i programmi di tutta la mappa */
   const LUCI=new THREE.Group();S.add(LUCI);
   Object.values(AMB).forEach(a=>{const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o));a.grp.visible=a.id===ID});
+  /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito con l'esterno.
+     Prima arrivavano con il patio, e intanto la facciata alta aveva un buco al centro (giro 114) */
+  const INTERO=new THREE.Group();S.add(INTERO);
+  Object.values(AMB).forEach(a=>{if(a.id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){INTERO.attach(w.me);w.me.userData.amb=a.id}})});
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
   const prepara=o=>rp?.prepara?rp.prepara(o):o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);
   size();await prepara(S).catch(e=>console.warn('compileAsync',e));

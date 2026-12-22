@@ -29,6 +29,8 @@ Il Laboratorio è il **riferimento** delle coordinate di tutta la mappa (non si 
 
 ## Finestre (rifatte a mano: lo scan le metteva male)
 
+La finestra est dà sul vialetto (Francesco): dal giro 114 si vede anche da fuori, nel muro del vicolo.
+
 Entrambe in **nicchia a bassorilievo** (pannello a filo muro con lo sguincio dipinto in ombra; nessun rilievo sporgente, nessun davanzale).
 - **Est**: centro z = -0,275; infisso in legno scuro, vetro unico con barre verticali; vetro da 3,25 a 4,35 m. La nicchia copre anche il buco lasciato dallo scan fino a 4,61 m.
 - **Sopra P4**: vetro unico chiaro, da 2,90 a 3,45 m, sotto il binario dei faretti.
