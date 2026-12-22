@@ -672,3 +672,14 @@ Francesco, con una foto dal suo iPhone alle 22: "la luce sembra un po' a chiazze
 - **Luce rimbalzata a nuvole:** cotta con 128 raggi per punto, coglieva a caso le macchie brillanti dei faretti. Ora 1536 raggi (50 secondi, su tutti i core) e ombre da una lente larga, non da un punto. Anche la luce del giorno è più liscia. Nel file la sera è in radice, per avere gradini fini nelle zone scure.
 - **Muri bruciati sotto i faretti:** stanno a 30–50 cm dal muro e la luce calava con 1/r². Ora 1/(r² + 1), uguale nella pagina e nella cottura, e la luce rimbalzata è compressa come quella del giorno.
 - Se si cambia una delle due formule va cambiata anche l'altra e il volume va ricotto.
+
+### Giro 113 — il Deposito accanto al Laboratorio (22 dicembre 2026)
+
+Francesco: "lo scan con la app 3dmodelanything della stanza adiacente al laboratorio… integra il deposito nel modello". Quarta stanza interna, rifatta con la skill `scan-to-threejs`. Specifiche, misure e ciò che è stimato: `docs/stanze/deposito.md`.
+- **Metodo:** muri, volta, pedane e scala misurati sulla nuvola di punti; arredi dagli ingombri di RoomPlan e dalle foto. Controllo mettendo la camera della mappa nella stessa posizione di una ventina di foto e guardandole affiancate. Scan e foto non sono nel progetto (dentro ci sono persone).
+- **Tante cose, pochi disegni:** centinaia di oggetti in una mesh per zona, con colore e materia nei vertici (`pezzi()` in `prova/attrezzi.js`): un solo programma e una texture da 48 KB per tutti gli arredi. Scartata l'idea di un materiale per oggetto: sarebbero stati decine di programmi in più sul telefono.
+- **Luce:** volume cotto come nel Laboratorio (stessi strumenti, ora con la sala come parametro: `tools/esporta_luce_sala.js`, `tools/cuoci_volume_sala.py`). Nessuna luce con ombre in più. I faretti restano accesi anche di giorno, come nelle foto. Il volume del Laboratorio non è stato ricotto: è ancora quello con P1 e P2 aperte sull'esterno, che Francesco ha già visto.
+- **Muro in comune:** `confine:true`. Entrando nel Deposito spariscono del tutto anche il muro, la volta e i morsetti dalla parte del Laboratorio (prima restava un velo). Ciò che è appeso si segna con `userData.lati=['deposito:sud']`.
+- **Fuori:** il muro del vicolo, il tetto e il fianco dell'edificio continuano dietro il Deposito, con la finestra vera. Terzo riquadro delle ombre (`RIQUADRI`) per Laboratorio e Deposito: con il primo, il fondo del Deposito restava fuori e risultava al sole.
+- **Strumenti:** `window.posa()` ora non fa scattare `cammina()`: la prima inquadratura di una serie veniva spostata.
+- **Da confermare con Francesco:** nomi delle zone e dei ripiani, dove porta P5, faretti accesi di giorno.

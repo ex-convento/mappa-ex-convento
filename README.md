@@ -15,6 +15,7 @@ Contiene **Laboratorio, patio, zona forni ed esterno**, in un'unica mappa: forme
 | cambiare testi, porte, contenuto degli scaffali | `COME_MODIFICARE.md` |
 | capire perché è fatto così | `docs/PERCORSO.md` |
 | conoscere i dettagli del Laboratorio | `docs/stanze/laboratorio.md` |
+| conoscere i dettagli del Deposito | `docs/stanze/deposito.md` |
 | aggiungere una stanza | `docs/NUOVA-STANZA.md` |
 | lavorarci con Claude Code | `CLAUDE.md` |
 

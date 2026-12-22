@@ -15,7 +15,7 @@ registraStanza({
   etichette:{},
   viste:{insieme:[[11.1,16.8,-55.3],[-3.5,4.5,-20]],alto:[[-2,42,-11],[-2,0,-11.01]],occhio:[-2.6,1.6,-27]},
   /* la piazzetta e il vicolo: spostando lì la vista, l'esterno diventa la stanza attiva */
-  dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<9&&p.z>-19.6&&p.x>-0.3+0.29*(p.z+19.45)&&p.x<2.7+0.29*(p.z+19.45))),
+  dentro:p=>p.y<6&&((p.z<-19.6&&p.z>-30&&p.x>-14&&p.x<5)||(p.z<11&&p.z>-19.6&&p.x>-0.3+0.29*(p.z+19.45)&&p.x<2.7+0.29*(p.z+19.45))),
   ombra:{left:-16,right:16,top:16,bottom:-16},
 
   struttura(M){
@@ -106,12 +106,12 @@ registraStanza({
       for(let i=0;i<W*H/(p*p)*.05;i++){let x=q()*W,y=q()*H;const pts=[[x,y]];for(let k=0;k<6;k++){x+=(q()-.5)*p*.3;y+=(q()-.3)*p*.25;pts.push([x,y])}stroke(g,pts,'rgba(30,27,25,.5)',1.2)}
       grana(g,p,W,H,1400,seed+1,.25,.16)};
     /* vicolo largo 3 m lungo il muro, dalla facciata fin oltre il Laboratorio: sfuma in fondo */
-    striscia(ZE,10,0,3,0.003,asfalto(9),{y1:[0,7]},80);
+    striscia(ZE,13,0,3,0.003,asfalto(9),{y1:[0,6]},80);
     /* asfalto davanti al sagrato, fino al suo bordo, dove scende il vicolo: sfuma verso destra e verso il fondo */
     lastra([[PX0,-31],[PX0,PZ0],...E.slice().reverse(),[XB,ZE],[XB+3,ZE],[XB+4.7,-31]],0.002,0,asfalto(19),{x0:[0,7],y1:[0,5],x1:[0,2]},null,false,60);
     /* muretto basso intonacato dall'altra parte del vicolo, continuo, con la copertina: sfuma in fondo */
     {const muretto=(g,p,W,H)=>{g.fillStyle='#ece2d6';g.fillRect(0,0,W,H);grana(g,p,W,H,500,31,.12,.2);g.fillStyle='rgba(190,160,140,.25)';g.fillRect(0,H*.82,W,H*.18)};
-      const da=[XB+3.4,ZE-9],a=[LO(10)+3.15,10];muro(da,a,.95,.22,muretto,{x1:[0,8]},[]);
+      const da=[XB+3.4,ZE-9],a=[LO(13)+3.15,13];muro(da,a,.95,.22,muretto,{x1:[0,8]},[]);
       muro(da,a,.08,.3,(g,p,W,H)=>{g.fillStyle='#f3ece2';g.fillRect(0,0,W,H)},{x1:[0,8]},[]).position.y=.95}
 
     /* --- facciata del convento: pietra leccese intonacata di rosa, portone ad arco con cornice in pietra chiara;
@@ -199,13 +199,15 @@ registraStanza({
 
     /* --- muro lungo il vicolo, tutto dello stesso rosa: accanto ai forni alto come la facciata (con marcapiano e copertina),
        accanto al patio parapetto della terrazza, accanto al Laboratorio alto come l'edificio del Laboratorio, e prosegue dietro
-       la stanza accanto al Laboratorio (quasi speculare, da disegnare), dove sfuma --- */
+       il Deposito, dove sfuma --- */
     /* facciata dell'edificio del Laboratorio, cima del suo parapetto (foto frontale dal drone: circa 8 m sopra le terrazze).
        Nella mappa nuova è alta come la fascia centrale sul patio, misurata con i raggi delle foto: 13,85 m (giro 95) */
     const H2=M.realistica?13.85:15;
     const lato=(z0,z1,h,copre,sf={},modo)=>{const me=muro([LO(z0)-.2,z0],[LO(z1)-.2,z1],h,.4,rosa,sf,copre,undefined,modo);me.userData.fianco=true;return me};
     lato(ZE,-11.95,HP,FORNI);lato(-11.95,ZT,7.5,PATIO);/* accanto al Laboratorio: resta anche con il Laboratorio attivo, sparisce solo quando sta tra la camera e la stanza */
-    lato(ZT,10,H2,['laboratorio'],{x1:[0,4]},'muro');
+    lato(ZT,2.7,H2,['laboratorio'],{},'muro');
+    /* accanto al Deposito (giro 113): più sottile, perché lì la parete della sala è 15 cm più in fuori, con la finestra vera; oltre il vano della scala sfuma */
+    {const d=2.7,b=13,k=Math.hypot(LO(b)-LO(d),b-d)/(b-d),me=muro([LO(d)-.05,d],[LO(b)-.05,b],H2,.1,rosa,{x1:[0,3.6]},['deposito'],[{u:(5.17-d)*k,w:.97*k,y0:3.72,h:.76}],'muro');me.userData.fianco=true}
     /* copertina del parapetto della terrazza dietro la scala, sul vicolo (mappa nuova, giro 95: le foto dal drone la mostrano) */
     if(M.realistica)fascia([LO(-11.95)-.2,-11.95],[LO(ZT)-.2,ZT],7.5,.07,.52,{},PATIO);
     fascia([LO(ZE)-.2,ZE-.12],[LO(-11.95)-.2,-11.95],HT-.12,.16,.64,{},FORNI);fascia([LO(ZE)-.2,ZE-.06],[LO(-11.95)-.2,-11.95],HP,.07,.52,{},FORNI);
@@ -245,7 +247,7 @@ registraStanza({
         [...SX,...DX].forEach(([x,w,h,y])=>{B(g,w,h,.03,vetro,x,y,ZT);B(g,w,.05,.05,tel,x,y+h/2,ZT-.03);B(g,.05,h,.05,tel,x,y,ZT-.03);B(g,w+.16,.06,.14,pietraChiara,x,y-.04,ZT-.08)});
         esterno(g,PATIO)}
       fascia([XA,ZT],[xL,ZT],H2,.07,.3,{},PATIO);
-      terrazza(lastra([[XA,ZT],[xL,ZT],[L(4)+.4,4],[XA,4]],H2-.8,.2,grigie,{y0:[0,3]},['laboratorio'],true))}
+      terrazza(lastra([[XA,ZT],[xL,ZT],[L(12.5)+.4,12.5],[XA,12.5]],H2-.8,.2,grigie,{y0:[0,3.4]},['laboratorio','deposito'],true))}
 
     /* --- il tetto delle stanze a destra dei forni, fino alla lesena: chiuso come la terrazza dietro la scala,
        in fondo dall'edificio del Laboratorio, verso il patio da un parapetto in tufo, a destra dal muro rosa del fianco sopra la lesena --- */
@@ -253,6 +255,6 @@ registraStanza({
       fuori(parapetto(B(S,.25,.9,ZT+11.95,tufoP,-5.6,HT,(-11.95+ZT)/2)),SU,true);
       /* fianco verso la chiesa (che non è disegnata): muro rosa fino al rialzo, e il fianco dell'edificio del Laboratorio */
       muro([XA+.15,ZF],[XA+.15,ZT],HT+.9,.3,rosa,{},SU);fascia([XA+.15,ZF],[XA+.15,ZT],HT+.9,.07,.42,{},SU);
-      muro([XA+.15,ZT],[XA+.15,4],H2,.3,rosa,{x1:[0,4]},['laboratorio']);fascia([XA+.15,ZT],[XA+.15,4],H2,.07,.42,{x1:[0,4]},['laboratorio'])}
+      muro([XA+.15,ZT],[XA+.15,12.5],H2,.3,rosa,{x1:[0,3.6]},['laboratorio','deposito']);fascia([XA+.15,ZT],[XA+.15,12.5],H2,.07,.42,{x1:[0,3.6]},['laboratorio','deposito'])}
   }
 });

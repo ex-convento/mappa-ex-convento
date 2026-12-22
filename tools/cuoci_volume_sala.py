@@ -1,14 +1,14 @@
-"""Volume di luce del Laboratorio, giorno e sera in una texture sola (PERCORSO.md giro 111).
+"""Volume di luce di una sala (Laboratorio, Deposito), giorno e sera in una texture sola (PERCORSO.md giri 111 e 113).
 
 Stessa idea di tools/cuoci_volume_rimbalzi.py (la luce si propaga sulla griglia, rimbalzo dopo rimbalzo), con tre misure per punto:
   rosso  luce diffusa del giorno: cielo e terreno visti da porte e finestre, più i rimbalzi. La pagina la usa come aoNode;
-  verde  luce rimbalzata della sera: i cinque faretti del binario (posizione e direzione vere, stanze/laboratorio.js);
+  verde  luce rimbalzata della sera: i cinque faretti del binario (posizione e direzione vere, prova/stanze/<sala>.js);
   blu    quanto il punto vede i faretti che lo illuminano (1 libero, 0 in ombra): la luce diretta la calcola il materiale, l'ombra è qui.
 Così la sera non costa nessuna luce in più: i telefoni non reggono altre luci con ombre (giro 85).
 
-Uso: python3 tools/cuoci_volume_laboratorio.py cartella uscita.png [passo raggi]
+Uso: python3 tools/cuoci_volume_sala.py cartella uscita.png [passo raggi] [laboratorio|deposito]
 cartella: tri.bin (float32, x y z dei vertici, tre per triangolo, coordinate della mappa) e tri_mat.bin (float32, albedo ed emissione per
-triangolo; emissione 1 = vetro di una finestra), esportati dalla pagina con tools/esporta_luce_laboratorio.js.
+triangolo; emissione 1 = vetro di una finestra), esportati dalla pagina con tools/esporta_luce_sala.js.
 Servono numpy, scipy, pillow, trimesh ed embreex (pip install scipy trimesh embreex)."""
 import sys, numpy as np
 from multiprocessing import Pool
@@ -20,11 +20,19 @@ cartella, uscita = sys.argv[1:3]
 PASSO = float(sys.argv[3]) if len(sys.argv) > 3 else .2
 RAGGI = int(sys.argv[4]) if len(sys.argv) > 4 else 1536   # con 128 la luce dei faretti rimbalzata veniva a chiazze (giro 112)
 GIRI, TERRA, FUORI, ALBEDO_FUORI, SCALA_G, SCALA_S = 8, .8, 1.0, .5, 10, 4.0
-O = np.array([-5.9, .1, -2.4]); FINE = np.array([5.9, 4.7, 2.4])
-# faretti: x, z, direzione (dal giro del corpo in stanze/laboratorio.js), quota della lente
-FARI = [(4.6, -1.0, 0, -.7), (4.6, .7, 0, -.7), (-2.0, 2.0, .7, 0), (1.5, -2.0, -.7, 0), (-5.7, .8, 0, .7)]
+SALA = sys.argv[5] if len(sys.argv) > 5 else 'laboratorio'
+# faretti: x, z, direzione (dal giro del corpo in prova/stanze/<sala>.js), quota della lente. dentro: punti sotto la volta e prima della parete est obliqua
+if SALA == 'laboratorio':
+    O = np.array([-5.9, .1, -2.4]); FINE = np.array([5.9, 4.7, 2.4]); QUOTA = 3.49
+    FARI = [(4.6, -1.0, 0, -.7), (4.6, .7, 0, -.7), (-2.0, 2.0, .7, 0), (1.5, -2.0, -.7, 0), (-5.7, .8, 0, .7)]
+    dentro_sala = lambda P: (P[:, 1] < 1.94 + np.sqrt(2.77 ** 2 - P[:, 2] ** 2)) & (P[:, 0] < 4.31 + (P[:, 2] + 2.5) * .33)
+else:
+    O = np.array([-5.9, .1, 3.0]); FINE = np.array([7.9, 4.7, 7.8]); QUOTA = 3.45
+    FARI = [(-4.5, 7.05, -.75, .35), (5.75, 5.5, .15, .75), (5.7, 4.0, -.1, .75), (1.2, 7.0, -.8, 0), (-4.5, 4.7, .2, .8)]
+    dentro_sala = lambda P: ((P[:, 1] < 2.17 + np.sqrt(np.maximum(2.6 ** 2 - (P[:, 2] - 5.34) ** 2, 0))) | ((P[:, 0] < -4.95) & (P[:, 2] > 6.78) & (P[:, 1] < 4.3))) \
+        & (P[:, 0] < 5.21 + .3295 * (P[:, 2] + .275)) & (P[:, 2] > 2.92) & (P[:, 2] < 7.76)
 VICINO = 1.0   # la luce cala con 1/(r² + VICINO): i faretti stanno a 30–50 cm dal muro e con 1/r² lo bruciavano (giro 112). Uguale nella pagina
-C0, C1 = np.cos(.95), np.cos(.3)   # il fascio sfuma da 0,3 a 0,95 radianti dall'asse: gli stessi valori in prova/stanze/laboratorio.js
+C0, C1 = np.cos(.95), np.cos(.3)   # il fascio sfuma da 0,3 a 0,95 radianti dall'asse: gli stessi valori in prova/attrezzi.js
 
 V = np.fromfile(cartella + '/tri.bin', np.float32).reshape(-1, 3, 3)
 mat = np.fromfile(cartella + '/tri_mat.bin', np.float32).reshape(-1, 2)
@@ -42,7 +50,7 @@ def visto(a, b):
 fari = []
 for x, z, ax, az in FARI:
     v = np.array([-np.sin(az), -np.cos(ax) * np.cos(az), np.sin(ax)]); v /= np.linalg.norm(v)
-    fari.append((np.array([x, 3.49, z]) + v * .1, v))
+    fari.append((np.array([x, QUOTA, z]) + v * .1, v))
 # ombre morbide: la lente non è un punto, si guarda da più posizioni attorno al suo centro
 LENTE = np.array([[0, 0, 0], [.12, 0, 0], [-.12, 0, 0], [0, 0, .12], [0, 0, -.12], [.07, .07, .07], [-.07, .07, -.07]])
 def diretta(p, n=None):
@@ -79,7 +87,7 @@ alb[cella < 0] = 0; cella[cella < 0] = 0
 # punti nel pieno: quasi tutto ciò che vedono è vicinissimo (dentro un mobile o un muro)
 valido = vicino < .35
 # fuori dalla stanza (sopra la volta, oltre la parete est obliqua) c'è altra luce: quei punti prendono il valore dei vicini di dentro
-valido &= (P[:, 1] < 1.94 + np.sqrt(2.77 ** 2 - P[:, 2] ** 2)) & (P[:, 0] < 4.31 + (P[:, 2] + 2.5) * .33)
+valido &= dentro_sala(P)
 print('griglia', NX, NY, NZ, 'validi', round(valido.mean(), 3), file=sys.stderr)
 
 def riempi(L):

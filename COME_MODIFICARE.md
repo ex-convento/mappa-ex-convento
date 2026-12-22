@@ -7,6 +7,7 @@ Guida per Francesco e per i soci. **Non serve saper programmare**: tutti i testi
 | Laboratorio | `contenuti/laboratorio.json` |
 | Zona forni | `contenuti/zona-forni.json` |
 | Patio | `contenuti/patio.json` (solo da vedere: niente zone, le sezioni zone e scaffali restano vuote) |
+| Deposito | `contenuti/deposito.json` (gli scaffali hanno quattro moduli: sinistro, centro sinistro, centro destro, destro) |
 | Esterno (facciata, piazzetta, vicolo) | `contenuti/esterno.json` (solo da vedere: niente porte né zone, contano solo nome, descrizione, numeri e caratteristiche) |
 
 Nel file trovi:

@@ -28,8 +28,8 @@ lato(volta({x0:-6,x1:EST.x,W:2.5,y:z=>2+Math.sqrt(2.77*2.77-z*z),mat:MAT.intonac
 }
 
 /* faretti del binario (stanze/laboratorio.js, struttura): x, z e direzione della luce; la lente sta a 3,49 m.
-   Gli stessi numeri, e gli stessi angoli del fascio, in tools/cuoci_volume_laboratorio.py */
-const FARETTI=[[4.6,-1,0,-.7],[4.6,.7,0,-.7],[-2,2,.7,0],[1.5,-2,-.7,0],[-5.7,.8,0,.7]],FASCIO=[Math.cos(.95),Math.cos(.3)];
+   Gli stessi numeri in tools/cuoci_volume_sala.py */
+const FARETTI=[[4.6,-1,0,-.7],[4.6,.7,0,-.7],[-2,2,.7,0],[1.5,-2,-.7,0],[-5.7,.8,0,.7]];
 /* come si comporta ogni materiale di mk() con la vernice degli attrezzi: usura (chiazze, colature), polvere sulle facce in alto, buccia
    (rilievo finissimo). Colore, ruvidezza e metallo restano quelli scritti nella stanza */
 const VERNICI={metal:{usura:.5,buccia:0},steel:{usura:.35,polvere:.4,buccia:0},chrome:{usura:.2,polvere:.3,buccia:0},can:{usura:.5,buccia:0},grey:{usura:.5,buccia:0},
@@ -40,30 +40,9 @@ const VERNICI={metal:{usura:.5,buccia:0},steel:{usura:.35,polvere:.4,buccia:0},c
 const LEGNI={pine:1,wwood:.3,ply:.55,plyb:.6,frame:.5,wood:.5};
 
 function vestiLaboratorio(M){
-const {S,TSL:T,luceCielo,leggiVolume,verniciato,polvere,pietra,texture,allOra,posStanza,sporca}=M;
-/* ---------- luce ----------
-   giorno: la luce diffusa cotta con i rimbalzi, da porte e finestre (prima il cielo arrivava uguale ovunque, anche sotto i tavoli);
-   sera: i cinque faretti. La luce diretta (cono, distanza, inclinazione della superficie) si calcola qui, nei soli materiali del
-   Laboratorio; ombre e rimbalzi sono nel volume. Non sono luci di three.js: non pesano sul resto della mappa e non usano ombre */
-luceCielo('lab_luce_volume.png',{colori:true,origine:[-5.9,.1,-2.4],passo:.2,n:[60,24,25]});
-const SERA=T.uniform(0),CALDA=T.vec3(1,.87,.70);
-/* si legge 12 cm davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
-const V=leggiVolume(posStanza.add(T.normalWorld.mul(.12))),
-  /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
-     accanto alle porte non si brucia */
-  GIORNO=V.r.mul(1.75).div(V.r.add(.5)).add(.22),
-  /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
-  RIMBALZO=(g=>g.mul(.4).div(g.add(.2)))(V.g.mul(V.g));
-/* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
-const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=T.cameraPosition.sub(T.positionWorld).normalize().toVar(),
-    a2=T.max(T.roughness.pow(4),.002).toVar(),lucido=T.float(2).div(a2).sub(2).toVar();
-  for(const [x,z,ax,az] of FARETTI){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
-      l=T.vec3(x+a.x*.1,3.49+a.y*.1,z+a.z*.1).sub(posStanza).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-      f=T.smoothstep(FASCIO[0],FASCIO[1],d.dot(T.vec3(a.x,a.y,a.z)).negate()).mul(T.max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).toVar();
-    e.addAssign(T.vec2(f,f.mul(T.max(d.add(oc).normalize().dot(T.normalWorld),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
-  return e})().toVar();
-const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
-const illumina=m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m};
+const {S,TSL:T,luceFaretti,piastrelle,verniciato,polvere,pietra,texture,allOra,sporca}=M;
+/* luce del giorno cotta e faretti della sera: luceFaretti (prova/attrezzi.js) */
+const {SERA,illumina}=luceFaretti({file:'lab_luce_volume.png',griglia:{origine:[-5.9,.1,-2.4],passo:.2,n:[60,24,25]},faretti:FARETTI,quota:3.49});
 
 /* ---------- materiali ---------- */
 const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;
@@ -87,14 +66,8 @@ const muro=m=>{Object.assign(m,{normalMap:intonaco,colorNode:muroC});m.normalSca
 const tufo=pietra('tufo',0xffffff);
 const voltaC=(()=>{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(.4)).toVar();return T.vec4(C0.rgb.mul(T.mix(T.vec3(.86,.84,.80),T.vec3(1.10,1.10,1.14),T.smoothstep(-.5,.7,n))),C0.a)})();
 const volta=m=>{Object.assign(m,{map:tufo.map,normalMap:tufo.normalMap,roughnessMap:tufo.roughnessMap,colorNode:voltaC});m.color.setRGB(1.0,.87,.645);m.normalScale.set(1.2,1.2)};
-/* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 42 cm: diritte dall'ingresso fino a dopo P3, in diagonale nel resto della sala
-   (foto). Ognuna prende un pezzo diverso della lastra, con un tono un po' suo; fughe chiare e appena incavate */
-const pav=(()=>{const q=P.xz,dg=T.vec2(q.x.add(q.y),q.x.sub(q.y)).mul(Math.SQRT1_2),u=T.mix(dg,q,T.step(q.x,-2.36)).div(.42),
-    id=u.floor(),f=u.fract(),b=T.min(T.min(f.x,f.x.oneMinus()),T.min(f.y,f.y.oneMinus())),dentro=T.smoothstep(.006,.016,b),
-    h=T.hash(id.x.add(id.y.mul(57)).add(4000)).toVar(),n=N(P.mul(1.7)).toVar(),
-    lastra=T.texture(texture('lab_piastrella.webp',{metri:1}),f.mul(.46).add(T.vec2(h,h.mul(7.3).fract()))).rgb;
-  return {map:null,colorNode:T.vec4(T.mix(T.vec3(.62,.58,.50),lastra.mul(T.mix(T.vec3(.93,.94,.96),T.vec3(1.06,1.02,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
-    roughnessNode:T.mix(T.float(.9),T.float(.34).add(n.mul(.10)).add(h.mul(.06)),dentro),normalNode:T.bumpMap(dentro.mul(.0012))}})();
+/* pavimento: piastrelle diritte dall'ingresso fino a dopo P3, in diagonale nel resto della sala (foto) */
+const pav=piastrelle(T.step(P.x,-2.36));
 /* piani dei tavoli: Carrara per quelli da lavoro, granito beige per la zona mista, granito nero e rosa per la zona gesso (ambientCG, foto);
    lucidi a chiazze dove si lavora */
 const marmoR=T.float(.27).add(N(P.mul(3.2)).mul(.12)).add(N(P.mul(14)).mul(.05));
