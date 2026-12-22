@@ -83,8 +83,9 @@ let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',spo
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
 const CIELO=AT.cieloAzzurro(S,{Q,raggio:180,centro:CM});
-/* terreno attorno al convento (sotto i pavimenti delle stanze): riceve le ombre degli edifici */
-{const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.03,CM[2]);t.receiveShadow=true;S.add(t)}
+/* terreno lontano, attorno al convento: riceve le ombre degli edifici. Sta 75 cm sotto i pavimenti: davanti alla gradinata del sagrato
+   il terreno è più basso (giro 116); quello vicino, con le sue pendenze, è in prova/stanze/esterno.js */
+{const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.75,CM[2]);t.receiveShadow=true;S.add(t)}
 /* luce diffusa: riflessi d'ambiente tenui, cielo sopra, rimbalzo caldo da sotto */
 const EMISFERO=AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
 /* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre si ridisegna solo

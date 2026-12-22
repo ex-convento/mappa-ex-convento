@@ -15,8 +15,9 @@ export function creaMondo(T,S,{escludi=()=>false}={}){
   const pieno=mat=>[].concat(mat).some(x=>x&&x.visible!==false&&x.blending===T.NormalBlending&&!(x.transparent&&(x.userData.op0??x.opacity)<.6)&&x.colorWrite!==false);
   function aggiungi(o,mw){const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
     const box=g.boundingBox.clone().applyMatrix4(mw);
-    /* cielo e terreno lontano: riquadri enormi che non servono (il terreno è piatto: lo fa FONDO in gioco.js) */
-    const sz=box.getSize(d);if(sz.x>120||sz.z>120)return;
+    /* cielo e terreno lontano: riquadri enormi che non servono (il terreno lontano è piatto: lo fa FONDO in gioco.js); quello vicino,
+       con le sue pendenze, sì (terreno, in prova/stanze/esterno.js, giro 116) */
+    const sz=box.getSize(d);if((sz.x>120||sz.z>120)&&!o.userData.terreno)return;
     pezzi.push({o,g,mw,inv:mw.clone().invert(),box})}
   /* raccoglie i pezzi della scena non ancora visti (anche delle stanze non ancora accese: si scontrano lo stesso) */
   function aggiorna(){S.updateMatrixWorld(true);let nuovi=0;

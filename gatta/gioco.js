@@ -24,7 +24,7 @@ const RAGGIO=.12,ALTO=.24,          /* capsula: sfere di raggio 0,12 m da 0,12 a
 const V0=Math.sqrt(2*GRAV*SALTO);
 /* terreno attorno al convento (il disco del motore, a -3 cm): fa da fondo ovunque, così oltre il bordo dei pavimenti non si cade nel vuoto;
    limiti: x min, x max, z min, z max, un po' oltre il piazzale e il vicolo (giro 107) */
-const FONDO=-.03,CONFINI=[-22,12,-36,8];
+const FONDO=-.75,CONFINI=[-22,12,-36,8];
 /* punti di partenza nel mondo: x, z, direzione (0 = verso +z) */
 /* senza ?stanza si parte da fuori, sul piazzale, girati verso la porticina del portone (giro 104: porticina a x −3,56, z −19,09) */
 const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[-5.2,-15.4,Math.PI/2],laboratorio:[-0.5,0,-Math.PI/2]};
