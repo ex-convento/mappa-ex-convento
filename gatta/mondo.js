@@ -21,7 +21,8 @@ export function creaMondo(T,S,{escludi=()=>false}={}){
     pezzi.push({o,g,mw,inv:mw.clone().invert(),box})}
   /* raccoglie i pezzi della scena non ancora visti (anche delle stanze non ancora accese: si scontrano lo stesso) */
   function aggiorna(){S.updateMatrixWorld(true);let nuovi=0;
-    S.traverse(o=>{if(!o.isMesh||visti.has(o))return;visti.add(o);
+    S.traverse(o=>{if(!o.isMesh||visti.has(o)||o.userData.contesto)return;   /* contesto: alberi e case attorno (giro 117) */
+      visti.add(o);
       if(o.visible===false||o.isSkinnedMesh||escludi(o)||!o.geometry?.attributes?.position||!pieno(o.material))return;
       if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);aggiungi(o,new T.Matrix4().multiplyMatrices(o.matrixWorld,m))}}
       else aggiungi(o,o.matrixWorld.clone());nuovi++});

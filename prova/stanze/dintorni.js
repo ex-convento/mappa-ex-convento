@@ -1,0 +1,105 @@
+/* Dintorni del convento (giro 117): ciò che si vede attorno nelle riprese dal drone di Francesco, per non lasciare l'edificio nel vuoto.
+   Tre fasce, sempre più semplici: vicino cespugli veri (un modello da 244 triangoli in tante copie) e case fatte di blocchi; a mezza
+   distanza chiome da 80 triangoli; lontano i campi disegnati nel terreno e il paese fatto di blocchi. Poche chiamate di disegno in tutto.
+   Alberi e case che finirebbero tra la camera e il punto guardato si abbassano da soli fino a sparire (abbassa), nella scheda grafica:
+   il convento resta sempre in vista. Le posizioni vengono dalla ripresa dall'alto, con qualche metro di incertezza; non fanno ombra
+   (tranne il fico) e la gatta li attraversa (userData.contesto).
+   Assi: +x vicolo, -x Istituti, -z piazzetta e strada, +z giardino. quota(x,z) = altezza del terreno vicino */
+export default function dintorni(M,quota){
+const {THREE,TSL:T}=M,G=new THREE.Group();M.S.add(G);
+const caso=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(117),tra=(a,b)=>a+(b-a)*caso();
+const p=T.positionWorld,q=p.xz;
+
+/* --- terreno: prati, terra chiara e roccia a chiazze, le strade, la foschia in lontananza --- */
+const STRADE=[[[-7,-37],[-34,-74],[-70,-150]],[[-4,-40],[58,-54],[190,-62]],[[11.5,15],[40,28],[105,70]],[[-13.5,-36],[0,-38]]],LARGA=[3.4,2.6,2.2,5.5];
+const suSegmento=(x,z,[ax,az],[bx,bz])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)};
+const terreno=new THREE.MeshStandardNodeMaterial({roughness:1});
+{const e=M.foto('erba_diff.webp');e.wrapS=e.wrapT=THREE.RepeatWrapping;
+  const n=(f,o)=>T.mx_noise_float(T.vec3(q.x.mul(f),o,q.y.mul(f))),a=n(.013,1.3),b=n(.06,4.1),c=n(.31,7.7),
+    filo=T.dot(T.texture(e,q.div(2.3)).rgb,T.vec3(.3,.5,.2)).mul(4).add(.45),
+    d=T.length(q.sub(T.vec2(-4,-11)));
+  let col=T.mix(T.vec3(.095,.115,.045),T.vec3(.19,.17,.085),T.smoothstep(.05,.5,a.add(b.mul(.6))));
+  col=T.mix(col,T.vec3(.42,.37,.28),T.smoothstep(.4,.65,b.add(c.mul(.35))).mul(.45));
+  let via=T.float(99);STRADE.forEach((S,k)=>S.slice(1).forEach((B,i)=>{const A=T.vec2(...S[i]),D=T.vec2(B[0]-S[i][0],B[1]-S[i][1]),r=q.sub(A);
+    via=T.min(via,T.length(r.sub(D.mul(T.dot(r,D).div(T.dot(D,D)).clamp(0,1)))).sub(LARGA[k]))}));
+  col=T.mix(T.vec3(.135,.122,.112),col.mul(filo),T.smoothstep(-.25,.35,via.add(c.mul(.5))));
+  terreno.colorNode=T.mix(col,T.vec3(.40,.47,.52),T.smoothstep(120,600,d).mul(.7))}
+
+/* --- si abbassa ciò che sta tra la camera e il punto guardato. F = piede (x,y,z) e cima (w): per copia, o per vertice nel tendone --- */
+const mira=M.mira&&T.uniform(new THREE.Vector3()).setGroup(T.renderGroup).onRenderUpdate((_,u)=>u.value.copy(M.mira));
+/* via: sotto questi metri dalla camera spariscono comunque */
+function abbassa(m,via=8){if(!mira)return m;const F=T.attribute('piede','vec4'),A=T.cameraPosition,ab=mira.xz.sub(A.xz),r=F.xz.sub(A.xz),
+    t=T.dot(r,ab).div(T.max(T.dot(ab,ab),1)),lato=T.length(r.sub(ab.mul(t))),vista=T.mix(A.y,mira.y,t.clamp(0,1)),
+    mezzo=T.smoothstep(-.3,-.12,t).mul(T.smoothstep(1.08,.95,t)).mul(T.smoothstep(9,0,lato.sub(t.clamp(0,1).mul(12).add(6)))).mul(T.smoothstep(-2.5,1,F.w.sub(vista))),
+    presso=T.smoothstep(via*1.7,via,T.length(r)).mul(T.smoothstep(-3,0,F.w.sub(A.y))),k=T.max(mezzo,presso).oneMinus();
+  m.positionNode=T.mix(F.xyz,T.positionLocal,k);m.castShadowPositionNode=T.positionLocal;return m}
+const piedi=(g,L)=>g.setAttribute('piede',new THREE.InstancedBufferAttribute(new Float32Array(L.flat()),4));
+const fuori=o=>{o.userData.contesto=true;o.raycast=()=>{};o.castShadow=false;return o};
+
+/* --- blocchi: case, muretti, tronchi, teloni lontani, paese. [x, z, lunghezza x, altezza, lunghezza z, giro, colore, quota, cima] --- */
+const BL=[],blocco=(x,z,lx,h,lz,ry=0,col=0xe9e4da,y=quota(x,z)-.6,cima=y+h+.6)=>BL.push([x,z,lx,h+.6,lz,ry,col,y,cima]);
+const BIANCO=0xf1ede4,BUIO=0x3a3634,PIETRA=0xb9a47c;
+/* casa bianca oltre il vicolo e quella accanto, con il giardino davanti */
+{const y=quota(13,8)-.8,TETTO=y+8.2;blocco(19,8,14,4.6,11,.1,BIANCO,y,TETTO);blocco(20.5,9.5,8,7.6,6.5,.1,BIANCO,y);blocco(12.6,3.2,3,5.2,3,.1,0xe6cdb8,y);blocco(31,14,9,4.4,9,.1,0xe4e2dc,y-.5);blocco(38,18,7,3.6,6,.1,BIANCO,y-1);
+  [[14,.9],[17,1.4],[20,.9],[23,1.4]].forEach(([x,w])=>blocco(x,2.4+(19-x)*-.1,w,3.4,.2,.1,BUIO,y+.3,TETTO));blocco(19,1.6,9,.25,2.6,.1,0xd8c7ae,y+3.7,TETTO);
+  [18,20.6,23].forEach(x=>blocco(x,6.15-(x-20.5)*.1,.8,.9,.2,.1,BUIO,y+5.6,TETTO))}
+/* corpo a ovest degli Istituti, oltre il passaggio */
+blocco(-44,17,8,4.4,10,.25,0xd9d2c4);blocco(-42.5,25,3.5,3.4,5,.25,0xcfc8ba);
+/* muretti bianchi lungo le strade e muri di tufo dei campi verso il paese */
+const muro=(a,b,h,s,col)=>{const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/9));for(let i=0;i<n;i++){const x0=a[0]+(b[0]-a[0])*i/n,z0=a[1]+(b[1]-a[1])*i/n,x1=a[0]+(b[0]-a[0])*(i+1)/n,z1=a[1]+(b[1]-a[1])*(i+1)/n;
+  blocco((x0+x1)/2,(z0+z1)/2,Math.hypot(x1-x0,z1-z0)+.1,h,s,-Math.atan2(z1-z0,x1-x0),col)}};
+muro([-1,-46],[-32,-83],1.1,.25,BIANCO);muro([3,-46.5],[64,-60],1.1,.25,BIANCO);muro([10,-37.5],[60,-49.5],1,.25,BIANCO);
+muro([-19.4,-39],[-39,-66],1.9,.35,PIETRA);muro([-120,92],[-30,118],4.5,1.5,0xcdbb95);muro([-30,118],[40,104],3.5,1.5,0xcdbb95);muro([-150,40],[-118,90],5,2,0xc2b18d);
+/* teloni chiari e casolari nella piana (davanti e a est) */
+for(let i=0;i<13;i++){const x=tra(-240,330),z=tra(-420,-150);blocco(x,z,tra(35,80),2.2,tra(25,55),tra(-.4,.4),0xdfe3e2)}
+for(let i=0;i<16;i++){const a=tra(-1.9,.5),r=tra(110,260);blocco(Math.cos(a)*r,Math.sin(a)*r-11,tra(8,16),tra(3.5,7),tra(7,12),tra(0,3),caso()<.7?BIANCO:0xd8c4a0)}
+/* Grottaglie: a nord-ovest, fila su fila, più alta verso il fondo */
+for(let i=0;i<300;i++){const a=tra(1.35,3.0),r=390+200*Math.sqrt(caso()),h=tra(5,9)+(caso()<.12?tra(4,9):0)+(r-390)*.03;blocco(-4+Math.cos(a)*r,-11+Math.sin(a)*r,tra(11,22),h,tra(10,17),tra(-.25,.25),[0xf2ece2,0xe9ded0,0xf5f1ea,0xe3cfbd][caso()*4|0])}
+
+/* --- verde. Vicino [x, z, altezza, tinta] con il modello; lontano chiome semplici --- */
+const VERDI=[[.50,.36,.55],[.40,.30,.50],[.62,.46,.62],[.34,.27,.46]],vicini=[],chiome=[];
+const cespo=(x,z,h,y=quota(x,z)-.15,t=VERDI[caso()*4|0],l=1)=>vicini.push([x,y,z,h,l,t]);
+/* fico sullo spigolo dell'ala, che ricade sul muretto (foto dalla strada) */
+const FICO=[.34,.30,.36];[[-19.4,-26.3,3.1,2.2],[-20.3,-27.4,2.6,2.0],[-19.0,-27.6,2.0,1.7],[-21.6,-26.5,2.6,1.6]].forEach(([x,z,h,y])=>cespo(x,z,h,y,FICO));const FICHI=vicini.length;
+/* pineta dietro il giardino: tronco e quattro o cinque ciuffi */
+const pino=(x,z,h)=>{const y=quota(x,z);blocco(x,z,.38,h*.7,.38,caso(),0x5d4a3a,y-.5,y+h);for(let i=0;i<5;i++){const a=i*1.26+caso(),r=i<4?h*.2:0;cespo(x+Math.cos(a)*r,z+Math.sin(a)*r,h*tra(.42,.52),y+h*(i<4?tra(.36,.5):.62),[.36,.30,.46],1.15)}};
+[[-22,21,9],[-16.5,24,11],[-11,20.5,10],[-6,25,12],[-1,21,10],[4,24.5,11],[-27,28,9],[-13,31,11],[0,32,10],[8,31,8]].forEach(a=>pino(...a));
+/* macchia fitta a destra della piazzetta e lungo gli Istituti; siepi del giardino della casa; ulivi lungo i muretti bianchi */
+for(let i=0;i<26;i++)cespo(tra(-38,-21.5),tra(-47,-28),tra(2.4,4.6));
+for(let i=0;i<34;i++)cespo(tra(-66,-45),tra(-48,12),tra(3,5.6));
+for(let i=0;i<13;i++)cespo(tra(9.5,27),tra(-15,-4),tra(1.2,2.4));
+[[8.5,-26],[9.4,-29],[8,-33],[14,-31]].forEach(([x,z])=>cespo(x,z,tra(1.4,2.2)));
+for(let i=0;i<8;i++){cespo(8+i*7,-51.5-i*1.55,tra(2,2.8),undefined,[.62,.50,.95]);if(i<5)cespo(1-i*6,-52-i*7.2,tra(2,2.8),undefined,[.62,.50,.95])}
+/* lontano: bosco a ovest e dietro, ulivi in filari, alberi sparsi nella piana */
+const TELONE={x0:-6,x1:58,z0:-104,z1:-64},libero=(x,z)=>!(x>-48&&x<44&&z>-62&&z<36)&&!(x>TELONE.x0-5&&x<TELONE.x1+5&&z>TELONE.z0-5&&z<TELONE.z1+5)&&STRADE.every((S,k)=>S.slice(1).every((B,i)=>suSegmento(x,z,S[i],B)>LARGA[k]+2.5));
+const chioma=(x,z,h,t)=>{if(libero(x,z))chiome.push([x,-1.2,z,h,1,t])};
+for(let i=0;i<190;i++){const a=tra(1.2,3.9),r=45+85*Math.sqrt(caso());chioma(Math.cos(a)*r-6,Math.sin(a)*r,tra(4,8.5),[tra(.05,.085),tra(.085,.12),tra(.035,.05)])}
+for(let i=0;i<9;i++)for(let j=0;j<13;j++)chioma(-96+j*7+tra(-.7,.7),128+i*7+j*1.6+tra(-.7,.7),tra(3.4,4.6),[.095,.12,.065]);
+for(let i=0;i<120;i++){const a=tra(-2.6,1.2),r=62+210*caso();chioma(Math.cos(a)*r,Math.sin(a)*r-11,tra(3,6.5),[tra(.07,.11),tra(.10,.135),tra(.045,.07)])}
+for(let i=0;i<110;i++){const a=tra(0,6.283),r=tra(280,520);chioma(Math.cos(a)*r,Math.sin(a)*r,tra(7,13),[.10,.135,.10])}
+
+/* --- disegno --- */
+{const m=abbassa(new THREE.MeshStandardNodeMaterial({roughness:.9})),N=T.normalWorld,l=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
+    fin=T.step(.62,T.fract(l.div(3.7))).mul(T.step(.5,T.fract(p.y.div(3.1)))).mul(T.step(T.abs(N.y),.5)).mul(T.step(280,T.length(q)));
+  m.colorNode=T.vec3(1).mul(fin.mul(-.4).add(1)).mul(T.mx_noise_float(p.mul(T.vec3(.5,.25,.5))).mul(.07).add(1));
+  const g=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);piedi(g,BL.map(([x,z,,,,,,y,cima])=>[x,y,z,cima]));
+  const im=M.copie(G,g,m,BL.map(([x,z,lx,h,lz,ry,,y])=>[new THREE.Vector3(x,y,z),new THREE.Euler(0,ry,0),new THREE.Vector3(lx,h,lz)])),c=new THREE.Color();
+  BL.forEach((b,i)=>im.setColorAt(i,c.set(b[6])));im.frustumCulled=false;fuori(im);
+  /* tendone sull'uva di fronte alla piazzetta: teli bianchi a cunette, uno accanto all'altro */
+  const {x0,x1,z0,z1}=TELONE,n=16,P=[],F=[],I=[],X=[0,.25,.5,.75,1];for(let j=0;j<=n*4;j++)X.forEach(u=>{const x=x0+(x1-x0)*u,z=z0+(z1-z0)*j/(n*4)-u*13,y=1.75+.75*Math.abs(Math.sin(Math.PI*j/4));P.push(x,y,z);F.push(x,-.9,z,y)});
+  for(let j=0;j<n*4;j++)for(let i=0;i<4;i++){const a=j*5+i;I.push(a,a+5,a+1,a+1,a+5,a+6)}
+  const t=new THREE.BufferGeometry();t.setAttribute('position',new THREE.Float32BufferAttribute(P,3));t.setAttribute('piede',new THREE.Float32BufferAttribute(F,4));t.setIndex(I);t.computeVertexNormals();
+  const mt=abbassa(new THREE.MeshStandardNodeMaterial({color:0xd3d6d4,roughness:.55,side:THREE.DoubleSide}));fuori(M.metti(G,t,mt))}
+{/* chiome lontane: una palla da 80 facce ammaccata */
+  const g=new THREE.IcosahedronGeometry(.5,1),v=g.attributes.position,w=new THREE.Vector3();
+  for(let i=0;i<v.count;i++){w.fromBufferAttribute(v,i);const k=1+.16*Math.sin(w.x*17+w.y*11)*Math.cos(w.z*15-w.y*7);v.setXYZ(i,w.x*k*1.15,w.y*k+.42,w.z*k*1.15);w.set(w.x,w.y+.12,w.z).normalize();g.attributes.normal.setXYZ(i,w.x,w.y,w.z)}
+  const m=abbassa(new THREE.MeshStandardNodeMaterial({roughness:1}),28),f=T.mx_noise_float(p.mul(1.1));m.colorNode=T.vec3(1).mul(f.mul(.45).add(1)).mul(T.smoothstep(-1.5,4,p.y).mul(.6).add(.55));
+  piedi(g,chiome.map(([x,y,z,h])=>[x,y,z,y+h]));
+  const im=M.copie(G,g,m,chiome.map(([x,y,z,h])=>[new THREE.Vector3(x,y,z),new THREE.Euler(0,x*3,0),new THREE.Vector3(h*1.1,h,h*1.1)])),c=new THREE.Color();
+  chiome.forEach((b,i)=>im.setColorAt(i,c.setRGB(...b[5])));im.frustumCulled=false;fuori(im)}
+/* i due gruppi di cespugli: il fico fa ombra, gli altri no */
+[[vicini.slice(0,FICHI),true],[vicini.slice(FICHI),false]].forEach(([L,ombra])=>M.copieModello('cespuglio',G,L.map(([x,y,z,h,l])=>[new THREE.Vector3(x,y,z),new THREE.Euler(0,x*5+z,0),new THREE.Vector3(h*l,h,h*l)]),{
+  /* foglie viste da dietro: stessa luce del davanti, o la chioma si macchia di nero */
+  materiale:m=>{let d=m.userData.dintorni;if(!d){d=abbassa(m.clone());d.normalNode=T.normalViewGeometry;m.userData.dintorni=d}return d},
+  fatto(im){const c=new THREE.Color();L.forEach((b,i)=>im.setColorAt(i,c.setRGB(...b[5])));piedi(im.geometry,L.map(([x,y,z,h])=>[x,y,z,y+h]));im.frustumCulled=false;fuori(im);im.castShadow=ombra}}));
+return terreno}

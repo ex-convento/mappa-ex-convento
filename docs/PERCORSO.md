@@ -726,3 +726,18 @@ Francesco: "sovrapponi precisamente queste due foto e regola le dimensioni/propo
 - **Terreno:** quello lontano (motore) è 75 cm sotto i pavimenti; quello vicino, con le pendenze, è in `prova/stanze/esterno.js` ed è solido anche nel gioco (`userData.terreno`).
 - **Non fatti:** alberi e cespugli, il graffito, il palo di legno, i cavi, il quadro elettrico in strada.
 - **Peso, mappa intera sul telefono simulato:** pezzi 820 → 841, triangoli 637 000 → 645 000, geometrie 22,8 → 23,6 MB, programmi 100 → 103, sempre 14 texture al massimo e nessuna luce con ombre in più. Mappa vecchia identica. Provato su telefono simulato, non su un iPhone vero.
+
+### Giro 117 — piazzale senza sfarfallii, vista più lontana, i dintorni (22 dicembre 2026)
+
+Francesco: disturbi davanti al portone, striscione alto quanto il telaio, muro del retro mai pieno, vista più lontana, giro di prove. Poi due video dal drone: «per non farlo sembrare in mezzo ad un deserto».
+
+- **Disturbi davanti al portone:** il lastricato del portone e quello della chiesa si sovrapponevano a un millimetro, e l'asfalto passava a filo di tutti e due. Ora i due lastricati si toccano senza coprirsi (`PX0`) e l'asfalto lì sotto sta 4 cm più giù (`QV`). In più il piano vicino della camera si allontana con lo zoom (`NEAR` in `nuova/motore.js`): la profondità resta precisa anche da lontano. Nel gioco e nella vista "Dentro" resta fisso.
+- **Striscione:** da cima a fondo del telaio (2,93 m), con il disegno ridistribuito.
+- **Muro del retro:** tornava pieno solo oltre 28 m inquadrati, e sul telefono lo zoom si fermava prima. Ora sfuma tra 19 e 23 (`SFUMA.mio`).
+- **Vista più lontana:** `maxDistance` da 46 a 85 m, con un quarto riquadro delle ombre che prende anche tutti gli Istituti.
+- **Dintorni** (`prova/stanze/dintorni.js`), dalle riprese del drone. Strategia scelta: tre fasce, sempre più semplici, tutte in copie multiple. Vicino: cespugli di un solo modello da 244 triangoli (fico sull'ala, pineta dietro il giardino, macchia verso gli Istituti, siepi, ulivi), la casa bianca oltre il vicolo e il corpo a ovest fatti di blocchi, il tendone di fronte. A mezza distanza: chiome da 80 triangoli, uliveto in filari, teloni e casolari. Lontano: 300 blocchi per Grottaglie. Prati, strade e foschia sono calcolati nel materiale del terreno, che riusa la texture d'erba del giardino.
+  - Scartati: foto o panorami proiettati (decisione già presa), un terreno fotogrammetrico (pesante, e con le persone delle riprese), alberi scansionati (da 300 000 triangoli in su).
+  - **Gli alberi e le case che finirebbero tra la camera e il punto guardato si abbassano da soli** (`abbassa()`, nella scheda grafica): così si possono avere i pini dietro il giardino, esclusi al giro 115 perché coprivano la vista. Non rispondono al tocco, la gatta li attraversa, e solo il fico fa ombra.
+  - Posizioni prese a occhio dalla ripresa dall'alto: qualche metro di incertezza. Il paese è un'impressione, non una pianta.
+- **Peso, mappa intera sul telefono simulato:** pezzi 841 → 846, triangoli 645 000 → 728 000, programmi 103 → 108, geometrie sempre 23,6 MB, sempre 14 texture al massimo, nessuna luce con ombre in più, circa 150 kB da scaricare. Mappa vecchia identica. Provato su telefono simulato, non su un iPhone vero.
+- **Visto nel giro di prove, da decidere con Francesco:** di notte l'esterno è molto buio (il palo con i fari è spento).

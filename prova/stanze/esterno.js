@@ -9,6 +9,7 @@
    Misure in "a" = metri dallo spigolo sul vicolo verso la chiesa (x = -0,3 - a), quote da terra. La foto, presa da terra, accorcia
    le altezze: è stirata del 13% per arrivare agli 8,27 m, confermati dalla porticina misurata (circa 2 m, giro 78). */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const dintorni=(await import('./dintorni.js'+new URL(import.meta.url).search)).default;   /* stessa versione (?v=) di questo file */
 const ZE=-19.45,X0=-.3,LARGO=9.92,ALTO=8.27;
 const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1.55};
 /* porticina e finestrella del portone aperte (giro 68): si vede dentro e fuori; le stesse aperture sono nella testata dei forni */
@@ -333,7 +334,7 @@ function piazzetta(gr,z0){
     const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const o=new THREE.Group();o.position.set(x,y,z);o.rotation.y=ry;gr.add(o);
     M.metti(o,new THREE.PlaneGeometry(w,h).translate(0,h/2,.013),M.std(0xffffff,{map:t,roughness:.6}));B(o,w,h,.02,retro,0,0,0)};
   pannello(za-zb-.1,1.5,512,384,cantiere,x0-.05,yb+.76,(za+zb)/2,Math.PI/2,M.std(0xe9e7e2,{roughness:.6}));
-  pannello(x0-x1-.12,1.92,384,614,striscione,(x0+x1)/2,yt-1.93,zb+.05,Math.PI,M.std(0xd9694c,{roughness:.7}));
+  pannello(x0-x1-.12,yt-yb,384,880,striscione,(x0+x1)/2,yb,zb+.05,Math.PI,M.std(0xd9694c,{roughness:.7}));
   /* palo con i fari, accanto al blocco di destra */
   const X=-17.55,Z=zb-.45,palo=(r0,r1,h,y)=>M.metti(gr,new THREE.CylinderGeometry(r1,r0,h,12).translate(X,y+h/2,Z),ferroGrigio);palo(.1,.075,8.3,-.8);
   [-1,1].forEach(k=>{B(gr,.4,.05,.05,ferroGrigio,X+k*.2,7.2,Z);const f=B(gr,.36,.3,.2,buio,X+k*.42,7.15,Z);f.rotation.x=.5});
@@ -350,18 +351,18 @@ function logo(q,x,y,h,f){const w=h*.66,r=w/2,yi=y-h+r,s=h/100,arco=(R,t)=>{q.beg
   q.fillStyle='#fff';q.beginPath();q.arc(x+4*s,y-23*s,1.5*s,0,7);q.fill();q.fillRect(x-r-32*s,y,w+64*s,2.4*s)}
 const TONDO='"Avenir Next","Century Gothic","Nunito","Trebuchet MS",Arial,sans-serif';
 function striscione(q,W,H){const f='#e2694a';q.fillStyle=f;q.fillRect(0,0,W,H);
-  q.fillStyle='rgba(255,240,225,.75)';for(let i=0;i<17;i++){const x=22+i*21;q.beginPath();q.moveTo(x,8);q.lineTo(x+19,8);q.lineTo(x+9.5,30);q.fill()}
-  logo(q,118,222,150,f);
+  q.fillStyle='rgba(255,240,225,.75)';for(let i=0;i<17;i++){const x=22+i*21;q.beginPath();q.moveTo(x,10);q.lineTo(x+19,10);q.lineTo(x+9.5,34);q.fill()}
+  logo(q,136,300,212,f);
   const riga=(t,x,y,p,w)=>{q.font=`800 ${p}px ${TONDO}`;q.fillText(t,x,y,w)};q.fillStyle='#fff';q.textBaseline='alphabetic';
-  riga('EX',26,304,70,130);riga('CONVENTO',26,350,44,300);q.fillRect(200,366,128,2);
-  [['CENTRO',140],['CULTURALE',200],['E OPEN LAB',205]].forEach(([t,w],i)=>riga(t,30,432+i*31,29,w));
+  riga('EX',26,398,80,150);riga('CONVENTO',26,450,49,300);q.fillRect(190,470,136,2);
+  [['CENTRO',160],['CULTURALE',222],['E OPEN LAB',228]].forEach(([t,w],i)=>riga(t,30,590+i*36,33,w));
   /* riquadro a quadretti al posto del codice QR: solo disegno, non porta da nessuna parte */
-  let k=11;for(let i=0;i<15;i++)for(let j=0;j<15;j++){k=(k*16807)%2147483647;const a=(i<5||i>9)&&(j<5||j>9)&&!(i>9&&j>9),u=i%10,v=j%10;if(a?(u===0||v===0||u===4||v===4||(u===2&&v===2)):k%2)q.fillRect(30+i*5,506+j*5,5,5)}
+  let k=11;for(let i=0;i<15;i++)for(let j=0;j<15;j++){k=(k*16807)%2147483647;const a=(i<5||i>9)&&(j<5||j>9)&&!(i>9&&j>9),u=i%10,v=j%10;if(a?(u===0||v===0||u===4||v===4||(u===2&&v===2)):k%2)q.fillRect(30+i*7,690+j*7,7,7)}
   /* a destra, tagliato dal bordo, un vaso bianco con l'orlo punteggiato */
-  q.beginPath();q.ellipse(W+8,215,58,62,0,0,7);q.fill();q.beginPath();q.moveTo(W,318);q.bezierCurveTo(W-40,335,W-10,395,W-26,440);q.quadraticCurveTo(W-34,470,W-50,478);q.lineTo(W,486);q.fill();
-  q.strokeStyle=f;q.lineWidth=3;q.setLineDash([3,5]);q.beginPath();q.moveTo(W-4,330);q.bezierCurveTo(W-28,345,W-2,398,W-16,440);q.quadraticCurveTo(W-24,464,W-36,472);q.stroke();q.setLineDash([]);
-  q.beginPath();q.moveTo(W,508);q.lineTo(W-58,508);q.quadraticCurveTo(W-50,552,W,562);q.fill();
-  q.fillStyle='#4a2a20';[[8,8],[W-8,8],[8,H/2],[W-8,H/2],[8,H-8],[W-8,H-8]].forEach(([x,y])=>{q.beginPath();q.arc(x,y,3,0,7);q.fill()})}
+  q.beginPath();q.ellipse(W+8,330,62,78,0,0,7);q.fill();q.beginPath();q.moveTo(W,462);q.bezierCurveTo(W-44,486,W-10,574,W-28,640);q.quadraticCurveTo(W-38,684,W-56,696);q.lineTo(W,708);q.fill();
+  q.strokeStyle=f;q.lineWidth=3;q.setLineDash([3,5]);q.beginPath();q.moveTo(W-4,480);q.bezierCurveTo(W-30,502,W-2,578,W-17,640);q.quadraticCurveTo(W-26,676,W-41,688);q.stroke();q.setLineDash([]);
+  q.beginPath();q.moveTo(W,740);q.lineTo(W-62,740);q.quadraticCurveTo(W-54,802,W,816);q.fill();
+  q.fillStyle='#4a2a20';[8,H*.25,H/2,H*.75,H-8].forEach(y=>[8,W-8].forEach(x=>{q.beginPath();q.arc(x,y,3,0,7);q.fill()}))}
 /* cartello del cantiere F.A.M.E. Road: titolo, righe di testo, a destra la foto (qui solo macchie di colore) sul fondo nero */
 function cantiere(q,W,H){const Y=H*.73;q.fillStyle='#f3f2ee';q.fillRect(0,0,W,H);q.fillStyle='#1c1b1d';q.beginPath();q.moveTo(W*.66,0);q.lineTo(W,0);q.lineTo(W,Y);q.lineTo(W*.52,Y);q.fill();
   q.save();q.clip();const g=q.createLinearGradient(0,0,0,Y*.7);g.addColorStop(0,'#b06a42');g.addColorStop(1,'#8d4b2e');q.fillStyle=g;q.beginPath();q.moveTo(W*.6,0);q.lineTo(W,0);q.lineTo(W,Y*.58);q.lineTo(W*.5,Y*.95);q.fill();
@@ -540,9 +541,9 @@ const teli=[telo(M,[-28,-24,-18,-12,-9,-6,-4,-2,0,2,4,6,7,8.6,11.3],[ZR-.05,11.1
   telo(M,[-31,-28,-25,-22,-17,-11,-5,1,6,9,10,11,12,13,15,18.9,21,24,27,30],[16.45,18,21,24,27,30,33.5,37],colle,suolo,R)];
 const scarpate=[[-3.73,-2,.5,3,5.5,8,10.5,13,16.62],[-20,-18,-16,-14,-11.95,-9.5,-7,-5,-3.73]].map(zs=>telo(M,[-1,0,1.2,3,5,7,9,11],zs,(d,z)=>{const y=VY(z)*(1-sm(0,11,d))-.04;return [d<0?Bx(z):BM(z)-.1+d,y,sm(-.02,.3,y),.8]},suolo,M.S));
 /* terreno attorno (giro 116): in piano con i pavimenti, davanti scende fino ai piedi della gradinata; oltre il muretto a destra è già basso.
-   Dello stesso colore del terreno lontano del motore, che sta 75 cm più giù */
-const RIGHE=[-42,-39,-36,-33.5,-31.5,-30,-28.5,-27],piano=(x,z)=>Math.max(-.735,-.03+Math.min(0,1.12*VY(Math.min(z,-20)))*(z<-20?1:0)-.69*(1-sm(-19.6,-18.3,x))*(1-sm(-20,-12,z)));
-telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGHE,-25.5,-24,-20,-16,-12,20,60,159],(x,z)=>[x,piano(x,z)],new THREE.MeshStandardNodeMaterial({color:0xb9b2a6,roughness:1}),M.S).userData={senzaOmbra:true,terreno:true};
+   Dello stesso materiale del terreno lontano del motore, che sta 75 cm più giù: lo fa dintorni.js, con alberi, case e paese (giro 117) */
+const RIGHE=[-42,-39,-36,-33.5,-31.5,-30,-28.5,-27],piano=(x,z)=>Math.max(-.735,-.03+Math.min(0,1.12*VY(Math.min(z,-20)))*(z<=-20?1:0)-.69*(1-sm(-19.6,-18.3,x))*(1-sm(-20,-12,z)));
+telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGHE,-25.5,-24,-20,-16,-12,20,60,159],(x,z)=>[x,piano(x,z)],M.terra.material=dintorni(M,(x,z)=>Math.max(piano(x,z),z>16.4?colle(x,z)[1]:-1,x>BM(z)-.1&&z>-20&&z<16.6?VY(z)*(1-sm(0,11,x-BM(z)))-.04:-1)),M.S).userData={senzaOmbra:true,terreno:true};
 /* il bordo del sagrato verso la strada: muretto di pietra che cresce mano a mano che la strada scende; dalla rientranza in poi sporge di 30 cm */
 {const g=new THREE.Group();M.S.add(g);E.slice(1).forEach((b,i)=>{const a=E[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     M.parete({da:a,a:b,h:b[0]<-5.5?.32:.05,base:u=>VY(a[1]+(b[1]-a[1])*u/l)-.1,sp:b[0]<-5.5?.34:.26,mat:M.comune.conci,padre:g})});fondi(M,g)}

@@ -298,12 +298,12 @@ function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
   caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);p.add(m);dopoModello(m);ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 /* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
    pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
-   o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello) */
+   o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello); o.fatto(copie): appena ci sono */
 function copieModello(nome,p,pose,o={}){if(!pose.length)return;GESTORE.itemStart('copie-'+nome);
   caricaModello(nome).then(sc=>{sc.updateMatrixWorld(true);sc.traverse(me=>{if(!me.isMesh)return;
       const g=me.geometry.clone().applyMatrix4(me.matrixWorld),m=o.materiale?o.materiale(me.material):me.material,im=copie(p,g,m,pose);
       if(pose.some(q=>q[3]!=null)){const c=new THREE.Color();pose.forEach((q,i)=>im.setColorAt(i,q[3]!=null?c.set(q[3]):c.set(0xffffff)));im.instanceColor.needsUpdate=true}
-      dopoModello(im)});ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
+      o.fatto?.(im);dopoModello(im)});ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
 
 /* materiale del glTF (MeshStandardMaterial) rifatto come materiale a nodi, per dargli la luce del cielo e la polvere */
 const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeMaterial();
