@@ -23,6 +23,8 @@ python3 -m http.server 8123 &
 python3 tools/controlla_contenuti.py
 node tools/schermata_nuova.js '?stanza=zona-forni' shots prova occhio tel
 ```
+Altri controlli (peso, tocchi, passaggi, facciate, gatta, mappa vecchia) in `tools/verifica/`, spiegati in `docs/REVISIONE-GENERALE.md`.
+
 Lo script salta i riflessi dei vetri (`?riflessi=0`, molto più veloce); `MAPPA_RIFLESSI=1` per vederli. Sul telefono i riflessi a 360° non ci sono mai (giro 96: la mappa non partiva): niente `riflesso()` nuovi che contino su di loro, e attenzione a programmi e texture in più. Giri vecchi in `docs/PERCORSO-archivio.md`: cercarci con grep. Guarda lo screenshot: un errore JavaScript svuota la pagina e lo script lo stampa. Se jsDelivr è bloccato: `npm pack three@0.187.0`, scompatta e indica la cartella `package` in `MAPPA_CDN187` (vedi `tools/schermate_comune.js`).
 
 ## Pubblicazione
