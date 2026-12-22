@@ -118,7 +118,7 @@ aside{display:flex;flex-direction:column;gap:14px}
   <div class="card"><h3 class="zh">Zone e attrezzature</h3><div class="zl" id="zl"></div></div>
   <div class="card"><ul class="rows" id="rows"></ul></div>
   <p class="note" id="cerr" hidden style="color:#c0392b"><b>Il file dei contenuti (<span id="cpath">contenuti/laboratorio.json</span>) non si legge: probabilmente c'è un errore di virgole o virgolette. La mappa funziona, ma senza testi.</b></p>
-  <p class="note">Versione in lavorazione: il patio è già realistico (foto dei muri, luce del sole); Laboratorio, zona forni ed esterno sono ancora quelli della mappa disegnata e verranno rifatti uno alla volta. Forme e misure dagli scan LiDAR (indicative, non un rilievo tecnico).</p>
+  <p class="note">Versione in lavorazione: patio, zona forni ed esterno sono già realistici (foto dei muri, luce del sole); il Laboratorio è ancora quello della mappa disegnata e verrà rifatto. Forme e misure dagli scan LiDAR (indicative, non un rilievo tecnico).</p>
   <p class="note" id="motore"></p>
 </aside>
 </main>
@@ -129,7 +129,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
 <script type="module">
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261220n';
+const V='20261222a';
 /* se la mappa non parte (rete che cade, scheda grafica che rifiuta WebGPU) non resta "Caricamento…" per sempre (giro 82):
    la prima volta riprova da sola con WebGL2 (?gl=1), poi offre il pulsante Riprova */
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);

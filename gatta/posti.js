@@ -38,8 +38,8 @@ export function creaFusa(){
     src.start();colpi.start();lfo.start()}
   /* il contesto, aperto da un gesto, resta acceso a volume zero: Safari sul telefono non lo riaccenderebbe fuori da un gesto */
   function fusa(si){si=si&&!muto;if(!ctx||si===on)return;on=si;const t=ctx.currentTime;
-    if(ctx.state==='suspended')ctx.resume();
+    if(ctx.state!=='running')ctx.resume();
     out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.setTargetAtTime(si?.9:0,t,si?.5:.2)}
-  return{sblocca(){prepara();if(ctx?.state==='suspended')ctx.resume()},fusa,
+  return{sblocca(){prepara();if(ctx&&ctx.state!=='running')ctx.resume()},fusa,
     get muto(){return muto},set muto(v){muto=v;try{localStorage.setItem('totore-muto',v?'1':'0')}catch(e){}if(v)fusa(false)},
     get attive(){return on}}}

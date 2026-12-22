@@ -67,13 +67,14 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js">
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261220n';
+const V='20261222a';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div>Il gioco non si è caricato.<br><button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 16px">Riprova</button></div>'};
-['./gioco.js','./mondo.js','./totore.js','https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js','../nuova/motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
+['./gioco.js','./mondo.js','./totore.js','./posti.js','../nuova/motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
 import('./gioco.js?v='+V).catch(guasto);
 </script>
 </body>
