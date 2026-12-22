@@ -65,10 +65,12 @@ Misure prese dai due video dal drone di Francesco (non nel progetto), calcolando
 | Giardino | da `z = 9,35` a `16,4` | quota 2,62 davanti a P5, sale fino a 5 m al portale; in fondo muro a secco e terreno erboso più alto. Senza pini, sdraio, palco e gazebo: coprono la vista o sono temporanei |
 | Portale ad arco | `x` da 10,2 a 10,95, `z` da 10,95 a 16,85 | alto 9,6 m, arco largo 2,2 m; dà sul vialetto |
 | Vicolo | sale da `z = -7` | 0 m alla facciata, circa 1 m sotto la finestra del Laboratorio, 5 m al portale; poi piega verso est |
-| Finestre sul vicolo | Laboratorio `z = -0,275`, Deposito `z = 5,17`, tre dei piani alti | |
+| Finestre sul vicolo | Laboratorio `z = -0,275`, Deposito `z = 5,17`, tre dei piani alti | misure in `FV` (`stanze/esterno.js`), usate per i vani e per gli infissi |
+| Terreno attorno (giro 115) | dietro il muro a secco e oltre il muretto del vicolo | scende fino a terra: chiusura a occhio, non misurata |
 | Ala bassa accanto alla chiesa | alta **5 m** (prima 8), larga 4,3 | sul suo tetto si apre una porta degli Istituti |
 | Istituti Provinciali di Beneficenza | a L: fronte `x` da -17,6 a -31,5, profondo 6 m; ala lunga fino a `z = 9,35`, larga 7 m | arancio bruciato con l'intonaco caduto, scritta consumata, volte a cuscino sul tetto |
+| Campanile (giro 115) | sul tetto degli Istituti, centro `x = -18,4`, `z = -14,6`; 1,05 × 1,80 m, gronda a 16 m, punta a 17,1 | arco passante est–ovest largo 0,62, da 13,3 a 15,6 m; pieno a nord e a sud; tetto a falde incurvate. Dalla foto del fronte, circa 30 cm di incertezza. Il corpo grigio accanto è tolto per ora (Francesco) |
 | Corpo dietro la chiesa | `x` da -10,97 a -24,5 | blocco della scala più basso, poi corpo color crema; con l'edificio del Laboratorio fa un solo tetto |
 
-Come si comporta: retro, giardino, portale, chiesa, Istituti e corpo dietro restano pieni anche da vicino e si aprono solo se coprono la stanza che si sta guardando (`userData.es`, `userData.davanti`, vedi `esterno()` in `nuova/motore.js`).
+Come si comporta: retro, giardino, portale, chiesa, Istituti e corpo dietro restano pieni anche da vicino e si aprono solo se coprono la stanza che si sta guardando (`es`, `davanti`: quarto argomento di `M.esterno`, vedi `esterno()` in `nuova/motore.js`).
 Da verificare con Francesco: posizione esatta del portale, finestre del fianco ovest degli Istituti (messe a occhio), chiostro (non disegnato).

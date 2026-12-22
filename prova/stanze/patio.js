@@ -18,7 +18,7 @@ export default {
   /* sopra i muri lo scorcio della zona forni oltre l'arco non si vede (sbucherebbe sopra il muro) */
   tetto:6.6,
   viste:{insieme:{p:[9,15,-11],t:[0,1.2,-.6],etichetta:'3D'},alto:{p:[.05,26,-.59],t:[.05,0,-.6],etichetta:"Dall'alto"},
-    occhio:{p:[.2,1.55,-3.8],t:[.2,1.6,1.5],etichetta:'Dentro',interna:true}},
+    occhio:{p:[.2,1.55,-3.9],t:[.1,2.4,3.4],etichetta:'Dentro',interna:true}},
   costruisci
 };
 

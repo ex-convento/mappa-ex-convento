@@ -113,7 +113,8 @@ const VETRO=new THREE.MeshStandardNodeMaterial({color:0x33414c,roughness:.2,emis
     const L=.97*k,y0=3.72,h=.76;[[-1,0],[1,0]].forEach(([s])=>q.b(.07,h,.07,INFISSO,0,y0,s*(L/2-.035)));[y0,y0+h-.07].forEach(y=>q.b(.07,.07,L,INFISSO,0,y,0));
     /* spallette e davanzale */
     q.b(.26,.3,FIN.w*k,BIANCO,.02,FIN.y0-.02,0);[[-1],[1]].forEach(([s])=>q.b(.26,1.2,.06,BIANCO,.02,FIN.y0,s*(FIN.w*k/2+.0)));q.b(.26,.1,FIN.w*k,BIANCO,.02,y0+h,0)});
-  lato(p.mesh(),'est');
+  /* niente ombra: da fuori il lato si toglie, ma l'ombra della cornice restava disegnata sul muro del vicolo (giro 115) */
+  const m=p.mesh();m.castShadow=false;lato(m,'est');
   /* il vetro è in stanze/deposito.js perché si tocca: qui il materiale */
   S.traverse(o=>{if(o.userData.k==='finestra'){o.material=VETRO;o.castShadow=false}})}
 /* binario elettrificato bianco, sospeso con cavetti, e i faretti */
