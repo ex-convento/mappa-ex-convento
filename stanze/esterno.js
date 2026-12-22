@@ -33,7 +33,7 @@ registraStanza({
     /* mappa nuova: ZR = faccia esterna del retro, dietro il Deposito; VX = filo del vicolo (giro 114). VY = quota della strada, rifatta al
        giro 116 sulla foto del fronte: sale subito dallo spigolo della facciata, allo spigolo del Laboratorio è già a 2,4 m (le sue finestre
        stanno 70 cm sopra la strada), poi quasi in piano fino al Deposito e di nuovo in salita fino al portale; davanti al sagrato scende */
-    const QV=[[-40,-.7],[-30.8,-.68],[-25.8,0],[-18.25,0],[-16,.6],[-12,1.3],[-8,1.95],[-4,2.42],[0,2.6],[5,2.82],[8,3.4],[11.5,4.4],[15,5],[60,5]],
+    const QV=[[-40,-.7],[-30.8,-.68],[-26,-.045],[-19.6,-.04],[-18.25,0],[-16,.6],[-12,1.3],[-8,1.95],[-4,2.42],[0,2.6],[5,2.82],[8,3.4],[11.5,4.4],[15,5],[60,5]],
       quota=z=>{const i=Math.max(1,Math.min(QV.length-1,QV.findIndex(q=>q[0]>z))),[a,p]=QV[i-1],[b,q]=QV[i];return p+(q-p)*Math.max(0,Math.min(1,(z-a)/(b-a)))},
       VY=z=>[-1.2,-.6,0,.6,1.2].reduce((s,d)=>s+quota(z+d)/5,0);   /* media su 2,4 m: senza spigoli */
     const ZR=9.35,VX=z=>(z=Math.min(z,15),LO(z)+(z<7?0:z<11?.11*(z-7)**2:1.76+.88*(z-11))),
@@ -99,7 +99,8 @@ registraStanza({
     /* profilo del sagrato (foto dal drone): il gradone triangolare nell'angolo, dallo spigolo allo stipite, con la punta in fuori;
        dalla punta il bordo va in diagonale e curva fino a 6 m davanti al portone, poi corre parallelo alla facciata fino al pluviale,
        poi un blocco di pietra basso, e verso la chiesa il sagrato continua più profondo (sfuma) */
-    const PX0=-16,PZ0=ZE-9.5,E=[[-1.0,ZE-1.7],[-2.9,ZE-4.3],[-3.5,ZE-5.3],[-4.1,ZE-5.9],[-4.8,ZE-6.2],...(M.realistica?[[-5.6,ZE-5.4],[-6.5,ZE-5.1],[-7.2,ZE-6.6],[-8.3,ZE-9],[-8.8,ZE-10.6]]:[[-6.5,ZE-6.2],[-9.0,ZE-7.8]])],
+    /* mappa nuova (giro 117): si ferma dove comincia il lastricato della chiesa. Due superfici a un millimetro sfarfallavano davanti al portone */
+    const PX0=M.realistica?-8.9:-16,PZ0=ZE-9.5,E=[[-1.0,ZE-1.7],[-2.9,ZE-4.3],[-3.5,ZE-5.3],[-4.1,ZE-5.9],[-4.8,ZE-6.2],...(M.realistica?[[-5.6,ZE-5.4],[-6.5,ZE-5.1],[-7.2,ZE-6.6],[-8.3,ZE-9],[-8.8,ZE-10.6]]:[[-6.5,ZE-6.2],[-9.0,ZE-7.8]])],
       SAG=[[PX0,ZE],[XB,ZE],...E,[PX0,PZ0]];
     const sagrato=(g,p,W,H)=>{g.fillStyle='#d8d2c6';g.fillRect(0,0,W,H);const q=rnd(5),X=x=>(x-PX0)*p,Y=z=>(z-PZ0)*p;
       let y=H;while(y>0){const h=p*(.38+q()*.12);let x=-q()*p*.6;
@@ -113,7 +114,7 @@ registraStanza({
       grana(g,p,W,H,900,6,.16,.22);
       /* griglia davanti al portone */
       g.strokeStyle='rgba(60,55,50,.85)';g.lineWidth=2.5;g.strokeRect(X(-3.45),Y(ZE-1.0),.5*p,.34*p);g.fillStyle='rgba(120,115,108,.4)';g.fillRect(X(-3.45),Y(ZE-1.0),.5*p,.34*p)};
-    lastra(SAG,0.004,0,sagrato,{x0:[0,6]},null,false,110);
+    lastra(SAG,M.realistica?.015:.004,0,sagrato,M.realistica?{}:{x0:[0,6]},null,false,110);
     /* bordo: cordolo basso fino al pluviale, poi il blocco di pietra */
     {const pz=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),std({map:pietraTX}));
       const tra=(a,b,h,w)=>{const m=pz.clone(),l=Math.hypot(b[0]-a[0],b[1]-a[1]);m.scale.set(l,h,w);m.position.set((a[0]+b[0])/2,h/2,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.castShadow=m.receiveShadow=true;S.add(m)};

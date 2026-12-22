@@ -76,16 +76,16 @@ function tag(txt,p,cls,on,zona){const t=document.createElement(on?'button':'div'
 const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
 const S=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(42,1,+(Q.get("near")||0.05),400);
+const NEAR=+(Q.get('near')||.05),cam=new THREE.PerspectiveCamera(42,1,NEAR,1400);
 const ctl=new OrbitControls(cam,cv);
-ctl.enabled=!GIOCO;ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;ctl.screenSpacePanning=false;   /* due dita: la vista scorre sul pavimento, non in su e in giù (giro 110) */
+ctl.enabled=!GIOCO;ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=85;ctl.screenSpacePanning=false;   /* due dita: la vista scorre sul pavimento, non in su e in giù (giro 110) */
 let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);ctl.addEventListener('end',()=>setTimeout(()=>inquadraOmbre(),300));
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
-const CIELO=AT.cieloAzzurro(S,{Q,raggio:180,centro:CM});
+const CIELO=AT.cieloAzzurro(S,{Q,raggio:640,centro:CM});
 /* terreno lontano, attorno al convento: riceve le ombre degli edifici. Sta 75 cm sotto i pavimenti: davanti alla gradinata del sagrato
    il terreno è più basso (giro 116); quello vicino, con le sue pendenze, è in prova/stanze/esterno.js */
-{const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.75,CM[2]);t.receiveShadow=true;S.add(t)}
+const TERRA=new THREE.Mesh(new THREE.CircleGeometry(630,64),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));TERRA.rotation.x=-Math.PI/2;TERRA.position.set(CM[0],-.75,CM[2]);TERRA.receiveShadow=true;S.add(TERRA);
 /* luce diffusa: riflessi d'ambiente tenui, cielo sopra, rimbalzo caldo da sotto */
 const EMISFERO=AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
 /* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre si ridisegna solo
@@ -96,8 +96,9 @@ const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
    i dintorni. Mai solo ciò che sta attorno al punto guardato: fuori dalla mappa delle ombre tutto risulta al sole, e guardando lontano da vicino
    il patio e l'arco si accendevano (giro 110) */
 /* il terzo riquadro è per Laboratorio e Deposito (giro 113): stessa misura del primo, spostato in fondo; senza, il sole entrava nel Deposito dal tetto */
-const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14],[-13,9,-20,12,14]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
-function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),q=d>(riquadro===1?18:21)?1:ctl.target.z>(riquadro===2?-3.6:-3)?2:0;
+/* il quarto, da molto lontano, prende anche tutti gli Istituti (giro 117) */
+const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14],[-13,9,-20,12,14],[-41,14,-40,18,16]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
+function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),q=d>(riquadro===3?44:48)?3:d>(riquadro===1?18:21)?1:ctl.target.z>(riquadro===2?-3.6:-3)?2:0;
   if(!forza&&q===riquadro)return;riquadro=q;
   const [x0,x1,z0,z1,h]=RIQUADRI[q],c=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),mn=new THREE.Vector3(1e9,1e9,1e9),mx=mn.clone().negate();
   mSole.lookAt(dirSole,vSole.set(0,0,0),sun.up).transpose();
@@ -321,7 +322,7 @@ function esterno(a,obj,copre=[],tetto=false,altro={}){obj.traverse(o=>{if(!o.isM
    si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
    Tetti e terrazze sfumano un po' prima dei muri (tetti: metri in più), tranne quando è attivo l'esterno */
 const LIMITI=[-18,10,-34,12];   /* x min, x max, z min, z max del centro della vista: spostandola non si perde la mappa */
-const SFUMA={lontano:21,vicino:15.5,tetti:4};
+const SFUMA={lontano:21,vicino:15.5,tetti:4,mio:[19,23]};   /* mio: prima 23-28, che sul telefono lo zoom non raggiungeva: il retro restava velato (giro 117) */
 /* la camera è dentro la stanza id (il suo riquadro "dentro")? allora i muri esterni in modo 'muro' restano pieni */
 const vD=new THREE.Vector3(),dentroDi=id=>{const r=AMB[id];return!!(r&&r.def.dentro&&r.def.dentro(r.grp.worldToLocal(vD.copy(cam.position))))};
 function campo(){return 2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect)}
@@ -523,11 +524,13 @@ function frame(t){
   /* il centro della vista resta sopra il convento */
   if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
     if(x!==t.x||z!==t.z||y!==t.y){const d=tmp.set(x-t.x,y-t.y,z-t.z);t.add(d);cam.position.add(d);sporco=true}}
+  /* il piano vicino si allontana con lo zoom: la profondità resta precisa e le superfici accostate non sfarfallano da lontano (giro 117) */
+  {const n=inside||GIOCO?NEAR:Math.max(NEAR,Math.min(1.5,cam.position.distanceTo(ctl.target)*.025));if(Math.abs(n-cam.near)>cam.near*.1){cam.near=n;cam.updateProjectionMatrix();sporco=true}}
   const high=cam.position.y>20;
   /* per ogni stanza, nelle sue coordinate: le pareti tra la camera e il centro della stanza si dissolvono
      (non quando la camera guarda quasi dall'alto, come nella vista "Dall'alto") */
   /* i muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva */
-  const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kMio=sfuma(cm,SFUMA.lontano+2,SFUMA.lontano+7),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
+  const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kMio=sfuma(cm,...SFUMA.mio),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   const qui=Object.keys(AMB).filter(dentroDi);   /* le stanze in cui sta la camera */
   confini(cm);
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
@@ -647,7 +650,9 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
     /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
     esterno:a.M?.esterno,
     /* ciò che la stanza disegnata presta al suo modulo: misure e attrezzi (oggi solo l'esterno) */
-    comune:a.M?.comune};
+    comune:a.M?.comune,
+    /* per i dintorni (giro 117): il terreno lontano e il punto guardato (nel gioco non c'è: la camera segue la gatta) */
+    terra:TERRA,mira:GIOCO?null:ctl.target};
   const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;
   await st.costruisci(M);
   /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,

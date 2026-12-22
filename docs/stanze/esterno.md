@@ -94,3 +94,19 @@ Metodo e margini di errore in `docs/PERCORSO.md`, giro 116. Dove una misura qui 
 | Struttura in corten | base `x` da -8,25 a -9,65, `z` da -29,75 a -31,85, alta 32 cm sul sagrato; telaio fino a 3,25 m | funzioni `piazzetta()`, `logo()`, `striscione()`, `cantiere()` in `prova/stanze/esterno.js` |
 
 Da verificare con Francesco: le righe piccole del cartello, la parte alta dello striscione e il codice QR vero, se lo vuole.
+
+## Mappa nuova: dintorni (giro 117)
+
+In `prova/stanze/dintorni.js`, posizioni a occhio dalle riprese dal drone (qualche metro di incertezza).
+
+| Pezzo | Dove |
+|---|---|
+| Fico | spigolo dell'ala, `x` circa -20, `z` circa -27, ricade sul muretto |
+| Pineta | dietro il muro a secco, `x` da -27 a 8, `z` da 21 a 32, pini di 8–12 m |
+| Casa bianca e vicina | `x` da 12 a 41, `z` da 2 a 21, oltre il vicolo |
+| Corpo a ovest | centro `x = -44`, `z = 17` |
+| Tendone | `x` da -6 a 58, `z` da -64 a -117, alto 2,5 m |
+| Strade | tre dal piazzale e dal portale (`STRADE`) |
+| Grottaglie | tra 390 e 590 m, verso +z e -x |
+
+Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del portone finisce a `x = -8,9`, dove comincia quello della chiesa (tutti e due a 1,5 cm).
