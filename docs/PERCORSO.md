@@ -645,3 +645,12 @@ Francesco, con due foto dal telefono: "non tutte le mura scompaiono e di consegu
 - **Muri di confine** (`confine:true` nei `lati`: arco e facciata del patio): regola nuova, `confini()` nel motore, al posto di quelle dei giri 98 e 99. Il muro resta in piedi finché il punto guardato è nella stanza da questa parte; si dissolve, con ciò che vi è appeso, quando il punto guardato è entrato nella stanza dietro (da 0,2 a 1,4 m) e la vista è vicina (tra 15 e 12 m sul lato corto dello schermo). Vale nei due sensi.
 - **Passare di stanza:** spostando la vista con due dita, oppure da vicino con un doppio tocco sul muro di confine (la pagina non ha un selettore delle stanze, e con il solo zoom non si passerebbe mai).
 - I muri laterali, il portone e il muro sul vicolo tengono le regole di prima.
+
+### Giro 110 — pizzicare è camminare, muri netti, ombre complete anche da vicino (22 dicembre 2026)
+
+Francesco, con due foto dal telefono: "c'è ancora qualcosa di strano con le ombre e la navigazione per arrivare al lab è difficile, quel muro quasi non scompare. Identifica tu una maniera intelligente di gestire le mura: navigare lo spazio intero, ma anche vedere la stanza nella sua interezza, con le mura e tutto".
+- **Ombre:** la mappa delle ombre si stringeva attorno al punto guardato (da vicino 12 m di lato), e fuori da lì tutto risultava al sole: da vicino, patio e arco si accendevano. Ora copre un riquadro fisso, visto dal sole (`RIQUADRI`): gli edifici da vicino, anche i dintorni da lontano. Sul telefono circa 2 cm per pixel. In più non si ridisegna più a ogni spostamento.
+- **Pizzicare è camminare** (`cammina()` nel motore, anche con la rotella): da lontano lo zoom avvicina; sotto i 14 m il punto guardato avanza nella direzione della vista e la camera lo segue da circa 8 m, con la stessa inclinazione. Si attraversano le stanze una dopo l'altra (portone, zona forni, patio, Laboratorio), tenendosi verso la mezzeria. Contro un muro, o guardando dall'alto in basso, si avvicina e basta.
+- **Due dita** scorrono sul pavimento (`screenSpacePanning=false`): prima, da una vista bassa, andavano in su e in giù.
+- **Muri di confine:** o ci sono o non ci sono. Si aprono quando il punto guardato è 40 cm oltre il muro, si richiudono tornando indietro (`CONFINE`); la dissolvenza è solo il passaggio. Entrando nel patio si vede la facciata intera, entrando nel Laboratorio si vede il Laboratorio.
+- **Nome della stanza:** alzando il primo di due diti il motore dimenticava lo spostamento e il nome a volte restava indietro. Corretto.

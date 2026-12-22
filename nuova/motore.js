@@ -76,7 +76,7 @@ const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,+(Q.get("near")||0.05),400);
 const ctl=new OrbitControls(cam,cv);
-ctl.enabled=!GIOCO;ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;
+ctl.enabled=!GIOCO;ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.49;ctl.minDistance=1.2;ctl.maxDistance=46;ctl.screenSpacePanning=false;   /* due dita: la vista scorre sul pavimento, non in su e in giù (giro 110) */
 let sporco=true;const sporca=()=>{sporco=true};ctl.addEventListener('change',sporca);ctl.addEventListener('end',()=>setTimeout(()=>inquadraOmbre(),300));
 /* cielo azzurro uniforme attorno a tutto il convento */
 const CM=[-4,0,-11];   /* centro della mappa (coordinate del Laboratorio) */
@@ -85,18 +85,22 @@ const CIELO=AT.cieloAzzurro(S,{Q,raggio:180,centro:CM});
 {const t=new THREE.Mesh(new THREE.CircleGeometry(170,48),new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:1}));t.rotation.x=-Math.PI/2;t.position.set(CM[0],-.03,CM[2]);t.receiveShadow=true;S.add(t)}
 /* luce diffusa: riflessi d'ambiente tenui, cielo sopra, rimbalzo caldo da sotto */
 const EMISFERO=AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
-/* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre non copre più tutto il convento:
-   si stringe attorno al punto guardato, tanto più quanto più si è vicini, così da vicino le ombre sono nette.
-   Si ridisegna solo quando la vista si ferma lontano da dove era stata disegnata. ?sole=az,alt per provarne un altro */
-const SOLE=AT.creaSole({S,Q,telefono,colore:0xffd2a0,intensita:3.2,az:-60,alt:52}),sun=SOLE.luce,dirSole=SOLE.dir,cOmbra=new THREE.Vector3(1e9,0,0);let hOmbra=0;
+/* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre si ridisegna solo
+   quando cambia l'ora, arriva un modello o si passa dalla vista da lontano a quella da vicino. ?sole=az,alt per provarne un altro */
+const SOLE=AT.creaSole({S,Q,telefono,colore:0xffd2a0,intensita:3.2,az:-60,alt:52}),sun=SOLE.luce,dirSole=SOLE.dir;
 const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
-/* centro e mezzo lato della mappa delle ombre: il centro va a passi di 64 pixel della mappa, così le ombre non tremano */
-function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),h=Math.max(6,Math.min(26,Math.ceil(d*.9))),t=ctl.target,
-    px=2*h/sun.shadow.mapSize.x*64,c=new THREE.Vector3(Math.round(t.x/px)*px,0,Math.round(t.z/px)*px);
-  if(!forza&&h===hOmbra&&c.distanceTo(cOmbra)<h*.3)return;
-  hOmbra=h;cOmbra.copy(c);sun.target.position.copy(c);sun.position.copy(c).addScaledVector(dirSole,40);
-  Object.assign(sun.shadow.camera,{left:-h,right:h,top:h,bottom:-h});sun.shadow.camera.updateProjectionMatrix();ombre()}
-Object.assign(sun.shadow.camera,{near:1,far:90});
+/* la mappa delle ombre copre un riquadro fisso (x min, x max, z min, z max, altezza), visto dal sole: da vicino gli edifici, da lontano anche
+   i dintorni. Mai solo ciò che sta attorno al punto guardato: fuori dalla mappa delle ombre tutto risulta al sole, e guardando lontano da vicino
+   il patio e l'arco si accendevano (giro 110) */
+const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
+function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),q=d>(riquadro===1?18:21)?1:0;
+  if(!forza&&q===riquadro)return;riquadro=q;
+  const [x0,x1,z0,z1,h]=RIQUADRI[q],c=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),mn=new THREE.Vector3(1e9,1e9,1e9),mx=mn.clone().negate();
+  mSole.lookAt(dirSole,vSole.set(0,0,0),sun.up).transpose();
+  for(const x of [x0,x1])for(const y of [0,h])for(const z of [z0,z1]){vSole.set(x-c.x,y,z-c.z).applyMatrix4(mSole);mn.min(vSole);mx.max(vSole)}
+  sun.target.position.copy(c);sun.position.copy(c).addScaledVector(dirSole,60);
+  Object.assign(sun.shadow.camera,{left:mn.x,right:mx.x,bottom:mn.y,top:mx.y});sun.shadow.camera.updateProjectionMatrix();ombre()}
+Object.assign(sun.shadow.camera,{near:1,far:120});
 SOLE.cambia=()=>inquadraOmbre(true);SOLE.punta(...SOLE.iniziale);
 
 /* ---------- materiali disegnati (canvas), riferimento: foto e video ---------- */
@@ -463,26 +467,47 @@ function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??
    Va sul livello NASCOSTO, che la camera non vede e il sole sì, non visible=false, che toglieva anche l'ombra */
 function svanisci(m,via){if(!!m.userData.svanito===via)return;m.userData.svanito=via;m.layers.set(via?NASCOSTO:0);sporco=true}
 /* muri di confine tra due stanze (lati con confine:true: arco e facciata del patio, giro 109). Restano in piedi finché si guarda la stanza
-   da questa parte: così si capisce in che stanza si è. Si dissolvono quando il punto guardato è entrato nella stanza dietro (da 0,2 a 1,4 m
-   oltre il muro) e la vista è abbastanza vicina (tra 15 e 12 m di mappa sul lato corto dello schermo). k: opacità, da 0,04 a 1 */
-const CONFINE={entra:[.2,1.4],vicino:12,lontano:15};
+   da questa parte: così si capisce in che stanza si è. Si dissolvono quando il punto guardato è entrato nella stanza dietro (40 cm
+   oltre il muro; si richiudono tornando indietro: mai a metà, giro 110) e la vista è abbastanza vicina (come SFUMA). k: opacità, da 0,04 a 1 */
+const CONFINE={apre:.4,chiude:0,vicino:15.5,lontano:21};
 let CONFINI=null;const pW=new THREE.Vector3();
 function confini(cm){
   if(!CONFINI){CONFINI=[];Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>{if(!l.confine)return;
     const n=l.n.clone().transformDirection(a.grp.matrixWorld),p=a.grp.localToWorld(l.n.clone().multiplyScalar(l.d));CONFINI.push({l,n,d:n.dot(p),k:1})}))}
-  const kz=sfuma(cm,CONFINE.vicino,CONFINE.lontano),[e0,e1]=CONFINE.entra;
-  CONFINI.forEach(c=>{const dc=c.n.dot(cam.position)-c.d,dt=c.n.dot(ctl.target)-c.d,oltre=dc*dt<0?Math.abs(dt):0;
-    c.k=inside?1:Math.max(kz,sfuma(-oltre,-e1,-e0));
+  const kz=sfuma(cm,CONFINE.vicino,CONFINE.lontano);
+  CONFINI.forEach(c=>{const dc=c.n.dot(cam.position)-c.d,dt=c.n.dot(ctl.target)-c.d,oltre=dc*dt<0?Math.abs(dt):-Math.abs(dt);
+    if(oltre>CONFINE.apre)c.aperto=true;else if(oltre<CONFINE.chiude)c.aperto=false;c.k=!inside&&c.aperto?kz:1;
     const via=c.k<.05;if(c.l.nascosto!==via){c.l.nascosto=via;sporco=true}})}
 /* il confine a cui appartiene un pezzo: il piano più vicino al suo centro */
 const confineDi=w=>w.confine||(w.confine=(()=>{const [e0,e1]=estremi(w.me);pW.addVectors(e0,e1).multiplyScalar(.5);
   return CONFINI.reduce((m,c)=>Math.abs(c.n.dot(pW)-c.d)<Math.abs(m.n.dot(pW)-m.d)?c:m)})());
+/* pizzicare è camminare (giro 110): da lontano lo zoom avvicina al punto guardato; da vicino (sotto i 14 m, del tutto sotto gli 8,5: abbastanza indietro da vedere la stanza intera) il punto guardato avanza
+   nella direzione della vista, così si attraversano le stanze una dopo l'altra e i muri di confine si aprono al passaggio. L'inclinazione resta quella
+   scelta; guardando dall'alto in basso non si avanza, ci si avvicina. Si cammina solo dentro le stanze e all'ingresso: contro un muro si scivola di lato
+   o ci si avvicina e basta. rPrima: distanza prima dello zoom */
+const PASSO={da:14,a:8.5},pD=new THREE.Vector3(),pN=new THREE.Vector3();
+const calpestabile=(x,z)=>Object.values(AMB).some(a=>a.def.dentro&&a.def.dentro(a.grp.worldToLocal(pN.set(x,1,z))));
+let rVista=null;
+function cammina(rPrima){const r=cam.position.distanceTo(ctl.target),dr=rPrima-r;if(dr<1e-4||r>PASSO.da)return;
+  pD.subVectors(ctl.target,cam.position).divideScalar(r);const oriz=Math.hypot(pD.x,pD.z);if(oriz<.2)return;
+  const w=Math.min(1,(PASSO.da-r)/(PASSO.da-PASSO.a))*oriz*oriz,p=dr*w/oriz,t=ctl.target,px=pD.x*p,pz=pD.z*p,
+    /* tra due stanze (in fila lungo z) c'è lo spessore del muro: vale se entro 2 m più avanti c'è di nuovo una stanza */
+    ok=(dx,dz)=>{if(Math.hypot(dx,dz)<p*.25)return false;if(calpestabile(t.x+dx,t.z+dz))return true;if(Math.abs(dz)<p*.25)return false;
+      for(let k=.5;k<=2;k+=.5)if(calpestabile(t.x+dx,t.z+dz+Math.sign(dz)*k))return true;return false};
+  const m=ok(px,pz)?[px,pz]:ok(0,pz)?[0,pz]:ok(px,0)?[px,0]:null;if(!m)return;
+  /* dentro una stanza coperta il cammino tende piano verso la sua mezzeria */
+  const st=Object.values(AMB).find(a=>a.id!=='esterno'&&a.def.dentro?.(a.grp.worldToLocal(pN.set(t.x,1,t.z))));
+  if(st)m[0]+=(centro(st).x-t.x)*Math.min(1,p*.15);
+  guarda();   /* il nome e i testi seguono la stanza in cui si entra */
+  const dy=(1.2-t.y)*Math.min(1,p*.3);
+  /* la distanza tolta dallo zoom si restituisce per la parte camminata: la camera avanza insieme al punto guardato */
+  t.x+=m[0];t.y+=dy;t.z+=m[1];cam.position.copy(t).addScaledVector(pD,-(r+dr*w));sporco=true}
 function frame(t){
   if(telefono){const d=cam.position.distanceTo(ctl.target),k=inside?1:Math.max(0,Math.min(1,(22-d)/8));if(Math.abs(k-aoForza.value)>.01)aoForza.value=k}
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
   if(GIOCO){GIOCO.passo(t);inquadraOmbre();sporco=false;rp?rp.render():R.render(S,cam);return}
-  ctl.update();
+  {const r=cam.position.distanceTo(ctl.target);ctl.update();if(!anim&&!inside)cammina(rVista??r);rVista=cam.position.distanceTo(ctl.target)}
   /* il centro della vista resta sopra il convento */
   if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
     if(x!==t.x||z!==t.z||y!==t.y){const d=tmp.set(x-t.x,y-t.y,z-t.z);t.add(d);cam.position.add(d);sporco=true}}
@@ -542,8 +567,10 @@ function stanzaInVista(){if(anim||focus||inside)return;const t=ctl.target;
   const id=Object.keys(AMB).find(k=>{const a=AMB[k];if(!a.def.dentro)return false;const p=a.grp.worldToLocal(new THREE.Vector3(t.x,1,t.z));return a.def.dentro(p)});
   if(id&&id!==cur.id)attiva(id)}
 /* solo se il centro della vista si è spostato (trascinamento a due dita): un tocco su un oggetto non deve cambiare stanza */
-let tIV=0;const t0IV=new THREE.Vector3();ctl.addEventListener('start',()=>t0IV.copy(ctl.target));
-ctl.addEventListener('end',()=>{clearTimeout(tIV);tIV=setTimeout(()=>{if(ctl.target.distanceTo(t0IV)>0.3)stanzaInVista()},500)});
+let tIV=0;const t0IV=new THREE.Vector3();/* alzando il primo di due diti OrbitControls manda un altro 'start': il confronto resta con l'inizio del gesto (giro 110) */
+const guarda=()=>{clearTimeout(tIV);tIV=setTimeout(()=>{tIV=0;if(ctl.target.distanceTo(t0IV)>0.3){t0IV.copy(ctl.target);stanzaInVista()}},500)};
+ctl.addEventListener('start',()=>{if(!tIV)t0IV.copy(ctl.target)});
+ctl.addEventListener('end',guarda);
 window.registraStanza=def=>{DEF[def.id]=def};
 const carica=src=>new Promise(ok=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{console.error('Stanza non trovata: '+src);ok()};document.head.appendChild(e)});
 const VUOTO=()=>({stanza:{},porte:{},zone:[],scaffali:{},elementi:{}});
