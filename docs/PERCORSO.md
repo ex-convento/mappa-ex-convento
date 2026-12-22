@@ -627,3 +627,13 @@ Francesco: "Rivedi questo progetto". Riletti il gioco e il motore della mappa nu
 - **GLTFLoader** si scaricava due volte (il precarico aggiungeva `?v=` all'indirizzo di jsDelivr).
 - Testi vecchi: la nota nella pagina della mappa diceva realistico solo il patio; il README parlava solo del Laboratorio.
 - Confermato: i muri tra camera e gatta sfumano (non era mai stato visto in uno screenshot); le fusa partono in tutti e quattro i posti; si arriva saltando su tutti e quattro (la scaffalatura dalla pressa, di corsa).
+
+### Giro 108 — seconda revisione: tocco e ripiani (22 dicembre 2026)
+
+Francesco: "Rivedi questo progetto con il nuovo modello". Il giro 107 aveva guardato soprattutto il gioco e i testi; qui la mappa nuova. Ogni difetto è stato riprodotto sulla versione pubblicata prima di correggerlo.
+- **I ripiani della scaffalatura del Laboratorio non si accendevano più toccandoli.** Colpa dell'unione dei pezzi fermi (giro 97): il ripiano teneva i pezzi vecchi, ormai tolti dalla scena. Ora gli oggetti di un ripiano si uniscono solo tra loro e il ripiano riceve il pezzo unito. Regola: chi tiene un elenco di pezzi da usare dopo l'apertura deve dirlo a `unisciFermi()`.
+- **Toccando la facciata si apriva la scheda di un oggetto dietro** (per esempio il forno rosso). Ora ciò che si vede (muri, volte, facciate con opacità sopra 0,5) copre ciò che sta dietro; quello che è sfumato o tolto dallo spaccato no.
+- **Oggetti fatti di più pezzi** (`selezionabile()`): si evidenzia tutto l'oggetto, non solo il pezzo toccato (i contenitori dello smaltimento: 1 pezzo su 6).
+- **Ombre da vicino, da decidere con Francesco (non cambiato):** muri, tetti e volte sfumati del tutto diventano `visible=false` e smettono di fare ombra, quindi nelle viste 3D e dall'alto entra il sole anche dove l'edificio vero fa ombra (contro la regola del giro 88). Provato a tenerli sul livello `NASCOSTO`: ombre coerenti con la vista "Dentro", ma il patio e il Laboratorio visti in 3D diventano molto più scuri (alle 11 cambia circa un terzo dell'immagine).
+- Testi: il primo suggerimento parlava ancora dei numeri, tolti al giro 98; intestazione del motore aggiornata.
+- **Precisazione sul giro 97:** il confronto delle immagini contava solo le differenze oltre 40 su 255, quindi "uguali" vuol dire uguali a vista, non pixel per pixel; e non provava la selezione, dove infatti c'era il guasto.

@@ -72,7 +72,7 @@ html.embed #ov{max-height:60%}
   <div id="tags"></div>
   <div id="load">Caricamento del modello…</div>
   <div id="ov" role="dialog" aria-live="polite"></div>
-  <div id="hint">Trascina per ruotare · pizzica per zoom · tocca un numero o una zona</div>
+  <div id="hint">Trascina per ruotare · pizzica per avvicinarti</div>
   <label class="ora" title="Ora del giorno: la luce del sole dall'alba alla notte"><span aria-hidden="true">☀</span>
     <input id="ora" type="range" min="6" max="22" step="0.25" value="11" aria-label="Ora del giorno (luce del sole)"><output id="oratesto" for="ora">11:00</output><span aria-hidden="true">☾</span></label>
   <div class="views">
@@ -129,7 +129,7 @@ aside{display:flex;flex-direction:column;gap:14px}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
 <script type="module">
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261222a';
+const V='20261222b';
 /* se la mappa non parte (rete che cade, scheda grafica che rifiuta WebGPU) non resta "Caricamento…" per sempre (giro 82):
    la prima volta riprova da sola con WebGL2 (?gl=1), poi offre il pulsante Riprova */
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
