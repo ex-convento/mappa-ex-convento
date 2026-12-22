@@ -90,7 +90,7 @@ convento(M);
 /* edificio che sta a ovest delle stanze (oltre x = -11): copre 'id' e le altre in 'davanti' solo quando si guarda da quella parte */
 function aFianco(M,o,id,davanti,[z0,z1]){M.esterno?.(o,[id],'muro',{es:[{x:-11,z:z0},{x:-11,z:z1}],davanti})}
 /* quanto è accesa una luce di sera: 0 di giorno, sale tra le 18 e le 19, si spegne tra le 6 e le 7 */
-const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>300*sera(h);
+const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>360*sera(h);
 /* un solo pezzo per materiale in un gruppo che sta fermo e sfuma tutto insieme (giro 114): infissi, cornici e pietre sono centinaia di
    blocchi, e sul telefono ogni pezzo costa un disegno. Tiene il segno 'terrazza', che serve a convento() per la pietra dei tetti */
 function fondi(M,g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L={};
@@ -340,11 +340,13 @@ function piazzetta(gr,z0){
   /* palo con i fari, accanto al blocco di destra */
   const lente=M.std(0xe8e4d8,{roughness:.3,emissive:0xffd49a,emissiveIntensity:0});
   const X=-17.55,Z=zb-.45,palo=(r0,r1,h,y)=>M.metti(gr,new THREE.CylinderGeometry(r1,r0,h,12).translate(X,y+h/2,Z),ferroGrigio);palo(.1,.075,8.3,-.8);
-  [-1,1].forEach(k=>{B(gr,.4,.05,.05,ferroGrigio,X+k*.2,7.2,Z);const f=B(gr,.36,.3,.2,buio,X+k*.42,7.15,Z);f.rotation.x=.5;
+  /* i due fari hanno il muretto alle spalle e guardano di traverso, a 90 gradi dalla facciata (Francesco, giro 119) */
+  [-1,1].forEach(k=>{B(gr,.05,.05,.4,ferroGrigio,X,7.2,Z+k*.2);const f=B(gr,.36,.3,.2,buio,X,7.15,Z+k*.42);f.rotation.set(.6,Math.PI/2,0,'YXZ');
     M.metti(gr,new THREE.PlaneGeometry(.3,.24).translate(0,0,.104),lente,false).applyMatrix4(f.matrix.compose(f.position,f.quaternion,f.scale))});
-  /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari, larga, sulla piazzetta. Senza ombre: i posti con ombre sono finiti
-     (8, vedi CLAUDE.md); distanza la spegne poco oltre la facciata, perché senza ombre passerebbe i muri fino alle stanze */
-  M.faretto({da:[X,7.1,Z+.3],verso:[X+7.5,0,Z+9.5],colore:0xffd9a6,intensita:LUME,angolo:1.32,penombra:.7,ombra:false,distanza:25,dalle:0,alle:24});
+  /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari: a terra è un mezzo cerchio
+     di una decina di metri con il palo al centro del lato dritto, metà sul sagrato e metà sulla strada (il bordo dietro del cono scende lungo il palo). Senza ombre: i posti con ombre sono finiti
+     (8, vedi CLAUDE.md); distanza la spegne prima delle stanze, perché senza ombre passerebbe i muri fino alle stanze */
+  M.faretto({da:[X+.1,7.1,Z],verso:[X+10,3.9,Z],colore:0xffd9a6,intensita:LUME,angolo:1.26,penombra:.2,ombra:false,distanza:17,dalle:0,alle:24});
   M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}
 /* il logo dell'Ex Convento: il portone ad arco con la porticina aperta. x, y = centro in basso, h = altezza, bianco su fondo f */

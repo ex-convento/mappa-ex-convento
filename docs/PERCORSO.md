@@ -753,3 +753,10 @@ Francesco: «accendi di notte i fari sul palo e qualche finestra del paese»; po
 - **Grana grigia:** erano i muri del Laboratorio tra camera e stanza, lasciati al 10%, che facevano da velo. Ora spariscono del tutto, come nelle altre sale. Anche la volta: c'è finché la camera sta sotto l'imposta.
 - **Faretto sulla scala d'alluminio:** a un quinto della forza degli altri (quinto numero in `FARETTI`), anche nel volume di luce. Del volume è cambiata solo la sera: il canale del giorno è quello di prima.
 - Peso: 849 pezzi, 728 000 triangoli, 108 programmi, 14 texture al massimo. Provato su telefono simulato, non su un iPhone vero.
+
+### Giro 119 — i fari del palo verso la strada (22 dicembre 2026)
+
+Francesco, con uno schizzo sulla vista dall'alto: il faro ha il muretto alle spalle ed è girato di 90 gradi rispetto alla facciata. Al giro 118 era puntato in diagonale sulla chiesa.
+
+- I due fari sono affiancati lungo il muretto e guardano verso il vicolo. A terra la luce è un mezzo cerchio di una decina di metri con il palo al centro del lato dritto: metà sul sagrato e i gradini, metà sulla strada. Il giardino dietro il muretto resta al buio, e chiesa e ala prendono solo il bordo.
+- Sempre una luce sola, senza ombre.
