@@ -19,11 +19,10 @@ registraStanza({
   ombra:{left:-16,right:16,top:16,bottom:-16},
 
   struttura(M){
-    /* il Deposito c'è solo nella mappa nuova: nella vecchia ciò che lo copre vale per il Laboratorio (dal giro 113 al 114 la mappa vecchia
-       si fermava con un errore perché cercava una stanza che non ha) */
-    const esterno=(o,copre,tetto)=>M.esterno(o,M.realistica?copre:[...new Set([].concat(copre||[]).map(k=>k==='deposito'?'laboratorio':k))],tetto);
-    const {S,B,C,std,TX,canvasTex,mottle,stroke,parete,gruppo,rnd}=M,tel=M.telefono??matchMedia('(pointer:coarse)').matches;
-    const FORNI=['zona-forni'],PATIO=['patio'];
+    const {S,B,C,std,TX,canvasTex,mottle,stroke,parete,gruppo,rnd,esterno}=M,tel=M.telefono??matchMedia('(pointer:coarse)').matches;
+    const FORNI=['zona-forni'],PATIO=['patio'],
+      /* il Deposito c'è solo nella mappa nuova: nella vecchia ciò che lo copre vale per il Laboratorio (nominarlo la fermava con un errore, giro 114) */
+      DEP=[M.realistica?'deposito':'laboratorio'],EDIFICIO=M.realistica?['laboratorio','deposito']:DEP;
     /* filo interno del muro lungo il vicolo: prosegue il muro obliquo del Laboratorio (passa per lo spigolo dei forni) */
     const L=z=>5.08+0.3295*(z+0.275);
     const ZF=-19.13,SP=.32,ZE=ZF-SP;           /* facciata: faccia interna (dietro il portone) e faccia sulla piazzetta */
@@ -32,15 +31,26 @@ registraStanza({
        del portone (visto da fuori); da lì il muro si raccorda con quello del Laboratorio, al quale accanto al Laboratorio è parallelo.
        Misure della facciata prese sulle foto dal drone, con il portone (3 m di cornice) come metro */
     /* mappa nuova (giro 114): ZR = faccia esterna del retro, dietro il Deposito; VY, VX = quota e filo del vicolo, misurati sui video dal drone */
-    const ZR=9.35,VY=z=>{const t=Math.max(0,Math.min(1,(z+7)/22));return 4.95*t*t*(3-2*t)},VX=z=>LO(z)+(z<7?0:z<11?.11*(z-7)**2:1.76+.88*(z-11));
-    /* pezzo addossato al muro sul vicolo (finestre, vicolo in salita): sparisce e torna con quel tratto di muro (userData.es, vedi motore) */
-    const TRATTO={laboratorio:[-3.73,2.7],deposito:[2.7,ZR]},segue=(o,st)=>{esterno(o,[st],'muro');o.traverse(k=>{k.userData.es=TRATTO[st].map(z=>({x:LO(z)-.2,z}));k.userData.davanti=[st==='deposito'?'laboratorio':'deposito']})};
-    const ZT=-3.73,X0=-0.3,LO=z=>z<ZT?X0+(z-ZE)*(L(ZT)+.4-X0)/(ZT-ZE):L(z)+.4,XB=LO(ZE);
+    const ZR=9.35,VY=z=>4.95*THREE.MathUtils.smoothstep(z,-7,15),VX=z=>(z=Math.min(z,15),LO(z)+(z<7?0:z<11?.11*(z-7)**2:1.76+.88*(z-11))),
+      /* bordo del vicolo verso l'edificio: dal retro in poi si allarga fino al muro e al portale */
+      XS=z=>z<ZR?VX(z):z<11.15?8.5+(z-ZR)*1.17:Math.min(11.3,10.6+(z-11.15)*.127);
+    /* pezzo addossato al muro sul vicolo (finestre, vicolo in salita): sparisce e torna con quel tratto di muro.
+       es, davanti: vedi esterno() nel motore */
+    const TRATTO={laboratorio:[-3.73,2.7],deposito:[2.7,ZR]},
+      segue=(o,st,es=TRATTO[st].map(z=>({x:LO(z)-.2,z})),davanti=[st==='deposito'?'laboratorio':'deposito'])=>esterno(o,[st],'muro',{es,davanti});
+    /* finestre sul vicolo nella mappa nuova: [z del centro, larghezza, quota, altezza]. La prima è quella del Laboratorio */
+    const FV={laboratorio:[[-.275,1.0,3.25,1.1],[1.5,.6,6.6,.95],[1.5,.75,10.65,1.3],[-.6,.42,10.9,.45]],deposito:[[5.17,1.03,3.72,.76]]};
+    const ZT=-3.73,X0=-0.3,LO=z=>z<ZT?X0+(z-ZE)*(L(ZT)+.4-X0)/(ZT-ZE):L(z)+.4,XB=LO(ZE),KV=Math.hypot(.3295,1);   /* KV: metri di muro obliquo per metro di z */
+    /* servono anche a prova/stanze/esterno.js, che ci mette infissi, muretto, terreno e portale */
+    M.comune={LO,VX,VY,XS,FV,ZR,KV,segue};
 
     /* --- materiali disegnati: texture su misura (1 texture = tutto il pezzo), con le sfumature dentro --- */
     /* tela di w × h metri (al massimo max px per metro; sul telefono metà, giro 82: memoria); disegna(g,px per metro) poi sfuma: {x0:[da,a]} metri in cui l'opacità va da 0 a 1, ecc. */
-    function tela(w,h,disegna,sf={},max=96){const ppm=(tel?.5:1)*Math.min(max,2048/Math.max(w,h)),c=document.createElement('canvas');
-      c.width=Math.round(w*ppm);c.height=Math.round(h*ppm);const g=c.getContext('2d');disegna(g,ppm,c.width,c.height);
+    function tela(w,h,disegna,sf={},max=96){
+      /* mappa nuova: qui il colore lo mette il materiale realistico, della tela resta solo la sfumatura ai bordi (giro 115) */
+      if(M.realistica&&disegna.soloBordi){max=8;disegna=(g,p,W,H)=>g.fillRect(0,0,W,H)}
+      const ppm=(tel?.5:1)*Math.min(max,2048/Math.max(w,h)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(w*ppm));c.height=Math.max(1,Math.round(h*ppm));const g=c.getContext('2d');disegna(g,ppm,c.width,c.height);
       g.globalCompositeOperation='destination-in';
       const bordo=(k,[a,b])=>{const vert=k==='y0'||k==='y1',lato=vert?c.height:c.width,pa=a*ppm,pb=b*ppm,
           gr=vert?g.createLinearGradient(0,k==='y0'?c.height-pa:pa,0,k==='y0'?c.height-pb:pb):g.createLinearGradient(k==='x0'?pa:lato-pa,0,k==='x0'?pb:lato-pb,0);
@@ -58,10 +68,10 @@ registraStanza({
       const me=new THREE.Mesh(geo,mat(t,{side:THREE.FrontSide}));me.rotation.x=-Math.PI/2;me.position.y=y;me.receiveShadow=true;S.add(me);
       if(copre)esterno(me,copre,tetto);return me}
     /* muro dritto: come parete, con la texture su misura */
-    function muro(da,a,h,sp,disegna,sf,copre,fori,tetto){const lung=Math.hypot(a[0]-da[0],a[1]-da[1]),hm=typeof h==='function'?Math.max(...[0,.25,.5,.75,1].map(f=>h(f*lung))):h;
-      const me=parete({da,a,h,sp,fori,mat:mat(tela(lung,hm,disegna,sf))});if(disegna.rosa)me.userData.rosa=true;esterno(me,copre,tetto);return me}
+    function muro(da,a,h,sp,disegna,sf,copre,fori,tetto,altro){const lung=Math.hypot(a[0]-da[0],a[1]-da[1]),hm=typeof h==='function'?Math.max(...[0,.25,.5,.75,1].map(f=>h(f*lung))):h;
+      const me=parete({da,a,h,sp,fori,mat:mat(tela(lung,hm,disegna,sf))});if(disegna.rosa)me.userData.rosa=true;esterno(me,copre,tetto,altro);return me}
     /* fascia orizzontale (marcapiano, copertina) da quota y, alta h: un muro basso sollevato */
-    const pietraT=(g,p,W,H)=>{g.fillStyle='#e8dfcc';g.fillRect(0,0,W,H);mottle(g,W*H/(p*p)*20|0,p*.06,['rgba(160,140,110,.4)'],.2,3)};
+    const pietraT=(g,p,W,H)=>{g.fillStyle='#e8dfcc';g.fillRect(0,0,W,H);mottle(g,W*H/(p*p)*20|0,p*.06,['rgba(160,140,110,.4)'],.2,3)};pietraT.soloBordi=true;
     function fascia(da,a,y,h,sp,sf,copre){const me=muro(da,a,h,sp,pietraT,sf,copre);me.position.y=y;me.userData.pietra=true;return me}
     /* striscia a terra lungo il muro del vicolo: da z0 a z1, da d0 a d1 metri dalla sua faccia esterna; la texture va di traverso e per il lungo */
     function striscia(z0,z1,d0,d1,y,disegna,sf,max){const P=[[LO(z0)+d0,z0],[LO(z0)+d1,z0],[LO(z1)+d1,z1],[LO(z1)+d0,z1]],g=new THREE.BufferGeometry();
@@ -108,38 +118,31 @@ registraStanza({
     {const anello=std({color:0x6d6a66}),vetro=std({color:0xf3ead2,emissive:0x5a4a2a});
       [[-1.05,ZE-.35,.2],[-6.25,ZE-.6,0],[-9.5,ZE-.75,0],[-12.75,ZE-.75,0]].forEach(([x,z,y])=>{C(S,.13,.012,anello,x,y,z,20);C(S,.085,.016,vetro,x,y,z,20)})}
     /* asfalto: scuro e caldo, rattoppi più scuri, crepe sottili, grana */
-    const asfalto=seed=>(g,p,W,H)=>{g.fillStyle='#625c57';g.fillRect(0,0,W,H);const q=rnd(seed);
+    const asfalto=seed=>Object.assign((g,p,W,H)=>{g.fillStyle='#625c57';g.fillRect(0,0,W,H);const q=rnd(seed);
       for(let i=0;i<W*H/(p*p)*.08;i++){g.fillStyle=`rgba(${q()<.5?'40,36,34':'120,112,104'},${.12+q()*.12})`;g.fillRect(q()*W,q()*H,p*(.4+q()*1.4),p*(.3+q()*.9))}
       for(let i=0;i<W*H/(p*p)*.05;i++){let x=q()*W,y=q()*H;const pts=[[x,y]];for(let k=0;k<6;k++){x+=(q()-.5)*p*.3;y+=(q()-.3)*p*.25;pts.push([x,y])}stroke(g,pts,'rgba(30,27,25,.5)',1.2)}
-      grana(g,p,W,H,1400,seed+1,.25,.16)};
+      grana(g,p,W,H,1400,seed+1,.25,.16)},{soloBordi:true});
     /* vicolo largo 3 m lungo il muro, dalla facciata fin oltre il Laboratorio: sfuma in fondo */
     if(!M.realistica)striscia(ZE,13,0,3,0.003,asfalto(9),{y1:[0,6]},80);
     else{/* nella mappa nuova il vicolo sale (giro 114, misurato sui video dal drone): piano fino a z = -7, circa 1 m accanto alla finestra
          del Laboratorio, 2,7 m accanto a quella del Deposito, 5 m al portale del giardino; oltre il Laboratorio piega verso est */
-      const t=tela(3,38,asfalto(9),{y1:[0,4.5]},54);t.repeat.set(1,1);const ma=mat(t);
-      [[ZE,-7,1],[-7,2.7,14],[2.7,15,20]].forEach(([a,b,n],k)=>{const P=[],UV=[],I=[];for(let i=0;i<=n;i++){const z=a+(b-a)*i/n,x=VX(z);
-          P.push(x-.25*k,VY(z)+.003,z,x+3,VY(z)+.003,z);UV.push(0,(z-ZE)/(15-ZE),1,(z-ZE)/(15-ZE));if(i)I.push(2*i-2,2*i,2*i-1,2*i,2*i+1,2*i-1)}
+      const t=tela(3,38,asfalto(9),{y1:[0,2.5]},54);t.repeat.set(1,1);const ma=mat(t);
+      [[ZE,-7,1],[-7,2.7,14],[2.7,16.6,22]].forEach(([a,b,n],k)=>{const P=[],UV=[],I=[];for(let i=0;i<=n;i++){const z=a+(b-a)*i/n,x=XS(z);
+          P.push(x-.25*Math.sign(k),VY(z)+.003,z,VX(z)+3,VY(z)+.003,z);UV.push(0,(z-ZE)/(16.6-ZE),1,(z-ZE)/(16.6-ZE));if(i)I.push(2*i-2,2*i,2*i-1,2*i,2*i+1,2*i-1)}
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();
-        const me=new THREE.Mesh(g,ma);me.receiveShadow=true;S.add(me);if(k)segue(me,k===1?'laboratorio':'deposito');me.castShadow=false})}
+        const me=new THREE.Mesh(g,ma);me.receiveShadow=true;me.userData.asfalto=me.userData.senzaOmbra=true;S.add(me);if(k)segue(me,k===1?'laboratorio':'deposito')})}
     /* asfalto davanti al sagrato, fino al suo bordo, dove scende il vicolo: sfuma verso destra e verso il fondo */
-    lastra([[PX0,-31],[PX0,PZ0],...E.slice().reverse(),[XB,ZE],[XB+3,ZE],[XB+4.7,-31]],0.002,0,asfalto(19),{x0:[0,7],y1:[0,5],x1:[0,2]},null,false,60);
-    /* muretto basso intonacato dall'altra parte del vicolo, continuo, con la copertina: sfuma in fondo */
-    {const muretto=(g,p,W,H)=>{g.fillStyle='#ece2d6';g.fillRect(0,0,W,H);grana(g,p,W,H,500,31,.12,.2);g.fillStyle='rgba(190,160,140,.25)';g.fillRect(0,H*.82,W,H*.18)};
+    lastra([[PX0,-31],[PX0,PZ0],...E.slice().reverse(),[XB,ZE],[XB+3,ZE],[XB+4.7,-31]],0.002,0,asfalto(19),{x0:[0,7],y1:[0,5],x1:[0,2]},null,false,60).userData.asfalto=true;
+    /* muretto basso intonacato dall'altra parte del vicolo, continuo, con la copertina: sfuma in fondo. Nella mappa nuova, dove il vicolo
+       sale, è in prova/stanze/esterno.js */
+    if(!M.realistica){const muretto=(g,p,W,H)=>{g.fillStyle='#ece2d6';g.fillRect(0,0,W,H);grana(g,p,W,H,500,31,.12,.2);g.fillStyle='rgba(190,160,140,.25)';g.fillRect(0,H*.82,W,H*.18)};
       const da=[XB+3.4,ZE-9],a=[LO(13)+3.15,13],cop=(g,p,W,H)=>{g.fillStyle='#f3ece2';g.fillRect(0,0,W,H)};
-      if(!M.realistica){muro(da,a,.95,.22,muretto,{x1:[0,8]},[]);muro(da,a,.08,.3,cop,{x1:[0,8]},[]).position.y=.95}
-      else{/* fino a z = -7 piano; poi segue la salita, a tratti corti */
-        const q=z=>[da[0]+(a[0]-da[0])*(z-da[1])/(a[1]-da[1])+(VX(z)-LO(z)),z],ZM=[-7,-4.6,-2.2,.2,2.7,4.8,6.8,8.6,10.4];
-        muro(da,q(-7),.95,.22,muretto,{},[]);muro(da,q(-7),.08,.3,cop,{},[]).position.y=.95;
-        for(let i=1;i<ZM.length;i++){const A=q(ZM[i-1]),B2=q(ZM[i]),ya=VY(ZM[i-1]),dy=VY(ZM[i])-ya,L2=Math.hypot(B2[0]-A[0],B2[1]-A[1]),sf=i===ZM.length-1?{x1:[0,1.7]}:{};
-          const m1=muro(A,B2,u=>.95+dy*u/L2,.22,muretto,sf,[]),m2=muro(A,B2,u=>.08+dy*u/L2,.3,cop,sf,[]);m1.position.y=ya;m2.position.y=ya+.95;
-          /* la copertina segue la pendenza anche sotto */
-          {const p=m2.geometry.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)<.001)p.setY(k,dy*p.getX(k)/L2-.001);m2.geometry.computeVertexNormals()}
-          [m1,m2].forEach(o=>segue(o,ZM[i]<=2.7?'laboratorio':'deposito'))}}}
+      muro(da,a,.95,.22,muretto,{x1:[0,8]},[]);muro(da,a,.08,.3,cop,{x1:[0,8]},[]).position.y=.95}
 
     /* --- facciata del convento: pietra leccese intonacata di rosa, portone ad arco con cornice in pietra chiara;
        finisce a destra con la lesena in pietra chiara oltre la finestra (dopo c'è la chiesa, non disegnata) --- */
     /* rosa: la stessa pietra intonacata della facciata del patio (TX.rosa, 2 m per piastrella), ripetuta sulla tela del pezzo */
-    const rosa=(g,p,W,H)=>{const pt=g.createPattern(TX.rosa.image,'repeat'),k=2*p/TX.rosa.image.width;pt.setTransform(new DOMMatrix([k,0,0,k,0,H%(2*p)]));g.fillStyle=pt;g.fillRect(0,0,W,H)};rosa.rosa=true;
+    const rosa=(g,p,W,H)=>{const pt=g.createPattern(TX.rosa.image,'repeat'),k=2*p/TX.rosa.image.width;pt.setTransform(new DOMMatrix([k,0,0,k,0,H%(2*p)]));g.fillStyle=pt;g.fillRect(0,0,W,H)};rosa.rosa=rosa.soloBordi=true;
     const XA=-10.97,ZC=ZF-SP/2;
     /* u = metri dall'inizio (XA) */
     const U=x=>x-XA,XP=-3.22,XW=-8.35;
@@ -224,23 +227,22 @@ registraStanza({
        il Deposito, dove sfuma --- */
     /* facciata dell'edificio del Laboratorio, cima del suo parapetto (foto frontale dal drone: circa 8 m sopra le terrazze).
        Nella mappa nuova è alta come la fascia centrale sul patio, misurata con i raggi delle foto: 13,85 m (giro 95) */
-    const H2=M.realistica?13.85:15,KV=Math.hypot(.3295,1);   /* KV: metri di muro obliquo per metro di z */
-    const lato=(z0,z1,h,copre,sf={},modo)=>{const me=muro([LO(z0)-.2,z0],[LO(z1)-.2,z1],h,.4,rosa,sf,copre,undefined,modo);me.userData.fianco=true;return me};
-    lato(ZE,-11.95,HP,FORNI);lato(-11.95,ZT,7.5,PATIO);/* accanto al Laboratorio: resta anche con il Laboratorio attivo, sparisce solo quando sta tra la camera e la stanza */
-    if(!M.realistica)lato(ZT,2.7,H2,['laboratorio'],{},'muro');
-    else{/* con le finestre che danno sul vicolo (Francesco, giro 114): quella del Laboratorio e quelle dei piani alti, viste dal drone
-         [z del centro, larghezza, quota, altezza]; infissi e vetri (stesse misure) in prova/stanze/esterno.js */
-      const V=[[-.275,1.0,3.25,1.1],[1.5,.6,6.6,.95],[1.5,.75,10.65,1.3],[-.6,.42,10.9,.45]].map(([z,w,y0,h])=>({u:(z-ZT)*KV,w,h,y0}));
-      const u=muro([LO(ZT)-.2,ZT],[LO(2.7)-.2,2.7],H2,.4,rosa,{},['laboratorio'],V,'muro').userData;u.fianco=true;u.davanti=['deposito']}
-    /* accanto al Deposito (giro 113): più sottile, perché lì la parete della sala è 15 cm più in fuori, con la finestra vera; oltre il vano della scala sfuma */
-    /* nella mappa nuova finisce allo spigolo con il retro (giro 114) */
-    {const d=2.7,b=M.realistica?ZR:13,me=muro([LO(d)-.05,d],[LO(b)-.05,b],H2,.1,rosa,M.realistica?{}:{x1:[0,3.6]},['deposito'],[{u:(5.17-d)*KV,w:.97*KV,y0:3.72,h:.76}],'muro');me.userData.fianco=true;me.userData.davanti=['laboratorio']}
+    const H2=M.realistica?13.85:15,vani=(st,z0)=>FV[st].map(([z,w,y0,h])=>({u:(z-z0)*KV,w,h,y0}));
+    const lato=(z0,z1,h,copre,modo,fori,altro)=>{const me=muro([LO(z0)-.2,z0],[LO(z1)-.2,z1],h,.4,rosa,{},copre,fori,modo,altro);me.userData.fianco=true};
+    lato(ZE,-11.95,HP,FORNI);lato(-11.95,ZT,7.5,PATIO);
+    /* accanto al Laboratorio: resta anche con il Laboratorio attivo, sparisce solo quando sta tra la camera e la stanza. Nella mappa nuova
+       con le finestre che danno sul vicolo (Francesco, giro 114): FV, infissi e vetri in prova/stanze/esterno.js */
+    lato(ZT,2.7,H2,['laboratorio'],'muro',M.realistica?vani('laboratorio',ZT):[],{davanti:['deposito']});
+    /* accanto al Deposito (giro 113): più sottile, perché lì la parete della sala è 15 cm più in fuori, con la finestra vera; oltre il vano della scala sfuma.
+       Nella mappa nuova finisce allo spigolo con il retro (giro 114) e comincia a 2,62: i due muri hanno spessori diversi e a 2,7 restava una fessura */
+    {const R=M.realistica,d=R?2.62:2.7,b=R?ZR:13;
+      muro([LO(d)-.05,d],[LO(b)-.05,b],H2,.1,rosa,R?{}:{x1:[0,3.6]},DEP,R?vani('deposito',d):[{u:(5.17-d)*KV,w:.97*KV,y0:3.72,h:.76}],'muro',{davanti:['laboratorio']}).userData.fianco=true}
     /* copertina del parapetto della terrazza dietro la scala, sul vicolo (mappa nuova, giro 95: le foto dal drone la mostrano) */
     if(M.realistica)fascia([LO(-11.95)-.2,-11.95],[LO(ZT)-.2,ZT],7.5,.07,.52,{},PATIO);
     fascia([LO(ZE)-.2,ZE-.12],[LO(-11.95)-.2,-11.95],HT-.12,.16,.64,{},FORNI);fascia([LO(ZE)-.2,ZE-.06],[LO(-11.95)-.2,-11.95],HP,.07,.52,{},FORNI);
 
     /* --- terrazze: lastre grigie, rialzi tutto intorno per non cadere, comignoli --- */
-    const grigie=lastre('#a49f97','rgba(70,66,60,.45)',41,2),tufoP=std({color:0xd4b27c}),rosaP=std({color:0xd99a86});
+    const grigie=Object.assign(lastre('#a49f97','rgba(70,66,60,.45)',41,2),{soloBordi:true}),tufoP=std({color:0xd4b27c}),rosaP=std({color:0xd99a86});
     /* nella mappa nuova (prova/stanze/esterno.js) lastre, parapetti e copertine prendono i materiali realistici: qui si marcano */
     const terrazza=me=>(me.userData.terrazza=true,me),parapetto=me=>{me.userData.rosa=true;
       if(M.realistica){const p=me.geometry.parameters,c=B(S,p.width+.08,.07,p.depth+.08,std({color:0xe6dcc8}),me.position.x,me.position.y+p.height/2,me.position.z);
@@ -274,7 +276,7 @@ registraStanza({
         [...SX,...DX].forEach(([x,w,h,y])=>{B(g,w,h,.03,vetro,x,y,ZT);B(g,w,.05,.05,tel,x,y+h/2,ZT-.03);B(g,.05,h,.05,tel,x,y,ZT-.03);B(g,w+.16,.06,.14,pietraChiara,x,y-.04,ZT-.08)});
         esterno(g,PATIO)}
       fascia([XA,ZT],[xL,ZT],H2,.07,.3,{},PATIO);
-      const zf=M.realistica?ZR-.1:12.5;terrazza(lastra([[XA,ZT],[xL,ZT],[L(zf)+.3,zf],[XA,zf]],H2-.8,.2,grigie,M.realistica?{}:{y0:[0,3.4]},['laboratorio','deposito'],true))}
+      const zf=M.realistica?ZR-.1:12.5;terrazza(lastra([[XA,ZT],[xL,ZT],[L(zf)+.3,zf],[XA,zf]],H2-.8,.2,grigie,M.realistica?{}:{y0:[0,3.4]},EDIFICIO,true))}
 
     /* --- il tetto delle stanze a destra dei forni, fino alla lesena: chiuso come la terrazza dietro la scala,
        in fondo dall'edificio del Laboratorio, verso il patio da un parapetto in tufo, a destra dal muro rosa del fianco sopra la lesena --- */
@@ -283,6 +285,6 @@ registraStanza({
       /* fianco verso la chiesa (che non è disegnata): muro rosa fino al rialzo, e il fianco dell'edificio del Laboratorio */
       muro([XA+.15,ZF],[XA+.15,ZT],HT+.9,.3,rosa,{},SU);fascia([XA+.15,ZF],[XA+.15,ZT],HT+.9,.07,.42,{},SU);
       const zf=M.realistica?ZR:12.5,sf=M.realistica?{}:{x1:[0,3.6]};   /* mappa nuova: fino al retro, disegnato in prova/stanze/esterno.js */
-      muro([XA+.15,ZT],[XA+.15,zf],H2,.3,rosa,sf,['laboratorio','deposito']);fascia([XA+.15,ZT],[XA+.15,zf],H2,.07,.42,sf,['laboratorio','deposito'])}
+      muro([XA+.15,ZT],[XA+.15,zf],H2,.3,rosa,sf,EDIFICIO);fascia([XA+.15,ZT],[XA+.15,zf],H2,.07,.42,sf,EDIFICIO)}
   }
 });

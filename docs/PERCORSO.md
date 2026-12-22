@@ -694,3 +694,22 @@ Francesco: "la porta in cima alla scala del deposito porta a un giardino retrost
 - **Muri attorno:** ciò che sta dietro o di lato (retro, portale, chiesa, Istituti) resta pieno anche da vicino e si apre solo davanti alla stanza che si guarda, già alla distanza della sua vista d'insieme (`kMio`).
 - **Peso, mappa intera sul telefono simulato:** pezzi 860 → 842 (`fondi()` unisce i blocchi per materiale), triangoli 632 000 → 664 000, programmi 92 → 99, sempre 14 texture al massimo per programma e nessuna luce con ombre in più.
 - **Mappa vecchia:** dal giro 113 si fermava con un errore, perché `stanze/esterno.js` (condiviso) nominava il Deposito, che lì non c'è. Corretto nel file condiviso; la mappa vecchia non è stata toccata.
+
+### Giro 115 — navigata tutta la mappa, difetti corretti, codice ripulito (22 dicembre 2026)
+
+Francesco: "naviga, verifica e migliora il modello, poi applica /simplify". Guardate le stanze e l'esterno da tutti i lati, anche da dietro e dal vicolo. Difetti trovati e corretti:
+- **Giardino e portale:** la terra spuntava sul vicolo oltre il muro; muro a secco, portale e muretto finivano a mezz'aria. Ora il cortile si ferma al muro, e dietro e accanto al vicolo il terreno scende fino a terra con una scarpata d'erba. La scarpata oltre il muretto è una chiusura a occhio, non una misura.
+- **Vicolo:** l'asfalto disegnato da vicino sembrava ghiaia; ora è una superficie grigia a chiazze (`asfaltato()`, stessa texture dell'intonaco, nessuna in più) e arriva al portale. Chiusa la fessura tra il muro del Laboratorio e quello del Deposito.
+- **Finestra del Deposito da fuori:** era un buco con un alone scuro attorno; ora ha infisso, vetro e davanzale come le altre. Il vetro non fa ombra, il sole entra ancora.
+- **Tetti:** righe tratteggiate dove le lastre stavano a filo dei muri: rientrate di 5 cm.
+- **Vista "Dentro":** nella zona forni guardava un forno a un metro, nel patio il muro giallo, nel Laboratorio e nel Deposito la parete corta. Ora usa le inquadrature già scritte nei moduli (`viste.occhio` in `prova/stanze/<id>.js`), che mostrano la sala per il lungo.
+- **Campanile** (Francesco, con due foto: "guarda bene la forma del campanile, è un arco"; poi "piazzalo sull'edificio di istituto e non sulla chiesa, mantenendo le giuste proporzioni"): aveva quattro finte aperture nere, una punta alta e stava dietro la chiesa. Ora è un arco vero, alto e stretto, che attraversa il fusto da est a ovest, sul tetto degli Istituti vicino allo spigolo; 1,05 × 1,80 m (prima 1,75 × 1,75), gronda a 16 m. Posto e misure dalla foto del fronte, calcolando la camera sui punti già noti della facciata. Il corpo grigio più basso che si vede accanto nelle foto non c'è, per scelta di Francesco ("per il momento").
+- **Proporzioni del fronte** controllate sulla stessa foto: altezze di chiesa, portale, finestre e Istituti entro circa 25 cm. Restano, non toccati: la chiesa risulta più larga di circa 60 cm e il muretto a destra del sagrato più lungo di come sono nel modello.
+
+Pulizia del codice (`/simplify`, quattro revisioni: riuso, semplificazione, efficienza, profondità), a parità di immagine:
+- **Una sola fonte per le misure del vicolo:** `M.comune` passa dalla stanza disegnata al suo modulo realistico misure, finestre e `segue()`. Prima numeri e formule erano scritti due volte.
+- **`M.esterno(pezzo, copre, 'muro', {es, davanti})`:** le regole di dissolvenza sono un argomento, non più segni messi a mano sui pezzi. `userData.senzaOmbra` per terreno e vetri, che prima dipendevano dall'ordine delle istruzioni.
+- **Attrezzi comuni in `prova/stanze/esterno.js`:** `finestre()`, `blocchi()`, `fondi()`, `telo()`, `scaletta()` al posto di copie quasi uguali.
+- **Peso, mappa intera sul telefono simulato:** pezzi 846 → 820, triangoli 664 000 → 637 000, geometrie 25,5 → 22,8 MB, programmi 101 → 100, sempre 14 texture al massimo. Le tele di asfalto, intonaco e lastre non si disegnano più a piena grandezza per usarne solo la sfumatura.
+- **Lasciato com'è:** unire anche i muri che sfumano dentro `unisciFermi()`; alleggerirebbe ancora, ma tocca tutto l'esterno e va provato a parte.
+- **Controllo:** quattro inquadrature prima e dopo, meno dell'1% dei punti cambia e di poco; mappa vecchia identica. Il confronto ha fatto scoprire due guasti nati nel giro, corretti prima di pubblicare: le aperture del vecchio campanile sfarfallavano da lontano, e da dentro il Deposito la finestra era diventata nera (il vetro nuovo è visibile solo da fuori). Provato su telefono simulato, non su un iPhone vero.

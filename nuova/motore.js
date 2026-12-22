@@ -310,11 +310,12 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    a poco a poco, fino a lasciar vedere dentro (vedi SFUMA); i tetti spariscono anche nella vista dall'alto.
    copre = id delle stanze coperte: nella vista "Dentro" sparisce ciò che copre la stanza in cui si è.
    tetto = 'muro': muro esterno addossato a una stanza, sfuma solo quando sta tra la camera e la stanza (come i muri dello scan);
-   (userData.es = estremi di un muro: finestre, porte e terreno addossati spariscono e tornano con lui, giro 114. userData.davanti = altre stanze
+   (altro.es = estremi di un muro: finestre, porte e terreno addossati spariscono e tornano con lui, giro 114. altro.davanti = altre stanze
    che copre; con questo il muro resta pieno anche da vicino e si apre solo davanti alla stanza che si sta guardando. Il muro davanti alla stanza attiva si apre già alla distanza della sua vista d'insieme: kMio);
-   se copre due stanze è il confine tra loro e segue confini() (giro 109); nella vista "Dentro" resta pieno */
-function esterno(a,obj,copre=[],tetto=false){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=true;
-  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto})})}
+   se copre due stanze è il confine tra loro e segue confini() (giro 109); nella vista "Dentro" resta pieno.
+   userData.senzaOmbra = il pezzo non fa ombra (terreno, vetri) */
+function esterno(a,obj,copre=[],tetto=false,altro={}){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=!o.userData.senzaOmbra;
+  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto,es:altro.es,davanti:altro.davanti})})}
 /* quanta mappa entra nello schermo (metri, sul lato corto, al punto che la camera guarda): così telefono e computer
    si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
    Tetti e terrazze sfumano un po' prima dei muri (tetti: metri in più), tranne quando è attivo l'esterno */
@@ -335,7 +336,7 @@ const strumenti=a=>({S:a.grp,telefono,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,s
   /* muro disegnato a mano che si dissolve come quelli dello scan */
   muro:me=>registraMuro(a,me),
   sulMuro:(obj,c)=>sulMuro(a,obj,c),
-  esterno:(obj,copre,tetto)=>esterno(a,obj,copre,tetto),
+  esterno:(...x)=>esterno(a,...x),
   /* muro con spessore da [x,z] a [x,z]: h è l'altezza oppure una funzione u→altezza (u = metri dall'inizio);
      fori: aperture {u: centro, w, h, y0, arco:true per la parte alta a tutto sesto} */
   parete({da,a:fine,h,sp=0.2,fori=[],mat='wall'}){
@@ -444,7 +445,9 @@ function out(){inside=false;setTimeout(size);ctl.minDistance=1.2;ctl.maxPolarAng
 $('v3d').onclick=()=>{setOn('v3d');out();clearSel();fly(...vista(cur,'insieme'))};
 $('vtop').onclick=()=>{setOn('vtop');out();clearSel();fly(...vista(cur,'alto'))};
 $('vin').onclick=()=>{setOn('vin');clearSel();inside=true;size();ctl.minDistance=0.01;ctl.maxPolarAngle=Math.PI*0.95;ctl.rotateSpeed=-0.4;ctl.enableZoom=false;
-  const [ex,ey,ez]=cur.grp.localToWorld(new THREE.Vector3(...room.viste.occhio)).toArray();fly([ex+0.02,ey,ez],[ex-0.2,ey,ez])};
+  /* da dove e verso dove: viste.occhio del modulo realistico (giro 115); senza, da viste.occhio della stanza disegnata verso -x */
+  const {p,t}=cur.occhio||{p:room.viste.occhio},mondo=v=>cur.grp.localToWorld(new THREE.Vector3(...v)),o=mondo(p),g=t?mondo(t).sub(o).setLength(.2):new THREE.Vector3(-.2,0,0);
+  fly(o.toArray(),o.clone().add(g).toArray())};
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(pixel());R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
   cam.fov=GIOCO?.fov?GIOCO.fov(w,h):inside?(w<560?62:50):(w<560?46:34);cam.updateProjectionMatrix()}
@@ -524,6 +527,7 @@ function frame(t){
      (non quando la camera guarda quasi dall'alto, come nella vista "Dall'alto") */
   /* i muri delle altre stanze si dissolvono anche quando stanno tra la camera e la stanza attiva */
   const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kMio=sfuma(cm,SFUMA.lontano+2,SFUMA.lontano+7),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
+  const qui=Object.keys(AMB).filter(dentroDi);   /* le stanze in cui sta la camera */
   confini(cm);
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;let aperta=false;
@@ -531,15 +535,15 @@ function frame(t){
       if(w.copre){let op;
         if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
         else if(w.tetto==='muro'&&w.copre.length>1&&CONFINI.length)op=confineDi(w).k;
-        else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=w.me.userData.es||estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
-          const mio=w.copre.includes(cur.id)||!!w.me.userData.davanti?.includes(cur.id);
-          op=w.copre.some(dentroDi)?1:(mio?[...w.copre,cur.id]:w.me.userData.davanti?[]:w.copre).some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?(mio?kMio:kEst):1}
+        else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
+          const mio=w.copre.includes(cur.id)||!!w.davanti?.includes(cur.id);
+          op=w.copre.some(id=>qui.includes(id))?1:(mio?[...w.copre,cur.id]:w.davanti?[]:w.copre).some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?(mio?kMio:kEst):1}
         else op=w.tetto?(high&&!lato?0.04:kTet):kEst;
         fade(w.me,op);svanisci(w.me,op<=0.05&&[].concat(w.me.material)[0].opacity<=0.05);return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;
       /* un muro lungo conta per tutta la sua lunghezza, non solo per il centro: 5 punti tra i due estremi */
-      if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=w.me.userData.es||estremi(w.me));
+      if(!via&&a!==cur&&!inside&&lato){const [e0,e1]=w.es||(w.es=estremi(w.me));
         for(let k=0;k<=4&&!via;k++){const f=k/4,px=e0.x+(e1.x-e0.x)*f-cam.position.x,pz=e0.z+(e1.z-e0.z)*f-cam.position.z,t=(px*vx+pz*vz)/vl;
           via=t>0.05&&t<0.97&&Math.hypot(px-t*vx,pz-t*vz)<1.6}}
       /* muro in comune con una stanza in cui si è entrati (Laboratorio e Deposito, giro 113): via del tutto, come il suo lato di là */
@@ -640,7 +644,9 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
   const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre,
     /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
-    esterno:a.M?.esterno};
+    esterno:a.M?.esterno,
+    /* ciò che la stanza disegnata presta al suo modulo: misure e attrezzi (oggi solo l'esterno) */
+    comune:a.M?.comune};
   const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;
   await st.costruisci(M);
   /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,
@@ -677,7 +683,7 @@ try{
     /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo,
        salvo quelli che il modulo tiene (tieni: ['geo','oggetti'] nella zona forni, giro 56: rifatti solo muri e volta) */
     if(moduli[i])['geo','struttura','oggetti'].forEach(k=>{if(!moduli[i].default.tieni?.includes(k))def[k]=null});
-    const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i]};
+    const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i],occhio:moduli[i]?.default.viste?.occhio};
     const pz=def.posizione||{};a.grp.position.set(pz.x||0,0,pz.z||0);a.grp.rotation.y=pz.rot||0;a.grp.userData.amb=id;S.add(a.grp);a.grp.updateMatrixWorld(true);
     a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
   if(!AMB[ID])ID=Object.keys(AMB)[0];
