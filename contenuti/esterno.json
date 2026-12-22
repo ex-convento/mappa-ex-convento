@@ -10,8 +10,9 @@
     "caratteristiche": [
       { "voce": "Portone", "valore": "ingresso del convento, con la porticina aperta: dentro c'è la zona forni" },
       { "voce": "Terrazza", "valore": "sopra la zona forni, lastre di pietra scure e parapetti intonacati con la copertina in pietra; dietro, l'edificio alto del Laboratorio" },
-      { "voce": "Vicolo", "valore": "in discesa lungo il fianco del convento, fino al Laboratorio" },
-      { "voce": "Accanto", "valore": "a destra del portone la chiesa" }
+      { "voce": "Vicolo", "valore": "sale lungo il fianco del convento, sotto le finestre di Laboratorio e Deposito, fino al portale ad arco del giardino" },
+      { "voce": "Accanto", "valore": "a destra del portone la chiesa e il palazzo degli Istituti Provinciali di Beneficenza" },
+      { "voce": "Giardino", "valore": "dietro il convento: ci si arriva dal portale in cima al vialetto o dalla porta in cima alla scala del Deposito" }
     ]
   },
 
