@@ -665,3 +665,10 @@ Francesco: "migliora il modello realistico… fatti prima un audit… senza alte
 - **Ripiani e finestre toccati:** si accendevano solo al movimento successivo, perché `glow()` non chiedeva di ridisegnare (il giro 108 aveva corretto solo l'elenco dei pezzi). Ora la luce si vede subito.
 - **Comignoli:** il cappello galleggiava 5 cm sopra la canna. Chiusi.
 - **Controllo:** confrontati i 1882 pezzi prima e dopo (nome, posizione, ingombro, visibilità): cambiano solo i tre comignoli. Zona forni, patio ed esterno uguali a vista. Provato su telefono simulato, non su un iPhone vero.
+
+### Giro 112 — la luce di sera del Laboratorio non è più a chiazze (22 dicembre 2026)
+
+Francesco, con una foto dal suo iPhone alle 22: "la luce sembra un po' a chiazze". Guardando le parti una per una i difetti erano due.
+- **Luce rimbalzata a nuvole:** cotta con 128 raggi per punto, coglieva a caso le macchie brillanti dei faretti. Ora 1536 raggi (50 secondi, su tutti i core) e ombre da una lente larga, non da un punto. Anche la luce del giorno è più liscia. Nel file la sera è in radice, per avere gradini fini nelle zone scure.
+- **Muri bruciati sotto i faretti:** stanno a 30–50 cm dal muro e la luce calava con 1/r². Ora 1/(r² + 1), uguale nella pagina e nella cottura, e la luce rimbalzata è compressa come quella del giorno.
+- Se si cambia una delle due formule va cambiata anche l'altra e il volume va ricotto.

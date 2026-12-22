@@ -51,16 +51,18 @@ const SERA=T.uniform(0),CALDA=T.vec3(1,.87,.70);
 const V=leggiVolume(posStanza.add(T.normalWorld.mul(.12))),
   /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
      accanto alle porte non si brucia */
-  GIORNO=V.r.mul(1.75).div(V.r.add(.5)).add(.22);
+  GIORNO=V.r.mul(1.75).div(V.r.add(.5)).add(.22),
+  /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
+  RIMBALZO=(g=>g.mul(.4).div(g.add(.2)))(V.g.mul(V.g));
 /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
 const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=T.cameraPosition.sub(T.positionWorld).normalize().toVar(),
     a2=T.max(T.roughness.pow(4),.002).toVar(),lucido=T.float(2).div(a2).sub(2).toVar();
   for(const [x,z,ax,az] of FARETTI){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
       l=T.vec3(x+a.x*.1,3.49+a.y*.1,z+a.z*.1).sub(posStanza).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-      f=T.smoothstep(FASCIO[0],FASCIO[1],d.dot(T.vec3(a.x,a.y,a.z)).negate()).mul(T.max(d.dot(T.normalWorld),0)).div(T.max(r,.35).pow(2)).toVar();
+      f=T.smoothstep(FASCIO[0],FASCIO[1],d.dot(T.vec3(a.x,a.y,a.z)).negate()).mul(T.max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).toVar();
     e.addAssign(T.vec2(f,f.mul(T.max(d.add(oc).normalize().dot(T.normalWorld),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
   return e})().toVar();
-const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(V.g.mul(.6))).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
+const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
 const illumina=m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m};
 
 /* ---------- materiali ---------- */
