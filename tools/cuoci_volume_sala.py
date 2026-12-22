@@ -28,7 +28,7 @@ if SALA == 'laboratorio':
     dentro_sala = lambda P: (P[:, 1] < 1.94 + np.sqrt(2.77 ** 2 - P[:, 2] ** 2)) & (P[:, 0] < 4.31 + (P[:, 2] + 2.5) * .33)
 else:
     O = np.array([-5.9, .1, 3.0]); FINE = np.array([7.9, 4.7, 7.8]); QUOTA = 3.45
-    FARI = [(-4.5, 7.05, -.75, .35), (5.75, 5.5, .15, .75), (5.7, 4.0, -.1, .75), (1.2, 7.0, -.8, 0), (-4.5, 4.7, .2, .8)]
+    FARI = [(-4.5, 7.05, -.75, .35), (5.75, 5.5, .15, .75), (5.7, 4.0, -.1, .75), (1.2, 7.0, -.8, 0), (-4.5, 4.7, .2, .8, .2)]   # il quinto numero è la forza (1 se manca), come in FARETTI
     dentro_sala = lambda P: ((P[:, 1] < 2.17 + np.sqrt(np.maximum(2.6 ** 2 - (P[:, 2] - 5.34) ** 2, 0))) | ((P[:, 0] < -4.95) & (P[:, 2] > 6.78) & (P[:, 1] < 4.3))) \
         & (P[:, 0] < 5.21 + .3295 * (P[:, 2] + .275)) & (P[:, 2] > 2.92) & (P[:, 2] < 7.76)
 VICINO = 1.0   # la luce cala con 1/(r² + VICINO): i faretti stanno a 30–50 cm dal muro e con 1/r² lo bruciavano (giro 112). Uguale nella pagina
@@ -48,17 +48,17 @@ def visto(a, b):
     t, p = tira(a + d * .01, d)
     return (p < 0) | (t > L - .03)
 fari = []
-for x, z, ax, az in FARI:
+for x, z, ax, az, *forza in FARI:
     v = np.array([-np.sin(az), -np.cos(ax) * np.cos(az), np.sin(ax)]); v /= np.linalg.norm(v)
-    fari.append((np.array([x, QUOTA, z]) + v * .1, v))
+    fari.append((np.array([x, QUOTA, z]) + v * .1, v, forza[0] if forza else 1))
 # ombre morbide: la lente non è un punto, si guarda da più posizioni attorno al suo centro
 LENTE = np.array([[0, 0, 0], [.12, 0, 0], [-.12, 0, 0], [0, 0, .12], [0, 0, -.12], [.07, .07, .07], [-.07, .07, -.07]])
 def diretta(p, n=None):
     """luce diretta dei faretti nei punti p (con normale n: irradianza; senza: peso per la visibilità). Restituisce libera e vista"""
     tot, ok = np.zeros(len(p)), np.zeros(len(p))
-    for f, v in fari:
+    for f, v, forza in fari:
         d = f - p; r = np.linalg.norm(d, axis=1); d /= r[:, None]
-        s = np.clip((-(d @ v) - C0) / (C1 - C0), 0, 1); e = s * s * (3 - 2 * s) / (r * r + VICINO)
+        s = np.clip((-(d @ v) - C0) / (C1 - C0), 0, 1); e = forza * s * s * (3 - 2 * s) / (r * r + VICINO)
         if n is not None: e = e * np.clip((d * n).sum(1), 0, 1)
         i = np.nonzero(e > 1e-4)[0]; tot += e
         if len(i): e2 = np.zeros(len(p)); e2[i] = e[i] * np.mean([visto(p[i], np.broadcast_to(f + s, (len(i), 3))) for s in LENTE], 0); ok += e2

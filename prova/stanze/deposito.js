@@ -10,7 +10,7 @@ const EST=z=>5.23+.3295*(z+.275),KE=Math.hypot(1,.3295);
 const X0=-6,XS=-4.95,XP=-4.75;            /* parete ovest, fianco della scala, faccia del parapetto verso la sala */
 const FIN={z:5.17,w:1.1,y0:3.42,h:1.16};  /* nicchia della finestra */
 /* faretti del binario, accesi nelle foto: x, z e direzione (come nel Laboratorio); la lente sta a 3,45 m. Uguali in tools/cuoci_volume_sala.py */
-export const FARETTI=[[-4.5,7.05,-.75,.35],[5.75,5.5,.15,.75],[5.7,4.0,-.1,.75],[1.2,7.0,-.8,0],[-4.5,4.7,.2,.8]];
+export const FARETTI=[[-4.5,7.05,-.75,.35],[5.75,5.5,.15,.75],[5.7,4.0,-.1,.75],[1.2,7.0,-.8,0],[-4.5,4.7,.2,.8,.2]];   /* l'ultimo, sulla scala d'alluminio, è più debole degli altri (Francesco, giro 118) */
 const BIN={y:3.63,x0:-4.6,x1:5.75,z0:3.36,z1:7.05};
 export default {
   id:'deposito',titolo:'Deposito',nota:'Deposito, dallo scan di Francesco.',

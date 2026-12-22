@@ -4,8 +4,8 @@
    Alberi e case che finirebbero tra la camera e il punto guardato si abbassano da soli fino a sparire (abbassa), nella scheda grafica:
    il convento resta sempre in vista. Le posizioni vengono dalla ripresa dall'alto, con qualche metro di incertezza; non fanno ombra
    (tranne il fico) e la gatta li attraversa (userData.contesto).
-   Assi: +x vicolo, -x Istituti, -z piazzetta e strada, +z giardino. quota(x,z) = altezza del terreno vicino */
-export default function dintorni(M,quota){
+   Assi: +x vicolo, -x Istituti, -z piazzetta e strada, +z giardino. quota(x,z) = altezza del terreno vicino; sera(ora) = 0 di giorno, 1 di notte */
+export default function dintorni(M,sera,quota){
 const {THREE,TSL:T}=M,G=new THREE.Group();M.S.add(G);
 const caso=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(117),tra=(a,b)=>a+(b-a)*caso();
 const p=T.positionWorld,q=p.xz;
@@ -36,13 +36,13 @@ function abbassa(m,via=8){if(!mira)return m;const F=T.attribute('piede','vec4'),
 const piedi=(g,L)=>g.setAttribute('piede',new THREE.InstancedBufferAttribute(new Float32Array(L.flat()),4));
 const fuori=o=>{o.userData.contesto=true;o.raycast=()=>{};o.castShadow=false;return o};
 
-/* --- blocchi: case, muretti, tronchi, teloni lontani, paese. [x, z, lunghezza x, altezza, lunghezza z, giro, colore, quota, cima] --- */
-const BL=[],blocco=(x,z,lx,h,lz,ry=0,col=0xe9e4da,y=quota(x,z)-.6,cima=y+h+.6)=>BL.push([x,z,lx,h+.6,lz,ry,col,y,cima]);
+/* --- blocchi: case, muretti, tronchi, teloni lontani, paese. [x, z, lunghezza x, altezza, lunghezza z, giro, colore, quota, cima, lume: acceso di notte] --- */
+const BL=[],blocco=(x,z,lx,h,lz,ry=0,col=0xe9e4da,y=quota(x,z)-.6,cima=y+h+.6,lume=0)=>BL.push([x,z,lx,h+.6,lz,ry,col,y,cima,lume]);
 const BIANCO=0xf1ede4,BUIO=0x3a3634,PIETRA=0xb9a47c;
 /* casa bianca oltre il vicolo e quella accanto, con il giardino davanti */
 {const y=quota(13,8)-.8,TETTO=y+8.2;blocco(19,8,14,4.6,11,.1,BIANCO,y,TETTO);blocco(20.5,9.5,8,7.6,6.5,.1,BIANCO,y);blocco(12.6,3.2,3,5.2,3,.1,0xe6cdb8,y);blocco(31,14,9,4.4,9,.1,0xe4e2dc,y-.5);blocco(38,18,7,3.6,6,.1,BIANCO,y-1);
-  [[14,.9],[17,1.4],[20,.9],[23,1.4]].forEach(([x,w])=>blocco(x,2.4+(19-x)*-.1,w,3.4,.2,.1,BUIO,y+.3,TETTO));blocco(19,1.6,9,.25,2.6,.1,0xd8c7ae,y+3.7,TETTO);
-  [18,20.6,23].forEach(x=>blocco(x,6.15-(x-20.5)*.1,.8,.9,.2,.1,BUIO,y+5.6,TETTO))}
+  [[14,.9],[17,1.4],[20,.9],[23,1.4]].forEach(([x,w])=>blocco(x,2.4+(19-x)*-.1,w,3.4,.2,.1,BUIO,y+.3,TETTO,x===17?1:0));blocco(19,1.6,9,.25,2.6,.1,0xd8c7ae,y+3.7,TETTO);
+  [18,20.6,23].forEach(x=>blocco(x,6.15-(x-20.5)*.1,.8,.9,.2,.1,BUIO,y+5.6,TETTO,x>20?1:0))}
 /* corpo a ovest degli Istituti, oltre il passaggio */
 blocco(-44,17,8,4.4,10,.25,0xd9d2c4);blocco(-42.5,25,3.5,3.4,5,.25,0xcfc8ba);
 /* muretti bianchi lungo le strade e muri di tufo dei campi verso il paese */
@@ -82,7 +82,12 @@ for(let i=0;i<110;i++){const a=tra(0,6.283),r=tra(280,520);chioma(Math.cos(a)*r,
 {const m=abbassa(new THREE.MeshStandardNodeMaterial({roughness:.9})),N=T.normalWorld,l=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
     fin=T.step(.62,T.fract(l.div(3.7))).mul(T.step(.5,T.fract(p.y.div(3.1)))).mul(T.step(T.abs(N.y),.5)).mul(T.step(280,T.length(q)));
   m.colorNode=T.vec3(1).mul(fin.mul(-.4).add(1)).mul(T.mx_noise_float(p.mul(T.vec3(.5,.25,.5))).mul(.07).add(1));
-  const g=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);piedi(g,BL.map(([x,z,,,,,,y,cima])=>[x,y,z,cima]));
+  /* di notte (giro 118) si accende una finestra ogni quattro o cinque, sempre le stesse: quasi tutte calde, qualcuna fredda. Accesi anche i
+     blocchi segnati con lume (finestre della casa bianca) */
+  const notte=T.uniform(0),cella=T.floor(l.div(3.7)).add(400).mul(97).add(T.floor(p.y.div(3.1)).add(9)),sorte=T.hash(cella);
+  m.emissiveNode=T.mix(T.vec3(1,.62,.26),T.vec3(.75,.85,1),T.step(.84,T.hash(cella.add(7001)))).mul(fin.mul(T.step(sorte,.23)).mul(sorte.mul(5).add(1.2)).add(T.attribute('lume','float').mul(1.5))).mul(notte);
+  M.allOra(h=>{notte.value=sera(h)});
+  const g=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);piedi(g,BL.map(([x,z,,,,,,y,cima])=>[x,y,z,cima]));g.setAttribute('lume',new THREE.InstancedBufferAttribute(new Float32Array(BL.map(b=>b[9])),1));
   const im=M.copie(G,g,m,BL.map(([x,z,lx,h,lz,ry,,y])=>[new THREE.Vector3(x,y,z),new THREE.Euler(0,ry,0),new THREE.Vector3(lx,h,lz)])),c=new THREE.Color();
   BL.forEach((b,i)=>im.setColorAt(i,c.set(b[6])));im.frustumCulled=false;fuori(im);
   /* tendone sull'uva di fronte alla piazzetta: teli bianchi a cunette, uno accanto all'altro */

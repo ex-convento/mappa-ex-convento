@@ -110,3 +110,8 @@ In `prova/stanze/dintorni.js`, posizioni a occhio dalle riprese dal drone (qualc
 | Grottaglie | tra 390 e 590 m, verso +z e -x |
 
 Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del portone finisce a `x = -8,9`, dove comincia quello della chiesa (tutti e due a 1,5 cm).
+
+## Mappa nuova: notte e fessure (giro 118)
+- **Fari sul palo:** `LUME` e `lente` in `prova/stanze/esterno.js`, un faretto senza ombre; accesi con `sera(h)`, dalle 18 alle 7.
+- **Finestre accese:** attributo `lume` per la casa bianca, sorteggio per cella (`sorte`) per il paese, in `prova/stanze/dintorni.js`.
+- **Fascia tra i muri del patio e il solaio della terrazza** (da 6,55 a 7,3 m, sopra l'arco e sopra il muro giallo): in `stanze/esterno.js`, solo con `M.realistica`.

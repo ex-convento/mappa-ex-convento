@@ -269,6 +269,8 @@ registraStanza({
     terrazza(lastra([[-5.6,ZF],[LO(ZF)-.2,ZF],[LO(-11.95)-.2,-11.95],[-5.6,-11.95]],HT-.25,.25,grigie,{},FORNI,true));
     {const x1=LO(-11.95)-.3;fuori(parapetto(B(S,x1+5.6,.9,.25,tufoP,(x1-5.6)/2,HT,-11.95)),FORNI);
       fuori(parapetto(B(S,.25,.9,ZF+11.95,rosaP,-5.6,HT,(ZF-11.95)/2)),FORNI,true)}
+    /* i muri del patio finiscono a 6,63 m e il solaio parte da 7,05: senza questa fascia sopra l'arco e sopra il muro giallo restava una fessura, da cui di notte si vedeva la luce dei forni (giro 118) */
+    if(M.realistica)[[4.7,.25,-3.25,-11.95,FORNI],[.25,ZT+11.95,-5.6,(-11.95+ZT)/2,['zona-forni','patio']]].forEach(([w,d,x,z,copre],i)=>{const me=B(S,w,HT-6.55,d,tufoP,x,6.55,z);me.userData.rosa=true;esterno(me,copre,!!i)});
     {const g=gruppo(),hc=M.realistica?.6:1.25,cmn=std({color:0xd0ad78}),cap=std({color:0x8f8a83});
       [[-5.0,-18.4],[0.6,-13.2],[-1.2,-17.6]].forEach(([x,z])=>{B(g,.45,hc,.45,cmn,x,HT,z).userData.rosa=true;B(g,.65,.08,.65,cap,x,HT+hc,z).userData.pietra=true;B(g,.2,.15,.2,cap,x,HT+hc+.08,z).userData.pietra=true});
       esterno(g,FORNI,true)}

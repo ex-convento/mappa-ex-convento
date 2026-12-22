@@ -740,4 +740,16 @@ Francesco: disturbi davanti al portone, striscione alto quanto il telaio, muro d
   - **Gli alberi e le case che finirebbero tra la camera e il punto guardato si abbassano da soli** (`abbassa()`, nella scheda grafica): così si possono avere i pini dietro il giardino, esclusi al giro 115 perché coprivano la vista. Non rispondono al tocco, la gatta li attraversa, e solo il fico fa ombra.
   - Posizioni prese a occhio dalla ripresa dall'alto: qualche metro di incertezza. Il paese è un'impressione, non una pianta.
 - **Peso, mappa intera sul telefono simulato:** pezzi 841 → 846, triangoli 645 000 → 728 000, programmi 103 → 108, geometrie sempre 23,6 MB, sempre 14 texture al massimo, nessuna luce con ombre in più, circa 150 kB da scaricare. Mappa vecchia identica. Provato su telefono simulato, non su un iPhone vero.
-- **Visto nel giro di prove, da decidere con Francesco:** di notte l'esterno è molto buio (il palo con i fari è spento).
+- **Visto nel giro di prove, da decidere con Francesco:** di notte l'esterno è molto buio (il palo con i fari è spento). Fatto al giro 118.
+
+### Giro 118 — luci di notte, fessure chiuse, il muro tra Laboratorio e Deposito (22 dicembre 2026)
+
+Francesco: «accendi di notte i fari sul palo e qualche finestra del paese»; poi cinque schermate dall'iPhone, di notte: linee di luce ai lati del portone e sopra l'arco del patio, il muro del Laboratorio che da dentro «scompare sempre», una grana grigia che si muove nel Laboratorio, il faretto sulla scala d'alluminio troppo forte.
+
+- **Notte:** i due fari sul palo illuminano piazzetta, chiesa e ala. Una luce sola, senza ombre (sono sempre 8). Accese anche due finestre in alto e una a terra della casa bianca e circa un quarto di quelle del paese, tutte nello stesso materiale.
+- **Lame di luce ai lati del portone:** la facciata era chiusa. Le foto dei muri interni erano spinte verso la camera per non sfarfallare (`polygonOffsetFactor`), e la spinta cresce con l'inclinazione: un muro visto di taglio finiva davanti alla facciata. Ora la spinta è fissa (`fotoMuro` in `prova/attrezzi.js`). Lo stesso difetto c'era ai lati dell'arco, visto dal patio.
+- **Striscia sopra l'arco:** qui il buco c'era davvero. I muri del patio finiscono a 6,63 m e il solaio della terrazza parte da 7,05. Una fascia del materiale del parapetto lo chiude sopra l'arco e sopra il muro giallo (`stanze/esterno.js`, solo mappa nuova).
+- **Muro tra Laboratorio e Deposito:** il confine si apriva già nello stesso modo dai due lati, ma il Laboratorio partiva con la camera dalla parte del Deposito, quindi sempre aperto. Ora la sua vista «3D» parte dal lato del patio (`insieme` nel modulo realistico): il muro resta chiuso in fondo finché non si va di là.
+- **Grana grigia:** erano i muri del Laboratorio tra camera e stanza, lasciati al 10%, che facevano da velo. Ora spariscono del tutto, come nelle altre sale. Anche la volta: c'è finché la camera sta sotto l'imposta.
+- **Faretto sulla scala d'alluminio:** a un quinto della forza degli altri (quinto numero in `FARETTI`), anche nel volume di luce. Del volume è cambiata solo la sera: il canale del giorno è quello di prima.
+- Peso: 849 pezzi, 728 000 triangoli, 108 programmi, 14 texture al massimo. Provato su telefono simulato, non su un iPhone vero.

@@ -89,6 +89,8 @@ convento(M);
 
 /* edificio che sta a ovest delle stanze (oltre x = -11): copre 'id' e le altre in 'davanti' solo quando si guarda da quella parte */
 function aFianco(M,o,id,davanti,[z0,z1]){M.esterno?.(o,[id],'muro',{es:[{x:-11,z:z0},{x:-11,z:z1}],davanti})}
+/* quanto è accesa una luce di sera: 0 di giorno, sale tra le 18 e le 19, si spegne tra le 6 e le 7 */
+const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>300*sera(h);
 /* un solo pezzo per materiale in un gruppo che sta fermo e sfuma tutto insieme (giro 114): infissi, cornici e pietre sono centinaia di
    blocchi, e sul telefono ogni pezzo costa un disegno. Tiene il segno 'terrazza', che serve a convento() per la pietra dei tetti */
 function fondi(M,g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L={};
@@ -336,8 +338,14 @@ function piazzetta(gr,z0){
   pannello(za-zb-.1,1.5,512,384,cantiere,x0-.05,yb+.76,(za+zb)/2,Math.PI/2,M.std(0xe9e7e2,{roughness:.6}));
   pannello(x0-x1-.12,yt-yb,384,880,striscione,(x0+x1)/2,yb,zb+.05,Math.PI,M.std(0xd9694c,{roughness:.7}));
   /* palo con i fari, accanto al blocco di destra */
+  const lente=M.std(0xe8e4d8,{roughness:.3,emissive:0xffd49a,emissiveIntensity:0});
   const X=-17.55,Z=zb-.45,palo=(r0,r1,h,y)=>M.metti(gr,new THREE.CylinderGeometry(r1,r0,h,12).translate(X,y+h/2,Z),ferroGrigio);palo(.1,.075,8.3,-.8);
-  [-1,1].forEach(k=>{B(gr,.4,.05,.05,ferroGrigio,X+k*.2,7.2,Z);const f=B(gr,.36,.3,.2,buio,X+k*.42,7.15,Z);f.rotation.x=.5});
+  [-1,1].forEach(k=>{B(gr,.4,.05,.05,ferroGrigio,X+k*.2,7.2,Z);const f=B(gr,.36,.3,.2,buio,X+k*.42,7.15,Z);f.rotation.x=.5;
+    M.metti(gr,new THREE.PlaneGeometry(.3,.24).translate(0,0,.104),lente,false).applyMatrix4(f.matrix.compose(f.position,f.quaternion,f.scale))});
+  /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari, larga, sulla piazzetta. Senza ombre: i posti con ombre sono finiti
+     (8, vedi CLAUDE.md); distanza la spegne poco oltre la facciata, perché senza ombre passerebbe i muri fino alle stanze */
+  M.faretto({da:[X,7.1,Z+.3],verso:[X+7.5,0,Z+9.5],colore:0xffd9a6,intensita:LUME,angolo:1.32,penombra:.7,ombra:false,distanza:25,dalle:0,alle:24});
+  M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}
 /* il logo dell'Ex Convento: il portone ad arco con la porticina aperta. x, y = centro in basso, h = altezza, bianco su fondo f */
 function logo(q,x,y,h,f){const w=h*.66,r=w/2,yi=y-h+r,s=h/100,arco=(R,t)=>{q.beginPath();q.moveTo(x-R,y);q.lineTo(x-R,yi);q.arc(x,yi,R,Math.PI,0);q.lineTo(x+R,y);t?q.closePath():0};
@@ -543,7 +551,7 @@ const scarpate=[[-3.73,-2,.5,3,5.5,8,10.5,13,16.62],[-20,-18,-16,-14,-11.95,-9.5
 /* terreno attorno (giro 116): in piano con i pavimenti, davanti scende fino ai piedi della gradinata; oltre il muretto a destra è già basso.
    Dello stesso materiale del terreno lontano del motore, che sta 75 cm più giù: lo fa dintorni.js, con alberi, case e paese (giro 117) */
 const RIGHE=[-42,-39,-36,-33.5,-31.5,-30,-28.5,-27],piano=(x,z)=>Math.max(-.735,-.03+Math.min(0,1.12*VY(Math.min(z,-20)))*(z<=-20?1:0)-.69*(1-sm(-19.6,-18.3,x))*(1-sm(-20,-12,z)));
-telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGHE,-25.5,-24,-20,-16,-12,20,60,159],(x,z)=>[x,piano(x,z)],M.terra.material=dintorni(M,(x,z)=>Math.max(piano(x,z),z>16.4?colle(x,z)[1]:-1,x>BM(z)-.1&&z>-20&&z<16.6?VY(z)*(1-sm(0,11,x-BM(z)))-.04:-1)),M.S).userData={senzaOmbra:true,terreno:true};
+telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGHE,-25.5,-24,-20,-16,-12,20,60,159],(x,z)=>[x,piano(x,z)],M.terra.material=dintorni(M,sera,(x,z)=>Math.max(piano(x,z),z>16.4?colle(x,z)[1]:-1,x>BM(z)-.1&&z>-20&&z<16.6?VY(z)*(1-sm(0,11,x-BM(z)))-.04:-1)),M.S).userData={senzaOmbra:true,terreno:true};
 /* il bordo del sagrato verso la strada: muretto di pietra che cresce mano a mano che la strada scende; dalla rientranza in poi sporge di 30 cm */
 {const g=new THREE.Group();M.S.add(g);E.slice(1).forEach((b,i)=>{const a=E[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     M.parete({da:a,a:b,h:b[0]<-5.5?.32:.05,base:u=>VY(a[1]+(b[1]-a[1])*u/l)-.1,sp:b[0]<-5.5?.34:.26,mat:M.comune.conci,padre:g})});fondi(M,g)}
