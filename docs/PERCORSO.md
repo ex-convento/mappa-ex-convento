@@ -654,3 +654,14 @@ Francesco, con due foto dal telefono: "c'è ancora qualcosa di strano con le omb
 - **Due dita** scorrono sul pavimento (`screenSpacePanning=false`): prima, da una vista bassa, andavano in su e in giù.
 - **Muri di confine:** o ci sono o non ci sono. Si aprono quando il punto guardato è 40 cm oltre il muro, si richiudono tornando indietro (`CONFINE`); la dissolvenza è solo il passaggio. Entrando nel patio si vede la facciata intera, entrando nel Laboratorio si vede il Laboratorio.
 - **Nome della stanza:** alzando il primo di due diti il motore dimenticava lo spostamento e il nome a volte restava indietro. Corretto.
+
+### Giro 111 — revisione della mappa nuova e Laboratorio realistico (22 dicembre 2026)
+
+Francesco: "migliora il modello realistico… fatti prima un audit… senza alterarne le componenti… integrità degli oggetti… leggero e altamente realistico"; poi 22 foto del Laboratorio e "trova le texture online nei domini consentiti". Oggetti, misure, posizioni e testi non cambiano.
+- **Laboratorio:** restano gli oggetti di `stanze/laboratorio.js`; `vestiLaboratorio()` in `prova/stanze/laboratorio.js` cambia materiali e luce. Texture CC0 di ambientCG (`FONTI.md`), scelte e tinte guardando le foto. Intonaco caduto e umidità sono disegnati dal materiale nei punti visti nelle foto. Le foto non sono nel progetto. Provati e scartati i marmi generati da script (Francesco vuole texture vere).
+- **Luce del Laboratorio:** un volume cotto (`lab_luce_volume.png`) per il giorno e per i cinque faretti di sera: nessuna luce con ombre in più (limite dei telefoni, giro 85).
+- **Peso, mappa intera sul telefono simulato:** triangoli 614 603 → 537 787, programmi 155 → 86 (vista del Laboratorio), geometrie 20 → 16 MB. Texture circa uguali (198 MB). Il guadagno viene dagli spigoli dei box (un segmento), dal tubo a spirale della zona forni, dai materiali doppi disegnati in un passaggio solo e dall'ombra che non ricompila ogni materiale (`?ombrepiene=0` per confronto).
+- **Errore corretto:** i programmi preparati in anticipo erano per l'uscita sbagliata (avviso WebGL "missing fragment shader outputs"): `rp.prepara()` ora tiene la destinazione della passata per ogni pezzo.
+- **Ripiani e finestre toccati:** si accendevano solo al movimento successivo, perché `glow()` non chiedeva di ridisegnare (il giro 108 aveva corretto solo l'elenco dei pezzi). Ora la luce si vede subito.
+- **Comignoli:** il cappello galleggiava 5 cm sopra la canna. Chiusi.
+- **Controllo:** confrontati i 1882 pezzi prima e dopo (nome, posizione, ingombro, visibilità): cambiano solo i tre comignoli. Zona forni, patio ed esterno uguali a vista. Provato su telefono simulato, non su un iPhone vero.

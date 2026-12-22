@@ -66,7 +66,8 @@ VOLUME.minFilter=VOLUME.magFilter=THREE.LinearFilter;VOLUME.needsUpdate=true;
 const STANZA_INV=new THREE.Matrix4(),VOL_O=uniform(new THREE.Vector3()),VOL_D=uniform(new THREE.Vector3(1,1,1));
 const U_INV=uniform(STANZA_INV).onRenderUpdate(()=>STANZA_INV.copy(S.matrixWorld).invert()),PS=U_INV.mul(vec4(positionWorld,1)).xyz;
 /* almeno 35%: nei passaggi stretti (la scala del patio) la luce rimbalzata dai muri al sole tiene chiare le pietre più di quanto dica il cielo */
-const CIELO_VOL=texture3D(VOLUME,PS.sub(VOL_O).div(VOL_D).xzy).r.mul(.65).add(.35);
+const leggiVolume=p=>texture3D(VOLUME,p.sub(VOL_O).div(VOL_D).xzy);   /* p nelle coordinate della stanza */
+const CIELO_VOL=leggiVolume(PS).r.mul(.65).add(.35);
 /* muffa e verde dell'umido su un materiale: quanto (nodo TSL, 0–1, di solito calcolato da posStanza) dice dove; il rumore la spezza in chiazze.
    La stanza lo usa con M.TSL e M.posStanza (posizione nelle coordinate della stanza, valida anche nella mappa unica) */
 const MUFFA=vec3(.30,.34,.22);
@@ -114,14 +115,18 @@ function catturaRiflessi(){if(!RIFLESSI.length||PIATTI)return;riprendi();if(prim
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 /* d: valori 0–255 in ordine x, poi z, poi y (fette orizzontali); n e passo come in luceCielo. Per una stanza senza volume cotto basta
    una riga lungo x (giro 83, zona forni: il cielo entra dal portone e dall'arco, al centro della sala ne arriva poco) */
-function volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){VOLUME.image={data:Uint8Array.from(d),width:nx,height:nz,depth:ny};VOLUME.needsUpdate=true;
+function volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){VOLUME.image={data:d,width:nx,height:nz,depth:ny};VOLUME.needsUpdate=true;
   /* centri dei texel sui punti della griglia */
   VOL_O.value.set(x0-passo/2,y0-passo/2,z0-passo/2);VOL_D.value.set(nx*passo,ny*passo,nz*passo)}
-function luceCielo(file,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){GESTORE.itemStart('volume');
+/* colori:true: il file ha tre misure per punto (rosso, verde, blu), che la stanza legge con M.leggiVolume (Laboratorio, giro 111) */
+function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');const [nx,ny,nz]=griglia.n,c4=colori?4:1;
+  /* la texture nasce subito della misura giusta (tutta bianca) e poi si riempie: se la scheda grafica la crea da 1 punto e il file arriva dopo,
+     WebGL2 non può più allargarla, e la stanza restava senza luce cotta (giro 111: succedeva una volta ogni tanto, secondo la rete) */
+  if(colori)VOLUME.format=THREE.RGBAFormat;volumeCielo(new Uint8Array(nx*ny*nz*c4).fill(255),griglia);
   new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
-    const g=c.getContext('2d');g.drawImage(img,0,0);const px=g.getImageData(0,0,c.width,c.height).data,d=new Uint8Array(nx*ny*nz);
-    for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)d[i+k*nx+j*nx*nz]=px[4*(k*c.width+j*nx+i)];
-    volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]});GESTORE.itemEnd('volume')},
+    const g=c.getContext('2d');g.drawImage(img,0,0);const px=g.getImageData(0,0,c.width,c.height).data,d=new Uint8Array(nx*ny*nz*c4);
+    for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)for(let q=0;q<c4;q++)d[(i+k*nx+j*nx*nz)*c4+q]=px[4*(k*c.width+j*nx+i)+q];
+    volumeCielo(d,griglia);sporca();GESTORE.itemEnd('volume')},
     undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')})}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
@@ -221,8 +226,9 @@ const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeM
    cambiano a chiazze larghe (usura, ditate), una buccia d'arancia finissima rompe i riflessi, sulle facce rivolte in alto si posa la
    polvere (chiara e opaca) e ai piedi resta quella di polvere(). metallo per acciaio e alluminio (ruvido più basso), buccia 0 per le
    superfici lisce, buccia alta per i refrattari. Coordinate del mondo: gli oggetti non si muovono */
-function vernice(color,{ruvido=.55,metallo=0,usura=1,polvere:pv=1,buccia=1}={}){
-  const m=new THREE.MeshStandardNodeMaterial({color,roughness:ruvido,metalness:metallo});
+function vernice(color,{ruvido=.55,metallo=0,...o}={}){return verniciato(new THREE.MeshStandardNodeMaterial({color,roughness:ruvido,metalness:metallo}),o)}
+/* la stessa vernice su un materiale che c'è già (Laboratorio, giro 111): colore, ruvidezza e metallo restano i suoi */
+function verniciato(m,{usura=1,polvere:pv=1,buccia=1}={}){
   /* i parametri stanno nel materiale (userData), non nel grafo: un solo programma per tutte le vernici (giro 97; prima ~40) */
   Object.assign(m.userData,{usura,polvereSu:.38*pv,buccia:.0025*buccia});
   Object.assign(m,nodo('vernice',nodiVernice));return polvere(m)}
@@ -248,7 +254,7 @@ const metti=(p,g,m,ombra=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=ombra;
 const anello=(p,R,t,m,[x,y,z],{rot=[Math.PI/2,0,0],arco=Math.PI*2,seg=[8,32],ombra=true}={})=>{const o=metti(p,new THREE.TorusGeometry(R,t,seg[0],seg[1],arco),m,ombra);o.position.set(x,y,z);o.rotation.set(...rot);return o};
 /* geometrie uguali (gradini, sbarre, chiodi...) si costruiscono una volta sola e si condividono */
 const GEO=new Map(),geo=(k,f)=>GEO.get(k)??GEO.set(k,f()).get(k);
-const geoB=(w,h,d)=>geo(`B${w},${h},${d}`,()=>{const mn=Math.min(w,h,d);return mn>.025&&!SENZA_SMUSSO?new RoundedBoxGeometry(w,h,d,2,Math.min(.008,mn*.28)):new THREE.BoxGeometry(w,h,d)});
+const geoB=(w,h,d)=>geo(`B${w},${h},${d}`,()=>{const mn=Math.min(w,h,d);return mn>.025&&!SENZA_SMUSSO?new RoundedBoxGeometry(w,h,d,1,Math.min(.008,mn*.28)):new THREE.BoxGeometry(w,h,d)});
 function B(p,w,h,d,m,x,y0,z){const o=metti(p,geoB(w,h,d),m);o.position.set(x,y0+h/2,z);return o}
 function C(p,r,h,m,x,y0,z,seg=18,rb=r){const o=metti(p,geo(`C${r},${rb},${h},${seg}`,()=>new THREE.CylinderGeometry(r,rb,h,seg)),m);o.position.set(x,y0+h/2,z);return o}
 /* ---------- pietra lavorata a mano: blocco con spigoli arrotondati e consumati, facce non piane, sbeccature sugli spigoli ----------
@@ -385,7 +391,7 @@ function pezziScan(scan,sc,perOgni=()=>{}){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pt.p,3));g.setIndex(pt.i);
     const me=metti(S,uvMetri(g),MAT[sc.materiali?.[pt.id]||{floor:sc.pavimento,wall:sc.muro,mobile:sc.mobili}[tipo]],tipo!=='floor');
     me.position.y=sc.sposta?.[pt.id]||0;perOgni(me,pt)}}
-return {polvere,vernice,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,volumeCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
+return {polvere,vernice,verniciato,leggiVolume,lastreMondo,TSL,posStanza:PS,pezziScan,faretto,allOra,muschio,rilievoFoto,riflesso,catturaRiflessi,MAT,std,pietra,piu,texture,foto,fotoTassello,grana,luceCielo,volumeCielo,Bp,geoPietra,modello,tinta,B,C,Bm,gruppo,metti,anello,uvMetri,parete,fotoMuro,volta,tornito,tubo,caso,copie,copieB,copieModello};
 }
 
 /* ===================== parti comuni del motore (mappa nuova; PERCORSO.md giro 51) =====================
@@ -405,6 +411,12 @@ export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
   const pixel=()=>Math.min(devicePixelRatio,+(Q.get('px')||1.5));R.setPixelRatio(pixel());
   R.toneMapping=Q.get('tm')==='agx'?THREE.AgXToneMapping:THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(Q.get('esp')||esposizione);
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+  /* ombre: di un materiale pieno serve solo la sagoma (giro 111). three.js 0.187 rifà invece per ogni materiale, nella passata delle ombre, tutto il
+     suo colore (foto, rumori, polvere) solo per leggerne la trasparenza: un programma in più per ogni famiglia di materiali e una traduzione in più
+     per ogni materiale. Lo si tiene solo dove i ritagli contano (alphaTest: foglie, foto con parti bucate). Funzione interna di three.js:
+     cambiando versione va ricontrollata; se non c'è più, tutto funziona come prima */
+  if(typeof R._getShadowNodes==='function'&&Q.get('ombrepiene')!=='0'){const diTre=R._getShadowNodes.bind(R),PIENO={colorNode:null,depthNode:null,positionNode:null};
+    R._getShadowNodes=m=>m.alphaTest>0||m.alphaMap||m.alphaTestNode||m.opacityNode||m.maskNode||m.maskShadowNode||m.castShadowNode||m.positionNode||m.castShadowPositionNode||m.depthNode?diTre(m):PIENO}
   return {R,pixel}}
 
 /* cielo azzurro uniforme su una sfera (?cielo=0x… per provarne un altro) */
@@ -454,7 +466,18 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
     const d=screenUV.sub(.5);x.mulAssign(float(1).sub(vig.mul(smoothstep(.25,.85,dot(d,d).mul(2)))));
     return vec4(x,1)});
   const rp=new THREE.RenderPipeline(R);rp.outputColorTransform=false;
-  rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)));rp.caldo=caldo;return rp}
+  rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)));rp.caldo=caldo;
+  /* prepara i programmi di un gruppo (o di tutta la scena) per la passata vera, che scrive colore e normali insieme (giro 111). R.compileAsync da solo
+     li prepara per lo schermo, dove con la post-produzione non si disegna mai niente: programmi doppi e inutili, e quelli giusti nascevano
+     al primo fotogramma, bloccandolo */
+  const misura=new THREE.Vector2();
+  /* la preparazione va avanti a pezzi, tra un fotogramma e l'altro, e alla fine di ogni pezzo three.js rimette la destinazione che c'era alla
+     chiamata (la passata a due uscite): i fotogrammi in mezzo disegnavano lì. Ogni pezzo rimette invece quella di prima della preparazione */
+  let prima=null;/* il primo pezzo parte già dentro la chiamata, a destinazione cambiata */
+  const inizio=R._beginPreCompile;R._beginPreCompile=function(st){if(st.item){st.outputRenderTarget=prima?prima[0]:this._renderTarget;st.outputMRT=prima?prima[1]:this._mrt}return inizio.call(this,st)};
+  rp.prepara=o=>{const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
+    prima=[rt,mr];R.setRenderTarget(b);R.setMRT(sp.getMRT());const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);R.setRenderTarget(rt);R.setMRT(mr);prima=null;return p};
+  return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
    Un lato è un piano con la normale verso l'esterno: {id, n:[x,y,z], d} (fuori quando n·p > d), oppure per i muri dritti {id, asse:'x'|'z', piano, s:±1};

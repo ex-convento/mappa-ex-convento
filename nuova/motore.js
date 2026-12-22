@@ -1,8 +1,8 @@
 /* ===== MOTORE della MAPPA NUOVA (nuova/index.html): la mappa unica dell'Ex Convento verso lo stile realistico (PERCORSO.md giro 33).
    È il motore di index.html portato su three.js 0.187 con il renderer WebGPU (ripiega da solo su WebGL2) e la luce della prova:
    sole fisso con ombre, cielo azzurro, luce diffusa, post-produzione (GTAO, bloom, grading, FXAA).
-   Le stanze ancora disegnate (oggi il Laboratorio) sono gli stessi file della mappa (../stanze/<id>.js) con gli stessi testi
-   (../contenuti/<id>.json): cambiano solo i materiali, da "fumetto" a fisici. Le stanze già rifatte realistiche (patio, zona forni, esterno) sono moduli
+   Le stanze disegnate sono gli stessi file della mappa (../stanze/<id>.js) con gli stessi testi
+   (../contenuti/<id>.json): cambiano solo i materiali, da "fumetto" a fisici. Le stanze realistiche (tutte e quattro; il Laboratorio dal giro 111, solo materiali e luce) sono moduli
    in prova/stanze/ e ricevono gli attrezzi di prova/attrezzi.js; della stanza disegnata usano solo la descrizione per la mappa
    (posizione, porte, viste, riquadro "dentro"). */
 import * as T from 'three/webgpu';
@@ -23,7 +23,9 @@ const GIOCO=window.GIOCO||null;
 const THREE={...T,sRGBEncoding:3001};window.THREE=THREE;
 Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){return this.colorSpace===T.SRGBColorSpace?3001:3000},set(v){if(v===3001)this.colorSpace=T.SRGBColorSpace}});
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
-const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js'};
+const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js',
+  /* geometria e oggetti restano quelli disegnati, il modulo cambia materiali e luce (giro 111) */
+  laboratorio:'../prova/stanze/laboratorio.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
@@ -159,7 +161,9 @@ const std=(o)=>velato(new THREE.MeshStandardNodeMaterial(Object.assign({roughnes
    come fa con la profondità; altrimenti normali e profondità non combaciano e il GTAO riempie il muro di puntini */
 /* un solo nodo per tutti (giro 83: un nodo nuovo per materiale vuol dire una traduzione in programma in più all'apertura) */
 let MRT_VELATO=null;
-function velato(m){if(m.transparent&&m.isNodeMaterial){m.mrtNode=MRT_VELATO??=mrt({normal:vec4(normalView,0)});m.needsUpdate=true}return m}
+function velato(m){if(m.transparent&&m.isNodeMaterial){m.mrtNode=MRT_VELATO??=mrt({normal:vec4(normalView,0)});m.needsUpdate=true;
+  /* dei materiali trasparenti a due facce three.js disegna prima il retro e poi il davanti: due programmi e due disegni per ogni muro. Uno basta (giro 111) */
+  m.forceSinglePass=true}return m}
 const MK={
   wall:()=>std({map:TX.plaster,roughness:.95,side:THREE.DoubleSide,transparent:true}),
   vault:()=>std({map:TX.tufo,roughness:.95,side:THREE.DoubleSide,transparent:true}),
@@ -206,7 +210,8 @@ const MK={
   intonacoChiaro:()=>std({map:TX.plaster,color:0xf6f1e8,roughness:.95,side:THREE.DoubleSide,transparent:true}),
   jar:(c)=>std({color:c,roughness:.5})
 };
-const mk=(k,c)=>MK[k](c);
+/* il nome del materiale serve ai moduli realistici che lo rivestono (prova/stanze/laboratorio.js) */
+const mk=(k,c)=>{const m=MK[k](c);m.name=k;return m};
 
 /* primitive con base appoggiata a y0 */
 function B(p,w,h,d,k,x,y0,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof k==='string'?mk(k):k);o.position.set(x,y0+h/2,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
@@ -355,7 +360,7 @@ function porte(){(room.doors||[]).forEach(d=>{
 
 
 /* selezione */
-function glow(list,on,c=0x6a2408){list.forEach(o=>[].concat(o.material).forEach(m=>{if(!m.emissive)return;if(m.userData.e===undefined)m.userData.e=m.emissive.getHex();m.emissive.setHex(on?c:m.userData.e)}))}
+function glow(list,on,c=0x6a2408){sporco=true;list.forEach(o=>[].concat(o.material).forEach(m=>{if(!m.emissive)return;if(m.userData.e===undefined)m.userData.e=m.emissive.getHex();m.emissive.setHex(on?c:m.userData.e)}))}
 let selList=[];
 let focus=null;
 function focusOn(n){
@@ -689,13 +694,15 @@ try{
      arriva dopo farebbe rifare i programmi di tutta la mappa */
   const LUCI=new THREE.Group();S.add(LUCI);
   Object.values(AMB).forEach(a=>{const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o));a.grp.visible=a.id===ID});
-  await R.compileAsync(S,cam).catch(e=>console.warn('compileAsync',e));
+  /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
+  const prepara=o=>rp?.prepara?rp.prepara(o):o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);
+  size();await prepara(S).catch(e=>console.warn('compileAsync',e));
   $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
   for(const id of [...ORDINE,...AMBIENTI]){const a=AMB[id];if(!a||a.grp.visible)continue;
     /* compileAsync guarda solo gli oggetti visibili, e li raccoglie subito: la stanza si accende per un istante, poi aspetta nascosta */
-    a.grp.visible=true;const pr=R.compileAsync(a.grp,cam,S);a.grp.visible=false;
+    a.grp.visible=true;const pr=prepara(a.grp);a.grp.visible=false;
     await pr.catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre()}
   await attendiCaricamenti();
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
