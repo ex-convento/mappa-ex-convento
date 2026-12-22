@@ -217,7 +217,7 @@ registraStanza({
         for(let i=0;i<=N;i++){const t=i/N,u=t<.08||t>.9?0:1,a=(t<.5?t*1.25:.625+(t-.5)*.75)*giri*Math.PI*2,r=.035*u,
             c=via.getPointAt(t),n=fr.normals[i],b=fr.binormals[i];
           pt.push(c.clone().addScaledVector(n,Math.cos(a)*r).addScaledVector(b,Math.sin(a)*r))}
-        const cur=new THREE.CatmullRomCurve3(pt);const o=new THREE.Mesh(new THREE.TubeGeometry(cur,N*2,.0055,8,false),V(0x3b8fd0,{ruvido:.3,buccia:0,usura:.4}));
+        const cur=new THREE.CatmullRomCurve3(pt);const o=new THREE.Mesh(new THREE.TubeGeometry(cur,900,.0055,6,false)/* 26 tratti per giro: a 5 mm di spessore non si vede differenza (giro 111, erano 2800 per 8 lati) */,V(0x3b8fd0,{ruvido:.3,buccia:0,usura:.4}));
         o.castShadow=o.receiveShadow=true;g.add(o)}
       /* pistola a spruzzo (giro 74, fatta a mano come nel video): corpo blu, tazza bianca sopra, ugello e cappello d'aria di metallo,
          grilletto, attacco del tubo sotto l'impugnatura; in piedi sul cielo della cabina, col tubo blu attaccato */

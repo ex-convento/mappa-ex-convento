@@ -222,7 +222,7 @@ registraStanza({
     {const x1=LO(-11.95)-.3;fuori(parapetto(B(S,x1+5.6,.9,.25,tufoP,(x1-5.6)/2,HT,-11.95)),FORNI);
       fuori(parapetto(B(S,.25,.9,ZF+11.95,rosaP,-5.6,HT,(ZF-11.95)/2)),FORNI,true)}
     {const g=gruppo(),cmn=std({color:0xd0ad78}),cap=std({color:0x8f8a83});
-      [[-5.0,-18.4],[0.6,-13.2],[-1.2,-17.6]].forEach(([x,z])=>{B(g,.45,1.2,.45,cmn,x,HT,z).userData.rosa=true;B(g,.65,.08,.65,cap,x,HT+1.25,z).userData.pietra=true;B(g,.2,.15,.2,cap,x,HT+1.33,z).userData.pietra=true});
+      [[-5.0,-18.4],[0.6,-13.2],[-1.2,-17.6]].forEach(([x,z])=>{B(g,.45,1.25,.45,cmn,x,HT,z).userData.rosa=true;B(g,.65,.08,.65,cap,x,HT+1.25,z).userData.pietra=true;B(g,.2,.15,.2,cap,x,HT+1.33,z).userData.pietra=true});
       esterno(g,FORNI,true)}
     /* dietro la scala del patio: terrazza a 6,6 m, con il parapetto sul patio e il gradino verso la terrazza dei forni */
     terrazza(lastra([[-0.85,-11.95],[LO(-11.95)-.2,-11.95],[LO(ZT)-.2,ZT],[-0.85,ZT]],6.4,.2,grigie,{},PATIO,true));

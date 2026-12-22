@@ -75,3 +75,12 @@ Foto 360°, sedia gialla dello scan, sgabello nell'incavo del tornio alto, sgabe
 ## Pezzi uniti nella mappa nuova (giro 97)
 
 Nella mappa nuova i pezzi fermi con materiali uguali (anche fatti da `mk()` separati) si uniscono da soli (`unisciFermi()` nel motore): da 470 pezzi a circa 200. Restano a sé tavoli, finestre, porte, ripiani e tutto ciò che è cliccabile; un oggetto che deve restare a sé va reso selezionabile o gli si dà un nome.
+
+## Materiali e luce nella mappa nuova (giro 111)
+
+In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano quelli di `stanze/laboratorio.js`.
+- **Muri e volta:** intonaco con rilievo vero, volta grigio-oliva. Intonaco caduto e umidità nei punti visti nelle foto (`CADUTO_N`, `UMIDO_S`, `UMIDO_E`): posizione stimata a occhio.
+- **Pavimento:** piastrelle diritte per x < -2,36, in diagonale oltre; fughe chiare.
+- **Tavoli:** Carrara; marmo grigio nella zona mista, più scuro nella zona gesso. Texture simili, non le lastre vere.
+- **Luce:** volume cotto con `tools/esporta_luce_laboratorio.js` e poi `tools/cuoci_volume_laboratorio.py`. Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
+- **Nelle foto ma non nel modello:** icona, morsetti diversi, bidoni gialli e blu, faretti a muro.

@@ -4,7 +4,7 @@ Mappa 3D illustrata e navigabile degli ambienti dell'Ex Convento (Ex Frantoio, G
 
 Contiene **Laboratorio, patio, zona forni ed esterno**, in un'unica mappa: forme e misure dagli scan LiDAR, oggetti e materiali da foto e video.
 
-- **Mappa nuova** (`nuova/`), realistica: è quella su cui si lavora. Patio, zona forni ed esterno sono già rifatti; il Laboratorio è ancora quello disegnato.
+- **Mappa nuova** (`nuova/`), realistica: è quella su cui si lavora. Patio, zona forni ed esterno sono rifatti dalle foto; il Laboratorio ha materiali e luce realistici sulle forme della mappa disegnata.
 - **Mappa vecchia** (`index.html`), illustrata: resta com'è.
 - **Gioco di Totore** (`gatta/`): si è la gattina del convento e si esplorano le stanze della mappa nuova.
 

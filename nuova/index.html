@@ -118,7 +118,7 @@ aside{display:flex;flex-direction:column;gap:14px}
   <div class="card"><h3 class="zh">Zone e attrezzature</h3><div class="zl" id="zl"></div></div>
   <div class="card"><ul class="rows" id="rows"></ul></div>
   <p class="note" id="cerr" hidden style="color:#c0392b"><b>Il file dei contenuti (<span id="cpath">contenuti/laboratorio.json</span>) non si legge: probabilmente c'è un errore di virgole o virgolette. La mappa funziona, ma senza testi.</b></p>
-  <p class="note">Versione in lavorazione: patio, zona forni ed esterno sono già realistici (foto dei muri, luce del sole); il Laboratorio è ancora quello della mappa disegnata e verrà rifatto. Forme e misure dagli scan LiDAR (indicative, non un rilievo tecnico).</p>
+  <p class="note">Versione in lavorazione: patio, zona forni ed esterno hanno i muri ripresi dalle foto; il Laboratorio ha materiali e luce realistici, con le forme della mappa disegnata. Forme e misure dagli scan LiDAR (indicative, non un rilievo tecnico).</p>
   <p class="note" id="motore"></p>
 </aside>
 </main>
@@ -129,14 +129,14 @@ aside{display:flex;flex-direction:column;gap:14px}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
 <script type="module">
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261222d';
+const V='20261222g';
 /* se la mappa non parte (rete che cade, scheda grafica che rifiuta WebGPU) non resta "Caricamento…" per sempre (giro 82):
    la prima volta riprova da sola con WebGL2 (?gl=1), poi offre il pulsante Riprova */
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div style="text-align:center">La mappa non si è caricata.<br><button type="button" onclick="location.reload()" style="margin-top:10px">Riprova</button></div>'};
 /* i moduli che motore.js scopre uno dopo l'altro si chiedono subito, insieme (giro 82) */
-['./motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
+['./motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/laboratorio.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
 import('./motore.js?v='+V).catch(guasto);
 </script>
 </body>
