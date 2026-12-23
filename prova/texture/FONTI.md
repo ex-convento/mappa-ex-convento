@@ -51,3 +51,5 @@ Gioco della gatta (`gatta/modelli/`, giro 102):
 
 Serata di stand-up (`serata/`, giro 122):
 - `serata/sedia.json`: "Office chair (LOW-POLY)" di kreems, https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3 — licenza CC-BY 4.0. Tolte le texture, raddrizzata, scalata e ricolorata (struttura nera, cuscini bianchi) con `tools/sedia_serata.py`.
+- `serata/muro_*.webp`, `volta.webp`, `pavimento.webp` (giro 124): disegnate con `tools/serata_texture.py`; il pavimento usa `lab_piastrella.webp`. `luce*`, `ombra_sedia.webp`: calcolate con `tools/serata_luce.js`.
+- `serata/frisa.webp`: ridisegno del roll-up di Frisa Comedy Club; marchio e grafica sono loro. Caratteri usati: Jost e Nunito (licenza OFL).

@@ -97,3 +97,8 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 
 ## Giro 122
 - Allestimento temporaneo per una serata di stand-up in una pagina a parte (`serata/`): questa stanza nella mappa non cambia. Posizioni degli arredi dalla foto in `serata/serata.js`.
+
+## Giro 124
+
+- **Pagina della serata** (`serata/`): luce calcolata, striscione e roll-up in fondo, faretti rifatti. Dettagli in `docs/PERCORSO.md`.
+- **Binario dei faretti, misura nuova dalla foto del 23/12/2026:** quota 3,35 m, z = −1,57 e 1,52, estremità est a x = 3,40 (sud) e 3,81 (nord), cavetti ogni 91 cm; almeno 7 faretti (attacchi a nord x = −3,71, −1,62, 0,71; a sud −1,82, 0,62, 2,17; a est z = −0,98), più quello a ovest. La mappa ha ancora i valori vecchi (3,65 m, z = ±2,0, 5 faretti).

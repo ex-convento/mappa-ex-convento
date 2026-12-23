@@ -820,3 +820,14 @@ Francesco: «continua con la revisione, fai tu». Prima aveva chiesto di velociz
 - **Tetti:** la texture è un muro a filari sottili e da lontano sembrava legno. Da vicino è la stessa (scelta del giro 114); con la distanza il disegno si smorza verso il grigio medio.
 - **Deposito, vista «Dentro»:** partiva con un sacco azzurro in primo piano. Ora guarda il corridoio libero con la finestra in fondo.
 - Pezzi, programmi e texture come al giro 121. Mappa vecchia identica, la gatta non cade. La pagina della serata (giro 122) non è toccata. Quanto si guadagni in fluidità su un iPhone vero non è misurato.
+
+### Giro 124 — la sala della stand-up più vera: luce, muri, faretti, striscione e roll-up (23 dicembre 2026)
+
+Francesco: «rendi la sala più realistica e metti lo striscione ex convento sul muro… e il roll-up pubblicitario di frisa poggiato per terra dietro il palco», con i due posti segnati su una schermata; poi «migliora i faretti a binario, rendili più realistici in termini di forma, colore, numero e posizionamento». Cambia solo `serata/`.
+
+- **Faretti e binario:** rimisurati sulla foto. I cavetti partono dalla volta, nota dallo scan: tutti e dieci danno la stessa quota, 3,35 m. Il binario sta a 1,57 m dalla mezzeria a sud e 1,52 a nord, finisce a est a x = 3,4–3,8 (non segue il muro obliquo), con un cavetto ogni 91 cm. La mappa lo ha a 3,65 m e z = ±2: non toccata, da rivedere. Faretti: 8. Sette si vedono nella foto (3 a nord, 3 a sud, 1 a est), quello a ovest viene dalla scheda. Bianchi, braccetto curvo, portalampada a bicchiere, lampada a campana grigia con la ghiera bianca, filo ad anello. Orientati come nella foto, tranne due girati verso la pedana per la serata. Nella foto ne era acceso uno solo: qui sono accesi tutti.
+- **Luce calcolata prima, non dal vivo:** ombre morbide e rimbalzi con `tools/serata_luce.js` (esporta la sala dalla pagina, poi un programma in C). Sul telefono nessuna luce con ombre. Superfici grandi con una mappa di luce ciascuna, arredi nei vertici, sedie con un piccolo volume di luce (si spostano con le misure) e un'ombra a terra per ciascuna. **Se si cambia un arredo o un faretto va rifatta**; se si cambiano solo le file no. La pagina scrive un errore in console se i file sono vecchi.
+- **Muri, volta e pavimento** disegnati da `tools/serata_texture.py` con macchie, intonaco caduto e lastre dove li mostra la foto: niente foto proiettate.
+- **Striscione:** lo stesso disegno della mappa (`prova/stanze/esterno.js`) a grandezza vera, 1,28 × 2,93 m, sulla parete di fondo a destra della pedana. È più alto del rettangolo segnato (circa 1,1 × 2,1). Tolto dal tavolo dove era appoggiato nella foto.
+- **Roll-up Frisa Comedy Club:** ridisegnato dalla foto (nel progetto solo il disegno, `serata/frisa.webp`), misura tipica 85 × 200 cm da confermare. Il codice QR è finto.
+- **Sedie:** disposizione e numero invariati, 40.
