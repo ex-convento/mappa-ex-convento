@@ -14,7 +14,7 @@ const SALA={
   ingombri:{
     tavoliNord:[-2.62,-.45,1.42,2.5],mobiliSud:[-1.75,3.4,-2.5,-1.65],
     P1:[-4.1,-3.02,1.45,2.5],P2:[2.475,3.725,1.99,2.5],P3:[-3.87,-2.66,-2.5,-1.1],
-    torni:[-6,-4.4,-2.5,2.5]},
+    torni:[-6,-4.4,-2.5,2.5],tavoloAttrezzi:[-6,-3.98,-2.5,-1.67],cassa:[-4.5,-4.0,-1.6,-1.15]},
   corridoio:[-1.65,-.78],     /* lungo i mobili della parete sud, dall'ingresso P3 fino alla pedana */
   nord:2.42,                  /* il muro, meno lo zoccolo */
   davanti:2.90,               /* bordo anteriore della prima fila: un metro abbondante dalla pedana */
@@ -168,8 +168,9 @@ const tavolo=(top,col,[x0,x1,z0,z1],h=.92,g=.08)=>{scatola(top,col,x0,x1,h-.028,
   for(const x of [a,b-g])for(const z of [c,d-g])scatola('legno','pino',x,x+g,0,h-.03,z,z+g);
   scatola('legno','pino',a+.02,a+.06,.25,.33,c+g,d-g);scatola('legno','pino',b-.06,b-.02,.25,.33,c+g,d-g);scatola('legno','pino',a+g,b-g,.25,.33,d-.06,d-.02)};
 const cavalletto=x=>{const z0=-2.38,z1=-1.79;for(const [z,s] of [[z0,1],[z1,-1]])for(const k of [-1,1])tubo('legno','pino',[x+k*.17,0,z],[x+k*.03,.86,z+s*.02],.028,4);scatola('legno','pino',x-.035,x+.035,.82,.89,z0-.03,z1+.05);for(const z of [z0,z1])scatola('legno','pino',x-.13,x+.13,.26,.32,z-.012,z+.012)};
-function sgabello(x,z,col,tondo){cil('metallo','acciaio',x,z,0,.014,.2,.205,32);cil('metallo','acciaio',x,z,.01,.7,.02,.02,14);metti('metallo','acciaio',new THREE.TorusGeometry(.13,.009,8,28),mat4(x,.3,z,Math.PI/2));
-  if(tondo)cil('lucido',col,x,z,.7,.055,.18,.175,32);else tornito('lucido',col,[[0,.02],[.12,.02],[.18,.07],[.205,.17],[.215,.17],[.19,.055],[.13,0],[0,0]],x,.69,z)}
+/* sgabelli alti: modelli di sunhawk_kingdom (nero) e inven2000 (verde), Sketchfab, CC BY 4.0, senza texture e con le misure della foto (tools/sgabelli_alti.py) */
+let SGABELLI_ALTI;
+function sgabello(quale,x,z,ry){const f={cromo:['metallo',0xdcdee0],pelle:['lucido',0x1a1a1b],lime:['lucido','lime']};for(const [k,q] of Object.entries(SGABELLI_ALTI[quale]))metti(...f[k],geoSedia(q),mat4(x,0,z,0,ry))}
 function arreda(){
   const {x0,x1,z0,z1}=SALA.pedana,L=x1-x0;
   /* pedana: pallet EUR, il lato lungo verso il pubblico */
@@ -209,18 +210,30 @@ function arreda(){
   /* scaffale zincato nell'angolo */
   {const [a,b,c,d]=[3.42,4.16,-2.45,-2.05];for(const x of [a,b-.035])for(const z of [c,d-.035])scatola('metallo','zinco',x,x+.035,0,1.9,z,z+.035);
     [.1,.55,1,1.42,1.86].forEach((y,i)=>{scatola('metallo','zinco',a,b,y,y+.022,c,d);if(i<4)for(let k=0;k<6;k++){const h=.1+.04*((i*2+k)%3),col=[0xd8d2bf,0x59351f,0xb9713f,0x8f9b8e,0xe6e1d6,0x3a3633][(i*2+k)%6];cil('lucido',col,a+.1+k*.11,-2.17-.1*(k%2),y+.022,h,.045);cil('opaco',k%2?0x2b2b2b:'bianco',a+.1+k*.11,-2.17-.1*(k%2),y+.022+h,.02,.046)}});scatola('opaco',0x6d7f5b,a+.02,b-.1,1.882,1.93,c+.02,d-.03)}
-  /* torni (stanze/laboratorio.js, zone 12 e 13) e cassa, spostata contro la parete dell'ingresso */
+  /* torni (stanze/laboratorio.js, zone 12 e 13) */
   {const x=-4.955,z=1.395;scatola('metallo','acciaio',x-.5,x+.02,.74,.78,z-.43,z+.43);scatola('metallo','acciaio',x+.02,x+.5,.74,.78,z-.43,z+.02);scatola('metallo','acciaio',x-.5,x-.475,.78,.9,z-.43,z+.43);scatola('metallo','acciaio',x-.5,x+.5,.78,.9,z-.43,z-.405);scatola('lucido','blu',x-.47,x+.47,.08,.74,z-.4,z-.02);
     for(const [a,b] of [[-.48,-.41],[-.48,.36],[-.05,.36]])scatola('lucido','blu',x+a,x+a+.07,0,.74,z+b,z+b+.07);cil('metallo','zinco',x-.2,z+.2,.78,.2,.05);cil('metallo','zinco',x-.2,z+.2,.97,.035,.19,.19,36);scatola('legno','pino',x+.17,x+.47,.52,.555,z+.14,z+.42);scatola('lucido','blu',x+.3,x+.35,0,.52,z+.27,z+.32)}
   {const x=-4.9,z=.3;for(const a of [-.13,.13])for(const b of [-.2,.2])cil('opaco','nero',x+a,z+b,0,.34,.035);scatola('lucido','blu',x-.18,x+.18,.32,.49,z-.26,z+.26);
     tornito('lucido','bianco',[[0,.02],[.25,.02],[.3,.17],[.32,.17],[.27,0],[0,0]],x,.49,z,44);cil('opaco',0x8d8272,x,z,.51,.05,.17,.17,36);cil('opaco',0xa39782,x,z,.56,.012,.15,.15,36);
     scatola('lucido','bianco',x-.17,x+.17,.47,.505,z-.6,z-.3);scatola('lucido','bianco',x-.17,x+.17,.47,.505,z+.3,z+.6);cil('lucido',0x24346e,x+.06,z-.48,.505,.12,.05,.045);for(let i=0;i<6;i++)tubo('legno','pinoScuro',[x+.06,.54,z-.48],[x+.06+(rnd()-.5)*.1,.74,z-.48+(rnd()-.5)*.1],.006,6);
     tornito('lucido','bianco',[[0,.01],[.08,.01],[.12,.1],[.13,.1],[.09,0],[0,0]],x,.505,z+.46);for(let i=0;i<4;i++)palla('opaco',0x7d6f5c,x-.05+rnd()*.12,.51,z-.4+rnd()*.05,.03,.012,.025,.2)}
-  scatola('opaco','nero',-4.62,-4.26,0,.6,-2.4,-2.08);scatola('opaco',0x333336,-4.6,-4.28,.04,.56,-2.085,-2.07);
-  sgabello(4.42,-1.86,'lime');sgabello(5.62,2.2,'lime');sgabello(5.2,2.24,'nero',true);
+  /* angolo dell'ingresso: tavolo attrezzi, torretta dei kit e cassa restano al loro posto anche per la serata (Francesco); fuori dalla foto, misure della mappa */
+  tavolo('lucido','bianco',[-5.62,-4.0,-2.46,-1.69],.88,.06);
+  [[-5.3,-2.25],[-5.05,-2.1],[-4.75,-2.25]].forEach(([x,z],i)=>{tornito('lucido',i%2?0x9a6b3a:0xc9d2d4,[[0,.008],[.052,.008],[.056,.13],[.061,.13],[.058,0],[0,0]],x,.88,z,22);
+    for(let k=0;k<7;k++){const a=k*.9+i,q=[x+Math.cos(a)*.05,1.1+rnd()*.07,z+Math.sin(a)*.05];tubo('legno','pino',[x+Math.cos(a)*.02,.9,z+Math.sin(a)*.02],q,.0045,6);if(k%2)tubo('opaco',0x4a3a2c,q,[q[0]+Math.cos(a)*.006,q[1]+.03,q[2]+Math.sin(a)*.006],.006,6)}});
+  for(const [a,b,c,d] of [[-4.57,-4.23,-2.21,-2.2],[-4.57,-4.23,-2.0,-1.99],[-4.57,-4.56,-2.21,-1.99],[-4.24,-4.23,-2.21,-1.99]])scatola('lucido','bianco',a,b,.88,.94,c,d);scatola('lucido','bianco',-4.57,-4.23,.88,.89,-2.21,-1.99);
+  {const x=-5.81,z=-2.27;for(const a of [-.14,.14])for(const b of [-.18,.18])scatola('opaco',0x3a3b3e,x+a-.0175,x+a+.0175,0,1.5,z+b-.0175,z+b+.0175);scatola('opaco',0x3a3b3e,x-.16,x+.16,1.47,1.5,z-.2,z+.2);scatola('opaco',0x3a3b3e,x-.16,x+.16,.02,.06,z-.2,z+.2);
+    for(let i=0;i<6;i++){const y=.07+i*.233;scatola('lucido',0xb9c1c5,x-.12,x+.12,y,y+.2,z-.17,z+.185);scatola('lucido',0xd3dadd,x-.122,x+.122,y+.17,y+.2,z-.17,z+.195);scatola('opaco','bianco',x-.09,x+.05,y+.09,y+.13,z+.185,z+.189)}}
+  {const m=mat4(-4.25,0,-1.38,0,.35),p=(m2,c,w,h,d,x,y,z)=>metti(m2,c,new THREE.BoxGeometry(w,h,d,2,4,2),m.clone().multiply(mat4(x,y+h/2,z)));p('opaco','nero',.36,.6,.32,0,0,0);p('opaco',0x333336,.32,.5,.012,0,.05,.161);p('metallo','acciaio',.08,.02,.005,.02,.28,.168);p('opaco',0x333336,.2,.03,.08,0,.6,-.05)}
+  sgabello('verde',4.12,-1.8,.4);sgabello('nero',4.4,-1.46,1.4);sgabello('nero',5.15,2.24,-1.5);sgabello('verde',5.58,2.2,-2.2);
 
   /* cose alle pareti: stanno con il loro muro, e spariscono con lui nella vista 3D */
   dove=LATI.sud;
+  /* quadro elettrico ed estintore sopra il tavolo attrezzi */
+  scatola('opaco','bianco',-5.5,-5.0,1.95,2.57,-2.5,-2.4);scatola('lucido',0xb9bdc0,-5.46,-5.04,2.0,2.5,-2.4,-2.385);for(const y of [2.08,2.28])scatola('opaco',0x2a2a2c,-5.4,-5.1,y,y+.08,-2.385,-2.379);
+  {const x=-4.55,z=-2.39;tornito('lucido','rosso',[[0,0],[.07,0],[.08,.015],[.08,.44],[.07,.49],[.04,.525],[.025,.54],[0,.54]],x,1.17,z,28);cil('metallo','acciaio',x,z,1.705,.03,.022);scatola('opaco','nero',x-.02,x+.09,1.75,1.765,z-.012,z+.012,[0,0,.18]);scatola('opaco','nero',x-.02,x+.09,1.728,1.74,z-.012,z+.012);
+    cavo('nero',[[x+.02,1.72,z],[x+.09,1.7,z+.01],[x+.105,1.55,z+.02],[x+.1,1.35,z+.02],[x+.095,1.24,z+.02]],.009);scatola('metallo','acciaio',x-.03,x+.03,1.5,1.6,-2.5,-2.46);
+    for(const [c,a,b,h] of [['bianco',-.55,.55,[1.3,1.56]],['blu',-.55,.55,[1.51,1.55]]]){const g=new THREE.CylinderGeometry(c==='blu'?.082:.081,c==='blu'?.082:.081,h[1]-h[0],14,1,true,a,b-a);metti('opaco',c,g,mat4(x,(h[0]+h[1])/2,z))}}
   {const x=-1.05,z=-2.47;for(const y of [1.45,1.62,1.8,2.02])for(let i=0;i<4;i++)tubo('metallo',0x2a2a2c,[x-.32+i*.21,y,z],[x-.32+i*.21,y+.03,z+.2],.005,6);for(let i=0;i<7;i++)tubo('metallo',0x2a2a2c,[x-.34+i*.113,1.4,z],[x-.34+i*.113,2.08,z],.004,6);for(const y of [1.4,1.74,2.08])tubo('metallo',0x2a2a2c,[x-.34,y,z],[x+.34,y,z],.005,6);
     [[-.2,1.82,0x2b2b2b],[.02,1.82,0xd8cfae],[.18,1.82,0x202020],[-.22,1.64,'rosso'],[-.04,1.64,0xe6e0d2],[.12,1.64,'rosso'],[-.12,1.47,0x202020],[.1,1.47,'rosso'],[.24,1.47,0x9a6b3a]].forEach(([dx,y,c],i)=>{const r=.055+.012*(i%3);metti('opaco',c,new THREE.TorusGeometry(r*.72,r*.3,8,24),mat4(x+dx,y-r*.3,z+.1,0,Math.PI/2))});scatola('opaco',0xa9c4ad,x-.2,x+.22,2.09,2.2,z,z+.12)}
   {const x=-.5,z=-2.42;scatola('opaco','nero',x-.12,x+.12,2.66,2.82,z,z+.05,[-.5,0,0]);scatola('lucido',0xcfd6d8,x-.1,x+.1,2.68,2.8,z+.045,z+.052,[-.5,0,0]);cavo(0x8a867c,[[x,2.62,z-.04],[x+.01,2.2,z-.055],[x-.01,1.6,z-.05],[x,1.0,z-.05]],.004)}
@@ -458,7 +471,7 @@ document.querySelectorAll('.scelte button').forEach(b=>b.onclick=()=>{misure[b.p
 
 /* ---------- avvio ---------- */
 try{
-  const sedia=await fetch(locale('sedia.json')).then(r=>{if(!r.ok)throw Error('sedia.json '+r.status);return r.json()});geoTelaio=geoSedia(sedia.struttura);geoSeduta=geoSedia(sedia.cuscini);
+  const [sedia,alti]=await Promise.all(['sedia.json','sgabelli.json'].map(f=>fetch(locale(f)).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()})));SGABELLI_ALTI=alti;geoTelaio=geoSedia(sedia.struttura);geoSeduta=geoSedia(sedia.cuscini);
   await Promise.race([Promise.all(['700 62px "Familjen Grotesk"','800 40px "Nunito"'].map(f=>document.fonts?.load(f))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
   muri();pavimento();arreda();appesi();manifesti();chiudi();
   if(CUOCI)window.daCuocere={DA_CUOCERE,SUPERFICI,FARETTI,TINTA_LUCE,SCALA_LUCE,geoTelaio,geoSeduta};

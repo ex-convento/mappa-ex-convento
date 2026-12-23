@@ -60,7 +60,7 @@ Scaffali (8): i moduli sono "sinistro, centrale, destro" guardandoli di fronte (
 - **A muro sopra il tavolo 3–4, verso P3**: bacheca nera (selezionabile, da collegare alla bacheca del gestionale) e rastrelliera blu dei nastri adesivi con mensolina.
 - **A muro dietro 6–7**: fogli con disegni a china (nessun quadro incorniciato).
 - **A terra davanti al tavolo 2**: cassa audio nera.
-- **Binario faretti**: bianco, tutto intorno a 3,65 m (z = ±2,0, x da -5,7 a 4,6), sospeso alla volta con tiranti, 5 faretti (2 est, 1 nord, 1 sud, 1 ovest vicino alla finestrella di P4).
+- **Binario faretti** (misurato sulla foto del 23/12/2026, giro 125): bianco, a 3,35 m, z = −1,57 e 1,52, da x = −5,5 a 3,40 (sud) e 3,81 (nord), un cavetto ogni 91 cm. 8 faretti: 3 a nord, 3 a sud, 1 a est, 1 a ovest vicino alla finestrella di P4 (quest'ultimo solo approssimato). La mappa vecchia ha ancora i valori di prima.
 - **Pannello OSB** imbiancato con poster rosso all'angolo ovest di P1, girato verso il tornio alto (solo estetico, non selezionabile).
 - **Finestre** (parete est e sopra P4): si dissolvono con il loro muro quando la camera guarda da fuori (13/12/2026).
 
@@ -101,4 +101,9 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 ## Giro 124
 
 - **Pagina della serata** (`serata/`): luce calcolata, striscione e roll-up in fondo, faretti rifatti. Dettagli in `docs/PERCORSO.md`.
-- **Binario dei faretti, misura nuova dalla foto del 23/12/2026:** quota 3,35 m, z = −1,57 e 1,52, estremità est a x = 3,40 (sud) e 3,81 (nord), cavetti ogni 91 cm; almeno 7 faretti (attacchi a nord x = −3,71, −1,62, 0,71; a sud −1,82, 0,62, 2,17; a est z = −0,98), più quello a ovest. La mappa ha ancora i valori vecchi (3,65 m, z = ±2,0, 5 faretti).
+- **Binario dei faretti, misura nuova dalla foto del 23/12/2026:** quota 3,35 m, z = −1,57 e 1,52, estremità est a x = 3,40 (sud) e 3,81 (nord), cavetti ogni 91 cm; almeno 7 faretti (attacchi a nord x = −3,71, −1,62, 0,71; a sud −1,82, 0,62, 2,17; a est z = −0,98), più quello a ovest.
+
+## Giro 125
+
+- **Binario e 8 faretti veri nella mappa nuova** (`binario()` in `prova/stanze/laboratorio.js`), alle misure della foto e orientati come nella foto. La luce della sera segue i faretti nuovi: volume ricotto.
+- **Quattro sgabelli alti** ai tavoli da lavoro: due neri con le gambe cromate a Z, due verdi a ciotola. Il posto preciso è una scelta (nella foto erano in fondo, con la sala sgomberata per la serata). Dimensioni lette dalla foto: 78 cm il nero, 74 il verde, da controllare con il metro.

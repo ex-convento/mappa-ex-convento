@@ -831,3 +831,15 @@ Francesco: «rendi la sala più realistica e metti lo striscione ex convento sul
 - **Striscione:** lo stesso disegno della mappa (`prova/stanze/esterno.js`) a grandezza vera, 1,28 × 2,93 m, sulla parete di fondo a destra della pedana. È più alto del rettangolo segnato (circa 1,1 × 2,1). Tolto dal tavolo dove era appoggiato nella foto.
 - **Roll-up Frisa Comedy Club:** ridisegnato dalla foto (nel progetto solo il disegno, `serata/frisa.webp`), misura tipica 85 × 200 cm da confermare. Il codice QR è finto.
 - **Sedie:** disposizione e numero invariati, 40.
+
+### Giro 125 — sgabelli alti, e il binario vero anche nella mappa (23 dicembre 2026)
+
+Francesco ha indicato due modelli («le sedie nere alte sono così», «le sedie verdi alte sono così») e chiesto: «sistema binario faretti e sedie anche nella mappa principale».
+
+- **Sgabelli:** i due modelli di Sketchfab indicati, CC BY, senza texture (`tools/sgabelli_alti.py`). Al verde: guscio verde lime invece che bianco, palo cromato sottile sotto la ciotola come nella foto, meno triangoli. Nella foto sono due neri e due verdi, una coppia per angolo di fondo.
+  - Pagina della serata: negli stessi angoli, al posto di quelli inventati prima. Luce rifatta.
+  - Mappa nuova: ai tavoli da lavoro, perché in fondo ci sono scaffali e spianatrice.
+- **Angolo dell'ingresso, pagina della serata:** Francesco: «questo tavolo, la torretta e l'estintore non li abbiamo tolti». Non si vedono nella foto (è scattata da lì) e li avevo dati per tolti. Rimessi alle misure della mappa, con il quadro elettrico; la cassa torna davanti al tavolo. I posti restano 40.
+- **Binario e faretti della mappa:** le misure del giro 124 (3,35 m e non 3,65; z −1,57 e 1,52 e non ±2; 8 faretti e non 5), stessa forma della pagina della serata. Orientati tutti come nella foto. Quattro mesh in tutto, nessuna luce né texture in più.
+- **Luce della sera ricalcolata** con gli 8 faretti (`tools/cuoci_volume_sala.py`), ognuno a forza 0,8 invece di 1 perché sono di più e più bassi.
+- **Mappa vecchia:** tiene il binario di prima (`stanze/laboratorio.js` lo disegna solo lì).

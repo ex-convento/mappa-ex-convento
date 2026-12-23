@@ -47,8 +47,10 @@ registraStanza({
     const me=new THREE.Mesh(g,mk('vault'));me.receiveShadow=true;S.add(me);volte.push(me);
   }
   vault();
+  /* mappa nuova (giro 125): binario e faretti misurati sulla foto, in prova/stanze/laboratorio.js. Qui sotto quelli della mappa vecchia */
+  if(M.realistica)M.comune={sospesi,mk,std};
   /* binario elettrificato bianco tutto intorno alla sala, sospeso con tiranti alla volta, con 5 faretti */
-  {const Y=3.65,Z=2.0,X0=-5.7,X1=4.6,rm=mk('rail');
+  else{const Y=3.65,Z=2.0,X0=-5.7,X1=4.6,rm=mk('rail');
     const bar=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.BoxGeometry(len,.035,.045),rm);m.position.set((x0+x1)/2,Y,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);S.add(m);sospesi.push(m)};
     bar(X0,-Z,X1,-Z);bar(X0,Z,X1,Z);bar(X0,-Z,X0,Z);bar(X1,-Z,X1,Z);
     const vy=z=>2.0+Math.sqrt(2.77*2.77-z*z);

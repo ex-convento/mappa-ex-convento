@@ -6,6 +6,7 @@
    Coordinate: x da −6,0 (ovest, P4) a +4,37…+6,02 (parete est obliqua), z da −2,5 (sud, P3 dal patio) a 2,5 (nord). */
 /* parete est obliqua: da (4,37; −2,5) a (6,02; 2,5); normale verso l'esterno e distanza dall'origine */
 const EST=(()=>{const dx=1.65,dz=5,l=Math.hypot(dx,dz),n=[dz/l,0,-dx/l];return{n,d:n[0]*4.37+n[2]*-2.5,x:z=>4.37+(z+2.5)/5*1.65}})();
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export default {
   id:'laboratorio',titolo:'Laboratorio',
   nota:'Prova dello stile realistico: Laboratorio, base di lavoro. Materiali e luce veri sono nella mappa nuova.',
@@ -29,9 +30,12 @@ const {MAT,volta,lato}=M;
 lato(volta({x0:-6,x1:EST.x,W:2.5,y:z=>2+Math.sqrt(2.77*2.77-z*z),mat:MAT.intonaco,nz:28,nx:36}),'volta');
 }
 
-/* faretti del binario (stanze/laboratorio.js, struttura): x, z e direzione della luce; la lente sta a 3,49 m.
-   Gli stessi numeri in tools/cuoci_volume_sala.py */
-const FARETTI=[[4.6,-1,0,-.7],[4.6,.7,0,-.7],[-2,2,.7,0],[1.5,-2,-.7,0],[-5.7,.8,0,.7]];
+/* binario (giro 125, misurato sulla foto del 23/12/2026): quota, z dei due lati lunghi, x degli spigoli a est (sud, nord) e a ovest */
+const BINARIO={y:3.35,S:-1.57,N:1.52,E:[3.40,3.81],O:-5.5};
+/* faretti: x, z e quota dello snodo, direzione della luce (rotazione ax, az), forza; attacco sul binario (x, z). Sette si leggono nella foto, quello a
+   ovest viene dalla scheda. I primi cinque numeri di ognuno e QUOTA stanno anche in tools/cuoci_volume_sala.py */
+const QUOTA=3.166,FARETTI=[[-1.85,-1.52,.24,.15,.8,-1.82,-1.57],[.59,-1.52,.12,.07,.8,.62,-1.57],[2.14,-1.52,.13,.08,.8,2.17,-1.57],[-3.75,1.47,-.43,.37,.8,-3.71,1.52],
+  [-1.61,1.58,.15,-.04,.8,-1.62,1.52],[.70,1.58,.13,.03,.8,.71,1.52],[3.42,-.96,.13,.37,.8,3.48,-.98],[-5.44,.78,-.12,-.42,.8,-5.5,.8]];
 /* come si comporta ogni materiale di mk() con la vernice degli attrezzi: usura (chiazze, colature), polvere sulle facce in alto, buccia
    (rilievo finissimo). Colore, ruvidezza e metallo restano quelli scritti nella stanza */
 const VERNICI={metal:{usura:.5,buccia:0},steel:{usura:.35,polvere:.4,buccia:0},chrome:{usura:.2,polvere:.3,buccia:0},can:{usura:.5,buccia:0},grey:{usura:.5,buccia:0},
@@ -44,7 +48,7 @@ const LEGNI={pine:1,wwood:.3,ply:.55,plyb:.6,frame:.5,wood:.5};
 function vestiLaboratorio(M){
 const {S,TSL:T,luceFaretti,piastrelle,verniciato,polvere,pietra,texture,allOra,sporca}=M;
 /* luce del giorno cotta e faretti della sera: luceFaretti (prova/attrezzi.js) */
-const {SERA,illumina}=luceFaretti({file:'lab_luce_volume.png',griglia:{origine:[-5.9,.1,-2.4],passo:.2,n:[60,24,25]},faretti:FARETTI,quota:3.49});
+const {SERA,illumina}=luceFaretti({file:'lab_luce_volume.png',griglia:{origine:[-5.9,.1,-2.4],passo:.2,n:[60,24,25]},faretti:FARETTI.map(f=>f.slice(0,5)),quota:QUOTA});
 
 /* ---------- materiali ---------- */
 const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;
@@ -80,6 +84,7 @@ const pino=texture('lab_pino.webp',{metri:.9});
 const legnoC=T.vec4(C0.rgb.mul(T.mix(T.vec3(1),T.texture(pino).rgb.div(MEDIA),T.materialReference('userData.vena','float'))),1);
 const legno=(m,k)=>{m.userData.vena=k;m.map=null;m.colorNode=legnoC;polvere(m)};
 
+binario(M);
 const visti=new Set();
 S.traverse(o=>{if(!o.isMesh)return;
   const L=[].concat(o.material);if(L.some(m=>LEGNI[m.name]))uvLegno(o);
@@ -90,6 +95,8 @@ S.traverse(o=>{if(!o.isMesh)return;
     else if(LEGNI[k]){if(k==='pine')m.color.set(0xcfa470);if(k==='wwood')m.color.set(0xf1ede4);legno(m,LEGNI[k])}
     else if(!m.map&&!m.transparent)verniciato(m,VERNICI[k]||VERNICE);
     illumina(m)})});
+
+for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(nome,m=>{m.traverse(o=>{if(o.isMesh)illumina(o.material)});m.position.set(x,0,z);m.rotation.y=ry}));
 
 /* i due muri di testa: lo scan aveva preso l'arco con sei lati, dritto in cima (Francesco, giro 121). Stesso muro, stessi vani, con la curva della volta
    (stanze/laboratorio.js). t = direzione lungo z, dal punto (x, z = 0) della faccia interna; il muro cresce di 10 cm verso fuori */
@@ -113,6 +120,32 @@ allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:0;lenti.forEach(m=>{m.emiss
   const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));est.forEach(m=>{m.emissiveIntensity=.02+1.1*g});vetri.forEach(m=>{m.emissiveIntensity=.04+.96*g});sporca()});
 }
 const LAMPADE=2.3;
+/* binario bianco a C con la fessura scura sotto, appeso alla volta con un cavetto ogni 91 cm; faretti con braccetto curvo, portalampada a bicchiere, lampada
+   a campana grigia con la ghiera bianca, filo ad anello. Una mesh per materiale (sospesi: spariscono guardando dall'alto). Il nome li tiene fuori dal
+   calcolo della luce (tools/esporta_luce_sala.js) */
+function binario({THREE,S,comune:{sospesi,mk,std}}){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),L={bianco:[],scuro:[],campana:[],vetro:[]},{y:Y,S:zS,N:zN,E:[xS,xN],O:xO}=BINARIO,UNO=V(1,1,1),
+    metti=(k,g,m)=>{g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);L[k].push(g)},
+    asta=(k,a,b,r,n=8)=>{const d=b.clone().sub(a),l=d.length();metti(k,new THREE.CylinderGeometry(r,r,l,n),new THREE.Matrix4().compose(a.clone().addScaledVector(d,.5),new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()),UNO))},
+    curva=(k,P,r,n,m)=>metti(k,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),n,r,m)),
+    barra=(a,b)=>{const d=b.clone().sub(a),l=d.length(),m=new THREE.Matrix4().lookAt(V(0,0,0),d,V(0,1,0)).setPosition(a.clone().addScaledVector(d,.5)),q=(k,w,h,x,y)=>metti(k,new THREE.BoxGeometry(w,h,l).translate(x,y,0),m);
+      q('bianco',.035,.01,0,.012);q('bianco',.008,.026,-.0135,-.004);q('bianco',.008,.026,.0135,-.004);q('scuro',.019,.004,0,.004)},
+    volta=z=>2+Math.sqrt(2.77*2.77-z*z),cavetto=(x,z)=>{asta('scuro',V(x,Y+.02,z),V(x,volta(z),z),.002,4);asta('scuro',V(x,volta(z)-.02,z),V(x,volta(z)+.01,z),.013,8)},A=[V(xO,Y,zS),V(xS,Y,zS),V(xN,Y,zN),V(xO,Y,zN)];
+  A.forEach((a,i)=>{barra(a,A[(i+1)%4]);metti('bianco',new THREE.BoxGeometry(.052,.04,.052).translate(a.x,a.y,a.z))});
+  for(let k=0;k<9;k++){const x=-5.35+k*.91;cavetto(x,zS);cavetto(x+.05,zN)}for(const z of [-.75,.75]){cavetto(xS+(xN-xS)*(z-zS)/(zN-zS),z);cavetto(xO,z)}
+  for(const [x,z,ax,az,,bx,bz] of FARETTI){const v=V(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),C=V(x,QUOTA,z),m=new THREE.Matrix4().compose(C,new THREE.Quaternion().setFromUnitVectors(V(0,-1,0),v),UNO),
+      giro=(k,P)=>metti(k,new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(...p)),20),m),corto=bx>xS||bx===xO,su=k=>V(bx,Y-k,bz),l=V(v.x,0,v.z).normalize(),w=V(-l.z,0,l.x),lato=C.clone().addScaledVector(w,.037),
+      fondo=C.clone().addScaledVector(v,-.068),da=(p,a,b=0)=>p.clone().addScaledVector(w,a).add(V(0,b,0));
+    metti('bianco',new THREE.BoxGeometry(corto?.032:.1,.024,corto?.1:.032).translate(bx,Y-.024,bz));asta('bianco',su(.03),su(.05),.011,12);
+    curva('bianco',[su(.045),su(.08),da(su(.105),.03),da(lato,.04,.035),da(lato,.026,.004),lato],.0062,18,7);
+    giro('bianco',[[.026,-.004],[.03,0],[.0335,.01],[.0335,.062],[.03,.068],[0,.07]]);giro('scuro',[[.0345,-.006],[.0345,.002],[.031,.002]]);
+    giro('campana',[[.0605,-.088],[.056,-.076],[.045,-.055],[.034,-.034],[.0275,-.018],[.026,-.004]]);giro('bianco',[[.0475,-.09],[.0475,-.097],[.064,-.097],[.0665,-.092],[.0665,-.083],[.06,-.081]]);
+    curva('scuro',[fondo,da(fondo.clone().addScaledVector(v,-.035),-.01),da(fondo.clone().addScaledVector(v,-.05),.03,.012),da(fondo,.06,.02),da(su(.085),.012),su(.05)],.0021,20,5);
+    metti('vetro',new THREE.CircleGeometry(.048,20).rotateX(Math.PI/2).translate(0,-.0925,0),m)}
+  const MA={bianco:mk('rail'),scuro:mk('dark'),campana:std({color:0x9a968f,roughness:.42}),vetro:std({color:0xfff3c4,emissive:0x6a5a20})};
+  for(const k in L){const me=new THREE.Mesh(mergeGeometries(L[k]),MA[k]);me.name='faretti';S.add(me);sospesi.push(me)}}
+/* sgabelli alti neri e verdi (giro 125): x, z, rotazione. Ai tavoli da lavoro: nella foto erano in fondo, ma con la sala sgomberata per la serata */
+const SGABELLI={sgabello_alto_nero:[[-.45,-.95,.5],[2.45,-.92,2.4]],sgabello_alto_verde:[[-1.95,.88,.3],[1.25,.98,3.6]]};
 /* UV in metri per i box di legno, con la venatura (v della texture) lungo il lato più lungo, come nelle tavole vere.
    Le geometrie dello scan le hanno già in metri */
 function uvLegno(o){const g=o.geometry,p=g.parameters;if(g.type!=='BoxGeometry'||!p)return;
