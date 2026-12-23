@@ -27,6 +27,7 @@ h1{font:500 15px/1.25 "Familjen Grotesk",Inter,sans-serif;color:var(--mut)}
 .nota{font-size:13px;color:var(--mut)}
 #misure{position:fixed;top:calc(108px + env(safe-area-inset-top));right:14px;width:min(320px,calc(100% - 28px));background:var(--velo);border:1px solid var(--linea);border-radius:14px;padding:14px;backdrop-filter:blur(8px)}
 #misure p{font-weight:600;margin:0 0 6px}#misure p:not(:first-child){margin-top:14px}
+#misure a{color:inherit}
 #misure .nota{font-weight:400;margin-top:12px}
 .scelte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.scelte button{padding:0;background:transparent}.scelte button[aria-pressed=true]{background:var(--acc)}
 footer{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:none}
@@ -47,9 +48,9 @@ footer>*{pointer-events:auto}
   <button id="apri" aria-expanded="false" aria-controls="misure">Misure</button>
 </header>
 <section id="misure" hidden>
-  <p>Larghezza di ogni posto</p><div class="scelte" data-k="posto"><button data-v=".45">45 cm</button><button data-v=".5">50 cm</button><button data-v=".55">55 cm</button></div>
-  <p>Distanza tra le file</p><div class="scelte" data-k="passo"><button data-v=".75">75 cm</button><button data-v=".8">80 cm</button><button data-v=".9">90 cm</button></div>
-  <div class="nota">Restano liberi 90 cm di corridoio, dall'ingresso alla pedana, e circa un metro davanti al palco. Cambiando le misure cambiano anche i numeri dei posti.</div>
+  <p>Larghezza di ogni posto</p><div class="scelte" data-k="posto"><button data-v=".53">53 cm</button><button data-v=".55">55 cm</button><button data-v=".6">60 cm</button></div>
+  <p>Distanza tra le file</p><div class="scelte" data-k="passo"><button data-v=".8">80 cm</button><button data-v=".85">85 cm</button><button data-v=".9">90 cm</button></div>
+  <div class="nota">La sedia è larga circa 53 cm: con quella misura si toccano. Restano liberi quasi 90 cm di corridoio, dall'ingresso alla pedana, e circa un metro davanti al palco. Cambiando le misure cambiano anche i numeri dei posti.<br>Modello della sedia: <a href="https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3">kreems</a>, CC BY 4.0, ricolorato.</div>
 </section>
 <footer>
   <div id="posto" hidden><b id="sigla"></b><div><div id="dove"></div><div class="nota" id="dist"></div></div><button id="siedi">Vedi da qui</button></div>
@@ -57,6 +58,6 @@ footer>*{pointer-events:auto}
 </footer>
 <div id="attesa">Preparo la sala…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="serata.js?v=1"></script>
+<script type="module" src="serata.js?v=2"></script>
 </body>
 </html>

@@ -48,3 +48,6 @@ Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misura
 Gioco della gatta (`gatta/modelli/`, giro 102):
 - `totore.glb`: "Somali Cat Animated ver 1.2" di DreamNoms, https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc — licenza CC-BY 4.0. Modificato con `tools/prepara_totore.py`: pelo sostituito con la mappa fornita da Francesco (`pelo_totore.jpg`, 512 px, giro 103), collo accorciato e coda assottigliata, occhi verde chiaro, tolti lastra, vetro degli occhi, baffi e vernici lucide. Fonte anche in `gatta/modelli/FONTE.txt`.
 - Libreria three-mesh-bvh (licenza MIT, da jsDelivr) per le collisioni della gatta.
+
+Serata di stand-up (`serata/`, giro 122):
+- `serata/sedia.json`: "Office chair (LOW-POLY)" di kreems, https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3 — licenza CC-BY 4.0. Tolte le texture, raddrizzata, scalata e ricolorata (struttura nera, cuscini bianchi) con `tools/sedia_serata.py`.
