@@ -13,12 +13,12 @@ const VOL={n:[40,8,32],origine:[-3.15,.07,-1.95],passo:.145};
       if(punti){vertici+=P.count;for(let i=0;i<P.count;i++)pt.push(P.getX(i),P.getY(i),P.getZ(i),n.getX(i),n.getY(i),n.getZ(i))}};
     d.DA_CUOCERE.forEach(m=>geo(m.geometry,m.userData.albedo??1,true));d.SUPERFICI.forEach(s=>geo(s.me.geometry,s.me.userData.albedo,false));
     const sup=d.SUPERFICI.map(s=>{for(let y=0;y<s.H;y++)for(let x=0;x<s.W;x++){const [a,n]=s.punto((x+.5)/s.W,(y+.5)/s.H);pt.push(...a,...n)}return{nome:s.nome,W:s.W,H:s.H}});
-    const luci=d.FARETTI.flatMap(f=>{const a=new V(...f.p),v=f.v;return[a.x,a.y,a.z,v.x,v.y,v.z,f.i,Math.cos(f.c[0]*Math.PI/180),Math.cos(f.c[1]*Math.PI/180)]});
+    const luci=d.LUCI.flatMap(l=>[...l.p,...l.v,l.i,...l.c.map(a=>a>180?-1-a/1000:Math.cos(a*Math.PI/180)),...l.t]);
     const vol=[];for(let z=0;z<VOL.n[2];z++)for(let y=0;y<VOL.n[1];y++)for(let x=0;x<VOL.n[0];x++)vol.push(VOL.origine[0]+x*VOL.passo,VOL.origine[1]+y*VOL.passo,VOL.origine[2]+z*VOL.passo);
     const st=[],ps=[];for(const [dx,dz] of [[0,0],[0,.55],[0,-.55],[.685,0],[-.685,0]])for(const g of [d.geoTelaio,d.geoSeduta]){const P=g.attributes.position,i=g.index.array;for(const k of i)st.push(P.getX(k)+dx,P.getY(k),P.getZ(k)+dz)}
     for(const g of [d.geoTelaio,d.geoSeduta]){const P=g.attributes.position,n=g.attributes.normal;for(let i=0;i<P.count;i++)ps.push(P.getX(i),P.getY(i),P.getZ(i),n.getX(i),n.getY(i),n.getZ(i))}
-    return{test:[tri.length/15,d.FARETTI.length,pt.length/6,vol.length/3,st.length/9,ps.length/6],dati:[tri,luci,d.TINTA_LUCE,pt,vol,st,ps].map(B),info:{vertici,sup,sedia:[d.geoTelaio,d.geoSeduta].map(g=>g.attributes.position.count),scala:d.SCALA_LUCE,tinta:d.TINTA_LUCE,...VOL}}},VOL);
-  await b.close();console.log('triangoli, faretti, punti, volume, sedie:',r.test.join(' '));
+    return{test:[tri.length/15,d.LUCI.length,pt.length/6,vol.length/3,st.length/9,ps.length/6],dati:[tri,luci,d.TINTA_LUCE,pt,vol,st,ps].map(B),info:{vertici,sup,sedia:[d.geoTelaio,d.geoSeduta].map(g=>g.attributes.position.count),scala:d.SCALA_LUCE,tinta:d.TINTA_LUCE,...VOL}}},VOL);
+  await b.close();console.log('triangoli, luci, punti, volume, sedie:',r.test.join(' '));
   fs.writeFileSync(W+'/scena.bin',Buffer.concat([Buffer.from(new Int32Array(r.test).buffer),...r.dati.map(s=>Buffer.from(s,'base64'))]));fs.writeFileSync(W+'/scena.json',JSON.stringify(r.info));
   execFileSync('gcc',['-O3','-march=native','-ffast-math','-o',W+'/luce',Q+'/serata_luce.c','-lm','-lpthread'],{stdio:'inherit'});
   execFileSync(W+'/luce',[W+'/scena.bin',W+'/luce.out',N,ND],{stdio:'inherit'});
