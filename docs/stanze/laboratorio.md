@@ -44,7 +44,7 @@ Entrambe in **nicchia a bassorilievo** (pannello a filo muro con lo sguincio dip
 | 3–4 | Zona stampi | tavolo in **legno bianco**, stampi in gesso sopra e sotto | -0,57 ; -2,08 |
 | 5 | Argilla bianca | bidone nero, coperchio verde | 0,84 ; -2,2 |
 | 6–7 | Argilla bianca e grès | rastrelliera a doghe (stampo ottagonale con cinghia arancione, secchio azzurro) + tavolo in **pietra giallina** con stampi grandi e bilancia | 2,0 ; -1,92 |
-| 8 | Scaffalature | 3 moduli zincati lungo la parete est obliqua, 5 ripiani cliccabili ciascuno | 4,69 ; -0,6 |
+| 8 | Scaffale | uno, zincato, 5 ripiani cliccabili, contro la parete sud nell'angolo con quella est, girato verso la sala (giro 132) | 3,79 ; -2,24 |
 | 9 | Spianatrice | tavolo crema ad angolari, piano in legno con telo di cotone, un rullo d'acciaio, volantini neri, volantone verde a 3 razze | 4,42 ; 1,65 |
 | 10 | Zona mista | tavolo in **marmo grigio** | 0,8 ; 1,9 |
 | 11 | Zona gesso | tavolo in **marmo grigio**, secchio, morsetti appesi alla parete nord | -1,24 ; 1,85 |
@@ -52,7 +52,7 @@ Entrambe in **nicchia a bassorilievo** (pannello a filo muro con lo sguincio dip
 | 13 | Tornio basso | corpo blu su gambe nere, vasca bianca, vassoi laterali (ciotola, barattolo attrezzi), **uno sgabello sul lato ovest**, pedale | -4,9 ; 0,3 |
 | 14 | Tavoli da lavoro | **4** tavoli in marmo bianco (il quarto aggiunto a x = 2,7) | centro sala |
 
-Scaffali (8): i moduli sono "sinistro, centrale, destro" guardandoli di fronte (sinistra = sud). I ripiani sono numerati dal basso. Contenuto nel file contenuti.
+Scaffale (8): i ripiani sono numerati dal basso; testi nel file contenuti sotto "sinistro". La mappa vecchia disegna ancora i tre moduli di prima (sinistro, centrale, destro).
 
 ## Altri elementi
 
@@ -122,5 +122,9 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Zona 3–4:** due tavoli a filo. Marmo su cavalletti da x −1,74 a −0,56, granito grigio su zampe da −0,56 a 0,60.
 - **Parete nord** (sparisce con quella del Deposito, `lati: ['deposito:sud']`): quattro morsetti a scatto, due seghe, due piatti, due faretti, una luce d'emergenza, lastre appoggiate.
 - **Bidoni** blu e giallo accanto a P3.
-- **Da chiedere a Francesco:** nelle foto si vede un solo scaffale; gli altri due ci sono ancora?
+- Scaffali: ne è rimasto uno (giro 132).
 - Restano fuori, come deciso: condizionatore, kefiah, sgabelli impilati, quadretto, oggetti di passaggio. I nomi sui cassetti della torretta non si scrivono.
+
+## Giro 132
+- Zona 8: posto, numero e inquadratura della mappa nuova sono in `prova/stanze/laboratorio.js` (`etichette`, `direzioneZoom`), che vincono su quelli di `stanze/laboratorio.js` (mappa vecchia).
+- `lab_luce_volume.png` ritoccato dove stavano i tre scaffali: se si ricuoce la luce della sala il ritocco non serve più.

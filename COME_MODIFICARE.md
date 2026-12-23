@@ -14,7 +14,7 @@ Nel file trovi:
 - **stanza**: nome, descrizione, numeri e caratteristiche nel pannello laterale;
 - **porte**: dove porta ogni porta (nel Laboratorio P1–P4; nella zona forni Ingresso, Arco, Porta; nel patio Bagno, Scala) ed eventuali note;
 - **zone**: nome, descrizione e "Cosa si fa qui" di ogni zona numerata;
-- **scaffali**: cosa c'è su ogni ripiano dei tre moduli;
+- **scaffali**: cosa c'è su ogni ripiano. Nel Laboratorio è rimasto un solo scaffale: i suoi testi sono sotto `"sinistro"` (`centrale` e `destro` servono solo alla mappa vecchia);
 - **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore e finestre.
 
 ## Come si modifica (su GitHub, dal browser)

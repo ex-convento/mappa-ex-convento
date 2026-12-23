@@ -19,6 +19,8 @@ export default {
     {id:'volta',n:[0,1,0],d:3.25,banda:[-.4,2]}]:[],
   /* nella mappa si parte dal lato del patio (giro 118): il muro in comune con il Deposito resta chiuso in fondo finché non si va di là, come fa il Deposito */
   insieme:[[9,10.5,-11.5],[0,1,.3]],
+  /* un solo scaffale, nell'angolo tra la parete sud e quella est (giro 132): la mappa vecchia ne tiene tre lungo la parete est */
+  etichette:{'8':[[3.79,2.2,-2.24]]},direzioneZoom:{'8':[0,0,1]},
   viste:{insieme:{p:[8.5,10,11.5],t:[0,1,0],etichetta:'3D'},alto:{p:[0,30,.01],t:[0,0,0],etichetta:"Dall'alto"},
     occhio:{p:[-3.27,1.55,-2.0],t:[2,1.3,1],etichetta:'Dentro',interna:true}},
   costruisci

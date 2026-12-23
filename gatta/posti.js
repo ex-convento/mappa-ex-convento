@@ -5,7 +5,7 @@
 export const POSTI=[
   {id:'sedia',nome:'sulle sedie rosse del patio',y:.4,x:-2.4,z:-6.4,r:.75},
   {id:'tavolo',nome:'sul tavolo nero della zona forni',y:.82,x:-2.3,z:-15.7,r:.5},
-  {id:'scaffale',nome:'in cima alla scaffalatura del Laboratorio',y:1.9,x:4.8,z:-.5,r:1.3},
+  {id:'scaffale',nome:'in cima allo scaffale del Laboratorio',y:1.9,x:3.79,z:-2.24,r:.75},
   {id:'muretto',nome:'sul muretto dall\'altra parte del vicolo',y:.95,x0:3.6,x1:7.2,z0:-25,z1:-11}];
 
 export function postoIn(x,y,z){return POSTI.find(p=>y>p.y-.15&&y<p.y+.25&&

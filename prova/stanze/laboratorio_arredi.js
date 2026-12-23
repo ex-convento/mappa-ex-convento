@@ -158,23 +158,21 @@ export default function arredi(M,illumina){
   {const p=pezzi(),N={c:0x1b1c1e,r:.6,u:.45,p:.5};p.con(-4.25,0,-1.38,.35,p=>{const P=[[-.17,.16],[.17,.16],[.18,.15],[.18,-.02],[.1,-.16],[-.1,-.16],[-.18,-.02],[-.18,.15]],sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)));p.agg(new THREE.ExtrudeGeometry(sh,{depth:.585,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelOffset:-.012,bevelSegments:2}).rotateX(-PI/2).translate(0,.012,0),N,0,0,0);
       p.b(.31,.53,.012,{c:0x232426,r:.5,m:.3,u:.3},0,.035,.158,0,.008);for(let i=0;i<13;i++)p.b(.3,.004,.002,{c:0x0d0d0e,r:.9},0,.065+i*.038,.1645);for(let i=0;i<9;i++)p.b(.003,.49,.0022,{c:0x0d0d0e,r:.9},-.14+i*.035,.055,.1645);p.b(.075,.016,.004,{c:0xdedcd6,r:.4},.04,.25,.167,0,.001);p.b(.15,.02,.05,{c:0x0e0e0f,r:.8},0,.6,-.02,0,.006);p.tubo([[-.075,.605,-.02],[-.06,.625,-.02],[.06,.625,-.02],[.075,.605,-.02]],.011,N,16)});
     M.selezionabile(chiudi(p,S,true),{k:'cassa',sz:[.36,.6,.32]})}
-  /* 8 · scaffali: tre moduli zincati a bulloni, cinque ripiani; ogni ripiano è una mesh che si tocca e si accende da sola */
-  {const g=zone('8'),L=2.93,D=.45,H=1.88,W=L/3,LIV=[.08,.5,.92,1.34,1.84],NOMI=['sinistro','centrale','destro'],V=(p,f)=>p.con(0,0,0,-PI/2,f);
-    g.position.set(4.687,0,-.605);g.rotation.y=Math.atan2(.313,.95);
-    const p=pezzi();V(p,p=>{for(let u=0;u<3;u++)p.con(-L/2+(u+.5)*W,0,0,0,p=>{const a=(W-.01)/2,b=D/2;
+  /* 8 · scaffale: ne è rimasto uno (Francesco, giro 132), contro la parete sud nell'angolo con quella est, girato verso la sala, come nella pagina della
+     serata. Zincato a bulloni, cinque ripiani; ogni ripiano è una mesh che si tocca e si accende da sola */
+  {const g=zone('8'),D=.45,H=1.88,W=.977,LIV=[.08,.5,.92,1.34,1.84],V=(p,f)=>p.con(0,0,0,-PI/2,f);
+    g.position.set(3.79,0,-2.235);g.rotation.y=PI/2;
+    const p=pezzi();V(p,p=>{const a=(W-.01)/2,b=D/2;
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,k])=>{p.b(.036,H,.004,ZINCO,i*(a-.018),0,k*(b-.002));p.b(.004,H,.036,ZINCO,i*(a-.002),0,k*(b-.018));
         for(let n=0;n<11;n++)p.b(.007,.014,.0012,{c:0x3b3d3f,r:.9,u:0},i*(a-.018),.1+n*.17,k*(b+.0002))});
-      LIV.forEach((y,n)=>{p.b(W-.03,.012,D-.02,TRUC,0,y+.0005,0);[-1,1].forEach(k=>{p.b(W-.02,.052,.004,ZINCO,0,y-.043,k*(b-.005));p.b(W-.02,.006,.007,ZINCO,0,y-.02,k*(b-.002));p.b(W-.05,.004,.018,ZINCO,0,y-.043,k*(b-.014))});[-1,1].forEach(i=>p.b(.004,.05,D-.02,ZINCO,i*(a-.006),y-.042,0));if(!u&&(n===2||n===3))p.b(.14,.045,.0012,ETICH,.02,y-.04,b-.0005)})})});chiudi(p,g);
-    const fila=(n,f,m=.06)=>{for(let i=0;i<n;i++)f(-W/2+m+(i+.5)*(W-2*m)/n,i)},gz=()=>(q()-.5)*.03,
-      ENG=[0xc9b9a2,0x8a5a43,0xd8d4c9,0xb48b7a,0x9eaa8c,0xe6e0d2,0x6e7b8c],col=(c,r=.45)=>({c,r,u:.25,p:.2}),
-      barattoli=(n,file,tappo)=>p=>{for(let r=0;r<file;r++)fila(n,(x,i)=>barattolo(p,.04,x+(q()-.5)*.012,0,-.05+(file-1-r)*.13+gz(),col(ENG[(i+r*3+n)%7]),tappo?col(0x4d86bd):col([0x2c2c2e,0xe8e4da,0x2c2c2e][(i+r)%3])))},
-      vasche=(n,C)=>p=>fila(n,(x,i)=>vasca(p,.2-n*.004,.14,.27,x,0,.03,BIANCO,col(C[i%C.length]),(q()-.5)*.08));
-    /* modulo di sinistra: dalla foto di Francesco del 23/12/2026, ripiano per ripiano */
+      LIV.forEach((y,n)=>{p.b(W-.03,.012,D-.02,TRUC,0,y+.0005,0);[-1,1].forEach(k=>{p.b(W-.02,.052,.004,ZINCO,0,y-.043,k*(b-.005));p.b(W-.02,.006,.007,ZINCO,0,y-.02,k*(b-.002));p.b(W-.05,.004,.018,ZINCO,0,y-.043,k*(b-.014))});[-1,1].forEach(i=>p.b(.004,.05,D-.02,ZINCO,i*(a-.006),y-.042,0));if(n===2||n===3)p.b(.14,.045,.0012,ETICH,.02,y-.04,b-.0005)})});chiudi(p,g);
+    const col=(c,r=.45)=>({c,r,u:.25,p:.2});
+    /* dalla foto di Francesco del 23/12/2026, ripiano per ripiano */
     const TRASP={c:0xcfd2cf,r:.3,u:.35,p:.2},disco=(p,r,h,s,x,y,z)=>p.t([[0,0],[r-.004,0],[r,.004],[r,h-.004],[r-.004,h],[0,h]],s,x,y,z,1,{seg:30}),
       tornietto=(p,r,x,y,z)=>{const G={c:0x5d5a57,r:.55,m:.25,u:.75,p:.5};disco(p,r,.012,G,x,y,z);p.t([[0,.012],[.085,.012],[.088,.03],[.07,.055],[.034,.068],[.034,.092],[0,.092]],{c:0x1d2636,r:.22,u:.5,p:.3},x,y,z,1,{seg:26});disco(p,r,.012,G,x,y+.092,z);[.35,.62,.85].forEach(k=>p.t([[r*k,.1041],[r*k+.0015,.1046],[r*k+.003,.1041]],{c:0x3d3b39,r:.8},x,y,z,1,{seg:30}))},
       blu=(p,x,z,i,y=0)=>barattolo(p,.031,x,y,z,col([0xd9d6de,0xe6dcc2,0x55606c,0x6b2f28,0x4b4f58,0x2f3237,0xd6dfc9,0x24464d,0xa39a63,0x8f98a8,0xc9d2da,0x7a3b2e][i%12],.35),col(0x2f86c4,.35)),
       bianco=(p,x,y,z)=>{p.t([[0,0],[.037,0],[.039,.003],[.039,.07],[0,.07]],BIANCO,x,y,z,1,{seg:20});p.t([[.041,.068],[.0415,.083],[.039,.085],[0,.085]],BIANCO,x,y,z,1,{seg:20});p.t([[.0394,.012],[.0394,.055]],{c:0x23262c,r:.5},x,y,z,1,{seg:20});p.b(.02,.03,.001,{c:0x3d6fb0,r:.5},x-.012,y+.018,z+.0395)};
-    const CONT=[[
+    const CONT=[
         p=>{p.s(.26,.075,.17,{c:0x26201d,r:.55,u:.6},-.2,0,.02,{seme:51,ammacca:.18,quadro:.4,ry:.15});p.s(.2,.09,.15,{c:0x2b211d,r:.5,u:.6},.03,0,.06,{seme:52,ammacca:.3,ry:-.5});p.s(.16,.03,.11,{c:0xd9d0c0,r:.95},-.03,0,.13,{seme:53,ammacca:.5});p.t([[.05,0],[.053,.012],[.05,.024],[.047,.012]],{c:0x4a241c,r:.45},-.14,0,.15,1,{seg:20});
             vasca(p,.13,.17,.13,.2,0,.04,{c:0xd48a94,r:.4,u:.4,p:.3},{c:0xd9b3b6,r:.35,u:.2},.1);vasca(p,.17,.16,.16,.36,0,-.05,TRASP,{c:0xdadad4,r:.4},-.06);vasca(p,.15,.15,.14,.24,0,-.13,{c:0xe3e1da,r:.4,u:.4},BIANCO);p.b(.13,.07,.002,{c:0x4a5aa0,r:.6},.36,.03,.029);p.c(.035,.3,{c:0xcdbf9f,r:.9,u:.4},.24,.2,-.02,{rot:[.25,0,-1.35],seg:16})},
         p=>{disco(p,.11,.012,{c:0xb9aea2,r:.5,u:.4},-.29,0,.02);[[0xe9e6e0,.075],[0x35a3b8,.08],[0xb03a56,.085],[0x2b62a8,.08]].forEach(([c,r],i)=>p.b(r*2,.009,r*1.5,{c,r:.4,u:.3},-.28+i*.006,.014+i*.011,.03,[i*.25],.004));p.b(.13,.035,.09,{c:0xa65f2c,r:.45,u:.4},-.27,.06,.02,[.15],.012);
@@ -186,19 +184,9 @@ export default function arredi(M,illumina){
         p=>{for(let i=0;i<13;i++)blu(p,-.31+i*.051+(i>8?.02:0),.12+(i%3)*.012,i);for(let i=0;i<9;i++)blu(p,-.2+i*.058,.03,i+5);p.t(LATTA,{c:0x77706e,r:.5,u:.4},-.385,0,.12,.036,{seg:20});p.t([[.038,.068],[.0385,.084],[0,.086]],col(0xb52c4a),-.385,0,.12,1,{seg:20});
             vasca(p,.2,.07,.14,-.26,.1,-.06,TRASP,{c:0xe4d58a,r:.6},.05);p.t(LATTA,TRASP,-.06,.09,-.1,.055,{seg:20});p.t([[.058,.1],[.058,.115],[0,.118]],col(0x3f9a55),-.06,.09,-.1,1,{seg:20});p.con(.09,.1,.04,-.12,p=>{p.b(.14,.075,.1,{...CART,c:0xa8743f},0,0,0);p.b(.07,.012,.001,{c:0x3b2618,r:.9},0,.03,.0505)});
             [[.2,-.02],[.27,-.02]].forEach(([x,z])=>[0,.086,.172].forEach((y,k)=>k<2+(x>.25)&&bianco(p,x,y,z)));[0x25262a,0xd9cdb6,0x2a7fae].forEach((c,i)=>{p.t([[0,0],[.026,0],[.027,.004],[.027,.1],[.012,.118],[0,.118]],col(c),.34+i*.045,.0,-.05,1,{seg:16});p.t([[.013,.116],[.012,.15],[0,.152]],col(0x2f86c4),.34+i*.045,0,-.05,1,{seg:12})})},
-        p=>{p.b(.3,.075,.16,{c:0x7f9c84,r:.98,u:.35,p:.1},-.2,0,.02,[.06],.004);p.t(LATTA,TRASP,.31,0,0,.045,{seg:20});p.t([[.048,.085],[.048,.098],[0,.1]],{c:0xb79a8c,r:.5},.31,0,0,1,{seg:20})}],[
-        vasche(3,[0x4f9a5a,0xd8d2c4,0x7a95c9]),vasche(4,[0x4f9a5a,0xb23b2e,0x3c80c0,0xd8d2c4]),
-        barattoli(8,2,true),
-        p=>{for(let i=0;i<6;i++)barattolo(p,.04,-W/2+.1+i*.095,0,.06+gz(),col(ENG[(i*2+1)%7]),col(0x4d86bd));p.con(.3,0,-.02,.08,p=>{p.b(.25,.18,.25,CART,0,0,0);p.b(.252,.002,.045,{c:0xc7a878,r:.35,u:.1},0,.18,0);p.b(.1,.06,.002,ETICH,.03,.07,.126)})},
-        p=>{p.con(-.13,0,0,.05,p=>{const w=.4,h=.24,d=.34,t=.01;p.b(w,t,d,NERO,0,0,0);[-1,1].forEach(i=>{for(let k=0;k<4;k++){p.b(w,h*.17,t,NERO,0,h*(.04+k*.25),i*(d/2-t/2));p.b(t,h*.17,d,NERO,i*(w/2-t/2),h*(.04+k*.25),0)}
-            for(let k=0;k<=6;k++)p.b(.012,h*.95,t,NERO,-w/2+.006+k*(w-.012)/6,0,i*(d/2-t/2));for(let k=0;k<=3;k++)p.b(t,h*.95,.012,NERO,i*(w/2-t/2),0,-d/2+.006+k*(d-.012)/3)});p.s(.34,.2,.28,CARTA,0,.02,0,{seme:41,ammacca:.35})})}],[
-        p=>[[.25,.24],[.3,.3],[.27,.26]].forEach(([w,h],i)=>stampo(p,w,h,.32,-W/2+.06+(i+.5)*(W-.12)/3,0,0,{ry:(q()-.5)*.12,piano:i===1})),
-        p=>fila(3,(x,i)=>busta(p,.26,.33,.3,x,0,0,[CARTA,{c:0xd9d2c0,r:.75,u:.4,p:.15},CARTA][i],(q()-.5)*.3)),
-        p=>{fila(5,(x,i)=>{p.t(LATTA,{c:0xb3b5b4,r:.35,m:.6,u:.4,p:.4},x*.86-.05,0,(i%2)*.12-.04,.066,{seg:20});p.t([[.99,.35],[.99,1.5]],col([0xe2ded2,0x476f94,0xd2c9b2,0xa04436,0xe2ded2][i],.6),x*.86-.05,0,(i%2)*.12-.04,.066,{seg:20})});p.b(.13,.17,.14,SPUGNA,.385,0,.08,[.2],.02)},
-        p=>{const x=-.02;p.b(.75,.012,.4,NERO,x,0,0,0,.004);[-1,1].forEach(k=>{p.b(.75,.055,.01,NERO,x,0,k*.195,0,.003);p.b(.01,.055,.4,NERO,x+k*.37,0,0,0,.003)});for(let i=0;i<10;i++)p.b(.13,.06,.17,{...SPUGNA,c:[0xe3c235,0xdcb62c,0xe8cf5a][i%3]},x-.29+(i%5)*.145,.014+(q()*.006),(i<5?-.095:.095),[(q()-.5)*.25],.014);for(let i=0;i<3;i++)p.b(.13,.055,.17,SPUGNA,x-.2+i*.17,.078,(i-1)*.06,[(q()-.5)*.9],.014)},
-        p=>{busta(p,.2,.24,.18,-.3,0,0,CARTA,.1);busta(p,.2,.22,.16,.02,0,-.02,{c:0xcfd6d3,r:.45,u:.3},-.15);[[.2,.0,0xe9e7df],[.29,.05,0x3f6f9a],[.37,-.02,0xe9e7df]].forEach(([x,z,c])=>p.t([[0,0],[.034,0],[.036,.01],[.036,.15],[.014,.185],[.014,.2],[.018,.2],[.018,.225],[0,.225]],col(c,.35),x,0,z,1,{seg:14}))}]];
+        p=>{p.b(.3,.075,.16,{c:0x7f9c84,r:.98,u:.35,p:.1},-.2,0,.02,[.06],.004);p.t(LATTA,TRASP,.31,0,0,.045,{seg:20});p.t([[.048,.085],[.048,.098],[0,.1]],{c:0xb79a8c,r:.5},.31,0,0,1,{seg:20})}];
     const hm=new THREE.MeshBasicMaterial({visible:false});g.updateMatrixWorld(true);
-    CONT.forEach((R,u)=>R.forEach((f,i)=>{const sl=ripiano('8',NOMI[u],i),zc=-L/2+(u+.5)*W,p=pezzi();p.con(0,LIV[i]+.0125,zc,-PI/2,f);sl.meshes.push(chiudi(p,g,true));
-      const h=i<4?LIV[i+1]-LIV[i]:.35,hb=new THREE.Mesh(new THREE.BoxGeometry(D+.04,h-.03,W-.06),hm);hb.position.set(0,LIV[i]+h/2,zc);hb.userData.slot=sl;g.add(hb);
-      tag(sl.title,g.localToWorld(new THREE.Vector3(-D/2-.02,LIV[i]+Math.min(h,.4)*.6,zc)).toArray(),'s',()=>selectSlot(sl),'8')}))}
+    CONT.forEach((f,i)=>{const sl=ripiano('8','sinistro',i),p=pezzi();sl.modulo='';p.con(0,LIV[i]+.0125,0,-PI/2,f);sl.meshes.push(chiudi(p,g,true));
+      const h=i<4?LIV[i+1]-LIV[i]:.35,hb=new THREE.Mesh(new THREE.BoxGeometry(D+.04,h-.03,W-.06),hm);hb.position.set(0,LIV[i]+h/2,0);hb.userData.slot=sl;g.add(hb);
+      tag(sl.title,g.localToWorld(new THREE.Vector3(-D/2-.02,LIV[i]+Math.min(h,.4)*.6,0)).toArray(),'s',()=>selectSlot(sl),'8')})}
 }

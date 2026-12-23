@@ -14,7 +14,7 @@
       { "voce": "Volta", "valore": "a botte in tufo, imposta a 3,2 m" },
       { "voce": "Porte", "valore": "4 (P1–P4)" },
       { "voce": "Finestre", "valore": "2 in nicchia: parete est e sopra P4" },
-      { "voce": "Attrezzature", "valore": "2 torni, spianatrice, 3 scaffali" },
+      { "voce": "Attrezzature", "valore": "2 torni, spianatrice, scaffale" },
       { "voce": "Tavoli da lavoro", "valore": "4, piano in marmo bianco" }
     ]
   },
@@ -59,9 +59,9 @@
     },
     {
       "numero": "8",
-      "nome": "Scaffalature",
-      "descrizione": "Da sinistra: attrezzi, tornietti, engobbi e materiali da pittura. Al centro: smalti a pennello e smalti in polvere. A destra: spugne, materiali per la manutenzione dello spazio, smalti in polvere nelle buste grandi e altri stampi.",
-      "cosaSiFaQui": "prendere smalti, engobbi, tornietti e materiali."
+      "nome": "Scaffale",
+      "descrizione": "Uno scaffale zincato nell'angolo in fondo, con cinque ripiani: attrezzi, dischi, tornietti, engobbi e materiali vari.",
+      "cosaSiFaQui": "prendere engobbi, tornietti e materiali."
     },
     {
       "numero": "9",
@@ -102,7 +102,7 @@
   ],
 
   "scaffali": {
-    "_leggimi": "Tre moduli guardandoli di fronte: sinistro, centrale, destro. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
+    "_leggimi": "In sala è rimasto un solo scaffale: i suoi testi sono sotto 'sinistro'. I moduli centrale e destro servono solo alla mappa vecchia. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
     "sinistro": [
       { "titolo": "Attrezzi e contenitori", "descrizione": "Rotoli porta-attrezzi, contenitori e secchielli." },
       { "titolo": "Dischi e vaschette", "descrizione": "Dischi di gesso, coperchi e vaschette di materiali da pittura." },
