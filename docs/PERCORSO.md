@@ -864,3 +864,23 @@ Francesco ha mandato due foto della sala con le sedie già messe. La pagina le a
 - **Via il calcolo dei posti** e i comandi per cambiare larghezza e distanza: la disposizione adesso è una sola (`FILE` in `serata/serata.js`). **Le sigle sono cambiate**: posti contati da sinistra guardando il palco, file da A a G.
 - I due tavoli della parete nord stanno 25 cm più verso l'ingresso di quanto letto nella prima foto: altrimenti la quarta fila ci finiva dentro. Cuscini un po' più avorio. Luce rifatta.
 - Nelle foto ma non nella pagina: tappeto arrotolato sulla pedana, telo appeso sopra la P4, due lampade sul muro nord, aste dei microfoni, oggetti sui tavoli.
+
+### Giro 128 — prenotare toccando le sedie (23 dicembre 2026)
+
+Francesco: «fai la prenotazione dei posti cliccando sulle sedie».
+
+- **Come va:** si toccano una o più sedie libere (fino a 6), «Prenota», nome e telefono facoltativo, «Conferma». Prese: cuscino scuro con la croce. Proprie: verdi, con «Disdici». In alto i posti liberi. La pagina si apre dall'alto sulla platea e si aggiorna ogni 20 secondi.
+- **Dove si salvano:** il sito è statico, serve un archivio fuori. Scelto un **Foglio Google di Francesco con uno script** (`tools/prenotazioni.gs`): niente servizi nuovi, i dati restano suoi, il foglio si corregge a mano. Scartati: Firebase o Supabase (altro account), un artifact di Claude (chi non è dell'organizzazione non può scrivere), WhatsApp (non evita i doppioni).
+- **Due persone sulla stessa sedia:** lo script ne serve una alla volta; la seconda lo sa subito. Se la rete cade si può riprovare: stesso codice, nessun doppione. Alla pagina arrivano solo le sigle occupate, mai i nomi.
+- **Finché `ARCHIVIO` in `serata/prenota.js` è vuoto** la pagina mostra i posti e non finge di prenotare. Prova senza salvare: `serata/?prova`. Istruzioni per Francesco: `docs/PRENOTAZIONI.md`. Controllo: `tools/verifica/prenotazioni.js` (Foglio Google finto: permessi e pubblicazione veri si provano solo dopo averlo installato).
+
+### Giro 129 — la sala con le luci dello spettacolo, e le sedie misurate sulle piastrelle (23 dicembre 2026)
+
+Francesco: «avremo accesi solo questi due faretti, uno verso il palco e uno diffuso sulle sedie del pubblico. Aggiungi i 4 par tenui, due ai lati e due incrociati a x sul fondo. Aggiungi tappeto, kefiah, microfoni e porta», «anche la cassa e lo stativo del comico», «guarda bene dove cominciano e finiscono le sedie, le piastrelle a terra sono da 40 cm». Solo pagina `serata/`: le mappe non cambiano.
+
+- **Misure con le piastrelle:** in ogni foto gli incroci delle fughe danno la pianta del pavimento (scarto massimo 1 cm); la griglia è ancorata a tre porte note dallo scan, che tra loro concordano entro circa 10 cm. È molto meglio della camera stimata del giro 127.
+- **Sedie:** dai piedi davanti della fila A (x 2,03) ai piedi dietro della fila G (x −2,80) ci sono 4,83 m, dodici piastrelle. Prima erano 4,5: le file stanno a circa 74 cm, non 68. Sempre 41 posti, stesse sigle.
+- **Corretti anche:** pedana mezzo metro più verso il pubblico (x 3,42–4,22); striscione 0,87 × 1,98 m e non 1,28 × 2,93; tavolino del grès a x 2–3. Il **roll-up** nelle foto di oggi non c'è: lasciato perché chiesto da Francesco, ma spostato accanto agli sgabelli, dove non taglia i fasci dei PAR.
+- **Luci:** dieci faretti sul binario, due accesi (a x −4 e x 3 sul lato della P3, letti dalle foto). Quattro PAR: magenta al centro e blu sul bordo, due sui tavoli e due per terra dietro il tappeto. Il calcolo (`tools/serata_luce.*`) ora ha un colore per ogni luce, anche nel volume che illumina le sedie. Intensità regolate a occhio sulle foto, che di notte il telefono schiarisce.
+- **Oggetti nuovi:** tappeto steso sul pallet (disegnato, non fotografato), due aste con giraffa e microfono, cassa sul treppiede, mixer e cavi, kefiah con la finestra cieca sopra la porta a ovest, porta del patio aperta verso fuori con maniglione rosso. Fuori dalla porta c'è un patio appena accennato.
+

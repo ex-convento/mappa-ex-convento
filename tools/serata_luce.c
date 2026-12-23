@@ -1,7 +1,7 @@
 /* Luce della sala allestita (serata/): faretti con ombre morbide e rimbalzi, un raggio alla volta. Lo chiama tools/serata_luce.js.
-   ingresso: int32 nTri,nLuci,nPunti,nVol,nSedia,nPuntiSedia ; tri: 9 pos + 3 normale + 3 albedo ; luci: pos,dir,I,cosPieno,cosZero ; tinta 3 ;
+   ingresso: int32 nTri,nLuci,nPunti,nVol,nSedia,nPuntiSedia ; tri: 9 pos + 3 normale + 3 albedo ; luci: pos,dir,I,cosPieno,cosZero,colore 3 ; tinta 3 (per la polvere fuori dai muri) ;
    punti: pos,norm ; volume: pos ; triangoli delle sedie vicine: 9 ; punti sedia: pos,norm
-   uscita: float32 punti*(diretta 3, rimbalzi 3, valido), volume*(e,dx,dy,dz), punti sedia*(visibile) , ombra 128*128 */
+   uscita: float32 punti*(diretta 3, rimbalzi 3, valido), volume*(rgb,dx,dy,dz), punti sedia*(visibile) , ombra 128*128 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +15,7 @@ static inline V mul(V a,float k){return v(a.x*k,a.y*k,a.z*k);}static inline floa
 static inline V cross(V a,V b){return v(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}static inline V norm(V a){float l=sqrtf(dot(a,a));return l>0?mul(a,1/l):v(0,1,0);}
 typedef struct{V a,e1,e2,n,c;}Tri;typedef struct{V lo,hi;int l,n;}Nodo;   /* n>0: foglia; n==0: figli l e l+1 */
 typedef struct{Tri*t;int n;Nodo*b;int nb;}Scena;
-typedef struct{V p,d;float I,c1,c0;}Luce;
+typedef struct{V p,d;float I,c1,c0;V t;}Luce;
 static Luce*L;static int nL;static float tinta[3];static Scena S,C;
 static float asse(V a,int k){return k==0?a.x:k==1?a.y:a.z;}
 static V cen(Tri*t){return add(t->a,mul(add(t->e1,t->e2),1.f/3));}
@@ -45,17 +45,17 @@ static float diretta(V p,V n,int k,U*s,V*w){Luce*l=&L[k];V q=add(l->p,mul(sfera(
   float a=(c-l->c0)/(l->c1-l->c0);a=a>1?1:a*a*(3-2*a);float t=r-.02f;if(t>0&&raggio(&S,p,d,&t,1)>=0)return 0;return l->I*a*g/r2;}
 /* radianza che arriva da una direzione: rimbalzi diffusi */
 static int arriva(V o,V d,U*s,float*out){float f[3]={1,1,1};int dietro=0;out[0]=out[1]=out[2]=0;for(int b=0;b<5;b++){float t=1e9;int h=raggio(&S,o,d,&t,0);if(h<0){if(!b)dietro=1;break;}Tri*T=&S.t[h];V n=T->n;if(dot(n,d)>0){n=mul(n,-1);if(!b)dietro=1;}
-    V p=add(add(o,mul(d,t)),mul(n,.002f));float e=0;for(int k=0;k<nL;k++)e+=diretta(p,n,k,s,0);f[0]*=T->c.x;f[1]*=T->c.y;f[2]*=T->c.z;for(int k=0;k<3;k++)out[k]+=f[k]*e*tinta[k]/3.14159265f;
+    V p=add(add(o,mul(d,t)),mul(n,.002f));V e=v(0,0,0);for(int k=0;k<nL;k++)e=add(e,mul(L[k].t,diretta(p,n,k,s,0)));f[0]*=T->c.x;f[1]*=T->c.y;f[2]*=T->c.z;out[0]+=f[0]*e.x/3.14159265f;out[1]+=f[1]*e.y/3.14159265f;out[2]+=f[2]*e.z/3.14159265f;
     if(b>1){float q=fmaxf(f[0],fmaxf(f[1],f[2]));if(q<1){if(rn(s)>q)break;for(int k=0;k<3;k++)f[k]/=q;}}o=p;d=coseno(n,s);}return dietro;}
 static float*P,*Vo,*PS,*oP,*oV,*oS,*oO;static int nP,nV,nPS,N,ND;static atomic_int cur;static int fase,tot;
 static void uno(int i,U*s){
-  if(fase==0){V n=norm(v(P[i*6+3],P[i*6+4],P[i*6+5])),p=add(v(P[i*6],P[i*6+1],P[i*6+2]),mul(n,.004f));float*o=oP+i*7,e=0,r[3],a[3]={0,0,0};int die=0;
-    for(int k=0;k<nL;k++)for(int j=0;j<ND;j++)e+=diretta(p,n,k,s,0);for(int k=0;k<3;k++)o[k]=e/ND*tinta[k];
+  if(fase==0){V n=norm(v(P[i*6+3],P[i*6+4],P[i*6+5])),p=add(v(P[i*6],P[i*6+1],P[i*6+2]),mul(n,.004f));float*o=oP+i*7,r[3],a[3]={0,0,0};V e=v(0,0,0);int die=0;
+    for(int k=0;k<nL;k++)for(int j=0;j<ND;j++)e=add(e,mul(L[k].t,diretta(p,n,k,s,0)/ND));o[0]=e.x;o[1]=e.y;o[2]=e.z;
     for(int j=0;j<N;j++){die+=arriva(p,coseno(n,s),s,r);for(int k=0;k<3;k++)a[k]+=fminf(r[k],60);}for(int k=0;k<3;k++)o[3+k]=a[k]*3.14159265f/N;o[6]=1-(float)die/N;}
-  else if(fase==1){V p=v(Vo[i*3],Vo[i*3+1],Vo[i*3+2]),d,b=v(0,0,0);float a=0,r[3],T=(tinta[0]+tinta[1]+tinta[2])/3;int M=N*4;
-    for(int k=0;k<nL;k++)for(int j=0;j<ND*2;j++){float e=diretta(p,p,k,s,&d)/(ND*2)*T;if(e>0){a+=e;b=add(b,mul(d,e));}}
-    for(int j=0;j<M;j++){d=sfera(s);arriva(p,d,s,r);float e=(r[0]+r[1]+r[2])/3*12.566371f/M;a+=e;b=add(b,mul(d,e));}
-    float*o=oV+i*4;o[0]=a/4;o[1]=b.x/2;o[2]=b.y/2;o[3]=b.z/2;}
+  else if(fase==1){V p=v(Vo[i*3],Vo[i*3+1],Vo[i*3+2]),d,b=v(0,0,0);float r[3];V a=v(0,0,0);int M=N*4;
+    for(int k=0;k<nL;k++)for(int j=0;j<ND*2;j++){float e=diretta(p,p,k,s,&d)/(ND*2);if(e>0){V q=mul(L[k].t,e);a=add(a,q);b=add(b,mul(d,(q.x+q.y+q.z)/3));}}
+    for(int j=0;j<M;j++){d=sfera(s);arriva(p,d,s,r);float g=12.566371f/M;a=add(a,mul(v(r[0],r[1],r[2]),g));b=add(b,mul(d,(r[0]+r[1]+r[2])/3*g));}
+    float*o=oV+i*6;o[0]=a.x/4;o[1]=a.y/4;o[2]=a.z/4;o[3]=b.x/2;o[4]=b.y/2;o[5]=b.z/2;}
   else if(fase==2){V n=norm(v(PS[i*6+3],PS[i*6+4],PS[i*6+5])),p=add(v(PS[i*6],PS[i*6+1],PS[i*6+2]),mul(n,.002f));int q=0,M=N*2;for(int j=0;j<M;j++){float t=.9f;V d=coseno(n,s);if(raggio(&C,p,d,&t,1)<0)q++;}oS[i]=(float)q/M;}
   else{int W=128;V p=v(((i%W)+.5f)/W*1.6f-.8f,.001f,((i/W)+.5f)/W*1.6f-.8f);float q=0,w=0;for(int j=0;j<1500;j++){V d=j%2?coseno(v(0,1,0),s):norm(add(v(0,1,0),mul(sfera(s),.75f)));float t=2;w++;if(raggio(&C,p,d,&t,1)<0)q++;}oO[i]=q/w;}}
 static void*lavora(void*a){U s=88172645463325252ULL^((U)(size_t)a*0x9E3779B97F4A7C15ULL);for(;;){int i=atomic_fetch_add(&cur,64);if(i>=tot)return 0;for(int k=i;k<i+64&&k<tot;k++)uno(k,&s);}}
@@ -63,9 +63,9 @@ static void vai(int f,int n){fase=f;tot=n;atomic_store(&cur,0);pthread_t t[4];fo
 static float*leggi(FILE*f,int n){float*p=malloc(sizeof(float)*n);if(fread(p,4,n,f)!=(size_t)n){fprintf(stderr,"file corto\n");exit(1);}return p;}
 static void tri(Scena*s,float*q,int n,int k){s->n=n;s->t=malloc(sizeof(Tri)*n);for(int i=0;i<n;i++,q+=k){Tri*t=&s->t[i];t->a=v(q[0],q[1],q[2]);t->e1=sub(v(q[3],q[4],q[5]),t->a);t->e2=sub(v(q[6],q[7],q[8]),t->a);t->n=norm(cross(t->e1,t->e2));if(k==15){if(dot(t->n,v(q[9],q[10],q[11]))<0)t->n=mul(t->n,-1);t->c=v(q[12],q[13],q[14]);}}prepara(s);}
 int main(int c,char**a){N=atoi(a[3]);ND=atoi(a[4]);FILE*f=fopen(a[1],"rb");int h[6];if(fread(h,4,6,f)!=6)return 1;nL=h[1];nP=h[2];nV=h[3];nPS=h[5];tri(&S,leggi(f,h[0]*15),h[0],15);
-  float*l=leggi(f,nL*9);L=malloc(sizeof(Luce)*nL);for(int i=0;i<nL;i++,l+=9)L[i]=(Luce){v(l[0],l[1],l[2]),v(l[3],l[4],l[5]),l[6],l[7],l[8]};float*t=leggi(f,3);memcpy(tinta,t,12);
+  float*l=leggi(f,nL*12);L=malloc(sizeof(Luce)*nL);for(int i=0;i<nL;i++,l+=12)L[i]=(Luce){v(l[0],l[1],l[2]),v(l[3],l[4],l[5]),l[6],l[7],l[8],v(l[9],l[10],l[11])};float*t=leggi(f,3);memcpy(tinta,t,12);
   P=leggi(f,nP*6);Vo=leggi(f,nV*3);tri(&C,leggi(f,h[4]*9),h[4],9);PS=leggi(f,nPS*6);fclose(f);
-  oP=calloc(nP,28);oV=calloc(nV,16);oS=calloc(nPS,4);oO=calloc(128*128,4);vai(2,nPS);
+  oP=calloc(nP,28);oV=calloc(nV,24);oS=calloc(nPS,4);oO=calloc(128*128,4);vai(2,nPS);
   /* per l'ombra a terra basta la sedia al centro: le altre hanno la loro */
-  vai(1,nV);vai(0,nP);C.n=h[4]/5;f=fopen(a[1],"rb");fseek(f,24+4L*(h[0]*15L+nL*9L+3+nP*6L+nV*3L),SEEK_SET);tri(&C,leggi(f,C.n*9),C.n,9);fclose(f);vai(3,128*128);
-  f=fopen(a[2],"wb");fwrite(oP,28,nP,f);fwrite(oV,16,nV,f);fwrite(oS,4,nPS,f);fwrite(oO,4,128*128,f);fclose(f);return 0;}
+  vai(1,nV);vai(0,nP);C.n=h[4]/5;f=fopen(a[1],"rb");fseek(f,24+4L*(h[0]*15L+nL*12L+3+nP*6L+nV*3L),SEEK_SET);tri(&C,leggi(f,C.n*9),C.n,9);fclose(f);vai(3,128*128);
+  f=fopen(a[2],"wb");fwrite(oP,28,nP,f);fwrite(oV,24,nV,f);fwrite(oS,4,nPS,f);fwrite(oO,4,128*128,f);fclose(f);return 0;}

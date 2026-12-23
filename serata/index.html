@@ -34,7 +34,19 @@ footer>*{pointer-events:auto}
 .viste{display:flex;gap:6px}.viste button{white-space:nowrap}
 #posto{background:var(--velo);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;max-width:440px;backdrop-filter:blur(8px)}
 #posto b{font:700 32px/1 "Familjen Grotesk",Inter,sans-serif;min-width:52px}
-#posto div{flex:1}
+#posto{flex-wrap:wrap}#posto div{flex:1 1 130px}#posto div div{flex:none}
+.azioni{display:flex;gap:8px;flex:1 1 auto}.azioni button{flex:1;white-space:nowrap}
+.primo{background:var(--acc);border-color:var(--acc);color:#1b0f08}button:disabled{opacity:.6}
+#avviso,#tuoi{background:var(--velo);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;max-width:440px;backdrop-filter:blur(8px)}
+#tuoi{display:flex;align-items:center;justify-content:space-between;gap:14px}#tuoi strong{font:700 20px/1.2 "Familjen Grotesk",Inter,sans-serif}
+/* in alto, così la tastiera del telefono non lo copre */
+dialog{margin:calc(70px + env(safe-area-inset-top)) auto auto;width:min(400px,calc(100% - 28px));background:#231c17;color:var(--ink);border:1px solid var(--linea);border-radius:16px;padding:18px}
+dialog::backdrop{background:rgba(12,9,7,.6)}
+dialog h2{font:700 24px/1.2 "Familjen Grotesk",Inter,sans-serif;margin-bottom:14px}
+dialog label{display:block;font-weight:600;margin-bottom:6px}
+dialog input{width:100%;min-height:48px;margin-bottom:14px;padding:0 12px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:#191411;border:1px solid rgba(244,236,224,.4);border-radius:10px}
+dialog input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+#errore{color:#ffb08a;font-weight:600;min-height:22px;margin:8px 0}
 [hidden]{display:none!important}
 #attesa{position:fixed;inset:0;display:grid;place-items:center;background:var(--fondo);color:var(--mut);text-align:center;padding:24px}
 </style>
@@ -43,18 +55,30 @@ footer>*{pointer-events:auto}
 <canvas id="c" aria-label="Modello 3D del Laboratorio con le file di sedie davanti alla pedana"></canvas>
 <div id="ombra"></div>
 <header>
-  <div><h1>Stand-up in Laboratorio</h1><div class="posti" aria-live="polite"><span id="n">–</span> <small>posti</small></div><div class="nota" id="righe"></div></div>
+  <div><h1>Stand-up in Laboratorio</h1><div class="posti" aria-live="polite"><span id="n">–</span> <small id="nota-n">posti</small></div><div class="nota" id="righe"></div></div>
   <button id="apri" aria-expanded="false" aria-controls="misure">Info</button>
 </header>
 <section id="misure" hidden>
-  <div class="nota">Le sedie sono dove le avete messe, lette dalle foto della sala: 7 file in due blocchi, con il corridoio al centro (circa 60 cm davanti, 40 dietro) e due metri liberi davanti alla pedana. Precisione: una decina di centimetri. I posti si contano da sinistra guardando il palco.<br>Modello della sedia: <a href="https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3">kreems</a>. Sgabelli alti: <a href="https://sketchfab.com/3d-models/bar-chair-6199043ace3a4545afed4cea060bd7ce">sunhawk_kingdom</a> e <a href="https://sketchfab.com/3d-models/chair-d886d8ef385f4402846dfb523292c86f">inven2000</a>. Tutti CC BY 4.0, ricolorati.</div>
+  <div class="nota">Le sedie sono dove le avete messe, misurate sulle piastrelle da 40 cm delle vostre foto: 7 file in due blocchi, con il corridoio al centro (circa 50 cm davanti, 35 dietro) e poco più di un metro tra la prima fila e il palco. Precisione: una decina di centimetri. I posti si contano da sinistra guardando il palco.<br>Modello della sedia: <a href="https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3">kreems</a>. Sgabelli alti: <a href="https://sketchfab.com/3d-models/bar-chair-6199043ace3a4545afed4cea060bd7ce">sunhawk_kingdom</a> e <a href="https://sketchfab.com/3d-models/chair-d886d8ef385f4402846dfb523292c86f">inven2000</a>. Tutti CC BY 4.0, ricolorati.</div>
 </section>
 <footer>
-  <div id="posto" hidden><b id="sigla"></b><div><div id="dove"></div><div class="nota" id="dist"></div></div><button id="siedi">Vedi da qui</button></div>
+  <div id="avviso" role="status" hidden></div>
+  <div id="tuoi" hidden><div><div class="nota">I tuoi posti</div><strong id="tuoiposti"></strong></div><button id="disdici">Disdici</button></div>
+  <div id="posto" hidden><b id="sigla"></b><div><div id="dove"></div><div class="nota" id="dist"></div></div><span class="azioni"><button id="siedi">Vedi da qui</button><button id="prenota" class="primo" hidden>Prenota</button></span></div>
   <div class="viste"><button data-vista="sala">3D</button><button data-vista="alto">Dall'alto</button><button data-vista="ingresso">Ingresso</button><button data-vista="palco">Palco</button></div>
 </footer>
+<dialog id="modulo" aria-labelledby="mtitolo">
+  <form id="dati" novalidate>
+    <h2 id="mtitolo">Prenota <span id="mposti"></span></h2>
+    <label for="nome">Nome e cognome</label><input id="nome" autocomplete="name" maxlength="80" required>
+    <label for="telefono">Telefono (facoltativo)</label><input id="telefono" type="tel" autocomplete="tel" maxlength="30">
+    <p class="nota">Nome e telefono li vede solo chi organizza la serata.</p>
+    <p id="errore" role="alert"></p>
+    <div class="azioni"><button type="button" id="chiudi">Indietro</button><button type="submit" id="conferma" class="primo">Conferma</button></div>
+  </form>
+</dialog>
 <div id="attesa">Preparo la sala…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="serata.js?v=5"></script>
+<script type="module" src="serata.js?v=6"></script>
 </body>
 </html>
