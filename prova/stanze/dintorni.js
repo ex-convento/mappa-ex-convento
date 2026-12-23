@@ -5,7 +5,7 @@
    il convento resta sempre in vista. Le posizioni vengono dalla ripresa dall'alto, con qualche metro di incertezza; non fanno ombra
    (tranne il fico) e la gatta li attraversa (userData.contesto).
    Assi: +x vicolo, -x Istituti, -z piazzetta e strada, +z giardino. quota(x,z) = altezza del terreno vicino; sera(ora) = 0 di giorno, 1 di notte */
-export default function dintorni(M,sera,quota){
+export default function dintorni(M,sera,quota,{ZE,ZT,ZR,X0,LO}){
 const {THREE,TSL:T}=M,G=new THREE.Group();M.S.add(G);
 const caso=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(117),tra=(a,b)=>a+(b-a)*caso();
 const p=T.positionWorld,q=p.xz;
@@ -23,6 +23,11 @@ const terreno=new THREE.MeshStandardNodeMaterial({roughness:1});
   let via=T.float(99);STRADE.forEach((S,k)=>S.slice(1).forEach((B,i)=>{const A=T.vec2(...S[i]),D=T.vec2(B[0]-S[i][0],B[1]-S[i][1]),r=q.sub(A);
     via=T.min(via,T.length(r.sub(D.mul(T.dot(r,D).div(T.dot(D,D)).clamp(0,1)))).sub(LARGA[k]))}));
   col=T.mix(T.vec3(.135,.122,.112),col.mul(filo),T.smoothstep(-.25,.35,via.add(c.mul(.5))));
+  /* sotto l'edificio niente prato (giro 120): un battuto di malta, che si vede quando i tetti sfumano. La pianta: dalla facciata al retro, dalla chiesa al
+     filo del vicolo (LO, due tratti dritti). Sta nel colore del terreno: nessun pezzo in più e niente superfici accostate */
+  const filoV=T.mix(q.x.mul(0).add(X0).add(q.y.sub(ZE).mul((LO(ZT)-X0)/(ZT-ZE))),q.y.sub(ZT).mul(.3295).add(LO(ZT)),T.step(ZT,q.y)),
+    dentro=T.step(ZE,q.y).mul(T.step(q.y,ZR-.1)).mul(T.step(T.mix(T.float(-11.2),T.float(-11.65),T.step(ZT,q.y)),q.x)).mul(T.step(q.x,filoV.sub(.1)));
+  col=T.mix(col,T.vec3(.28,.235,.18).mul(c.mul(.16).add(b.mul(.12)).add(filo.sub(1).mul(.12)).add(1)),dentro);
   terreno.colorNode=T.mix(col,T.vec3(.40,.47,.52),T.smoothstep(120,600,d).mul(.7))}
 
 /* --- si abbassa ciò che sta tra la camera e il punto guardato. F = piede (x,y,z) e cima (w): per copia, o per vertice nel tendone --- */

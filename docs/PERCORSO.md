@@ -760,3 +760,19 @@ Francesco, con uno schizzo sulla vista dall'alto: il faro ha il muretto alle spa
 
 - I due fari sono affiancati lungo il muretto e guardano verso il vicolo. A terra la luce è un mezzo cerchio di una decina di metri con il palo al centro del lato dritto: metà sul sagrato e i gradini, metà sulla strada. Il giardino dietro il muretto resta al buio, e chiesa e ala prendono solo il bordo.
 - Sempre una luce sola, senza ombre.
+
+### Giro 120 — revisione generale: niente prato nell'edificio, fessure, porte che si toccano (23 dicembre 2026)
+
+Revisione di tutte le stanze e dell'esterno, di giorno, al tramonto e di notte, toccando gli oggetti e le zone. Francesco, letto l'elenco dei difetti: «Fai tu».
+
+- **Prato dentro l'edificio:** con i tetti sfumati si vedeva l'erba attorno alle stanze. Ora lì c'è un battuto di malta, dalla facciata al retro. È nel colore del terreno (`dentro` in `prova/stanze/dintorni.js`): nessun pezzo in più e nessuna superficie accostata che sfarfalli. Il chiostro degli Istituti resta a prato.
+- **Soglia del portone:** tra lastricato e pavimento c'era una striscia d'erba; ora una soglia in pietra.
+- **P4 del Laboratorio:** si apriva sul prato. Finché non si sa com'è lo Studio c'è un vano in ombra, visibile solo da dentro.
+- **Striscia rossa sul retro:** il muro verso la chiesa finiva a filo del retro. Ora si ferma 10 cm dentro.
+- **Filo di luce attorno al portone, di notte:** due cause. Le spalle in pietra e il vano del muro erano sulla stessa superficie: ora il vano è 2 cm più largo. E una luce di riempimento dei forni, senza ombre, le accendeva attraverso il muro. I posti per le ombre sono finiti, quindi di sera si scurisce la pietra delle spalle.
+- **Luce accanto alla finestra del Laboratorio:** il muro sul vicolo è obliquo e il vano era 6 cm di lato rispetto all'infisso (`vani()` in `stanze/esterno.js`).
+- **Finestre di Laboratorio e Deposito accese di sera** viste dal vicolo, con gli orari dei faretti. È il vetro che si accende: nessuna luce in più.
+- **Porte:** dal giro 98, tolte le etichette, non rispondevano più al tocco. Ora si tocca il vano (`PORTE` nel motore), e un oggetto toccato ha la precedenza sulla porta, tranne quando si è in una stanza e l'oggetto sta nella stanza dietro. Anche le finestre del patio aprono la loro scheda.
+- **Zone:** per i tre forni, il tavolino, la preparazione dell'infornata, lo scaffale delle ceramiche e i tavoli da lavoro la camera finiva dietro un mobile o nella stanza accanto. Ora hanno una loro inquadratura (`visteZona`, in coordinate della stanza).
+- **Lasciati:** patio, vicolo e retro molto scuri di notte (serve sapere com'è dal vero); pietra dei tetti, scelta al giro 114. La striscia nera tra Laboratorio e Deposito non si è più vista.
+- **Peso, mappa intera sul telefono simulato:** pezzi 849 → 855, triangoli 728 000, programmi 108 → 109, sempre 14 texture al massimo e nessuna luce con ombre in più. Mappa vecchia identica, la gatta non cade. Provato su telefono simulato, non su un iPhone vero.

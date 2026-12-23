@@ -153,8 +153,10 @@ function scatolaMuro(m,[c,w,y0,h],da,fino,mat){const d=fino-da,n=m.val+m.s*(da+d
 /* vetri che specchiano il patio (giro 46): nessuna finestra e nessuna porta a vetri del patio dà su una stanza arredata della mappa
    (danno sui piani di sopra e sul bagno, che non sono modellati), quindi tutte riflettono. Scatola del patio per correggere il riflesso */
 const SPECCHIO={centro:[.05,1.6,-.6],min:[-2.33,0,-4.66],max:[2.42,14,3.37]};
-function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale}={}){const m=FM[muro],t=.025;
-  {const v=lato(rilievoFoto(m,[c,w,y0,h],-incasso-.02,-incasso,.55),muro);v.material=riflesso({...SPECCHIO,map:v.material.map})}
+function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale,info}={}){const m=FM[muro],t=.025;
+  {const v=lato(rilievoFoto(m,[c,w,y0,h],-incasso-.02,-incasso,.55),muro);v.material=riflesso({...SPECCHIO,map:v.material.map});
+    /* nella mappa si tocca: la scheda è in contenuti/patio.json → elementi (giro 120) */
+    if(info)M.selezionabile?.(v,{...v.userData,k:'window',info,sz:[w,h,.1]})}
   [[c-w/2+t/2,t,y0,h],[c+w/2-t/2,t,y0,h],[c,w,y0+h-t,t],[c,w,y0,t]].forEach(r=>lato(scatolaMuro(m,r,-incasso,.005,spallaMat),muro));
   /* cornice: [da, a lungo il muro, quota di sotto, quota di sopra], sporge 5 cm */
   if(cornice){const [u0,u1,b,tp]=cornice;
@@ -162,9 +164,9 @@ function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale}={}){const m=FM[
       .forEach(r=>lato(rilievoFoto(m,r,-.02,.05),muro))}
   /* davanzale: [da, a lungo il muro, quota di sotto, quota di sopra, sporgenza] */
   if(davanzale){const [u0,u1,b,tp,sp]=davanzale;lato(rilievoFoto(m,[(u0+u1)/2,u1-u0,b,tp-b],-.02,sp),muro)}}
-finestra('est',FIN_EST[0],{cornice:[.935,2.064,2.93,4.354],davanzale:[.944,2.087,2.8,2.93,.1]});
-finestra('est',FIN_EST[1],{cornice:[-2.871,-1.715,2.935,4.354],davanzale:[-2.922,-1.733,2.81,2.935,.1]});
-finestra('giallo',FIN_GIALLO,{cornice:[1.086,2.063,2.81,4.628],davanzale:[1.086,2.08,2.65,2.81,.08]});
+finestra('est',FIN_EST[0],{cornice:[.935,2.064,2.93,4.354],davanzale:[.944,2.087,2.8,2.93,.1],info:'finestraScala'});
+finestra('est',FIN_EST[1],{cornice:[-2.871,-1.715,2.935,4.354],davanzale:[-2.922,-1.733,2.81,2.935,.1],info:'finestraScala'});
+finestra('giallo',FIN_GIALLO,{cornice:[1.086,2.063,2.81,4.628],davanzale:[1.086,2.08,2.65,2.81,.08],info:'finestraBagno'});
 [[-.262,.452,4.16,4.2],[-.643,.42,6.735,6.79],[-.64,.43,10.325,10.38]].forEach((d,i)=>finestra('facciata',FIN_FACCIATA[i],{davanzale:[...d,.06]}));
 /* porta a vetri in cima alla scala (fotogrammi 238–243): vano con le spalle in pietra, telaio in legno scuro incassato 12 cm,
    due vetri (sopra grande, sotto più corto) divisi da un traverso, come nella foto */

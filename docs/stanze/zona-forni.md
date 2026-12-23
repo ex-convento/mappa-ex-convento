@@ -167,3 +167,6 @@ Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole pi
 - Le vernici di forni, scaffali e cabine (`vern()`/`A.vernice`) condividono un solo programma: ruvidezza, usura, polvere e buccia sono proprietà del materiale. Si scrivono come prima.
 - Nella mappa nuova i pezzi fermi con lo stesso materiale si uniscono da soli (`unisciFermi()` nel motore): un oggetto che deve restare a sé (da cliccare, da spostare o nascondere) va reso selezionabile o gli si dà un nome.
 - Giro 98: il muro dell'arco (lato `arco`) sfuma con lo zoom quando la camera sta dal lato della zona forni, come nel patio: si vede il patio dietro.
+
+## Giro 120
+- Zone 1, 2, 3, 5 e 9 con la loro inquadratura (`visteZona` in `stanze/zona-forni.js`): quella automatica finiva dietro gli scaffali. Le porte si toccano.
