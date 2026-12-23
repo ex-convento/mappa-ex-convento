@@ -24,8 +24,8 @@ SALA = sys.argv[5] if len(sys.argv) > 5 else 'laboratorio'
 # faretti: x, z, direzione (dal giro del corpo in prova/stanze/<sala>.js), quota della lente. dentro: punti sotto la volta e prima della parete est obliqua
 if SALA == 'laboratorio':
     O = np.array([-5.9, .1, -2.4]); FINE = np.array([5.9, 4.7, 2.4]); QUOTA = 3.166
-    FARI = [(-1.85, -1.52, .24, .15, .8), (.59, -1.52, .12, .07, .8), (2.14, -1.52, .13, .08, .8), (-3.75, 1.47, -.43, .37, .8),
-            (-1.61, 1.58, .15, -.04, .8), (.70, 1.58, .13, .03, .8), (3.42, -.96, .13, .37, .8), (-5.44, .78, -.12, -.42, .8)]
+    FARI = [(-1.85, -1.52, .24, .15, .5), (.59, -1.52, .12, .07, .5), (2.14, -1.52, .13, .08, .5), (-3.75, 1.47, -.43, .37, .5),
+            (-1.61, 1.58, .15, -.04, .5), (.70, 1.58, .13, .03, .5), (3.42, -.96, .13, .37, .5), (-5.44, .78, -.12, -.42, .5)]
     dentro_sala = lambda P: (P[:, 1] < 1.94 + np.sqrt(2.77 ** 2 - P[:, 2] ** 2)) & (P[:, 0] < 4.31 + (P[:, 2] + 2.5) * .33)
 else:
     O = np.array([-5.9, .1, 3.0]); FINE = np.array([7.9, 4.7, 7.8]); QUOTA = 3.45

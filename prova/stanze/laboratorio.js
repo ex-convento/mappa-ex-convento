@@ -34,8 +34,8 @@ lato(volta({x0:-6,x1:EST.x,W:2.5,y:z=>2+Math.sqrt(2.77*2.77-z*z),mat:MAT.intonac
 const BINARIO={y:3.35,S:-1.57,N:1.52,E:[3.40,3.81],O:-5.5};
 /* faretti: x, z e quota dello snodo, direzione della luce (rotazione ax, az), forza; attacco sul binario (x, z). Sette si leggono nella foto, quello a
    ovest viene dalla scheda. I primi cinque numeri di ognuno e QUOTA stanno anche in tools/cuoci_volume_sala.py */
-const QUOTA=3.166,FARETTI=[[-1.85,-1.52,.24,.15,.8,-1.82,-1.57],[.59,-1.52,.12,.07,.8,.62,-1.57],[2.14,-1.52,.13,.08,.8,2.17,-1.57],[-3.75,1.47,-.43,.37,.8,-3.71,1.52],
-  [-1.61,1.58,.15,-.04,.8,-1.62,1.52],[.70,1.58,.13,.03,.8,.71,1.52],[3.42,-.96,.13,.37,.8,3.48,-.98],[-5.44,.78,-.12,-.42,.8,-5.5,.8]];
+const QUOTA=3.166,FARETTI=[[-1.85,-1.52,.24,.15,.5,-1.82,-1.57],[.59,-1.52,.12,.07,.5,.62,-1.57],[2.14,-1.52,.13,.08,.5,2.17,-1.57],[-3.75,1.47,-.43,.37,.5,-3.71,1.52],
+  [-1.61,1.58,.15,-.04,.5,-1.62,1.52],[.70,1.58,.13,.03,.5,.71,1.52],[3.42,-.96,.13,.37,.5,3.48,-.98],[-5.44,.78,-.12,-.42,.5,-5.5,.8]];
 /* come si comporta ogni materiale di mk() con la vernice degli attrezzi: usura (chiazze, colature), polvere sulle facce in alto, buccia
    (rilievo finissimo). Colore, ruvidezza e metallo restano quelli scritti nella stanza */
 const VERNICI={metal:{usura:.5,buccia:0},steel:{usura:.35,polvere:.4,buccia:0},chrome:{usura:.2,polvere:.3,buccia:0},can:{usura:.5,buccia:0},grey:{usura:.5,buccia:0},
