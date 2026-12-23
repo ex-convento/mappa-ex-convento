@@ -841,3 +841,16 @@ Francesco: «va più fluida, continua con le stanze lontane».
 - **Chiamate di disegno:** Deposito 530 → 379, dalla zona forni verso il patio 536 → 403, dentro il patio 313 → 209, patio «Dentro» 299 → 191. Laboratorio e zona forni in 3D non cambiano (314 e 290): lì quello che si disegna si vede.
 - `tools/verifica/coperti.js` ora prova 21 viste. Le undici interne: zero punti diversi, di giorno e di sera. Mappa vecchia identica.
 - **Se si aggiunge una finestra nella facciata alta**, va aggiunta anche ai `fori` dello schermo, o ciò che si vede da lì sparisce.
+
+### Giro 126 — sgabelli alti, e il binario vero anche nella mappa (23 dicembre 2026)
+
+Francesco ha indicato due modelli («le sedie nere alte sono così», «le sedie verdi alte sono così») e chiesto: «sistema binario faretti e sedie anche nella mappa principale».
+
+- **Sgabelli:** i due modelli di Sketchfab indicati, CC BY, senza texture (`tools/sgabelli_alti.py`). Al verde: guscio verde lime invece che bianco, palo cromato sottile sotto la ciotola come nella foto, meno triangoli. Nella foto sono due neri e due verdi, una coppia per angolo di fondo.
+  - Pagina della serata: negli stessi angoli, al posto di quelli inventati prima. Luce rifatta.
+  - Mappa nuova: ai tavoli da lavoro, perché in fondo ci sono scaffali e spianatrice.
+- **Angolo dell'ingresso, pagina della serata:** Francesco: «questo tavolo, la torretta e l'estintore non li abbiamo tolti». Non si vedono nella foto (è scattata da lì) e li avevo dati per tolti. Rimessi alle misure della mappa, con il quadro elettrico; la cassa torna davanti al tavolo. I posti restano 40.
+- **Binario e faretti della mappa:** le misure del giro 124 (3,35 m e non 3,65; z −1,57 e 1,52 e non ±2; 8 faretti e non 5), stessa forma della pagina della serata. Orientati tutti come nella foto. Quattro mesh in tutto, nessuna luce né texture in più.
+- **Luce della sera ricalcolata** con gli 8 faretti (`tools/cuoci_volume_sala.py`), ognuno a forza 0,5 invece di 1: sono di più, più bassi e puntati sui tavoli chiari, e a 0,8 la sala veniva slavata.
+  - **Il canale del giorno è rimasto quello vecchio** (giro 113): ricalcolato oggi viene quasi buio, perché nell'esportazione non si vede più il cielo (nemmeno da 8 m di altezza). La causa non è cercata: va trovata in `tools/esporta_luce_sala.js` prima di rifare il giorno. La sera non ne risente: con i faretti vecchi il calcolo ridà il file di prima (correlazione 0,98).
+- **Mappa vecchia:** tiene il binario di prima (`stanze/laboratorio.js` lo disegna solo lì).

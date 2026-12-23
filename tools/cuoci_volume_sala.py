@@ -2,7 +2,7 @@
 
 Stessa idea di tools/cuoci_volume_rimbalzi.py (la luce si propaga sulla griglia, rimbalzo dopo rimbalzo), con tre misure per punto:
   rosso  luce diffusa del giorno: cielo e terreno visti da porte e finestre, più i rimbalzi. La pagina la usa come aoNode;
-  verde  luce rimbalzata della sera: i cinque faretti del binario (posizione e direzione vere, prova/stanze/<sala>.js);
+  verde  luce rimbalzata della sera: i faretti del binario (posizione e direzione vere, prova/stanze/<sala>.js);
   blu    quanto il punto vede i faretti che lo illuminano (1 libero, 0 in ombra): la luce diretta la calcola il materiale, l'ombra è qui.
 Così la sera non costa nessuna luce in più: i telefoni non reggono altre luci con ombre (giro 85).
 
@@ -23,8 +23,9 @@ GIRI, TERRA, FUORI, ALBEDO_FUORI, SCALA_G, SCALA_S = 8, .8, 1.0, .5, 10, 4.0
 SALA = sys.argv[5] if len(sys.argv) > 5 else 'laboratorio'
 # faretti: x, z, direzione (dal giro del corpo in prova/stanze/<sala>.js), quota della lente. dentro: punti sotto la volta e prima della parete est obliqua
 if SALA == 'laboratorio':
-    O = np.array([-5.9, .1, -2.4]); FINE = np.array([5.9, 4.7, 2.4]); QUOTA = 3.49
-    FARI = [(4.6, -1.0, 0, -.7), (4.6, .7, 0, -.7), (-2.0, 2.0, .7, 0), (1.5, -2.0, -.7, 0), (-5.7, .8, 0, .7)]
+    O = np.array([-5.9, .1, -2.4]); FINE = np.array([5.9, 4.7, 2.4]); QUOTA = 3.166
+    FARI = [(-1.85, -1.52, .24, .15, .5), (.59, -1.52, .12, .07, .5), (2.14, -1.52, .13, .08, .5), (-3.75, 1.47, -.43, .37, .5),
+            (-1.61, 1.58, .15, -.04, .5), (.70, 1.58, .13, .03, .5), (3.42, -.96, .13, .37, .5), (-5.44, .78, -.12, -.42, .5)]
     dentro_sala = lambda P: (P[:, 1] < 1.94 + np.sqrt(2.77 ** 2 - P[:, 2] ** 2)) & (P[:, 0] < 4.31 + (P[:, 2] + 2.5) * .33)
 else:
     O = np.array([-5.9, .1, 3.0]); FINE = np.array([7.9, 4.7, 7.8]); QUOTA = 3.45
