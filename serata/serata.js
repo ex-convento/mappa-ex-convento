@@ -231,7 +231,7 @@ function arreda(){
   dove=LATI.sud;
   /* quadro elettrico ed estintore sopra il tavolo attrezzi */
   scatola('opaco','bianco',-5.5,-5.0,1.95,2.57,-2.5,-2.4);scatola('lucido',0xb9bdc0,-5.46,-5.04,2.0,2.5,-2.4,-2.385);for(const y of [2.08,2.28])scatola('opaco',0x2a2a2c,-5.4,-5.1,y,y+.08,-2.385,-2.379);
-  {const x=-4.55,z=-2.39;tornito('lucido','rosso',[[0,0],[.07,0],[.08,.015],[.08,.44],[.07,.49],[.04,.525],[.025,.54],[0,.54]],x,1.17,z,28);cil('metallo','acciaio',x,z,1.705,.03,.022);scatola('opaco','nero',x-.02,x+.09,1.75,1.765,z-.012,z+.012,[0,0,.18]);scatola('opaco','nero',x-.02,x+.09,1.728,1.74,z-.012,z+.012);
+  {const x=-4.55,z=-2.39;tornito('lucido','rosso',[[0,.54],[.025,.54],[.04,.525],[.07,.49],[.08,.44],[.08,.015],[.07,0],[0,0]],x,1.17,z,28);cil('metallo','acciaio',x,z,1.705,.03,.022);scatola('opaco','nero',x-.02,x+.09,1.75,1.765,z-.012,z+.012,[0,0,.18]);scatola('opaco','nero',x-.02,x+.09,1.728,1.74,z-.012,z+.012);
     cavo('nero',[[x+.02,1.72,z],[x+.09,1.7,z+.01],[x+.105,1.55,z+.02],[x+.1,1.35,z+.02],[x+.095,1.24,z+.02]],.009);scatola('metallo','acciaio',x-.03,x+.03,1.5,1.6,-2.5,-2.46);
     for(const [c,a,b,h] of [['bianco',-.55,.55,[1.3,1.56]],['blu',-.55,.55,[1.51,1.55]]]){const g=new THREE.CylinderGeometry(c==='blu'?.082:.081,c==='blu'?.082:.081,h[1]-h[0],14,1,true,a,b-a);metti('opaco',c,g,mat4(x,(h[0]+h[1])/2,z))}}
   {const x=-1.05,z=-2.47;for(const y of [1.45,1.62,1.8,2.02])for(let i=0;i<4;i++)tubo('metallo',0x2a2a2c,[x-.32+i*.21,y,z],[x-.32+i*.21,y+.03,z+.2],.005,6);for(let i=0;i<7;i++)tubo('metallo',0x2a2a2c,[x-.34+i*.113,1.4,z],[x-.34+i*.113,2.08,z],.004,6);for(const y of [1.4,1.74,2.08])tubo('metallo',0x2a2a2c,[x-.34,y,z],[x+.34,y,z],.005,6);
