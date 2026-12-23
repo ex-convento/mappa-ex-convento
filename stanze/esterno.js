@@ -88,7 +88,9 @@ registraStanza({
       const me=new THREE.Mesh(g,mat(t));me.receiveShadow=true;S.add(me);return me}
 
     /* grana fine: n puntini per m² chiari e scuri */
-    const grana=(g,p,W,H,n,seed,scuri=.12,chiari=.18)=>{const q=rnd(seed);for(let i=0;i<W*H/(p*p)*n;i++){const v=q();
+    /* mappa nuova (giro 121): i puntini si disegnano su un quadrato di 256 pixel e si ripetono; a uno a uno sul sagrato erano centinaia di migliaia */
+    const grana=(g,p,W,H,n,seed,scuri=.12,chiari=.18)=>{if(M.realistica&&W*H>4*65536){const c=document.createElement('canvas');c.width=c.height=256;grana(c.getContext('2d'),p,256,256,n,seed,scuri,chiari);g.fillStyle=g.createPattern(c,'repeat');g.fillRect(0,0,W,H);return}
+      const q=rnd(seed);for(let i=0;i<W*H/(p*p)*n;i++){const v=q();
       g.fillStyle=v<.5?`rgba(70,60,50,${scuri*q()})`:`rgba(255,252,245,${chiari*q()})`;g.fillRect(q()*W,q()*H,1+q()*1.4,1+q()*1.4)}};
 
     /* pietra chiara (leccese) per cornici, lesena, marcapiano e gradone: grana e qualche macchia */

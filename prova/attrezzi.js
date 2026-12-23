@@ -27,9 +27,15 @@ export function allOra(fn){ASCOLTA_ORA.add(fn);fn(ORA_ATTUALE)}
 /* R renderer, S gruppo della stanza, telefono, sporca() chiede un nuovo fotogramma, dopoModello(m) quando arriva un modello */
 /* cache delle texture comune a tutte le stanze (giro 82): patio e zona forni usano gli stessi tufo, lastre e pavimento, prima caricati due volte */
 const TEX=new Map();
+/* texture e modelli che possono aspettare (giro 121): tra trattieni() e libera() le richieste si mettono in fila, così la rete serve prima ciò che si vede subito */
+let trattenuti=null;
+export const CARICHI={trattieni(){trattenuti??=[]},libera(){const f=trattenuti||[];trattenuti=null;f.forEach(g=>g())}};
+const quando=f=>trattenuti?trattenuti.push(f):f();
 export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},dopoModelli=()=>{},smusso=true}){
 const GESTORE=THREE.DefaultLoadingManager;
-const TL=new THREE.TextureLoader(),GL=new GLTFLoader();
+const IL=new THREE.ImageLoader(),GL=new GLTFLoader();
+/* come TextureLoader, ma la richiesta può aspettare (CARICHI) */
+const TL={load(u){const t=new THREE.Texture();quando(()=>IL.load(u,im=>{t.image=im;t.needsUpdate=true}));return t}};
 const ANISO=R.getMaxAnisotropy();
 const SENZA_SMUSSO=!smusso;
 /* ---------- texture: una per file (e per lato del tassello), condivisa da tutti i materiali che la usano ----------
@@ -123,11 +129,11 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
   /* la texture nasce subito della misura giusta (tutta bianca) e poi si riempie: se la scheda grafica la crea da 1 punto e il file arriva dopo,
      WebGL2 non può più allargarla, e la stanza restava senza luce cotta (giro 111: succedeva una volta ogni tanto, secondo la rete) */
   if(colori)VOLUME.format=THREE.RGBAFormat;volumeCielo(new Uint8Array(nx*ny*nz*c4).fill(255),griglia);
-  new THREE.ImageLoader().load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  quando(()=>IL.load(DIR+'texture/'+file+'?v='+VER,img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
     const g=c.getContext('2d');g.drawImage(img,0,0);const px=g.getImageData(0,0,c.width,c.height).data,d=new Uint8Array(nx*ny*nz*c4);
     for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)for(let q=0;q<c4;q++)d[(i+k*nx+j*nx*nz)*c4+q]=px[4*(k*c.width+j*nx+i)+q];
     volumeCielo(d,griglia);sporca();GESTORE.itemEnd('volume')},
-    undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')})}
+    undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')}))}
 /* ---------- sala con i faretti (Laboratorio giro 111, Deposito giro 113) ----------
    giorno: la luce diffusa cotta con i rimbalzi, da porte e finestre; sera: i faretti del binario. La luce diretta (cono, distanza, inclinazione
    della superficie) si calcola qui, nei soli materiali della stanza; ombre e rimbalzi sono nel volume (tools/cuoci_volume_sala.py).
@@ -292,7 +298,7 @@ const MODELLI={};
 /* le ombre (faretti, e con dopoModelli quelle del sole) si ridisegnano una volta sola quando smettono di arrivare modelli (giro 82):
    una per modello, nei primi secondi, erano decine di ridisegni di tutta la mappa per ogni luce */
 let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>{FARETTI.forEach(l=>l.shadow.needsUpdate=true);dopoModelli();sporca()},250)};
-const caricaModello=nome=>MODELLI[nome]??=GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
+const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
 function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
   caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);p.add(m);dopoModello(m);ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}

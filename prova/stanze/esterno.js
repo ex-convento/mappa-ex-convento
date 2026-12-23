@@ -94,7 +94,7 @@ convento(M);
 /* edificio che sta a ovest delle stanze (oltre x = -11): copre 'id' e le altre in 'davanti' solo quando si guarda da quella parte */
 function aFianco(M,o,id,davanti,[z0,z1]){M.esterno?.(o,[id],'muro',{es:[{x:-11,z:z0},{x:-11,z:z1}],davanti})}
 /* quanto è accesa una luce di sera: 0 di giorno, sale tra le 18 e le 19, si spegne tra le 6 e le 7 */
-const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>360*sera(h);
+const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>480*sera(h);
 /* un solo pezzo per materiale in un gruppo che sta fermo e sfuma tutto insieme (giro 114): infissi, cornici e pietre sono centinaia di
    blocchi, e sul telefono ogni pezzo costa un disegno. Tiene il segno 'terrazza', che serve a convento() per la pietra dei tetti */
 function fondi(M,g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L={};
@@ -238,8 +238,9 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
 /* --- palazzo degli Istituti (rifatto al giro 114 sui video dal drone, che servono solo da riferimento) ---
    Ha la forma di una L: il fronte sul sagrato (x da -17,7 a -34,75, un metro più indietro della chiesa, profondo 5 m; misure del
    giro 116) e un'ala lunga che torna indietro fino al filo del retro (z = 9,35), larga 7,5 m. Tra l'ala, la chiesa e il corpo dietro resta il chiostro, aperto. Intonaco arancio bruciato, consumato;
-   finestre alte con la cornice chiara, la fascia della scritta, sul tetto le volte a cuscino con i canali scuri in mezzo. */
-{const x0=-17.7,x1=-34.75,HI=12.85,PE=.6,ZF=-13.45,XI=-27.3;
+   La gronda è in piano (giro 121, Francesco): inclinata di 60 cm, come sembrava dalla foto, metteva di traverso la scritta. PE = quanto sale verso la chiesa.
+   Finestre alte con la cornice chiara, la fascia della scritta, sul tetto le volte a cuscino con i canali scuri in mezzo. */
+{const x0=-17.7,x1=-34.75,HI=13.15,PE=0,ZF=-13.45,XI=-27.3;
   /* arancio bruciato, più scuro a chiazze e colature, con l'intonaco che manca (calce e tufo chiari) in basso e sul fianco */
   const arancio=new THREE.MeshStandardNodeMaterial({roughness:.95});{const r=rosaFoto(1,0),p=T.positionWorld,l=T.dot(r.colore,T.vec3(.3,.5,.2)).div(.29),a=T.mx_noise_float(p.mul(T.vec3(.3,.22,.3)).add(7.3)),b=T.mx_noise_float(p.mul(T.vec3(1.3,.8,1.3))),c=T.mx_noise_float(p.mul(5)),
       cola=T.smoothstep(.0,.6,T.mx_noise_float(p.mul(T.vec3(1.6,.12,1.6)))),nudo=T.smoothstep(.30,.42,a.add(b.mul(.35)).add(c.mul(.12)).add(T.smoothstep(4.5,.5,p.y).mul(.22)).sub(T.smoothstep(6.3,8,p.y).mul(.75)));
@@ -274,7 +275,7 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
     [...'ISTITUTI PROVINCIALI DI BENEFICENZA'].forEach((l,i,t)=>{const x=72+880*i/(t.length-1);q.strokeText(l,x+2,60,23);q.fillText(l,x,58,23)});
     for(let i=0;i<900;i++){q.fillStyle=`rgba(${rn()<.6?'205,184,150':'150,92,58'},${.1+rn()*.25})`;q.beginPath();q.ellipse(rn()*1024,rn()*112,1+rn()*9,1+rn()*4,0,0,7);q.fill()}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
-    const m=new THREE.Mesh(fasciaTonda(13.9,1.46,.3),M.std(0xffffff,{map:t,roughness:.95}));m.position.set(26.22,11.79,.03);m.receiveShadow=true;fr.add(m)}
+    const m=new THREE.Mesh(fasciaTonda(13.9,1.46,.3),M.std(0xffffff,{map:t,roughness:.95}));m.position.set(26.22,11.775,.03);m.receiveShadow=true;fr.add(m)}
   /* cornicione sottile e scuro, tetto a volte: quattro sul fronte, due file lungo l'ala */
   /* la gronda del fronte sale di 60 cm verso la chiesa */
   const sale=(h,y,d,m,z)=>{B(g,Math.hypot(x0-x1,PE)+.3,h,d,m,(x0+x1)/2,HI+PE/2+y,z).rotation.z=Math.atan(PE/(x0-x1))};sale(.16,0,.45,tufoTorre,ZI+.05);sale(.26,-.3,.1,tufoTorre,ZI-.03);
@@ -349,8 +350,8 @@ function piazzetta(gr,z0){
     M.metti(gr,new THREE.PlaneGeometry(.3,.24).translate(0,0,.104),lente,false).applyMatrix4(f.matrix.compose(f.position,f.quaternion,f.scale))});
   /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari: a terra è un mezzo cerchio
      di una decina di metri con il palo al centro del lato dritto, metà sul sagrato e metà sulla strada (il bordo dietro del cono scende lungo il palo). Senza ombre: i posti con ombre sono finiti
-     (8, vedi CLAUDE.md); distanza la spegne prima delle stanze, perché senza ombre passerebbe i muri fino alle stanze */
-  M.faretto({da:[X+.1,7.1,Z],verso:[X+10,3.9,Z],colore:0xffd9a6,intensita:LUME,angolo:1.26,penombra:.2,ombra:false,distanza:17,dalle:0,alle:24});
+     (8, vedi CLAUDE.md); distanza la spegne prima della parete della chiesa, dove il bordo del cono disegnava una striscia chiara (giro 121), e delle stanze dietro: senza ombre passerebbe i muri */
+  M.faretto({da:[X+.1,7.1,Z],verso:[X+10,3.9,Z],colore:0xffd9a6,intensita:LUME,angolo:1.26,penombra:.2,ombra:false,distanza:13.6,dalle:0,alle:24});
   M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}
 /* il logo dell'Ex Convento: il portone ad arco con la porticina aperta. x, y = centro in basso, h = altezza, bianco su fondo f */
@@ -593,6 +594,11 @@ function muretto(){return {colore:T.mix(T.vec3(.80,.72,.63),T.vec3(.88,.82,.74),
     zs.slice(1).forEach((z1,i)=>{const z0=zs[i],da=q(z0),a=q(z1),l=Math.hypot(a[0]-da[0],z1-z0),su=y=>u=>VY(z0+(z1-z0)*u/l)+y;
       M.parete({da,a,h:su(.95),base:su(0),sp:.22,mat:m,padre:g});M.parete({da,a,h:su(1.03),base:su(.95),sp:.3,mat:m,padre:g})});
     fondi(M,g);if(st)segue(g,st);else M.esterno(g,[])})}
+/* i piani alti sopra Laboratorio e Deposito hanno i loro solai: dalle finestre di sopra il sole non scende nelle sale (Francesco, giro 121). Un volume pieno
+   dentro i muri, da sopra le volte al tetto: lo vede solo il sole (livello 1, NASCOSTO in prova/attrezzi.js) */
+{const sh=new THREE.Shape([[-11.3,-3.4],[LO(-3.4)-.55,-3.4],[LO(8.9)-.55,8.9],[-11.3,8.9]].map(([x,z])=>new THREE.Vector2(x,-z))),
+  g=new THREE.ExtrudeGeometry(sh,{depth:7.6,bevelEnabled:false}),s=M.metti(M.S,g.rotateX(-Math.PI/2).translate(0,5.1,0),M.std(0x000000,{side:THREE.DoubleSide}));
+  s.name='solai';s.userData.contesto=true;s.layers.set(1);s.castShadow=true;s.receiveShadow=false}
 /* infissi delle finestre sul vicolo (vani in stanze/esterno.js); il vetro non fa ombra: dal Deposito il sole deve entrare.
    Il muro accanto al Deposito è spesso 10 cm: lì l'infisso va a filo, o si vede la spalletta bianca della sala */
 const acceso=new THREE.MeshStandardNodeMaterial({color:0x1c242b,roughness:.3,emissive:0xffd9a3,emissiveIntensity:0});

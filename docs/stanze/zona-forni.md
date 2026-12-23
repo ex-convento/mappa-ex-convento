@@ -168,5 +168,8 @@ Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole pi
 - Nella mappa nuova i pezzi fermi con lo stesso materiale si uniscono da soli (`unisciFermi()` nel motore): un oggetto che deve restare a sé (da cliccare, da spostare o nascondere) va reso selezionabile o gli si dà un nome.
 - Giro 98: il muro dell'arco (lato `arco`) sfuma con lo zoom quando la camera sta dal lato della zona forni, come nel patio: si vede il patio dietro.
 
+## Giro 121
+- Volta: valgono chiave 5,2 m e imposta 3,0 m (Francesco ha lasciato la scelta; le foto sono più attendibili dello scan). Corretta anche la scheda.
+
 ## Giro 120
 - Zone 1, 2, 3, 5 e 9 con la loro inquadratura (`visteZona` in `stanze/zona-forni.js`): quella automatica finiva dietro gli scaffali. Le porte si toccano.
