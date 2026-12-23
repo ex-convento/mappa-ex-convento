@@ -831,3 +831,13 @@ Francesco: «rendi la sala più realistica e metti lo striscione ex convento sul
 - **Striscione:** lo stesso disegno della mappa (`prova/stanze/esterno.js`) a grandezza vera, 1,28 × 2,93 m, sulla parete di fondo a destra della pedana. È più alto del rettangolo segnato (circa 1,1 × 2,1). Tolto dal tavolo dove era appoggiato nella foto.
 - **Roll-up Frisa Comedy Club:** ridisegnato dalla foto (nel progetto solo il disegno, `serata/frisa.webp`), misura tipica 85 × 200 cm da confermare. Il codice QR è finto.
 - **Sedie:** disposizione e numero invariati, 40.
+
+### Giro 125 — anche con i tetti aperti si salta ciò che un muro nasconde (23 dicembre 2026)
+
+Francesco: «va più fluida, continua con le stanze lontane».
+
+- **Misura prima di tutto:** togliendo una stanza alla volta si è visto quali si disegnavano senza comparire. Dal Deposito zona forni e patio (205 pezzi), dal patio e dalla zona forni quasi tutto il Laboratorio. In mezzo c'è sempre la facciata alta del patio.
+- **La facciata alta fa da schermo** (`schermi` in `stanze/patio.js`, usato da `toglieCoperti()`): quando è chiusa, un pezzo che le sta dietro si salta, a meno che si veda dalla P3 o da una finestra. Appena il muro si apre, tutto torna. Vale anche nella vista «Dentro».
+- **Chiamate di disegno:** Deposito 530 → 379, dalla zona forni verso il patio 536 → 403, dentro il patio 313 → 209, patio «Dentro» 299 → 191. Laboratorio e zona forni in 3D non cambiano (314 e 290): lì quello che si disegna si vede.
+- `tools/verifica/coperti.js` ora prova 21 viste. Le undici interne: zero punti diversi, di giorno e di sera. Mappa vecchia identica.
+- **Se si aggiunge una finestra nella facciata alta**, va aggiunta anche ai `fori` dello schermo, o ciò che si vede da lì sparisce.

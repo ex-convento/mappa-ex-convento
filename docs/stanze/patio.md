@@ -66,3 +66,6 @@ I lati `arco` e `facciata` sono muri di confine (`confine:true`): restano finch√
 
 ## Giro 120
 - Si toccano le due porte e le finestre sopra il bagno e lungo la scala (testi in `contenuti/patio.json`).
+
+## Giro 125
+- La facciata alta fa da schermo per il disegno (`schermi` in `stanze/patio.js`): una finestra nuova va aggiunta ai suoi `fori`.
