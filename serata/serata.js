@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import * as A from './prenota.js?v=6';
 const $=id=>document.getElementById(id);
 
 /* ---------- la disposizione ---------- */
@@ -375,14 +376,16 @@ function riflessi(){try{const v=Object.values(LATI).map(l=>l.visible),t=new THRE
 
 /* ---------- sedie: tre mesh in copie multiple (telaio, seduta con il colore del posto, sigla) ---------- */
 let modo='sala';const SEDIE=gruppo();let POSTI=[],scelto=null,sedute=null;
-const PELLE=new THREE.Color(0xe8e0cf),SCELTO=new THREE.Color(0xff5a1f);
+const PELLE=new THREE.Color(0xe8e0cf),SCELTO=new THREE.Color(0xff5a1f),PRESO=new THREE.Color(0x1d1a18),MIO=new THREE.Color(0x4f9a5a);
+/* scelti: i posti toccati e non ancora prenotati (scelto è l'ultimo); presi: quelli occupati in archivio; miei: prenotati da questo telefono */
+let scelti=[],presi=new Set(),miei=new Set(),aperte=false,massimo=6,sentito=false;
 /* modello di kreems (Sketchfab, CC BY 4.0), senza texture e portato alle misure della sedia: già girato verso la pedana (+x) */
 const geoSedia=q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(q.p,v=>v/1e4),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(q.n,v=>v/100),3));g.setIndex(q.i);return g};
 let geoTelaio,geoSeduta;
 const geoTocco=new THREE.BoxGeometry(.55,.82,1).translate(0,.425,0);
 /* le sigle: un foglio unico con tutti i posti, letto con la pedana in alto */
 function sigle(P){const n=8,r=Math.ceil(P.length/n),c=document.createElement('canvas'),q=128;c.width=n*q;c.height=r*q;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a1509';g.font='700 62px "Familjen Grotesk",Inter,system-ui,sans-serif';
-  const L=P.map((p,i)=>{const u=i%n,v=i/n|0;g.fillText(p.id,(u+.5)*q,(v+.54)*q);const a=new THREE.PlaneGeometry(.32,.32),uv=a.attributes.uv;for(let k=0;k<4;k++)uv.setXY(k,(u+uv.getX(k))/n,1-(v+1-uv.getY(k))/r);
+  const L=P.map((p,i)=>{const u=i%n,v=i/n|0,no=presi.has(p.id)&&!miei.has(p.id);g.fillStyle=no?'#efe6d8':'#2a1509';g.font=`700 ${no?96:62}px "Familjen Grotesk",Inter,system-ui,sans-serif`;g.fillText(no?'✕':p.id,(u+.5)*q,(v+.54)*q);const a=new THREE.PlaneGeometry(.32,.32),uv=a.attributes.uv;for(let k=0;k<4;k++)uv.setXY(k,(u+uv.getX(k))/n,1-(v+1-uv.getY(k))/r);
     /* piano steso: il lato alto del testo verso +x (la pedana), la lettura verso +z */
     a.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0)).setPosition(p.x+.06,.497,p.z));return a});
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.Mesh(mergeGeometries(L),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}))}
@@ -392,20 +395,68 @@ const geoOmbra=new THREE.PlaneGeometry(1.6,1.6).rotateX(-Math.PI/2).translate(0,
 let SIGLE=null;const mostraSigle=()=>modo==='sala'||modo==='alto';
 function prepara(){
   SEDIE.children.forEach(o=>{if(o.isInstancedMesh)o.dispose();else{o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});SEDIE.clear();
-  const file=disponi();POSTI=file.flat();scelto=null;$('posto').hidden=true;
+  const file=disponi();POSTI=file.flat();scelto=null;scelti=[];SIGLE=null;$('posto').hidden=true;
   const m4=new THREE.Matrix4(),copie=(g,m,sz)=>{const o=new THREE.InstancedMesh(g,m,POSTI.length);POSTI.forEach((p,i)=>o.setMatrixAt(i,m4.makeScale(1,1,sz).setPosition(p.x,0,p.z)));o.computeBoundingSphere();SEDIE.add(o);return o};
   const tl=copie(geoTelaio,mTelaio,1);sedute=copie(geoSeduta,mSeduta,1);tocco=copie(geoTocco,mTocco,.53);{const o=copie(geoOmbra,mOmbra,1);o.renderOrder=1}
-  POSTI.forEach((p,i)=>sedute.setColorAt(i,PELLE));SIGLE=sigle(POSTI);SIGLE.visible=mostraSigle();SEDIE.add(SIGLE);
+  colora();
   $('n').textContent=POSTI.length;$('righe').textContent=`${file.length} file, dalla A davanti alla ${file.at(-1)[0].fila} in fondo`;
   sporca()}
-function scegli(p){if(scelto)sedute.setColorAt(POSTI.indexOf(scelto),PELLE);scelto=p;if(p)sedute.setColorAt(POSTI.indexOf(p),SCELTO);sedute.instanceColor.needsUpdate=true;$('posto').hidden=!p;
-  if(p){$('sigla').textContent=p.id;$('dove').textContent=`Fila ${p.fila}, posto ${p.numero}`;const d=Math.hypot(p.x-4.2,p.z-.62);$('dist').textContent=`a ${d.toFixed(1).replace('.',',')} m dal microfono`}sporca()}
+/* colore dei cuscini e sigle secondo lo stato di ogni posto */
+function colora(){POSTI.forEach((p,i)=>sedute.setColorAt(i,scelti.includes(p)?SCELTO:miei.has(p.id)?MIO:presi.has(p.id)?PRESO:PELLE));sedute.instanceColor.needsUpdate=true;
+  const k=[...presi,'|',...miei].join();if(!SIGLE||SIGLE.userData.k!==k){if(SIGLE){SEDIE.remove(SIGLE);SIGLE.geometry.dispose();SIGLE.material.map.dispose();SIGLE.material.dispose()}SIGLE=sigle(POSTI);SIGLE.userData.k=k;SIGLE.visible=mostraSigle();SEDIE.add(SIGLE)}sporca()}
+const elenco=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l.at(-1);
+/* tocco su un posto: libero si aggiunge o si toglie dalla scelta, preso si dice e basta. Senza prenotazioni se ne guarda uno alla volta */
+function scegli(p){let detto='';
+  if(!p){if(!A.ATTIVE)scelti=[]}
+  else if(scelti.includes(p))scelti=scelti.filter(q=>q!==p);
+  else if(miei.has(p.id))detto=`${p.id} è già tuo.`;
+  else if(presi.has(p.id))detto=`${p.id} è già prenotato.`;
+  else if(A.ATTIVE&&scelti.length>=massimo)detto=`Al massimo ${massimo} posti per prenotazione.`;
+  else scelti=A.ATTIVE?[...scelti,p]:[p];
+  scelto=scelti.at(-1)||null;mostra(detto)}
+function mostra(detto=''){colora();$('avviso').textContent=detto;$('avviso').hidden=!detto;
+  $('posto').hidden=!scelto;if(scelto){const n=scelti.length;$('sigla').textContent=scelti.map(p=>p.id).join(' ');$('dove').textContent=n>1?`${n} posti scelti`:`Fila ${scelto.fila}, posto ${scelto.numero}`;
+    const d=Math.hypot(scelto.x-4.2,scelto.z-.62);$('dist').textContent=n>1?'Tocca una sedia per aggiungerla o toglierla':`a ${d.toFixed(1).replace('.',',')} m dal microfono`}
+  $('prenota').hidden=!A.ATTIVE||!sentito||!aperte;
+  const m=A.mie();$('tuoi').hidden=!!scelto||!m.length;$('tuoiposti').textContent=elenco(m.flatMap(q=>q.posti));
+  if(A.ATTIVE&&sentito){const l=POSTI.filter(p=>!presi.has(p.id)).length;$('n').textContent=l;$('nota-n').textContent=`${l===1?'posto libero':'posti liberi'} su ${POSTI.length}`;
+    $('righe').textContent=(A.PROVA?'Prova: niente viene salvato. ':'')+(aperte?'Tocca le sedie per scegliere i posti':'Le prenotazioni sono chiuse')}}
+
+/* ---------- prenotazioni ---------- */
+function ricevi(d){presi=new Set(d.occupati);aperte=!!d.aperte;massimo=d.massimo||6;sentito=true;
+  /* se una mia prenotazione è stata tolta dall'archivio, qui non risulta più */
+  for(const q of A.mie()){const p=q.posti.filter(x=>presi.has(x));if(!p.length)A.dimentica(q.codice);else if(p.length<q.posti.length)A.ricorda({...q,posti:p})}
+  miei=new Set(A.mie().flatMap(q=>q.posti));const via=scelti.filter(p=>presi.has(p.id));scelti=scelti.filter(p=>!presi.has(p.id));scelto=scelti.at(-1)||null;return via.map(p=>p.id)}
+const persi=v=>v.length?`${elenco(v)}: ${v.length>1?'appena prenotati':'appena prenotato'} da un'altra persona.`:'';
+let inCorso=false;
+async function aggiorna(){if(!A.ATTIVE||inCorso||document.hidden)return;
+  try{const d=await A.stato();if(inCorso)return;const v=persi(ricevi(d));if(v||$('avviso').dataset.rete){delete $('avviso').dataset.rete;mostra(v)}else mostra($('avviso').textContent)}
+  catch(e){if(!sentito){mostra('Non riesco a leggere i posti liberi. Riprovo tra poco.');$('avviso').dataset.rete=1}}}
+const ERRORI={chiuse:'Le prenotazioni sono chiuse.',troppi:'Troppi posti in una prenotazione sola.',richiesta:'Controlla il nome e i posti scelti.',occupato:'C\'è molta gente che prenota. Riprova tra qualche secondo.'};
+let tentativo=null;
+$('prenota').onclick=()=>{$('mposti').textContent=elenco(scelti.map(p=>p.id));$('errore').textContent='';$('modulo').showModal()};
+$('chiudi').onclick=()=>$('modulo').close();
+$('dati').onsubmit=async e=>{e.preventDefault();if(inCorso)return;const nome=$('nome').value.trim(),tel=$('telefono').value.trim(),posti=scelti.map(p=>p.id);if(!nome){$('errore').textContent='Scrivi il tuo nome.';$('nome').focus();return}
+  /* stesso codice se si riprova con gli stessi posti: l'archivio riconosce la richiesta e non la salva due volte */
+  if(tentativo?.k!==posti.join())tentativo={k:posti.join(),codice:A.nuovoCodice()};
+  inCorso=true;$('conferma').disabled=true;$('conferma').textContent='Prenoto…';$('errore').textContent='';
+  try{const d=await A.prenota(tentativo.codice,posti,nome,tel);
+    if(d.ok){A.ricorda({codice:tentativo.codice,posti:d.posti||posti,nome});tentativo=null;ricevi(d);scelti=[];scelto=null;$('modulo').close();mostra(A.PROVA?'Fatto (solo una prova).':`Prenotato a nome ${nome}. Ci vediamo stasera!`)}
+    else{const v=d.occupati?ricevi(d):[];mostra(persi(v));if(d.errore==='presi'){$('modulo').close()}else $('errore').textContent=ERRORI[d.errore]||'Non è andata. Riprova.'}}
+  catch(x){$('errore').textContent='Collegamento perso. Tocca di nuovo «Conferma»: non rischi di prenotare due volte.'}
+  finally{inCorso=false;$('conferma').disabled=false;$('conferma').textContent='Conferma'}};
+let sicuro=0;
+$('disdici').onclick=async()=>{const b=$('disdici');if(!sicuro){b.textContent='Sicuro? Disdici';sicuro=setTimeout(()=>{sicuro=0;b.textContent='Disdici'},4000);return}
+  clearTimeout(sicuro);sicuro=0;if(inCorso)return;inCorso=true;b.disabled=true;b.textContent='Disdico…';let detto='Prenotazione disdetta.';
+  try{for(const q of A.mie()){const d=await A.disdici(q.codice);if(!d.ok)throw 0;A.dimentica(q.codice);ricevi(d)}}catch(x){detto='Non sono riuscito a disdire. Riprova.'}
+  inCorso=false;b.disabled=false;b.textContent='Disdici';mostra(detto)};
+if(A.ATTIVE){setInterval(aggiorna,20000);document.addEventListener('visibilitychange',aggiorna)}
 
 /* ---------- viste ---------- */
 let volo=null,mossa=false;
 const ANG=[];for(const y of [0,2.6])for(const [x,z] of [[-6.05,-2.55],[4.4,-2.55],[6.08,2.55],[-6.05,2.55]])ANG.push(new THREE.Vector3(x,y,z));ANG.push(new THREE.Vector3(5.2,4.77,0));
 /* camera lungo una direzione, alla distanza giusta perché la sala stia tutta tra il titolo e i pulsanti */
-function inquadra(dir,su,punti){const w=innerWidth,h=innerHeight,sopra=1-2*Math.min(.24,118/h),sotto=-1+2*Math.min(.2,86/h),c=new THREE.PerspectiveCamera(40,w/h,.05,120),t=new THREE.Vector3(0,.4,0),v=new THREE.Vector3();dir=new THREE.Vector3(...dir).normalize();c.up.set(...su);
+function inquadra(dir,su,punti,fondo=86){const w=innerWidth,h=innerHeight,sopra=1-2*Math.min(.24,118/h),sotto=-1+2*Math.min(fondo>86?.36:.2,fondo/h),c=new THREE.PerspectiveCamera(40,w/h,.05,120),t=new THREE.Vector3(0,.4,0),v=new THREE.Vector3();dir=new THREE.Vector3(...dir).normalize();c.up.set(...su);
   let d=5;for(let k=0;k<60;k++){c.position.copy(t).addScaledVector(dir,d);c.lookAt(t);c.updateMatrixWorld();let a=[9,-9,9,-9];for(const p of punti){v.copy(p).project(c);a=[Math.min(a[0],v.x),Math.max(a[1],v.x),Math.min(a[2],v.y),Math.max(a[3],v.y)]}
     const e=Math.max((a[1]-a[0])/1.9,(a[3]-a[2])/(sopra-sotto));d*=1+(e-1)*.6;
     /* ricentra */
@@ -414,8 +465,10 @@ function inquadra(dir,su,punti){const w=innerWidth,h=innerHeight,sopra=1-2*Math.
 const MIC=new THREE.Vector3(4.2,1.35,.62),largo=()=>innerWidth>innerHeight;
 const interna=(p,t,fov)=>{p=new THREE.Vector3(...p);t=t.clone?t:new THREE.Vector3(...t);/* il perno appena davanti agli occhi: trascinando ci si guarda attorno */
   return{p,t:p.clone().addScaledVector(t.clone().sub(p).normalize(),.3),fov:largo()?fov*.8:fov}};
+/* per prenotare: la platea vicina, sopra il riquadro della scelta; la pedana spunta in alto */
+const PLATEA=[[-2.85,-2.3],[3.3,-2.3],[3.3,2.5],[-2.85,2.5]].map(([x,z])=>new THREE.Vector3(x,.4,z));
 const VISTE={sala:()=>inquadra(largo()?[-.55,.85,-.95]:[-1,1.05,-.42],[0,1,0],ANG),
-  alto:()=>largo()?inquadra([0,1,.0001],[0,0,-1],ANG.slice(0,8)):inquadra([-.0001,1,0],[1,0,0],ANG.slice(0,8)),
+  alto:()=>largo()?inquadra([0,1,.0001],[0,0,-1],ANG.slice(0,8)):inquadra([-.0001,1,0],[1,0,0],A.ATTIVE?PLATEA:ANG.slice(0,8),A.ATTIVE?200:86),
   ingresso:()=>interna([-5.55,1.65,-1.25],[2.5,1.1,.25],74),palco:()=>interna([4.72,1.82,.62],[-2,.75,0],74),posto:()=>interna([scelto.x-.02,1.18,scelto.z],MIC,66)};
 function vista(n,subito){if(n==='posto'&&!scelto)return;modo=n;mossa=false;if(SIGLE)SIGLE.visible=mostraSigle();const v=VISTE[n]();document.querySelectorAll('[data-vista]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vista===n));
   $('misure').hidden=true;$('apri').setAttribute('aria-expanded',false);ctl.enablePan=ctl.enableZoom=n==='sala'||n==='alto';ctl.maxPolarAngle=ctl.enableZoom?Math.PI*.495:Math.PI*.8;
@@ -439,7 +492,7 @@ addEventListener('resize',misuraFinestra);
 const raggio=new THREE.Raycaster(),pt=new THREE.Vector2();let giu=null,dita=0;
 cv.addEventListener('pointerdown',e=>{giu=++dita===1?[e.clientX,e.clientY]:null});
 for(const k of ['pointerup','pointercancel'])cv.addEventListener(k,e=>{dita=Math.max(0,dita-1);if(k==='pointercancel'||!giu||Math.hypot(e.clientX-giu[0],e.clientY-giu[1])>8)return;
-  pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);raggio.setFromCamera(pt,cam);const h=raggio.intersectObject(tocco)[0];scegli(h&&POSTI[h.instanceId]!==scelto?POSTI[h.instanceId]:null)});
+  pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);raggio.setFromCamera(pt,cam);const h=raggio.intersectObject(tocco)[0];scegli(h?POSTI[h.instanceId]:null)});
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>vista(b.dataset.vista));
 $('siedi').onclick=()=>vista('posto');
 $('apri').onclick=()=>{const m=$('misure');m.hidden=!m.hidden;$('apri').setAttribute('aria-expanded',!m.hidden)};
@@ -450,6 +503,6 @@ try{
   await Promise.race([Promise.all(['700 62px "Familjen Grotesk"','800 40px "Nunito"'].map(f=>document.fonts?.load(f))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
   muri();pavimento();arreda();appesi();manifesti();chiudi();
   if(CUOCI)window.daCuocere={DA_CUOCERE,SUPERFICI,FARETTI,TINTA_LUCE,SCALA_LUCE,geoTelaio,geoSeduta};
-  else{await Promise.all([luci(),...ATTESE]);prepara();misuraFinestra();vista('sala',true);riflessi();requestAnimationFrame(fotogramma);$('attesa').remove()}
-  window.serata={vista,S,R,LATI,scegli:id=>scegli(POSTI.find(p=>p.id===id)||null),get posti(){return POSTI},disponi,cam,ctl,THREE};window.pronto=true;
+  else{await Promise.all([luci(),...ATTESE]);prepara();misuraFinestra();vista(A.ATTIVE?'alto':'sala',true);riflessi();mostra();aggiorna();requestAnimationFrame(fotogramma);$('attesa').remove()}
+  window.serata={vista,S,R,LATI,scegli:id=>scegli(POSTI.find(p=>p.id===id)||null),get stato(){return{scelti:scelti.map(p=>p.id),presi:[...presi],miei:[...miei]}},get posti(){return POSTI},disponi,cam,ctl,THREE};window.pronto=true;
 }catch(e){console.error(e);$('attesa').innerHTML='La sala non si è caricata.<br><br><button onclick="location.reload()">Riprova</button>'}
