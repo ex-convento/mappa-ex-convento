@@ -6,7 +6,7 @@
 <title>Stand-up in Laboratorio · i posti</title>
 <meta name="robots" content="noindex">
 <!-- Pagina a sé, temporanea (giro 122): il Laboratorio allestito per una serata. Non usa il motore della mappa e non la modifica:
-     legge soltanto lo scan (../lab.json) e alcune texture. Tutto ciò che riguarda la disposizione è in SALA e disponi() -->
+     legge soltanto lo scan (../lab.json) e alcune texture. Le sedie sono in FILE e disponi() -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Nunito:wght@800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -29,7 +29,6 @@ h1{font:500 15px/1.25 "Familjen Grotesk",Inter,sans-serif;color:var(--mut)}
 #misure p{font-weight:600;margin:0 0 6px}#misure p:not(:first-child){margin-top:14px}
 #misure a{color:inherit}
 #misure .nota{font-weight:400;margin-top:12px}
-.scelte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.scelte button{padding:0;background:transparent}.scelte button[aria-pressed=true]{background:var(--acc)}
 footer{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:none}
 footer>*{pointer-events:auto}
 .viste{display:flex;gap:6px}.viste button{white-space:nowrap}
@@ -45,12 +44,10 @@ footer>*{pointer-events:auto}
 <div id="ombra"></div>
 <header>
   <div><h1>Stand-up in Laboratorio</h1><div class="posti" aria-live="polite"><span id="n">–</span> <small>posti</small></div><div class="nota" id="righe"></div></div>
-  <button id="apri" aria-expanded="false" aria-controls="misure">Misure</button>
+  <button id="apri" aria-expanded="false" aria-controls="misure">Info</button>
 </header>
 <section id="misure" hidden>
-  <p>Larghezza di ogni posto</p><div class="scelte" data-k="posto"><button data-v=".53">53 cm</button><button data-v=".55">55 cm</button><button data-v=".6">60 cm</button></div>
-  <p>Distanza tra le file</p><div class="scelte" data-k="passo"><button data-v=".8">80 cm</button><button data-v=".85">85 cm</button><button data-v=".9">90 cm</button></div>
-  <div class="nota">La sedia è larga circa 53 cm: con quella misura si toccano. Restano liberi quasi 90 cm di corridoio, dall'ingresso alla pedana, e circa un metro davanti al palco. Cambiando le misure cambiano anche i numeri dei posti.<br>Modello della sedia: <a href="https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3">kreems</a>. Sgabelli alti: <a href="https://sketchfab.com/3d-models/bar-chair-6199043ace3a4545afed4cea060bd7ce">sunhawk_kingdom</a> e <a href="https://sketchfab.com/3d-models/chair-d886d8ef385f4402846dfb523292c86f">inven2000</a>. Tutti CC BY 4.0, ricolorati.</div>
+  <div class="nota">Le sedie sono dove le avete messe, lette dalle foto della sala: 7 file in due blocchi, con il corridoio al centro (circa 60 cm davanti, 40 dietro) e due metri liberi davanti alla pedana. Precisione: una decina di centimetri. I posti si contano da sinistra guardando il palco.<br>Modello della sedia: <a href="https://sketchfab.com/3d-models/office-chair-low-poly-f353bbc60e6747de83fd0c616fd970b3">kreems</a>. Sgabelli alti: <a href="https://sketchfab.com/3d-models/bar-chair-6199043ace3a4545afed4cea060bd7ce">sunhawk_kingdom</a> e <a href="https://sketchfab.com/3d-models/chair-d886d8ef385f4402846dfb523292c86f">inven2000</a>. Tutti CC BY 4.0, ricolorati.</div>
 </section>
 <footer>
   <div id="posto" hidden><b id="sigla"></b><div><div id="dove"></div><div class="nota" id="dist"></div></div><button id="siedi">Vedi da qui</button></div>
@@ -58,6 +55,6 @@ footer>*{pointer-events:auto}
 </footer>
 <div id="attesa">Preparo la sala…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<script type="module" src="serata.js?v=4"></script>
+<script type="module" src="serata.js?v=5"></script>
 </body>
 </html>

@@ -107,3 +107,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 
 - **Binario e 8 faretti veri nella mappa nuova** (`binario()` in `prova/stanze/laboratorio.js`), alle misure della foto e orientati come nella foto. La luce della sera segue i faretti nuovi: volume ricotto.
 - **Quattro sgabelli alti** ai tavoli da lavoro: due neri con le gambe cromate a Z, due verdi a ciotola. Il posto preciso è una scelta (nella foto erano in fondo, con la sala sgomberata per la serata). Dimensioni lette dalla foto: 78 cm il nero, 74 il verde, da controllare con il metro.
+
+## Giro 127
+
+- **Pagina della serata:** 41 sedie nella disposizione vera, letta da due foto (7 file, due blocchi, corridoio in mezzo). Dettagli in `docs/PERCORSO.md`. Nella mappa non cambia niente.
