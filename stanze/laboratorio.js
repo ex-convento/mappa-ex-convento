@@ -121,23 +121,23 @@ registraStanza({
     wallDetails();
     /* mappa nuova: oltre la P4 non c'è ancora lo Studio, solo il vuoto tra i muri. Un vano in ombra, visibile solo da dentro (giro 120) */
     if(M.realistica){const v=new THREE.Mesh(new THREE.BoxGeometry(.6,1.96,1.2),std({color:0x2b2622,side:THREE.BackSide}));v.position.set(-6.33,.96,-.79);v.userData.senzaOmbra=true;S.add(v);sulMuro(v,[-5.99,1,-.79])}
+    const VERI=!!M.realistica;
     /* 1 torretta: telaio grigio scuro, 6 cassetti trasparenti con i nomi, aperti verso la sala (non verso il tavolo) */
-    g=zone('1');{const x=-5.8,z=-2.28;
+    if(!VERI){g=zone('1');const x=-5.8,z=-2.28;
       [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>B(g,.035,1.5,.035,'dark',x+a*.14,0,z+b*.18));
       B(g,.32,.03,.4,'dark',x,1.47,z);B(g,.32,.04,.4,'dark',x,.02,z);
       for(let i=0;i<6;i++){const y=.07+i*.233;B(g,.27,.21,.37,'drawer',x,y,z+.01);B(g,.15,.03,.012,'white',x-.03,y+.15,z+.2)}}
     /* 2 tavolo attrezzi: barattoli di pennelli e vaschetta */
-    /* mappa nuova: pennelli, stampi, secchi, scaffali e morsetti sono in prova/stanze/laboratorio.js (arredi), negli stessi posti (giro 130) */
-    const VERI=!!M.realistica;
+    /* mappa nuova: tutte le cose di lavoro sono in prova/stanze/laboratorio.js (arredi), negli stessi posti (giri 130 e 131) */
     if(!VERI){g=zone('2');
     [[-5.3,-2.25],[-5.05,-2.1],[-4.75,-2.25]].forEach(([x,z],i)=>{C(g,.06,.13,i%2?'card':'clear',x,.89,z);
       for(let k=0;k<5;k++){const s=B(g,.012,.26,.012,'pine',x+(q()-.5)*.06,.92,z+(q()-.5)*.06);s.rotation.set((q()-.5)*.35,0,(q()-.5)*.35)}});
     B(g,.34,.06,.22,'white',-4.4,.89,-2.1);
     }
     /* 3–4 stampi in gesso sul tavolo e sul ripiano sotto */
-    g=zone('3–4');
+    if(!VERI)g=zone('3–4');
     if(!VERI){B(g,.3,.22,.25,'plaster',-1.3,.95,-2.1);B(g,.24,.3,.24,'plaster',-0.8,.95,-2.15);C(g,.13,.16,'plaster',-0.25,.95,-2.05,24)}
-    B(g,2.2,.03,.6,'pine',-0.57,.18,-2.08);
+    if(!VERI)B(g,2.2,.03,.6,'pine',-0.57,.18,-2.08);
     if(!VERI)[[-1.45,.32,.28],[-1.0,.28,.22],[-0.45,.34,.3],[0.1,.26,.25]].forEach(([x,w,h])=>B(g,w,h,.3,'plaster',x,.21,-2.1));
     /* 5 argilla bianca: bidone nero con coperchio verde */
     if(!VERI){g=zone('5');C(g,.24,.56,'black',.84,0,-2.2,24,.21);C(g,.26,.04,'green',.84,.56,-2.2,24)}
@@ -150,14 +150,14 @@ registraStanza({
     C(g,.14,.25,'lightblue',cx6,0,cz,20,.11)}
     const cx7=2.49;
     [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>B(g,.06,.82,.06,'pine',cx7+a*.45,0,cz+b*.45));
-    B(g,1.0,.03,1.0,'marble',cx7,.82,cz);B(g,.94,.02,.94,'ply',cx7,.15,cz);
+    if(!VERI)B(g,1.0,.03,1.0,'marble',cx7,.82,cz);B(g,.94,.02,.94,'ply',cx7,.15,cz);
     if(!VERI){B(g,.32,.45,.3,'plaster',cx7-.2,.85,cz-.15);B(g,.33,.03,.31,'orange',cx7-.2,1.0,cz-.15);
     B(g,.3,.42,.34,'plaster',cx7+.22,.85,cz+.1);B(g,.31,.03,.35,'orange',cx7+.22,1.05,cz+.1);
     [[-.25,.3],[.12,.26],[.3,.22]].forEach(([dx,h])=>B(g,.28,h,.3,'plaster',cx7+dx,.17,cz))}
     /* 8 scaffali zincati con i contenuti per modulo */
     if(!VERI)shelves();
     /* 9 spianatrice: struttura crema in angolari, piano in multistrato, rulli d'acciaio, volantone verde */
-    g=zone('9');{const sx=4.42,sz=1.65;
+    if(!VERI){g=zone('9');const sx=4.42,sz=1.65;
       [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>{B(g,.07,.8,.012,'cream',sx+a*.31,0,sz+b*.57);B(g,.012,.8,.07,'cream',sx+a*.34,0,sz+b*.54)});
       B(g,.7,.1,.012,'cream',sx,.7,sz-.6);B(g,.7,.1,.012,'cream',sx,.7,sz+.6);B(g,.012,.1,1.2,'cream',sx-.35,.7,sz);B(g,.012,.1,1.2,'cream',sx+.35,.7,sz);
       B(g,.74,.02,1.26,'cream',sx,.8,sz);B(g,.72,.035,1.24,'plyb',sx,.82,sz);
@@ -182,7 +182,7 @@ registraStanza({
       const ft=new THREE.Mesh(new THREE.TorusGeometry(.125,.009,6,24),mk('white'));ft.rotation.x=Math.PI/2;ft.position.set(x,y0+.17,z);p.add(ft)};
     /* 12 tornio alto: piano in acciaio a L con l'angolo verso P1 ritagliato per il torniante (come nei vecchi torni a pedale),
        bordi rialzati sui lati paralleli ai muri di P4 (ovest) e P3 (sud), mobile blu con anta, testa del tornio sullo spigolo interno */
-    g=zone('12');{const tx=-4.955,tz=1.395,W=tx-.5,E=tx+.5,Sz=tz-.43,N=tz+.43,cx=tx+.02,cz=tz+.02;
+    if(!VERI){g=zone('12');const tx=-4.955,tz=1.395,W=tx-.5,E=tx+.5,Sz=tz-.43,N=tz+.43,cx=tx+.02,cz=tz+.02;
       const top=(x0,x1,z0,z1)=>B(g,x1-x0,.04,z1-z0,'steel',(x0+x1)/2,.74,(z0+z1)/2);
       top(W,cx,Sz,N);top(cx,E,Sz,cz);
       B(g,.025,.13,N-Sz,'steel',W+.012,.78,tz);B(g,E-W,.13,.025,'steel',tx,.78,Sz+.012);
@@ -201,7 +201,7 @@ registraStanza({
         B(g,.3,.035,.26,'pine',sx,.52,sz2);B(g,.05,.5,.05,'blue',sx+.05,.02,sz2+.04);B(g,.14,.03,.05,'blue',sx+.05,0,sz2+.04);
         const br=B(g,.04,.32,.04,'blue',sx-.08,.22,sz2-.1);br.rotation.x=.75;}}
     /* 13 tornio basso: corpo blu su gambe nere, grande vasca bianca, due vassoi laterali (ciotola dell'acqua e barattolo degli attrezzi), pedale, sgabelli */
-    g=zone('13');{const lx=-4.9,lz=.3;
+    if(!VERI){g=zone('13');const lx=-4.9,lz=.3;
       [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>C(g,.035,.34,'black',lx+a*.13,0,lz+b*.2,12));
       B(g,.36,.17,.52,'blue',lx,.32,lz);
       const pan=new THREE.Mesh(new THREE.CylinderGeometry(.31,.27,.17,36,1,true),std({color:0xf4f2ec,side:THREE.DoubleSide}));pan.position.set(lx,.575,lz);pan.castShadow=true;g.add(pan);
@@ -214,7 +214,7 @@ registraStanza({
       const pd=B(g,.14,.07,.26,'dark',lx-.28,0,lz+.22);pd.rotation.x=.1;
       stool(g,lx-.52,lz-.02);}
     /* cassa audio: sempre a terra davanti al tavolo attrezzi, all'ingresso */
-    {const sp=new THREE.Group();sp.position.set(-4.25,0,-1.38);sp.rotation.y=.35;S.add(sp);
+    if(!VERI){const sp=new THREE.Group();sp.position.set(-4.25,0,-1.38);sp.rotation.y=.35;S.add(sp);
       B(sp,.36,.6,.32,'black',0,0,0);B(sp,.32,.5,.012,'grille',0,.05,.161);B(sp,.08,.02,.005,'steel',.02,.28,.168);B(sp,.2,.03,.08,'grille',0,.6,-.05);
       sp.traverse(o=>{if(o.isMesh){o.userData={k:'cassa',sz:[.36,.6,.32]};pick.push(o)}});}
   }

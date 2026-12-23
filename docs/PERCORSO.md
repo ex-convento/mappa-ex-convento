@@ -895,3 +895,16 @@ Francesco: «è fluida, continua con l'aspetto delle stanze». Guardate da vicin
 - **Toccati:** nove ripiani e quattro zone. Ogni ripiano apre la sua scheda e si accende da solo.
 - **Luce del giorno che non si ricalcolava più** (segnalata al giro 126): `tools/esporta_luce_sala.js` esportava anche i pannelli invisibili delle porte (giro 120) e il volume dei solai (giro 121), che chiudevano la sala. Ora li salta. Il giorno **non è stato ricotto**: quello che c'è va bene, e ricuocerlo cambierebbe l'aspetto.
 - Mappa vecchia identica (tiene le forme di prima), la gatta non cade, pagina della serata non toccata.
+
+### Giro 131 — il Laboratorio come nelle foto, e le luci a terra e il faro di notte (23 dicembre 2026)
+
+Francesco ha mandato sedici foto del Laboratorio («Foto lab») e tre di notte («Luci perimetrali e faro»). Sono solo riferimento: non stanno nel progetto.
+
+- **Rifatti dalle foto** (`prova/stanze/laboratorio_arredi.js`, file nuovo: `laboratorio.js` era troppo lungo): torretta dei kit, spianatrice, i due torni, la cassa audio, tutti i tavoli, bidoni della differenziata, modulo sinistro degli scaffali, morsetti, seghe, piatti e luci d'emergenza a muro.
+- **Tavoli:** stessi oggetti e stessi ingombri dello scan, cambia solo la geometria (lastra sottile, fascia, zampe quadrate da 8,5 cm, traverse e listelli). La zona 3–4 sono **due tavoli affiancati**, marmo su cavalletti e granito grigio su zampe; il piano della 6–7 è pietra giallina, non marmo bianco. Corretti i testi.
+- **Tornio alto:** nelle foto i bordi rialzati stanno **lungo l'incavo**, non sui lati verso P4 e P3 come diceva la scheda. Vale la foto.
+- **Torretta:** i nastri sui cassetti sono bianchi: i nomi delle persone non si scrivono nel modello.
+- **Scaffale sinistro:** ripiani e testi dalla foto (attrezzi, dischi, tornietti, engobbi, materiali vari); «Barbottine» non si vedeva e il titolo è tolto. Nelle foto si vede un solo scaffale: gli altri due restano finché Francesco non dice il contrario.
+- **Lampade a terra (cinque):** alle quattro che c'erano si aggiunge quella davanti all'ala. Lavano il muro dal basso con un conto dentro ai materiali (`radente()` in `prova/stanze/esterno.js`), non con luci vere: ognuna sarebbe costata a tutti i materiali della mappa. Vale solo per facciata, chiesa e ala, dalle 18 alle 7.
+- **Faro sul palo:** più bianco, più largo e più rivolto a terra, con il bordo sfumato; sempre con il muretto alle spalle (giro 119). L'ala e il muretto li prende quasi di taglio, quindi il loro chiarore sta nello stesso conto delle lampade.
+- **Peso:** 761 pezzi (795), 853 000 triangoli (790 000), 32,9 MB di geometrie (28), 110 programmi, sempre 14 texture. Mappa vecchia uguale, la gatta non cade.

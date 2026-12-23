@@ -20,7 +20,7 @@ Quelle del mondo (del Laboratorio): metri, `y` verso l'alto, a terra `y = 0`. Gu
 | Edificio del Laboratorio (terra e due piani) | facciata sul patio a `z = -3,73`, fino a 15 m | la facciata sul patio è in `stanze/patio.js` (finestre in colonna sopra P3: una piccola tra la porta e il primo piano, una per piano); qui il resto della facciata, fino alla lesena: quattro colonne di finestre su due piani (vedi PERCORSO §14), il fianco verso la chiesa e il tetto con il parapetto |
 | Vicolo | largo 3 m fuori dal muro, da `z = -19,45` a `z = 13` | asfalto scuro con rattoppi e crepe; dall'altra parte un muretto intonacato continuo (95 cm) con la copertina; sfumano in fondo |
 | Asfalto davanti | fino al bordo del sagrato, dove scende il vicolo | asfalto, sfuma verso destra e verso il fondo |
-| Sagrato | davanti alla facciata: profilo dalle foto dal drone. Nell'angolo il gradone triangolare (pietra chiara, 20 cm, dallo spigolo `x = -0,3` allo stipite `x = -1,72`, punta 1,7 m in fuori). Dalla punta il bordo (cordolo) va in diagonale e curva fino a **6,2 m davanti al portone**, corre parallelo alla facciata fino a `x = -6,5`, poi un blocco di pietra basso (45 cm) in diagonale verso la chiesa; il punto `E` in `esterno.js` è questo profilo. Verso destra sfuma | lastre chiare in file parallele alla facciata, giunti sfalsati, grana; una fascia di traverso, la griglia davanti al portone; **quattro luci a terra** lungo la facciata, dal gradone fino alla lesena |
+| Sagrato | davanti alla facciata: profilo dalle foto dal drone. Nell'angolo il gradone triangolare (pietra chiara, 20 cm, dallo spigolo `x = -0,3` allo stipite `x = -1,72`, punta 1,7 m in fuori). Dalla punta il bordo (cordolo) va in diagonale e curva fino a **6,2 m davanti al portone**, corre parallelo alla facciata fino a `x = -6,5`, poi un blocco di pietra basso (45 cm) in diagonale verso la chiesa; il punto `E` in `esterno.js` è questo profilo. Verso destra sfuma | lastre chiare in file parallele alla facciata, giunti sfalsati, grana; una fascia di traverso, la griglia davanti al portone; **quattro luci a terra** lungo la facciata, dal gradone fino alla lesena (cinque nella mappa nuova, giro 131) |
 | Tetti a destra dei forni | `x` da -10,97 (lesena) a -5,6, da `z` -19,13 a -3,73 | chiusi come la terrazza dietro la scala: parapetto in tufo verso il patio, muro rosa sul fianco verso la chiesa, in fondo l'edificio del Laboratorio (che finisce anche lui alla lesena, con il suo fianco) |
 
 Le altezze sono stimate dalle foto, con una misura sul posto: la porticina del portone è alta circa 2 m da terra alla traversa (Francesco, giro 78). La facciata è alta 8,27 m.
@@ -128,3 +128,7 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 
 ## Giro 123
 - Tetti: con la distanza il disegno della pietra si smorza (`via` in `terrazza()`).
+
+## Giro 131
+- **Cinque lampade a terra** lungo la facciata: x −1,05, −6,25, −9,5, −12,75 e −17,35 (quest'ultima solo nella mappa nuova), in `stanze/esterno.js`. La luce sul muro è in `radente()` (`prova/stanze/esterno.js`), un conto nei materiali: nessuna luce in più.
+- **Faro sul palo:** 0xfff0d8, angolo 1,45, `distanza` 15 m, bordo sfumato. Ala e muretto accanto si accendono da `radente()`.
