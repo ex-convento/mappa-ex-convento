@@ -50,7 +50,7 @@ FARETTI.forEach(f=>{const A=new THREE.Vector3(f.b[0],BINARIO.y-.012,f.b[1]),g=ne
 const TINTA_LUCE=[1,.98,.9];
 /* i quattro PAR a LED, tenui: due sui tavoli che lisciano i muri di lato, due per terra dietro il tappeto che si incrociano a X sul muro di fondo.
    p: vetro del faro, a: punto a cui guarda. Rosso e blu insieme: magenta al centro, blu sul bordo del fascio */
-export const PAR=[{p:[-.2,1.0,-2.3],a:[-.17,3.4,-2.52],k:.5},{p:[-1.55,1.0,2.3],a:[-1.55,3.4,2.52],k:.5},{p:[4.5,.14,-.47],a:[5.24,2.5,.1],k:.6},{p:[5.05,.14,1.53],a:[5.42,2.5,.62],k:.6}];
+export const PAR=[{p:[-.2,1.0,-2.3],a:[-.17,3.4,-2.52],k:.5},{p:[-1.55,1.0,2.3],a:[-1.55,3.4,2.52],k:.5},{p:[4.36,.14,-.6],a:[5.17,2.7,.05],k:.65},{p:[4.82,.14,1.5],a:[5.42,2.6,.6],k:.6}];
 PAR.forEach(f=>{f.v=new THREE.Vector3(...f.a).sub(new THREE.Vector3(...f.p)).normalize()});
 /* tutte le luci del calcolo: posizione, direzione, intensità, fascio, colore. Le ultime due stanno fuori dalla sala: la stanza accesa oltre la porta a ovest e il patio */
 const LUCI=[...FARETTI.filter(f=>f.i).map(f=>({p:f.p,v:f.v.toArray(),i:f.i,c:f.c,t:TINTA_LUCE})),
@@ -268,19 +268,21 @@ function disegnaStriscione(q,W,H){const f='#e2694a',TONDO='"Avenir Next","Centur
   q.strokeStyle=f;q.lineWidth=3;q.setLineDash([3,5]);q.beginPath();q.moveTo(W-4,480);q.bezierCurveTo(W-30,502,W-2,578,W-17,640);q.quadraticCurveTo(W-26,676,W-41,688);q.stroke();q.setLineDash([]);
   q.beginPath();q.moveTo(W,740);q.lineTo(W-62,740);q.quadraticCurveTo(W-54,802,W,816);q.fill();
   q.fillStyle='#b9b3aa';[8,H*.25,H/2,H*.75,H-8].forEach(y=>[8,W-8].forEach(x=>{q.beginPath();q.arc(x,y,4,0,7);q.fill();q.fillStyle='#4a2a20';q.beginPath();q.arc(x,y,2,0,7);q.fill();q.fillStyle='#b9b3aa'}))}
-/* lo striscione misurato sulla foto della sala vista dal fondo (giro 129); il roll-up sta accanto agli sgabelli, dove non taglia i fasci dei PAR */
-export const STRISCIONE={z:1.07,y0:.42,w:.87,h:1.98},ROLLUP={x:4.58,z:-1.2,w:.85,h:2};
+/* lo striscione misurato sulla foto della sala vista dal fondo (giro 129); il roll-up sta tra i PAR e il muro, parallelo al muro e a 17 cm, tanto a sinistra
+   che l'ombra del faretto del palco finisca prima dello striscione (Francesco) */
+export const STRISCIONE={z:1.07,y0:.42,w:.87,h:1.98},ROLLUP={z:-.11,muro:.17,w:.85,h:2};
 function manifesti(){
   const s=STRISCIONE,D=.035;   /* telo appeso: tira sugli occhielli in alto, qualche onda verticale più larga in basso */
   const x=xEst(s.z)-D*Math.cos(INC),z=s.z+D*Math.sin(INC),ry=INC-Math.PI/2;
   kefiah();
   foglio(LATI.est,tela(768,1760,disegnaStriscione),s.w,s.h,x,s.y0+s.h/2,z,ry,{nx:18,ny:26,ruvido:.55,albedo:[.6,.16,.08],doppio:true,onda:(u,v)=>.007*Math.sin(u*9+1)*(.7-v)+.004*Math.sin(u*17+v*5)*(.6-v)});
   dove=LATI.est;for(const u of [-s.w/2+.03,s.w/2-.03])for(const v of [s.y0+.03,s.y0+s.h-.03]){const zz=s.z+u*Math.cos(INC),X=xEst(zz);tubo('metallo','acciaio',[X,v+.02,zz],[X-.05,v,zz],.005)}
-  /* roll-up: base in alluminio, telo dritto, asta dietro */
-  dove=ARREDI;const r=ROLLUP,a=r.z-r.w/2-.015,b=r.z+r.w/2+.015;
-  metti('metallo','acciaio',new THREE.CapsuleGeometry(.045,b-a-.02,6,16).scale(1.6,1,1),mat4(r.x+.01,.05,r.z,Math.PI/2));for(const q of [a+.08,b-.08])scatola('metallo','acciaio',r.x-.16,r.x+.18,0,.012,q-.02,q+.02);
-  scatola('metallo','acciaio',r.x-.012,r.x+.012,.09+r.h,.125+r.h,a+.012,b-.012);tubo('metallo','zinco',[r.x+.05,.08,r.z],[r.x+.015,.1+r.h,r.z],.009,10);
-  foglio(ARREDI,tex(locale('frisa.webp')),r.w,r.h,r.x-.008,.09+r.h/2,r.z,-Math.PI/2,{nx:6,ny:16,ruvido:.5,albedo:[.8,.6,.25]});foglio(ARREDI,tela(4,4,(g,w,h)=>{g.fillStyle='#c9c7c2';g.fillRect(0,0,w,h)}),r.w,r.h,r.x+.002,.09+r.h/2,r.z,Math.PI/2,{nx:3,ny:8});
+  /* roll-up: base in alluminio, telo dritto, asta dietro. Parallelo al muro obliquo: misure da −w/2 a w/2 lungo il muro, x verso il muro */
+  dove=ARREDI;const r=ROLLUP,X0=xEst(r.z)-r.muro*Math.cos(INC),Z0=r.z+r.muro*Math.sin(INC),m=mat4(X0,0,Z0,0,INC),b=r.w/2+.015,q=(x,y,z,...g)=>m.clone().multiply(mat4(x,y,z,...g)),W=(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(m).toArray();
+  metti('metallo','acciaio',new THREE.CapsuleGeometry(.045,2*b-.02,6,16).scale(1.6,1,1),q(.01,.05,0,Math.PI/2));for(const z of [-b+.08,b-.08])metti('metallo','acciaio',new THREE.BoxGeometry(.3,.012,.04,3,1,1),q(0,.006,z));
+  metti('metallo','acciaio',new THREE.BoxGeometry(.024,.035,2*b-.024,1,1,8),q(0,.1075+r.h,0));tubo('metallo','zinco',W(.05,.08,0),W(.015,.1+r.h,0),.009,10);
+  const f=(t,x,ry,o)=>{const c=W(x,.09+r.h/2,0);foglio(ARREDI,t,r.w,r.h,...c,INC+ry,o)};
+  f(tex(locale('frisa.webp')),-.008,-Math.PI/2,{nx:6,ny:16,ruvido:.5,albedo:[.8,.6,.25]});f(tela(4,4,(g,w,h)=>{g.fillStyle='#c9c7c2';g.fillRect(0,0,w,h)}),.002,Math.PI/2,{nx:3,ny:8});
 }
 
 /* ---------- palco: tappeto, aste, cassa, PAR, mixer (foto di Francesco del 23/12/2026, posizioni lette sulle piastrelle) ---------- */
@@ -348,7 +350,7 @@ function fari(){const led=tela(128,128,q=>{q.fillStyle='#07060c';q.fillRect(0,0,
     const d=new THREE.Mesh(new THREE.CircleGeometry(.078,26),lente);d.applyMatrix4(m.clone().multiply(new THREE.Matrix4().makeTranslation(0,0,.014)));ARREDI.add(d);
     for(const s of [-1,1]){const g=C.clone().addScaledVector(w,s*.1);tubo('opaco','nero',C.clone().addScaledVector(w,s*.088).toArray(),g.toArray(),.012,10);tubo('opaco','nero',g.toArray(),[g.x-l.x*.03,base+.008,g.z-l.z*.03],.007,6);tubo('opaco','nero',[g.x-l.x*.08,base+.007,g.z-l.z*.08],[g.x+l.x*.05,base+.007,g.z+l.z*.05],.007,6)}
     const a=new THREE.Sprite(new THREE.SpriteMaterial({map:alone,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));a.position.copy(C).addScaledVector(v,.05);a.scale.setScalar(.42);a.userData.alone=v;ARREDI.add(a);ALONI.push(a)});
-  cavo('nero',[[4.47,.06,-.5],[4.6,.007,-.6],[4.8,.007,-.35],[5.0,.007,-.05],[5.17,.02,.05],[5.24,.25,.12]],.003)}
+  cavo('nero',[[4.33,.06,-.63],[4.45,.007,-.76],[4.65,.007,-.74],[4.83,.007,-.69],[4.92,.02,-.66],[4.955,.25,-.65]],.003)}
 /* kefiah appesa sopra la porta a ovest: la stoffa cede tra i due angoli in alto */
 function kefiah(){const t=tela(1024,1024,(q,W)=>{q.fillStyle='#ece8e0';q.fillRect(0,0,W,W);const n='#17161a',fascia=(a,b,v)=>{q.fillStyle='rgba(28,27,33,.55)';v?q.fillRect(a,0,b-a,W):q.fillRect(0,a,W,b-a);q.fillStyle='rgba(28,27,33,.75)';for(const k of [a-5,b+3])v?q.fillRect(k,0,2,W):q.fillRect(0,k,W,2)},V=[[92,120],[212,240],[784,812],[904,932]];V.forEach(([a,b])=>{fascia(a,b,true);fascia(a,b,false)});
     q.fillStyle=n;for(const [a,b] of V)for(const [c,d] of V)q.fillRect(a,c,b-a,d-c);
