@@ -908,3 +908,14 @@ Francesco ha mandato sedici foto del Laboratorio («Foto lab») e tre di notte (
 - **Lampade a terra (cinque):** alle quattro che c'erano si aggiunge quella davanti all'ala. Lavano il muro dal basso con un conto dentro ai materiali (`radente()` in `prova/stanze/esterno.js`), non con luci vere: ognuna sarebbe costata a tutti i materiali della mappa. Vale solo per facciata, chiesa e ala, dalle 18 alle 7.
 - **Faro sul palo:** più bianco, più largo e più rivolto a terra, con il bordo sfumato; sempre con il muretto alle spalle (giro 119). L'ala e il muretto li prende quasi di taglio, quindi il loro chiarore sta nello stesso conto delle lampade.
 - **Peso:** 761 pezzi (795), 853 000 triangoli (790 000), 32,9 MB di geometrie (28), 110 programmi, sempre 14 texture. Mappa vecchia uguale, la gatta non cade.
+
+### Giro 132 — un solo scaffale nel Laboratorio (23 dicembre 2026)
+
+Francesco: «Ne è rimasto uno, spostato a lato come nel modello della stand up. Solo lo scaffale».
+
+- **Resta lo scaffale con le cose della sua foto,** contro la parete sud nell'angolo con quella est e girato verso la sala, dove lo mette la pagina della serata (centro x 3,79). Nient'altro della serata è passato nella mappa. Via gli altri due, con smalti, buste e spugne.
+- **Verso:** nella foto del Laboratorio del 23 dicembre sembra appoggiato alla parete est; vale quello che dice Francesco.
+- **Ombra rimasta sul muro:** la luce del giorno è precalcolata e teneva l'ombra dei tre vecchi scaffali. Ritoccate solo quelle celle, con i valori di quelle attorno: il resto della sala non cambia.
+- **Motore:** un modulo realistico può dare `etichette`, `direzioneZoom` e `visteZona` sue, senza toccare la mappa vecchia. Uno scaffale senza modulo si chiama solo «Scaffale».
+- **Testi:** la mappa vecchia disegna ancora tre scaffali e legge lo stesso file, quindi `centrale` e `destro` restano in `contenuti/laboratorio.json`; la descrizione della zona 8 ora parla di uno.
+- **Totore:** il posto preferito è in cima allo scaffale nuovo; ci arriva dal tavolo del grès (provato).

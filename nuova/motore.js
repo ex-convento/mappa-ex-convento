@@ -390,7 +390,7 @@ function selectZone(n,noFly){
 function selectSlot(sl){
   glow(selList,false);selList=sl.meshes;glow(selList,true,0x5a2006);
   const box=$('sel');box.hidden=false;
-  box.innerHTML=`<div class="k">Scaffale ${esc(sl.modulo)} · ripiano ${sl.i+1} dal basso</div><h3>${esc(sl.title)}</h3><p>${esc(sl.desc)}</p>`;mirror();
+  box.innerHTML=`<div class="k">Scaffale${sl.modulo?' '+esc(sl.modulo):''} · ripiano ${sl.i+1} dal basso</div><h3>${esc(sl.title)}</h3><p>${esc(sl.desc)}</p>`;mirror();
 }
 function mirror(){const o=$('ov');o.innerHTML='<button class="x" aria-label="Chiudi">×</button>'+$('sel').innerHTML;o.classList.add('show');stage.classList.add('ov');o.querySelector('.x').onclick=closeOv}
 function closeOv(){$('ov').classList.remove('show');stage.classList.remove('ov')}
@@ -732,6 +732,8 @@ try{
     const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i],occhio:moduli[i]?.default.viste?.occhio};
     /* il modulo realistico può dare la sua vista d'insieme (Laboratorio, giro 118); la mappa vecchia tiene quella della descrizione */
     if(moduli[i]?.default.insieme)def.viste.insieme=moduli[i].default.insieme;
+    /* idem per i numeri e le inquadrature delle zone che nella mappa nuova hanno cambiato posto (giro 132) */
+    ['etichette','direzioneZoom','visteZona'].forEach(k=>{const n=moduli[i]?.default[k];if(n)def[k]={...def[k],...n}});
     const pz=def.posizione||{};a.grp.position.set(pz.x||0,0,pz.z||0);a.grp.rotation.y=pz.rot||0;a.grp.userData.amb=id;S.add(a.grp);a.grp.updateMatrixWorld(true);
     a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
   if(!AMB[ID])ID=Object.keys(AMB)[0];
