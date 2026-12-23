@@ -652,23 +652,32 @@ function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
    tetti pieni: due terzi del lavoro di ogni fotogramma. Quando ciò che copre una stanza è tutto pieno, dei suoi pezzi restano solo quelli che la camera
    può vedere da un'apertura: def.portali = [[4 angoli]] in coordinate della stanza (porticina, arco, cima del patio); un pezzo resta se la sua sfera
    tocca la piramide dalla camera all'apertura. Ciò che esce sopra def.chiusoSotto resta sempre. Le ombre servono intere: quando una luce le ridisegna
-   il fotogramma è completo, e si riduce a quello dopo */
+   il fotogramma è completo, e si riduce a quello dopo.
+   Anche con i tetti aperti un muro di confine pieno nasconde ciò che gli sta dietro (def.schermi, la facciata alta del patio): si toglie un pezzo se la sua
+   sfera sta tutta oltre il muro, dentro la piramide dalla camera al muro e fuori da quelle dei suoi fori */
 let copertiPronti=false,tolti=[];const SFERE=new WeakMap();
 const sferaDi=o=>{let s=SFERE.get(o);if(!s){const g=o.isInstancedMesh?o:o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.updateWorldMatrix(true,false);SFERE.set(o,s=g.boundingSphere.clone().applyMatrix4(o.matrixWorld))}return s};
 const pieno=m=>[].concat(m.material).every(x=>x.opacity>.99*(x.userData.op0??1));
 function toglieCoperti(){
   tolti.forEach(o=>{o.visible=true});tolti=[];
-  if(!copertiPronti||GIOCO||inside)return false;
+  if(!copertiPronti||GIOCO)return false;
   if(LUCI.children.some(l=>l.castShadow&&(l.shadow.needsUpdate||l.shadow.autoUpdate))||sun.shadow.needsUpdate)return true;
-  if(CONFINI?.some(c=>c.k<1||c.o<.99)||Object.keys(AMB).some(id=>id!=='esterno'&&dentroDi(id)))return false;
-  Object.values(AMB).forEach(a=>{if(!a.def.portali)return;
+  const via=new Set(),c=cam.position,saldo=k=>k.k===1&&k.o>.99&&!k.l.nascosto,
+    /* piramide dalla camera a un'apertura o a un muro: piani con il dentro dalla parte positiva */
+    cono=q=>{const m=q[0].clone().add(q[2]).multiplyScalar(.5);return q.map((p,i)=>{const n=new THREE.Plane().setFromCoplanarPoints(c,p,q[(i+1)%4]),d=n.distanceToPoint(m);
+      if(Math.abs(d)<.01)n.constant=1e9;/* camera sul piano dell'apertura: nel dubbio non si toglie niente */return d<0&&d<=-.01?n.negate():n})},
+    tocca=(k,s)=>k.every(n=>n.distanceToPoint(s.center)>-s.radius-.1),contiene=(k,s)=>k.every(n=>n.distanceToPoint(s.center)>s.radius+.05),
+    ciascuno=(a,f)=>{const sosp=new Set(a.sospesi);a.grp.traverseVisible(o=>{if(o.isMesh&&!sosp.has(o)&&!via.has(o)&&f(sferaDi(o)))via.add(o)})},
+    mondo=(a,L)=>L.map(q=>q.map(p=>a.grp.localToWorld(new THREE.Vector3(...p))));
+  if(!inside&&CONFINI?.every(saldo)&&!Object.keys(AMB).some(id=>id!=='esterno'&&dentroDi(id)))Object.values(AMB).forEach(a=>{if(!a.def.portali)return;
     a.coperture??=Object.values(AMB).flatMap(b=>b.walls.filter(w=>w.copre?.includes(a.id)).map(w=>w.me));
     if(!a.coperture.length||!a.coperture.every(pieno))return;
-    const c=cam.position,P=(a.portaliM??=a.def.portali.map(q=>q.map(p=>a.grp.localToWorld(new THREE.Vector3(...p))))),sosp=new Set(a.sospesi),
-      coni=P.map(q=>{const m=q[0].clone().add(q[2]).multiplyScalar(.5);return q.map((p,i)=>{const n=new THREE.Plane().setFromCoplanarPoints(c,p,q[(i+1)%4]);return n.distanceToPoint(m)<0?n.negate():n})});
-    a.grp.traverseVisible(o=>{if(!o.isMesh||sosp.has(o))return;const s=sferaDi(o);
-      if(s.center.y+s.radius>(a.def.chiusoSotto??1e9)||coni.some(k=>k.every(n=>n.distanceToPoint(s.center)>-s.radius-.1)))return;tolti.push(o)})});
-  tolti.forEach(o=>{o.visible=false});return false}
+    const coni=(a.portaliM??=mondo(a,a.def.portali)).map(cono);
+    ciascuno(a,s=>s.center.y+s.radius<=(a.def.chiusoSotto??1e9)&&!coni.some(k=>tocca(k,s)))});
+  Object.values(AMB).forEach(b=>(b.def.schermi||[]).forEach(h=>{const k=CONFINI?.find(k=>k.l===b.LATI?.find(l=>l.id===h.lato));if(!k||!saldo(k))return;
+    const dc=k.n.dot(c)-k.d;if(Math.abs(dc)<.5)return;h.m??=mondo(b,[h.muro,...h.fori]);const [muro,...fori]=h.m.map(cono);
+    Object.values(AMB).forEach(a=>{if(a.id!=='esterno')ciascuno(a,s=>-Math.sign(dc)*(k.n.dot(s.center)-k.d)>s.radius+.1&&contiene(muro,s)&&!fori.some(q=>tocca(q,s)))})}));
+  tolti=[...via];tolti.forEach(o=>{o.visible=false});return false}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */

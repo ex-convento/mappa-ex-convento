@@ -12,6 +12,11 @@ registraStanza({
   centro:[0.05,-0.6],
   /* con l'edificio chiuso il patio si vede solo dall'alto (motore, giro 123); i muri e ciò che ne esce restano */
   portali:[[[-2.5,6.6,-4.8],[2.6,6.6,-4.8],[2.6,6.6,3.5],[-2.5,6.6,3.5]]],chiusoSotto:6.2,
+  /* la facciata alta nasconde ciò che sta dalla parte opposta, tranne che dai suoi vani: P3 e finestre, comprese quelle delle fasce ai lati
+     (VANI in prova/stanze/esterno.js). Il muro parte da sotto terra, perché ciò che poggia sul pavimento conti come coperto (motore, giro 125) */
+  schermi:[{lato:'facciata',muro:[[-8.25,-3,3.46],[8.3,-3,3.46],[8.3,13.7,3.46],[-8.25,13.7,3.46]],
+    fori:[[-.5,.8,0,2.7],[-.27,.44,4.18,5.06],[-.64,.42,6.79,8.96],[-.62,.41,10.38,12.5],[4.74,5.8,6.6,8.96],[4.74,5.8,10.38,12.5],[-5.11,-4.05,7.42,8.96],[-5.11,-4.05,10.38,12.5],[-6.79,-5.73,7.42,8.96],[-6.79,-5.73,10.38,12.5]]
+      .map(([x0,x1,y0,y1])=>[[x0,y0,3.46],[x1,y0,3.46],[x1,y1,3.46],[x0,y1,3.46]])}],
   doors:[
     {id:'Bagno',p:[-2.1,1.1,1.58],w:1.1,h:2.2,wall:'del bagno',lungoZ:true},
     {id:'Scala',p:[2.2,1,3.0],w:0.8,h:2.0,y0:3.0,wall:'in cima alla scala',lungoZ:true}
