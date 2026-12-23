@@ -47,7 +47,7 @@ registraStanza({
     const me=new THREE.Mesh(g,mk('vault'));me.receiveShadow=true;S.add(me);volte.push(me);
   }
   vault();
-  /* mappa nuova (giro 125): binario e faretti misurati sulla foto, in prova/stanze/laboratorio.js. Qui sotto quelli della mappa vecchia */
+  /* mappa nuova (giro 126): binario e faretti misurati sulla foto, in prova/stanze/laboratorio.js. Qui sotto quelli della mappa vecchia */
   if(M.realistica)M.comune={sospesi,mk,std};
   /* binario elettrificato bianco tutto intorno alla sala, sospeso con tiranti alla volta, con 5 faretti */
   else{const Y=3.65,Z=2.0,X0=-5.7,X1=4.6,rm=mk('rail');

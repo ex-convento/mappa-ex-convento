@@ -30,7 +30,7 @@ const {MAT,volta,lato}=M;
 lato(volta({x0:-6,x1:EST.x,W:2.5,y:z=>2+Math.sqrt(2.77*2.77-z*z),mat:MAT.intonaco,nz:28,nx:36}),'volta');
 }
 
-/* binario (giro 125, misurato sulla foto del 23/12/2026): quota, z dei due lati lunghi, x degli spigoli a est (sud, nord) e a ovest */
+/* binario (giro 126, misurato sulla foto del 23/12/2026): quota, z dei due lati lunghi, x degli spigoli a est (sud, nord) e a ovest */
 const BINARIO={y:3.35,S:-1.57,N:1.52,E:[3.40,3.81],O:-5.5};
 /* faretti: x, z e quota dello snodo, direzione della luce (rotazione ax, az), forza; attacco sul binario (x, z). Sette si leggono nella foto, quello a
    ovest viene dalla scheda. I primi cinque numeri di ognuno e QUOTA stanno anche in tools/cuoci_volume_sala.py */
@@ -144,7 +144,7 @@ function binario({THREE,S,comune:{sospesi,mk,std}}){
     metti('vetro',new THREE.CircleGeometry(.048,20).rotateX(Math.PI/2).translate(0,-.0925,0),m)}
   const MA={bianco:mk('rail'),scuro:mk('dark'),campana:std({color:0x9a968f,roughness:.42}),vetro:std({color:0xfff3c4,emissive:0x6a5a20})};
   for(const k in L){const me=new THREE.Mesh(mergeGeometries(L[k]),MA[k]);me.name='faretti';S.add(me);sospesi.push(me)}}
-/* sgabelli alti neri e verdi (giro 125): x, z, rotazione. Ai tavoli da lavoro: nella foto erano in fondo, ma con la sala sgomberata per la serata */
+/* sgabelli alti neri e verdi (giro 126): x, z, rotazione. Ai tavoli da lavoro: nella foto erano in fondo, ma con la sala sgomberata per la serata */
 const SGABELLI={sgabello_alto_nero:[[-.45,-.95,.5],[2.45,-.92,2.4]],sgabello_alto_verde:[[-1.95,.88,.3],[1.25,.98,3.6]]};
 /* UV in metri per i box di legno, con la venatura (v della texture) lungo il lato più lungo, come nelle tavole vere.
    Le geometrie dello scan le hanno già in metri */

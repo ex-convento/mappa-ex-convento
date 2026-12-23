@@ -1,4 +1,4 @@
-"""Sgabelli alti del Laboratorio (giro 125): dai due modelli di Sketchfab indicati da Francesco ai file della mappa e della pagina della serata.
+"""Sgabelli alti del Laboratorio (giro 126): dai due modelli di Sketchfab indicati da Francesco ai file della mappa e della pagina della serata.
   nero:  "Bar chair" di sunhawk_kingdom, 6199043ace3a4545afed4cea060bd7ce (CC BY 4.0)
   verde: "Chair" di inven2000, d886d8ef385f4402846dfb523292c86f (CC BY 4.0)
 Senza texture: due materiali a testa. Altezza e larghezza misurate sulla foto del 23/12/2026 (circa 78 x 38 cm il nero, 74 x 40 il verde); il verde ha
