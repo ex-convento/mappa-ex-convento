@@ -94,3 +94,6 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 ## Giro 120
 - Oltre la P4 un vano in ombra, provvisorio: da rifare quando si conosce lo Studio.
 - La zona 14 ha la sua inquadratura (`visteZona`). Le porte si toccano.
+
+## Giro 122
+- Allestimento temporaneo per una serata di stand-up in una pagina a parte (`serata/`): questa stanza nella mappa non cambia. Posizioni degli arredi dalla foto in `serata/serata.js`.
