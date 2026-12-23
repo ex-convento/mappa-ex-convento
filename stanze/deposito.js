@@ -13,6 +13,8 @@ registraStanza({
   ombra:{left:-8,right:9,top:6,bottom:-6},
   direzioneZoom:{'1':[.1,0,-1],'2':[.35,0,-1],'3':[1,0,.35],'4':[0,0,1],'5':[-.2,0,1],'6':[-1,0,.35],'7':[-1,0,0],'8':[-.35,0,-1],'9':[-.5,0,.8],'10':[-.2,0,-1]},
   /* tra il muretto e gli scaffali al centro, che lo coprivano (giro 120) */
+  /* con l'edificio chiuso si vede solo in fila, dalla P3 e dalle porte del Laboratorio (motore, giro 123) */
+  portali:[[[-3.95,0,-3.6],[-2.6,0,-3.6],[-2.6,2.7,-3.6],[-3.95,2.7,-3.6]]],
   visteZona:{'4':[[-1.2,3.2,5.3],[.9,.8,3.5]]},
   /* arredi e cose, dalle foto dello scan: posizioni e ingombri misurati, forme semplificate. Ogni gruppo è una mesh sola (M.A.pezzi) */
   oggetti(M){

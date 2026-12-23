@@ -27,6 +27,8 @@ registraStanza({
   /* direzione da cui inquadrare una zona, se quella automatica non va bene */
   direzioneZoom:{'8':[-0.95,0,0.313]},
   /* i quattro tavoli dalla parte della P4, per il lungo: prima la camera finiva nel Deposito (giro 120) */
+  /* con l'edificio chiuso la sala si vede solo dalla P3, attraverso il patio (motore, giro 123) */
+  portali:[[[-3.95,0,-3.6],[-2.6,0,-3.6],[-2.6,2.7,-3.6],[-3.95,2.7,-3.6]]],
   visteZona:{'14':[[-5.2,3,-.4],[.2,.5,-.1]]},
 
   /* volta e binario dei faretti: costruiti subito, prima dello scan */

@@ -3,7 +3,7 @@
 Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione nuova per rivedere e migliorare tutta la mappa realistica. Le decisioni e i perché restano in `PERCORSO.md`, le misure nelle schede di `stanze/`.
 
 ## Com'è adesso
-- Online, giri 111–121: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
+- Online, giri 111–123: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
 - Peso della mappa intera sul telefono simulato: 856 pezzi, 728 000 triangoli, 23,7 MB di geometrie, 109 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8, posti finiti.
 - L'iPhone di Francesco apre la mappa (schermate del 22 dicembre). Velocità, fluidità e memoria su un telefono vero non sono mai state misurate.
 
@@ -11,9 +11,9 @@ Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione
 1. **Prato dentro l'edificio:** fatto al giro 120.
 2. **Striscia scura tra Laboratorio e Deposito.** Al giro 120 non si è vista: riguardare se Francesco la segnala.
 3. **Notte:** patio e vicolo quasi al buio vanno bene così (Francesco, giro 121).
-4. **Da molto in alto.** Texture ripetute su prato e tetti, chiazze chiare sul prato dietro la chiesa e sul muro rosso degli Istituti: controllare se si leggono come difetti.
+4. **Da molto in alto.** Tetti smorzati al giro 123. Restano la ripetizione sul prato e le chiazze chiare dietro la chiesa e sugli Istituti: controllare se si leggono come difetti.
 5. **Volume di luce del Deposito.** Il giorno è quello del giro 113, la sera del 118 (vedi la scheda): rifarlo tutto scurisce un po' il giorno.
-6. **Velocità.** 108 programmi da compilare e un caricamento unico di tutte le stanze sono i costi più grandi all'avvio.
+6. **Velocità.** Avvio alleggerito al giro 121, da fuori metà del disegno al 123. Restano 109 programmi da compilare e, nelle viste con i tetti sfumati, 500-800 chiamate di disegno: si può ancora togliere ciò che sta nelle stanze lontane da quella guardata.
 7. **Documenti.** `PERCORSO.md` è lungo: i giri vecchi si possono spostare nell'archivio.
 
 ## Da chiedere a Francesco (non inventare)
@@ -37,6 +37,7 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 | `peso.js` | pezzi, triangoli, programmi, texture per programma |
 | `passaggio.js` | dal Laboratorio al Deposito con lo zoom |
 | `tocchi.js` | tocco, evidenziazione e schede |
+| `coperti.js` | ciò che è coperto dai muri non si disegna, e l'immagine non cambia |
 | `facciate.js` | la facciata alta resta un pezzo solo |
 | `gatta.js` | la gatta non cade |
 | `vecchia.js` | la mappa vecchia non è cambiata (prima, dopo, `cmp`): da lanciare da solo, sotto carico la pagina non finisce in tempo |
