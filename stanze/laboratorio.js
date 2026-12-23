@@ -48,7 +48,7 @@ registraStanza({
   }
   vault();
   /* mappa nuova (giro 126): binario e faretti misurati sulla foto, in prova/stanze/laboratorio.js. Qui sotto quelli della mappa vecchia */
-  if(M.realistica)M.comune={sospesi,mk,std};
+  if(M.realistica)M.comune={sospesi,mk,std,zone:M.zone,ripiano:M.ripiano,selectSlot:M.selectSlot,tag:M.tag};
   /* binario elettrificato bianco tutto intorno alla sala, sospeso con tiranti alla volta, con 5 faretti */
   else{const Y=3.65,Z=2.0,X0=-5.7,X1=4.6,rm=mk('rail');
     const bar=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.BoxGeometry(len,.035,.045),rm);m.position.set((x0+x1)/2,Y,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);S.add(m);sospesi.push(m)};
@@ -127,32 +127,35 @@ registraStanza({
       B(g,.32,.03,.4,'dark',x,1.47,z);B(g,.32,.04,.4,'dark',x,.02,z);
       for(let i=0;i<6;i++){const y=.07+i*.233;B(g,.27,.21,.37,'drawer',x,y,z+.01);B(g,.15,.03,.012,'white',x-.03,y+.15,z+.2)}}
     /* 2 tavolo attrezzi: barattoli di pennelli e vaschetta */
-    g=zone('2');
+    /* mappa nuova: pennelli, stampi, secchi, scaffali e morsetti sono in prova/stanze/laboratorio.js (arredi), negli stessi posti (giro 130) */
+    const VERI=!!M.realistica;
+    if(!VERI){g=zone('2');
     [[-5.3,-2.25],[-5.05,-2.1],[-4.75,-2.25]].forEach(([x,z],i)=>{C(g,.06,.13,i%2?'card':'clear',x,.89,z);
       for(let k=0;k<5;k++){const s=B(g,.012,.26,.012,'pine',x+(q()-.5)*.06,.92,z+(q()-.5)*.06);s.rotation.set((q()-.5)*.35,0,(q()-.5)*.35)}});
     B(g,.34,.06,.22,'white',-4.4,.89,-2.1);
+    }
     /* 3–4 stampi in gesso sul tavolo e sul ripiano sotto */
     g=zone('3–4');
-    B(g,.3,.22,.25,'plaster',-1.3,.95,-2.1);B(g,.24,.3,.24,'plaster',-0.8,.95,-2.15);C(g,.13,.16,'plaster',-0.25,.95,-2.05,24);
+    if(!VERI){B(g,.3,.22,.25,'plaster',-1.3,.95,-2.1);B(g,.24,.3,.24,'plaster',-0.8,.95,-2.15);C(g,.13,.16,'plaster',-0.25,.95,-2.05,24)}
     B(g,2.2,.03,.6,'pine',-0.57,.18,-2.08);
-    [[-1.45,.32,.28],[-1.0,.28,.22],[-0.45,.34,.3],[0.1,.26,.25]].forEach(([x,w,h])=>B(g,w,h,.3,'plaster',x,.21,-2.1));
+    if(!VERI)[[-1.45,.32,.28],[-1.0,.28,.22],[-0.45,.34,.3],[0.1,.26,.25]].forEach(([x,w,h])=>B(g,w,h,.3,'plaster',x,.21,-2.1));
     /* 5 argilla bianca: bidone nero con coperchio verde */
-    g=zone('5');C(g,.24,.56,'black',.84,0,-2.2,24,.21);C(g,.26,.04,'green',.84,.56,-2.2,24);
+    if(!VERI){g=zone('5');C(g,.24,.56,'black',.84,0,-2.2,24,.21);C(g,.26,.04,'green',.84,.56,-2.2,24)}
     /* 6 rastrelliera a doghe con stampo ottagonale, 7 tavolo in compensato con stampi grandi */
     g=zone('6–7');const cx6=1.535,cz=-1.92;
     [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>C(g,.018,.7,'steel',cx6+a*.36,0,cz+b*.42,10));
     [-1,1].forEach(b=>{B(g,.8,.05,.05,'pine',cx6,.68,cz+b*.43);B(g,.05,.05,.9,'pine',cx6+b*.38,.68,cz)});
     for(let i=0;i<7;i++)B(g,.06,.025,.86,'pine',cx6-.33+i*.11,.73,cz);
-    C(g,.2,.5,'plaster',cx6,.755,cz,8);C(g,.205,.04,'orange',cx6,.9,cz,8);
-    C(g,.14,.25,'lightblue',cx6,0,cz,20,.11);
+    if(!VERI){C(g,.2,.5,'plaster',cx6,.755,cz,8);C(g,.205,.04,'orange',cx6,.9,cz,8);
+    C(g,.14,.25,'lightblue',cx6,0,cz,20,.11)}
     const cx7=2.49;
     [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>B(g,.06,.82,.06,'pine',cx7+a*.45,0,cz+b*.45));
     B(g,1.0,.03,1.0,'marble',cx7,.82,cz);B(g,.94,.02,.94,'ply',cx7,.15,cz);
-    B(g,.32,.45,.3,'plaster',cx7-.2,.85,cz-.15);B(g,.33,.03,.31,'orange',cx7-.2,1.0,cz-.15);
+    if(!VERI){B(g,.32,.45,.3,'plaster',cx7-.2,.85,cz-.15);B(g,.33,.03,.31,'orange',cx7-.2,1.0,cz-.15);
     B(g,.3,.42,.34,'plaster',cx7+.22,.85,cz+.1);B(g,.31,.03,.35,'orange',cx7+.22,1.05,cz+.1);
-    [[-.25,.3],[.12,.26],[.3,.22]].forEach(([dx,h])=>B(g,.28,h,.3,'plaster',cx7+dx,.17,cz));
+    [[-.25,.3],[.12,.26],[.3,.22]].forEach(([dx,h])=>B(g,.28,h,.3,'plaster',cx7+dx,.17,cz))}
     /* 8 scaffali zincati con i contenuti per modulo */
-    shelves();
+    if(!VERI)shelves();
     /* 9 spianatrice: struttura crema in angolari, piano in multistrato, rulli d'acciaio, volantone verde */
     g=zone('9');{const sx=4.42,sz=1.65;
       [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>{B(g,.07,.8,.012,'cream',sx+a*.31,0,sz+b*.57);B(g,.012,.8,.07,'cream',sx+a*.34,0,sz+b*.54)});
@@ -169,8 +172,8 @@ registraStanza({
       const hub=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.12,14),mk('wheel'));hub.rotation.z=Math.PI/2;hub.position.x=.06;wh.add(hub);}
     /* 10 zona mista: solo il tavolo in marmo dello scan */
     /* 11 zona gesso: secchio sul tavolo e morsetti alla parete (spariscono con il muro entrando nel Deposito, giro 113) */
-    g=zone('11');C(g,.14,.26,'white',-1.55,.91,1.65,20,.12);
-    for(let i=0;i<8;i++){const x=-1.85+i*.12;[B(g,.025,.72,.025,'steel',x,1.15,2.42),B(g,.07,.05,.06,'sponge',x,1.8,2.39),B(g,.07,.05,.06,'sponge',x,1.28,2.39)].forEach(o=>{o.userData.lati=['deposito:sud']})}
+    if(!VERI){g=zone('11');C(g,.14,.26,'white',-1.55,.91,1.65,20,.12);
+    for(let i=0;i<8;i++){const x=-1.85+i*.12;[B(g,.025,.72,.025,'steel',x,1.15,2.42),B(g,.07,.05,.06,'sponge',x,1.8,2.39),B(g,.07,.05,.06,'sponge',x,1.28,2.39)].forEach(o=>{o.userData.lati=['deposito:sud']})}}
     /* sgabello bianco con fori (come quelli del lab) */
     const stool=(p,x,z,y0=0)=>{C(p,.16,.035,'white',x,y0+.43,z,28);
       [[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08],[.057,.057],[-.057,-.057]].forEach(([a,b])=>C(p,.016,.004,'dark',x+a,y0+.465,z+b,10));

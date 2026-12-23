@@ -112,3 +112,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 
 - **Pagina della serata:** 41 sedie nella disposizione vera, letta da due foto (7 file, due blocchi, corridoio in mezzo). Dettagli in `docs/PERCORSO.md`. Nella mappa non cambia niente.
 - **Pagina della serata, luci e misure (giro 129):** due faretti accesi e quattro PAR, tappeto, aste, cassa, kefiah, porta aperta; sedie rimisurate sulle piastrelle da 40 cm. Prenotazione dei posti (giro 128) in `docs/PRENOTAZIONI.md`. **Utili anche per la mappa:** la griglia delle piastrelle è da 40 cm e i faretti sul binario sono 10, non 8 (altri due a x −4, z −1,57 e x −5,5, z −0,95; quello che la mappa ha a x 2,17 ora sta a x 3). La mappa non è stata cambiata.
+
+## Giro 130
+- Stampi, pennelli, secchi, bidone, morsetti e scaffali della mappa nuova sono in `arredi()` (`prova/stanze/laboratorio.js`), non più in `stanze/laboratorio.js`, che li disegna solo per la mappa vecchia. Se si sposta un oggetto va cambiato lì.
+- Ancora disegnati alla vecchia maniera: torretta, torni, spianatrice, cassa audio, quadro elettrico, nastri.

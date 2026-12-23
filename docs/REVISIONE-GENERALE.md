@@ -3,7 +3,7 @@
 Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione nuova per rivedere e migliorare tutta la mappa realistica. Le decisioni e i perché restano in `PERCORSO.md`, le misure nelle schede di `stanze/`.
 
 ## Com'è adesso
-- Online, giri 111–125: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
+- Online, giri 111–130: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
 - Peso della mappa intera sul telefono simulato: 856 pezzi, 728 000 triangoli, 23,7 MB di geometrie, 109 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8, posti finiti.
 - L'iPhone di Francesco apre la mappa (schermate del 22 dicembre). Velocità, fluidità e memoria su un telefono vero non sono mai state misurate.
 
@@ -13,7 +13,7 @@ Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione
 3. **Notte:** patio e vicolo quasi al buio vanno bene così (Francesco, giro 121).
 4. **Da molto in alto.** Tetti smorzati al giro 123. Restano la ripetizione sul prato e le chiazze chiare dietro la chiesa e sugli Istituti: controllare se si leggono come difetti.
 5. **Volume di luce del Deposito.** Il giorno è quello del giro 113, la sera del 118 (vedi la scheda): rifarlo tutto scurisce un po' il giorno.
-6. **Velocità.** Avvio alleggerito al giro 121, disegno ai giri 123 e 125; Francesco la sente più fluida. Restano 109 programmi da compilare e circa 200 pezzi piccoli nel Laboratorio, che si potrebbero unire.
+6. **Velocità.** Avvio alleggerito al giro 121, disegno ai giri 123 e 125; Francesco la sente più fluida. Restano 109 programmi da compilare; i pezzi piccoli del Laboratorio sono uniti dal giro 130.
 7. **Documenti.** `PERCORSO.md` è lungo: i giri vecchi si possono spostare nell'archivio.
 
 ## Da chiedere a Francesco (non inventare)
