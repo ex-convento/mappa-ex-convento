@@ -13,14 +13,16 @@ const SALA={
   /* ingombri [x0, x1, z0, z1]: qui niente sedie */
   ingombri:{
     tavoliNord:[-2.62,-.45,1.42,2.5],mobiliSud:[-1.75,3.4,-2.5,-1.65],
-    P1:[-4.02,-3.17,1.3,2.5],P2:[2.475,3.725,1.8,2.5],P3:[-3.87,-2.66,-2.5,-1.1],
+    P1:[-4.1,-3.02,1.45,2.5],P2:[2.475,3.725,1.99,2.5],P3:[-3.87,-2.66,-2.5,-1.1],
     torni:[-6,-4.4,-2.5,2.5]},
-  corridoio:[-1.65,-.75],     /* lungo i mobili della parete sud, dall'ingresso P3 fino alla pedana */
+  corridoio:[-1.65,-.78],     /* lungo i mobili della parete sud, dall'ingresso P3 fino alla pedana */
   nord:2.42,                  /* il muro, meno lo zoccolo */
   davanti:2.90,               /* bordo anteriore della prima fila: un metro abbondante dalla pedana */
-  dietro:-3.96                /* schienale dell'ultima fila: mezzo metro dai torni */
+  dietro:-4.08                /* schienale dell'ultima fila: quasi 40 cm dai torni */
 };
-const SEDIA={avanti:.22,indietro:.23,gambe:.3};   /* gambe: spazio libero davanti alla sedia; senza, due posti finivano contro il tavolo */
+/* sedie ISO impilabili (Francesco, 23/12/2026): struttura nera, cuscini in finta pelle bianca. 53 × 57 cm, alte 81: misure tipiche dei cataloghi, da
+   controllare con il metro. gambe: spazio libero davanti alla sedia; senza, due posti finivano contro il tavolo */
+const SEDIA={avanti:.285,indietro:.285,gambe:.25};
 /* file parallele alla pedana, dalla prima (A) all'ultima; posti contati dal corridoio. Una sedia c'è se il suo rettangolo, gambe comprese, non tocca niente */
 function filePer(davanti,posto,passo){
   const file=[],E=.005;
@@ -35,7 +37,7 @@ function filePer(davanti,posto,passo){
   return file;
 }
 /* tutte le file possono arretrare di qualche decina di centimetri: si tiene la posizione che fa stare più sedie, la più vicina alla pedana a parità di posti */
-export function disponi({posto=.5,passo=.8}={}){let bene=null;
+export function disponi({posto=.55,passo=.8}={}){let bene=null;
   for(let i=0;i<=8;i++){const f=filePer(SALA.davanti-i*.05,posto,passo);if(!bene||f.flat().length>bene.flat().length)bene=f}return bene}
 
 /* ---------- scena ---------- */
@@ -177,29 +179,29 @@ S.add(new THREE.HemisphereLight(0xffeedd,0x8a705a,1.5));
 
 /* ---------- sedie: tre mesh in copie multiple (telaio, seduta con il colore del posto, sigla) ---------- */
 const SEDIE=gruppo();let POSTI=[],scelto=null,sedute=null;
-const LEGNO=new THREE.Color(0xc98d55),SCELTO=new THREE.Color(0xff5a1f);
-const geoTelaio=(()=>{const L=[];for(const s of [-1,1]){const z=s*.185;L.push(geoTubo([.2,0,z],[-.17,.82,z],.011),geoTubo([-.21,0,z*.9],[.16,.45,z*.9],.011))}
-  for(const [x,y,k] of [[.15,.11,1],[-.12,.11,.9]])L.push(geoTubo([x,y,-.185*k],[x,y,.185*k],.009));return mergeGeometries(L)})();
-const geoSeduta=(()=>{const a=new THREE.BoxGeometry(.4,.025,.4);a.translate(0,.452,0);const b=new THREE.BoxGeometry(.022,.2,.4);b.rotateZ(.42);b.translate(-.155,.73,0);return mergeGeometries([a,b])})();
-const geoTocco=new THREE.BoxGeometry(.5,.85,1).translate(0,.425,0);
+const PELLE=new THREE.Color(0xf3f0ea),SCELTO=new THREE.Color(0xff5a1f);
+/* modello di kreems (Sketchfab, CC BY 4.0), senza texture e portato alle misure della sedia: già girato verso la pedana (+x) */
+const geoSedia=q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(q.p,v=>v/1e4),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(q.n,v=>v/100),3));g.setIndex(q.i);return g};
+let geoTelaio,geoSeduta;
+const geoTocco=new THREE.BoxGeometry(.55,.82,1).translate(0,.425,0);
 /* le sigle: un foglio unico con tutti i posti, letto con la pedana in alto */
 function sigle(P){const n=8,r=Math.ceil(P.length/n),c=document.createElement('canvas'),q=128;c.width=n*q;c.height=r*q;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a1509';g.font='700 62px "Familjen Grotesk",Inter,system-ui,sans-serif';
-  const L=P.map((p,i)=>{const u=i%n,v=i/n|0;g.fillText(p.id,(u+.5)*q,(v+.54)*q);const a=new THREE.PlaneGeometry(.34,.34),uv=a.attributes.uv;for(let k=0;k<4;k++)uv.setXY(k,(u+uv.getX(k))/n,1-(v+1-uv.getY(k))/r);
+  const L=P.map((p,i)=>{const u=i%n,v=i/n|0;g.fillText(p.id,(u+.5)*q,(v+.54)*q);const a=new THREE.PlaneGeometry(.32,.32),uv=a.attributes.uv;for(let k=0;k<4;k++)uv.setXY(k,(u+uv.getX(k))/n,1-(v+1-uv.getY(k))/r);
     /* piano steso: il lato alto del testo verso +x (la pedana), la lettura verso +z */
-    a.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0)).setPosition(p.x+.02,.468,p.z));return a});
+    a.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0)).setPosition(p.x+.06,.497,p.z));return a});
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.Mesh(mergeGeometries(L),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}))}
-const mTelaio=mat(0x2b2927,{metalness:.4,roughness:.45}),mSeduta=mat(0xffffff,{roughness:.55}),mTocco=new THREE.MeshBasicMaterial({visible:false});let tocco=null;
-const misure={posto:.5,passo:.8};
+const mTelaio=mat(0x3b3a39,{metalness:.1,roughness:.42}),mSeduta=mat(0xffffff,{roughness:.38}),mTocco=new THREE.MeshBasicMaterial({visible:false});let tocco=null;
+const misure={posto:.55,passo:.8};
 function prepara(){
   SEDIE.children.forEach(o=>{if(o.isInstancedMesh)o.dispose();else{o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});SEDIE.clear();
   const file=disponi(misure);POSTI=file.flat();scelto=null;$('posto').hidden=true;
-  const k=(misure.posto-.06)/.42,m4=new THREE.Matrix4(),copie=(g,m,sz)=>{const o=new THREE.InstancedMesh(g,m,POSTI.length);POSTI.forEach((p,i)=>o.setMatrixAt(i,m4.makeScale(1,1,sz).setPosition(p.x,0,p.z)));o.computeBoundingSphere();SEDIE.add(o);return o};
-  const tl=copie(geoTelaio,mTelaio,k);sedute=copie(geoSeduta,mSeduta,k);tocco=copie(geoTocco,mTocco,misure.posto);[tl,sedute].forEach(o=>{o.castShadow=o.receiveShadow=true});
-  POSTI.forEach((p,i)=>sedute.setColorAt(i,LEGNO));SEDIE.add(sigle(POSTI));
+  const m4=new THREE.Matrix4(),copie=(g,m,sz)=>{const o=new THREE.InstancedMesh(g,m,POSTI.length);POSTI.forEach((p,i)=>o.setMatrixAt(i,m4.makeScale(1,1,sz).setPosition(p.x,0,p.z)));o.computeBoundingSphere();SEDIE.add(o);return o};
+  const tl=copie(geoTelaio,mTelaio,1);sedute=copie(geoSeduta,mSeduta,1);tocco=copie(geoTocco,mTocco,misure.posto);[tl,sedute].forEach(o=>{o.castShadow=o.receiveShadow=true});
+  POSTI.forEach((p,i)=>sedute.setColorAt(i,PELLE));SEDIE.add(sigle(POSTI));
   $('n').textContent=POSTI.length;$('righe').textContent=`${file.length} file, dalla A davanti alla ${file.at(-1)[0].fila} in fondo`;
   document.querySelectorAll('.scelte button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===misure[b.parentElement.dataset.k]));
   ombre()}
-function scegli(p){if(scelto)sedute.setColorAt(POSTI.indexOf(scelto),LEGNO);scelto=p;if(p)sedute.setColorAt(POSTI.indexOf(p),SCELTO);sedute.instanceColor.needsUpdate=true;$('posto').hidden=!p;
+function scegli(p){if(scelto)sedute.setColorAt(POSTI.indexOf(scelto),PELLE);scelto=p;if(p)sedute.setColorAt(POSTI.indexOf(p),SCELTO);sedute.instanceColor.needsUpdate=true;$('posto').hidden=!p;
   if(p){$('sigla').textContent=p.id;$('dove').textContent=`Fila ${p.fila}, posto ${p.numero}`;const d=Math.hypot(p.x-4.2,p.z-.62);$('dist').textContent=`a ${d.toFixed(1).replace('.',',')} m dal microfono`}sporca()}
 
 /* ---------- viste ---------- */
@@ -246,7 +248,8 @@ document.querySelectorAll('.scelte button').forEach(b=>b.onclick=()=>{misure[b.p
 
 /* ---------- avvio ---------- */
 try{
-  const scan=await fetch('../lab.json').then(r=>{if(!r.ok)throw Error('lab.json '+r.status);return r.json()});
+  const leggi=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()}),[scan,sedia]=await Promise.all([leggi('../lab.json'),leggi('sedia.json')]);
+  geoTelaio=geoSedia(sedia.struttura);geoSeduta=geoSedia(sedia.cuscini);
   await Promise.race([document.fonts?.load('700 62px "Familjen Grotesk"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
   muri(scan);pavimento();arreda();prepara();misuraFinestra();vista('sala',true);requestAnimationFrame(fotogramma);$('attesa').remove();
   window.serata={vista,scegli:id=>scegli(POSTI.find(p=>p.id===id)||null),get posti(){return POSTI},disponi,cam,ctl,THREE};window.pronto=true;
