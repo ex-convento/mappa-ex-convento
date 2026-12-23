@@ -796,3 +796,13 @@ Francesco: la scritta degli Istituti e il suo rettangolo sono in diagonale; la f
   - Misura (telefono simulato, rete 4G simulata): mappa visibile da 5,1–5,4 a 4,3 s. Quasi 2 di questi secondi sono la luce d'ambiente calcolata senza scheda grafica: su un telefono vero dovrebbe pesare molto meno. Non misurato su un iPhone.
   - Testi e dati **non tolti**: sono circa 20 KB, non cambierebbe niente.
 - **Peso:** 856 pezzi, 728 000 triangoli, 109 programmi, 14 texture al massimo, nessuna luce con ombre in più. Mappa vecchia identica, la gatta non cade.
+
+### Giro 122 — la sala per la stand-up: una pagina a parte con i posti (23 dicembre 2026)
+
+Francesco, con una foto della sala sgomberata: «una pagina parallela in cui c'è solamente la sala laboratorio con questa nuova disposizione, che è temporanea, e quante più sedie possibili»; in un secondo passaggio le persone prenoteranno toccando la sedia.
+
+- **`serata/index.html` + `serata/serata.js`:** pagina a sé, senza il motore della mappa. Legge solo `lab.json` e alcune texture. Mappa classica, mappa nuova e gioco non sono toccati. Finita la serata si cancella la cartella.
+- **Misure:** muri, porte e finestra dallo scan. Tavoli, mobili e pallet dalla foto: calcolata la camera sui punti noti della sala (finestra, P2, spigoli; errore di pochi pixel) e letti i piedi dei mobili sul pavimento. Incertezza 10–20 cm. I due tavoli della parete nord risultano accostati e spostati di circa 70 cm verso l'ingresso rispetto allo scan. La foto non è nel progetto.
+- **Posti:** 43, in 9 file, con 50 cm a posto e 80 cm tra le file. Liberi: 90 cm di corridoio dall'ingresso P3 alla pedana, un metro davanti al palco, la P2, 30 cm per le gambe davanti a ogni sedia. Nella pagina si cambiano larghezza e distanza (da 31 a 46 posti): non si sa ancora quali sedie si useranno.
+- **Non è una verifica di sicurezza** (capienza, vie di uscita): è solo quante sedie ci stanno.
+- **Per la prenotazione:** ogni posto ha una sigla (fila + numero contato dal corridoio, es. C4) e si tocca già. Le misure vanno fissate prima di aprire le prenotazioni, perché cambiandole cambiano le sigle.

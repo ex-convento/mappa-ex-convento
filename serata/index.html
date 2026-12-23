@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stand-up in Laboratorio · i posti</title>
+<meta name="robots" content="noindex">
+<!-- Pagina a sé, temporanea (giro 122): il Laboratorio allestito per una serata. Non usa il motore della mappa e non la modifica:
+     legge soltanto lo scan (../lab.json) e alcune texture. Tutto ciò che riguarda la disposizione è in SALA e disponi() -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--ink:#f4ece0;--mut:#b9ab98;--fondo:#191411;--velo:rgba(25,20,17,.86);--linea:rgba(244,236,224,.16);--acc:#e2703a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--fondo);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--velo);border:1px solid var(--linea);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b0f08}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{position:fixed;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+header>*{pointer-events:auto}
+/* il titolo resta leggibile anche dentro la sala */
+#ombra{position:fixed;inset:0 0 auto;height:150px;background:linear-gradient(rgba(25,20,17,.82),transparent);pointer-events:none}
+h1{font:500 15px/1.25 "Familjen Grotesk",Inter,sans-serif;color:var(--mut)}
+.posti{font:700 46px/.95 "Familjen Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.posti small{font-size:19px;font-weight:500;letter-spacing:0}
+.nota{font-size:13px;color:var(--mut)}
+#misure{position:fixed;top:calc(108px + env(safe-area-inset-top));right:14px;width:min(320px,calc(100% - 28px));background:var(--velo);border:1px solid var(--linea);border-radius:14px;padding:14px;backdrop-filter:blur(8px)}
+#misure p{font-weight:600;margin:0 0 6px}#misure p:not(:first-child){margin-top:14px}
+#misure .nota{font-weight:400;margin-top:12px}
+.scelte{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.scelte button{padding:0;background:transparent}.scelte button[aria-pressed=true]{background:var(--acc)}
+footer{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+footer>*{pointer-events:auto}
+.viste{display:flex;gap:6px}.viste button{white-space:nowrap}
+#posto{background:var(--velo);border:1px solid var(--linea);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;max-width:440px;backdrop-filter:blur(8px)}
+#posto b{font:700 32px/1 "Familjen Grotesk",Inter,sans-serif;min-width:52px}
+#posto div{flex:1}
+[hidden]{display:none!important}
+#attesa{position:fixed;inset:0;display:grid;place-items:center;background:var(--fondo);color:var(--mut);text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Modello 3D del Laboratorio con le file di sedie davanti alla pedana"></canvas>
+<div id="ombra"></div>
+<header>
+  <div><h1>Stand-up in Laboratorio</h1><div class="posti" aria-live="polite"><span id="n">–</span> <small>posti</small></div><div class="nota" id="righe"></div></div>
+  <button id="apri" aria-expanded="false" aria-controls="misure">Misure</button>
+</header>
+<section id="misure" hidden>
+  <p>Larghezza di ogni posto</p><div class="scelte" data-k="posto"><button data-v=".45">45 cm</button><button data-v=".5">50 cm</button><button data-v=".55">55 cm</button></div>
+  <p>Distanza tra le file</p><div class="scelte" data-k="passo"><button data-v=".75">75 cm</button><button data-v=".8">80 cm</button><button data-v=".9">90 cm</button></div>
+  <div class="nota">Restano liberi 90 cm di corridoio, dall'ingresso alla pedana, e circa un metro davanti al palco. Cambiando le misure cambiano anche i numeri dei posti.</div>
+</section>
+<footer>
+  <div id="posto" hidden><b id="sigla"></b><div><div id="dove"></div><div class="nota" id="dist"></div></div><button id="siedi">Vedi da qui</button></div>
+  <div class="viste"><button data-vista="sala">3D</button><button data-vista="alto">Dall'alto</button><button data-vista="ingresso">Ingresso</button><button data-vista="palco">Palco</button></div>
+</footer>
+<div id="attesa">Preparo la sala…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="serata.js?v=1"></script>
+</body>
+</html>
