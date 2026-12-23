@@ -4,7 +4,8 @@ const {apri,pronto,BASE}=require('./schermate_comune.js');const fs=require('fs')
 (async()=>{const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0');await pronto(p,err,200000);
  const r=await p.evaluate(SALA=>{const S=window.scena;S.updateMatrixWorld(true);const V=S.position.constructor,out=[],T=[];
   const amb=o=>{while(o&&!o.userData.amb)o=o.parent;return o?.userData.amb};
-  S.traverse(m=>{if(!m.isMesh||m.userData.cielo)return;const s=amb(m);if(!s||s==='zona-forni')return;const mats=[].concat(m.material);if(mats[0].visible===false||(mats[0].transparent&&mats[0].opacity===0&&mats[0].type==='MeshBasicMaterial'))return;
+  S.traverse(m=>{if(!m.isMesh||m.userData.cielo||m.userData.contesto||m.userData.k==='door')return;   /* i pannelli invisibili delle porte e il volume dei solai (giri 120 e 121) chiudevano la sala: il giorno veniva buio */
+   const s=amb(m);if(!s||s==='zona-forni')return;const mats=[].concat(m.material);if(mats[0].visible===false||(mats[0].transparent&&mats[0].opacity===0&&mats[0].type==='MeshBasicMaterial'))return;
    if(m.isInstancedMesh||m.name==='faretti')return;const g=m.geometry,P=g.attributes.position,ix=g.index,n=(ix?ix.count:P.count),v=new V;
    const c=mats[0].color,h=mats[0].color.getHexString();let al=mats[0].map?.75:(.3*c.r+.59*c.g+.11*c.b);if(s!==SALA)al=.45;const alb=mats[0].userData.albedo;if(s===SALA&&alb)al=alb;
    const ti=s===SALA&&g.attributes.tinta;   /* attrezzi.js, pezzi(): il colore è nei vertici, in radice */

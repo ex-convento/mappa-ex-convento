@@ -884,3 +884,14 @@ Francesco: «avremo accesi solo questi due faretti, uno verso il palco e uno dif
 - **Luci:** dieci faretti sul binario, due accesi (a x −4 e x 3 sul lato della P3, letti dalle foto). Quattro PAR: magenta al centro e blu sul bordo, due sui tavoli e due per terra dietro il tappeto. Il calcolo (`tools/serata_luce.*`) ora ha un colore per ogni luce, anche nel volume che illumina le sedie. Intensità regolate a occhio sulle foto, che di notte il telefono schiarisce.
 - **Oggetti nuovi:** tappeto steso sul pallet (disegnato, non fotografato), due aste con giraffa e microfono, cassa sul treppiede, mixer e cavi, kefiah con la finestra cieca sopra la porta a ovest, porta del patio aperta verso fuori con maniglione rosso. Fuori dalla porta c'è un patio appena accennato.
 
+
+### Giro 130 — le cose di lavoro del Laboratorio con le forme vere (23 dicembre 2026)
+
+Francesco: «è fluida, continua con l'aspetto delle stanze». Guardate da vicino, le cose del Laboratorio erano le più «disegnate» della mappa: stampi come cubi, barattoli come cilindri.
+
+- **Rifatti con `pezzi()`, come il Deposito** (`arredi()` in `prova/stanze/laboratorio.js`): stampi in gesso in due metà con la giunta, il foro di colata e qualche cinghia; barattoli con tappo ed etichetta; secchi veri con il manico; tornietti; vaschette con coperchio; latte, spugne, buste e bombolette; pennelli, mirette e spatoline; bidone dell'argilla; morsetti a vite; scaffali zincati a bulloni.
+- **Posti, ingombri, zone e testi non cambiano.** Quanti pezzi e di che colore sta ancora nelle scelte di prima; i particolari (giunte, etichette, cinghie) sono verosimili, non copiati uno per uno dalle foto.
+- **Pezzi:** 795 in tutta la mappa (856 al giro 125, prima degli sgabelli), perché ogni zona e ogni ripiano è una mesh sola. Triangoli 728 000 → 790 000, geometrie 23,7 → 28 MB, compresi gli sgabelli del giro 126. Programmi 111, sempre 14 texture al massimo.
+- **Toccati:** nove ripiani e quattro zone. Ogni ripiano apre la sua scheda e si accende da solo.
+- **Luce del giorno che non si ricalcolava più** (segnalata al giro 126): `tools/esporta_luce_sala.js` esportava anche i pannelli invisibili delle porte (giro 120) e il volume dei solai (giro 121), che chiudevano la sala. Ora li salta. Il giorno **non è stato ricotto**: quello che c'è va bene, e ricuocerlo cambierebbe l'aspetto.
+- Mappa vecchia identica (tiene le forme di prima), la gatta non cade, pagina della serata non toccata.
