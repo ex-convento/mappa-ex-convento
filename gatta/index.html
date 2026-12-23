@@ -62,15 +62,16 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
   <h2 id="rname"></h2><p id="ruso"></p><div id="kpi"></div><div id="sel"></div><div id="zl"></div><ul id="rows"></ul>
   <p id="cerr"><span id="cpath"></span></p><p id="motore"></p>
 </div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
+<!-- three.js ridotto da jsDelivr (metà dei byte, giro 121); al loro interno i file chiedono ancora quelli interi: le prime tre voci li mandano ai ridotti -->
+<script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js">
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261224c';
+const V='20261225c';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div>Il gioco non si è caricato.<br><button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 16px">Riprova</button></div>'};

@@ -597,6 +597,8 @@ let tIV=0;const t0IV=new THREE.Vector3();/* alzando il primo di due diti OrbitCo
 const guarda=()=>{clearTimeout(tIV);tIV=setTimeout(()=>{tIV=0;if(ctl.target.distanceTo(t0IV)>0.3){t0IV.copy(ctl.target);stanzaInVista()}},500)};
 ctl.addEventListener('start',()=>{if(!tIV)t0IV.copy(ctl.target)});
 ctl.addEventListener('end',guarda);
+/* un file JSON: quello che la pagina ha già chiesto (PRESTO in index.html, giro 121) o, se manca o non è arrivato, chiesto adesso */
+const leggi=(u,o)=>{const p=typeof PRESTO==='undefined'?null:PRESTO[u],ora=()=>fetch(u,o).then(r=>r.json());if(!p)return ora();delete PRESTO[u];return p.catch(ora)};
 window.registraStanza=def=>{DEF[def.id]=def};
 const carica=src=>new Promise(ok=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{console.error('Stanza non trovata: '+src);ok()};document.head.appendChild(e)});
 const VUOTO=()=>({stanza:{},porte:{},zone:[],scaffali:{},elementi:{}});
@@ -660,7 +662,7 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
     comune:a.M?.comune,selezionabile,
     /* per i dintorni (giro 117): il terreno lontano e il punto guardato (nel gioco non c'è: la camera segue la gatta) */
     terra:TERRA,mira:GIOCO?null:ctl.target};
-  const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;
+  const scanP=st.scan&&!st.tieni?.includes('geo')?leggi(st.scan.file):null;
   await st.costruisci(M);
   /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,
      da lontano i due si alternavano a chiazze mentre si sposta la vista (giro 63) */
@@ -690,7 +692,7 @@ window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).c
 
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */
 try{
-  const cts=await Promise.all(AMBIENTI.map(id=>carica(`../stanze/${id}.js?v=${V}`).then(()=>DEF[id]?fetch(CONTENUTI(id),{cache:'no-store'}).then(r=>r.json()).catch(e=>{console.error(e);return null}):null)));
+  const cts=await Promise.all(AMBIENTI.map(id=>carica(`../stanze/${id}.js?v=${V}`).then(()=>DEF[id]?leggi(CONTENUTI(id),{cache:'no-store'}).catch(e=>{console.error(e);return null}):null)));
   const moduli=await Promise.all(AMBIENTI.map(id=>REALISTICHE[id]&&DEF[id]?import(REALISTICHE[id]+'?v='+V).catch(e=>{console.error(id,e);return null}):null));
   AMBIENTI.forEach((id,i)=>{const def=DEF[id];if(!def)return;
     /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo,
@@ -703,8 +705,9 @@ try{
     a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
   if(!AMB[ID])ID=Object.keys(AMB)[0];
   attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);size();
-  const geos=await Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?fetch('../'+AMB[id].def.geo).then(r=>r.json()):null));
-  for(const [i,id] of AMBIENTI.entries()){const a=AMB[id];if(!a)continue;usa(a);
+  const geos=await Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?leggi('../'+AMB[id].def.geo):null));
+  /* prima la stanza di partenza: le sue foto si scaricano per prime. Quelle delle altre aspettano che la mappa si veda (giro 121) */
+  for(const id of [ID,...AMBIENTI.filter(x=>x!==ID)]){const i=AMBIENTI.indexOf(id),a=AMB[id];if(!a)continue;usa(a);if(id!==ID&&!GIOCO)AT.CARICHI.trattieni();
     if(geos[i])geos[i].parts.forEach(addPart);if(moduli[i])a.M.A=attrezziDi(a);if(a.def.oggetti)a.def.oggetti(a.M);
     /* una stanza realistica che si rompe non ferma la mappa: le altre si vedono lo stesso */
     if(moduli[i])await realistica(a,moduli[i]).catch(e=>console.error(id,e));
@@ -730,7 +733,7 @@ try{
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
   const prepara=o=>rp?.prepara?rp.prepara(o):o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);
   size();await prepara(S).catch(e=>console.warn('compileAsync',e));
-  $('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
+  AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
   for(const id of [...ORDINE,...AMBIENTI]){const a=AMB[id];if(!a||a.grp.visible)continue;

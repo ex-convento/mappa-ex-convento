@@ -5,8 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mappa Ex Convento · nuova</title>
 <meta name="claude:search" content="Nuova versione realistica della mappa 3D navigabile di un laboratorio di ceramica in un ex convento, ricostruita da scan LiDAR. Si ruota e si ingrandisce il modello, si passa alla vista dall'alto o dall'interno e si toccano zone, scaffali e attrezzature per leggerne la scheda. Stile disegnato a inchiostro su carta, con volta in tufo e muri a calce.">
+<script>
+/* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
+const V='20261225c';
+/* ciò che serve all'avvio si chiede subito, tutto insieme (giro 121): prima ogni file aspettava il precedente. PRESTO: i dati già in viaggio, che motore.js
+   ritira con leggi(); i moduli, le stanze disegnate e, se si parte da fuori, le foto della facciata */
+const PRESTO={};
+{const chiedi=(u,o)=>{PRESTO[u]=fetch(u,o).then(r=>r.json());PRESTO[u].catch(()=>{})},
+  link=(href,o)=>document.head.appendChild(Object.assign(document.createElement('link'),{href,...o})),Q=new URLSearchParams(location.search);
+  ['./motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/dintorni.js','../prova/stanze/laboratorio.js','../prova/stanze/deposito.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));
+  ['laboratorio','patio','zona-forni','deposito','esterno'].forEach(id=>{link(`../stanze/${id}.js?v=${V}`,{rel:'preload',as:'script'});chiedi(`../contenuti/${id}.json`,{cache:'no-store'})});
+  ['lab','forni','patio'].forEach(f=>chiedi(`../${f}.json`));
+  if(!Q.get('stanza')||Q.get('stanza')==='esterno'){const tel=matchMedia('(pointer:coarse)').matches||innerWidth<700?'-tel':'';
+    ['esterno_facciata','esterno_intonaco_a','esterno_intonaco_b','esterno_portone'].forEach(f=>link(`../prova/texture/${f}${tel}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous'}))}}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<!-- i caratteri non fermano la pagina: finché non arrivano si usano quelli del telefono -->
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ?embed=1: versione da incorporare in un'altra pagina (iframe): solo la mappa, a tutta cornice */
 const EMBED=new URLSearchParams(location.search).has('embed');if(EMBED)document.documentElement.classList.add('embed');
@@ -123,20 +139,17 @@ aside{display:flex;flex-direction:column;gap:14px}
 </aside>
 </main>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js">
+<!-- three.js ridotto da jsDelivr (metà dei byte, giro 121); al loro interno i file chiedono ancora quelli interi: le prime tre voci li mandano ai ridotti -->
+<script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js">
 <script type="module">
-/* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261225b';
 /* se la mappa non parte (rete che cade, scheda grafica che rifiuta WebGPU) non resta "Caricamento…" per sempre (giro 82):
    la prima volta riprova da sola con WebGL2 (?gl=1), poi offre il pulsante Riprova */
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div style="text-align:center">La mappa non si è caricata.<br><button type="button" onclick="location.reload()" style="margin-top:10px">Riprova</button></div>'};
-/* i moduli che motore.js scopre uno dopo l'altro si chiedono subito, insieme (giro 82) */
-['./motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/laboratorio.js','../prova/stanze/deposito.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
 import('./motore.js?v='+V).catch(guasto);
 </script>
 </body>

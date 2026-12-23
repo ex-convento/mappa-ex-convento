@@ -15,7 +15,7 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 - Immagini trovate online solo come riferimento, mai nel progetto. Texture e modelli: CC0 (Poly Haven, ambientCG) o Sketchfab CC0/CC-BY/CC-BY-SA, con i crediti in `prova/texture/FONTI.md`. Texture dei modelli al massimo 512 px (memoria del telefono).
 - Gli scan dell'app (`data/captures-in/`) e le foto e i video di Francesco contengono persone: mai su GitHub.
 - Luci con ombre: al massimo 8 in tutta la mappa (sole compreso; con 8 il programma più pesante usa 14 texture). Ognuna aggiunge una texture a ogni materiale e i telefoni ne reggono 16 per programma: oltre, la mappa non parte (giro 85). Gli script di screenshot lo segnalano come errore.
-- A ogni modifica cambia `const V` in `nuova/index.html` (Safari altrimenti tiene i file vecchi).
+- A ogni modifica cambia `const V` in `nuova/index.html` e in `gatta/index.html` (Safari altrimenti tiene i file vecchi).
 
 ## Verifica (solo telefono)
 ```bash

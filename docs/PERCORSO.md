@@ -776,3 +776,23 @@ Revisione di tutte le stanze e dell'esterno, di giorno, al tramonto e di notte, 
 - **Zone:** per i tre forni, il tavolino, la preparazione dell'infornata, lo scaffale delle ceramiche e i tavoli da lavoro la camera finiva dietro un mobile o nella stanza accanto. Ora hanno una loro inquadratura (`visteZona`, in coordinate della stanza).
 - **Lasciati:** patio, vicolo e retro molto scuri di notte (serve sapere com'è dal vero); pietra dei tetti, scelta al giro 114. La striscia nera tra Laboratorio e Deposito non si è più vista.
 - **Peso, mappa intera sul telefono simulato:** pezzi 849 → 855, triangoli 728 000, programmi 108 → 109, sempre 14 texture al massimo e nessuna luce con ombre in più. Mappa vecchia identica, la gatta non cade. Provato su telefono simulato, non su un iPhone vero.
+
+### Giro 121 — arco e finestra del Laboratorio, solai, scritta degli Istituti, avvio più svelto (23 dicembre 2026)
+
+Francesco: la scritta degli Istituti e il suo rettangolo sono in diagonale; la finestra del Laboratorio è nera di giorno, quella del Deposito no; l'arco del Laboratorio è squadrato, dal vero è a botte come il Deposito; «cos'è questo strano riflesso di luce sulla facciata?»; le finestre dei piani alti non dovrebbero far entrare il sole nelle stanze a terra; se si può, velocizzare l'avvio, anche togliendo testi e dati.
+
+**Decisioni di Francesco:** lo Studio dietro la P4, la porta in cima alla scala del patio e quella bianca a doghe si faranno più avanti: per ora restano così. Di notte patio e vicolo sono quasi al buio, come nella mappa: niente luci in più. La volta dei forni la scelgo io: **chiave 5,2 m, imposta 3,0 m**, dalle foto tarate sull'arco del patio (giro 56), perché lo scan sbaglia l'altezza delle volte; il modello era già così, ho corretto la scheda.
+
+- **Scritta degli Istituti:** era in piano, ma la gronda saliva di 60 cm verso la chiesa (lettura della foto del fronte, giro 116) e la faceva sembrare storta. Ora la gronda è in piano a 13,15 m e la fascia sta a metà tra le finestre e il cornicione.
+- **Muri di testa del Laboratorio:** lo scan aveva l'arco con sei lati, dritto in cima. Rifatti con la curva della volta (`testa()` in `prova/stanze/laboratorio.js`), stessi vani.
+- **Finestra del Laboratorio:** il vetro aveva ancora il blu scuro della mappa disegnata; ora di giorno è chiaro come quello del Deposito.
+- **Solai:** la volta del Laboratorio non faceva ombra e sopra non c'era niente, così il sole delle finestre alte arrivava in sala. Un volume che vede solo il sole riempie i piani alti (`solai` in `prova/stanze/esterno.js`). Dalla finestra a terra il sole entra davvero al mattino (controllato con raggi e alle 9); verso le 11 lo ferma lo spessore del muro.
+- **Striscia chiara sulla facciata, di notte:** era il bordo del cono dei fari sul palo. Ora la luce si spegne prima della parete (`distanza` 13,6 m).
+- **Avvio**, a parità di immagine:
+  - three.js nella versione ridotta di jsDelivr: da 566 a 263 KB (anche nel gioco);
+  - moduli, testi, dati degli scan e foto della facciata si chiedono subito, tutti insieme (`PRESTO` in `nuova/index.html`), e i caratteri non fermano più la pagina;
+  - si costruisce prima la stanza di partenza; texture e modelli delle altre si scaricano quando la mappa si vede (`CARICHI` in `prova/attrezzi.js`);
+  - la grana del sagrato è un tassello ripetuto.
+  - Misura (telefono simulato, rete 4G simulata): mappa visibile da 5,1–5,4 a 4,3 s. Quasi 2 di questi secondi sono la luce d'ambiente calcolata senza scheda grafica: su un telefono vero dovrebbe pesare molto meno. Non misurato su un iPhone.
+  - Testi e dati **non tolti**: sono circa 20 KB, non cambierebbe niente.
+- **Peso:** 856 pezzi, 728 000 triangoli, 109 programmi, 14 texture al massimo, nessuna luce con ombre in più. Mappa vecchia identica, la gatta non cade.

@@ -91,11 +91,26 @@ S.traverse(o=>{if(!o.isMesh)return;
     else if(!m.map&&!m.transparent)verniciato(m,VERNICI[k]||VERNICE);
     illumina(m)})});
 
+/* i due muri di testa: lo scan aveva preso l'arco con sei lati, dritto in cima (Francesco, giro 121). Stesso muro, stessi vani, con la curva della volta
+   (stanze/laboratorio.js). t = direzione lungo z, dal punto (x, z = 0) della faccia interna; il muro cresce di 10 cm verso fuori */
+{const THREE=M.THREE,Y=z=>2+Math.sqrt(2.77*2.77-Math.min(2.5,Math.abs(z))**2)+.02,
+  testa=(id,x,pendenza,fuori,[z0,z1,y0,y1])=>{const me=S.children.find(o=>o.userData?.id===id);if(!me)return;
+    const k=Math.hypot(1,pendenza),sh=new THREE.Shape();sh.moveTo(-2.55*k,-.1);sh.lineTo(2.55*k,-.1);for(let i=40;i>=0;i--){const z=-2.55+5.1*i/40;sh.lineTo(z*k,Y(z))}
+    const f=new THREE.Path();f.moveTo(z0*k,y0);f.lineTo(z0*k,y1);f.lineTo(z1*k,y1);f.lineTo(z1*k,y0);f.closePath();sh.holes.push(f);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false});
+    /* assi: lungo il muro, in alto, e verso l'interno per una terna destra */
+    const u=new THREE.Vector3(pendenza/k,0,1/k),v=new THREE.Vector3(0,1,0),w=u.clone().cross(v);
+    g.translate(0,0,w.x*fuori>0?0:-.1);g.applyMatrix4(new THREE.Matrix4().makeBasis(u,v,w).setPosition(x,0,0));
+    g.clearGroups();g.addGroup(0,1/0,0);g.computeBoundingBox();me.geometry.dispose();me.geometry=g};
+  testa('Wall_1',5.145,.3286,1,[-.79,.26,3.08,4.61]);testa('Wall_2',-5.95,0,-1,[-1.36,-.22,0,1.91])}
+
 /* accensione con lo slider dell'ora, come le applique della zona forni: dalle 18 alle 7. Le lenti dei faretti si accendono, i vetri si spengono */
 const lenti=new Set(),vetri=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{const h=m.color?.getHex();if(h===0xfff3c4)lenti.add(m);if(h===0x33414c||h===0xd9c58a)vetri.add(m)})});
+/* la finestra est dà sul vicolo: di giorno il vetro è chiaro come quello del Deposito. Con il blu scuro della mappa disegnata sembrava murata (giro 121) */
+const est=[...vetri].filter(m=>m.color.getHex()===0x33414c);est.forEach(m=>{m.emissive.setHex(0xc9dcee);vetri.delete(m)});
 allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:0;lenti.forEach(m=>{m.emissiveIntensity=on?9:.6});
   /* i vetri disegnati hanno un chiarore loro (il cielo dietro): segue la luce di fuori */
-  const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));vetri.forEach(m=>{m.emissiveIntensity=.04+.96*g});sporca()});
+  const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));est.forEach(m=>{m.emissiveIntensity=.02+1.1*g});vetri.forEach(m=>{m.emissiveIntensity=.04+.96*g});sporca()});
 }
 const LAMPADE=2.3;
 /* UV in metri per i box di legno, con la venatura (v della texture) lungo il lato più lungo, come nelle tavole vere.

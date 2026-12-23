@@ -6,12 +6,12 @@
     "descrizione": "Sala d'ingresso del convento · forni, smaltatura e infornate",
     "numeri": [
       { "valore": "29", "unita": "m²", "etichetta": "Superficie" },
-      { "valore": "4,7", "unita": "m", "etichetta": "Altezza in chiave" },
+      { "valore": "5,2", "unita": "m", "etichetta": "Altezza in chiave" },
       { "valore": "4,2", "unita": "m", "etichetta": "Larghezza" },
       { "valore": "7,0", "unita": "m", "etichetta": "Lunghezza" }
     ],
     "caratteristiche": [
-      { "voce": "Volta", "valore": "a botte, imposta a 3,3 m" },
+      { "voce": "Volta", "valore": "a botte, imposta a 3,0 m" },
       { "voce": "Ingresso", "valore": "portone di legno del convento" },
       { "voce": "Verso il patio", "valore": "grande arco, muro di 20 cm" },
       { "voce": "Forni", "valore": "3: rosso, bianco Protec, blu Colorobbia" },
