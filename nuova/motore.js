@@ -91,6 +91,7 @@ const EMISFERO=AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
 /* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre si ridisegna solo
    quando cambia l'ora, arriva un modello o si passa dalla vista da lontano a quella da vicino. ?sole=az,alt per provarne un altro */
 const SOLE=AT.creaSole({S,Q,telefono,colore:0xffd2a0,intensita:3.2,az:-60,alt:52}),sun=SOLE.luce,dirSole=SOLE.dir;
+const LUCI=new THREE.Group();S.add(LUCI);   /* le luci di tutte le stanze, sempre visibile: vedi l'apertura a tappe in fondo */
 const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
 /* la mappa delle ombre copre un riquadro fisso (x min, x max, z min, z max, altezza), visto dal sole: da vicino gli edifici, da lontano anche
    i dintorni. Mai solo ciò che sta attorno al punto guardato: fuori dalla mappa delle ombre tutto risulta al sole, e guardando lontano da vicino
@@ -564,7 +565,7 @@ function frame(t){
     a.sospesi.forEach(r=>{const v=inside||!high;if(r.visible!==v){r.visible=v;sporco=true}})});
   tagBox.style.visibility=inside?'hidden':'';
   if(!sporco){aggiornaSuggerimento();return}
-  sporco=false;spaccato();rp?rp.render():R.render(S,cam);
+  sporco=false;spaccato();const intero=toglieCoperti();rp?rp.render():R.render(S,cam);if(intero)sporco=true;
   const W=stage.clientWidth,H=stage.clientHeight;
   let near=0;
   /* numeri delle zone e porte di tutte le stanze: compaiono avvicinandosi (pieni entro 15 m dalla camera, spariti oltre 18 m),
@@ -647,6 +648,27 @@ function unisciFermi(a){
     l.forEach(o=>o.removeFromParent());prima+=l.length;dopo++}
   return [prima,dopo]}
 function classificaLati(a,o){if(AT.assegnaLati(a.LATI,o,a.grp))sporco=true}
+/* ciò che è chiuso dentro l'edificio non si disegna (giro 123). Vista da fuori la mappa disegnava anche tutti gli oggetti delle stanze, coperti da muri e
+   tetti pieni: due terzi del lavoro di ogni fotogramma. Quando ciò che copre una stanza è tutto pieno, dei suoi pezzi restano solo quelli che la camera
+   può vedere da un'apertura: def.portali = [[4 angoli]] in coordinate della stanza (porticina, arco, cima del patio); un pezzo resta se la sua sfera
+   tocca la piramide dalla camera all'apertura. Ciò che esce sopra def.chiusoSotto resta sempre. Le ombre servono intere: quando una luce le ridisegna
+   il fotogramma è completo, e si riduce a quello dopo */
+let copertiPronti=false,tolti=[];const SFERE=new WeakMap();
+const sferaDi=o=>{let s=SFERE.get(o);if(!s){const g=o.isInstancedMesh?o:o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.updateWorldMatrix(true,false);SFERE.set(o,s=g.boundingSphere.clone().applyMatrix4(o.matrixWorld))}return s};
+const pieno=m=>[].concat(m.material).every(x=>x.opacity>.99*(x.userData.op0??1));
+function toglieCoperti(){
+  tolti.forEach(o=>{o.visible=true});tolti=[];
+  if(!copertiPronti||GIOCO||inside)return false;
+  if(LUCI.children.some(l=>l.castShadow&&(l.shadow.needsUpdate||l.shadow.autoUpdate))||sun.shadow.needsUpdate)return true;
+  if(CONFINI?.some(c=>c.k<1||c.o<.99)||Object.keys(AMB).some(id=>id!=='esterno'&&dentroDi(id)))return false;
+  Object.values(AMB).forEach(a=>{if(!a.def.portali)return;
+    a.coperture??=Object.values(AMB).flatMap(b=>b.walls.filter(w=>w.copre?.includes(a.id)).map(w=>w.me));
+    if(!a.coperture.length||!a.coperture.every(pieno))return;
+    const c=cam.position,P=(a.portaliM??=a.def.portali.map(q=>q.map(p=>a.grp.localToWorld(new THREE.Vector3(...p))))),sosp=new Set(a.sospesi),
+      coni=P.map(q=>{const m=q[0].clone().add(q[2]).multiplyScalar(.5);return q.map((p,i)=>{const n=new THREE.Plane().setFromCoplanarPoints(c,p,q[(i+1)%4]);return n.distanceToPoint(m)<0?n.negate():n})});
+    a.grp.traverseVisible(o=>{if(!o.isMesh||sosp.has(o))return;const s=sferaDi(o);
+      if(s.center.y+s.radius>(a.def.chiusoSotto??1e9)||coni.some(k=>k.every(n=>n.distanceToPoint(s.center)>-s.radius-.1)))return;tolti.push(o)})});
+  tolti.forEach(o=>{o.visible=false});return false}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
@@ -724,7 +746,6 @@ try{
      Si mostra subito solo la stanza di partenza (di solito l'esterno), poi le altre una alla volta, preparate in sottofondo.
      Le luci di tutte le stanze passano in un gruppo sempre visibile: l'insieme delle luci entra in ogni programma, e una luce che
      arriva dopo farebbe rifare i programmi di tutta la mappa */
-  const LUCI=new THREE.Group();S.add(LUCI);
   Object.values(AMB).forEach(a=>{const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o));a.grp.visible=a.id===ID});
   /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito con l'esterno.
      Prima arrivavano con il patio, e intanto la facciata alta aveva un buco al centro (giro 114) */
@@ -742,5 +763,5 @@ try{
     await pr.catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre()}
   await attendiCaricamenti();
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
-  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=true}))})
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true}))})
 }catch(e){window.guasto(e)}

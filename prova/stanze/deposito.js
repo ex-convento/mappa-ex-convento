@@ -21,7 +21,7 @@ export default {
     {id:'sud',asse:'z',piano:2.7,s:-1,confine:true},
     {id:'volta',n:[0,1,0],d:IMP+.05,banda:[-.4,2.5]}],
   viste:{insieme:{p:[13.5,12.5,18],t:[.6,.8,5.3],etichetta:'3D'},alto:{p:[.9,24,5.35],t:[.9,0,5.34],etichetta:"Dall'alto"},
-    occhio:{p:[-3.3,1.55,5],t:[2,1.3,5.2],etichetta:'Dentro',interna:true}},
+    occhio:{p:[-2.6,1.7,4.45],t:[2,1.2,4.7],etichetta:'Dentro',interna:true}},
   costruisci
 };
 
