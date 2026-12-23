@@ -42,3 +42,6 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 ## Da completare
 
 - Nomi e usi veri delle zone e dei ripiani (per ora vanno bene, giro 114).
+
+## Giro 120
+- La zona 4 ha la sua inquadratura (`visteZona` in `stanze/deposito.js`), tra il muretto e gli scaffali al centro. Le porte si toccano.

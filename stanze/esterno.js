@@ -161,10 +161,10 @@ registraStanza({
     /* u = metri dall'inizio (XA) */
     const U=x=>x-XA,XP=-3.22,XW=-8.35;
     /* nella mappa nuova la facciata è realistica (prova/stanze/esterno.js, giri 66–67): la foto di Francesco con portone e finestra
-       in vani veri; qui restano il muro (con i vani alle misure della foto) e la lesena. Portone, cornice, finestra, sirena, citofono,
+       in vani veri (qui i vani sono 2 cm più larghi delle spalle: a filo, le due superfici si alternavano a tratti, giro 120); qui restano il muro (con i vani alle misure della foto) e la lesena. Portone, cornice, finestra, sirena, citofono,
        pluviale e marcapiano della facciata sono nella foto, quindi non si disegnano */
     const FOTO=!!M.realistica;
-    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,FOTO?[{u:U(-3.25),w:2.34,h:3.89,arco:true},{u:U(-8.665),w:.93,h:1.55,y0:2.16}]:[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
+    muro([XA,ZC],[XB,ZC],HP,SP,rosa,{},FORNI,FOTO?[{u:U(-3.25),w:2.38,h:3.91,arco:true},{u:U(-8.665),w:.97,h:1.59,y0:2.14}]:[{u:U(XP),w:2.4,h:3.95,arco:true},{u:U(XW),w:.88,h:1.43,y0:2.03}]);
     const pietraChiara=std({map:pietraTX});
     /* lesena a destra della finestra: dove la facciata finisce */
     if(!FOTO)esterno(B(S,.75,HP+.35,SP+.16,pietraChiara,XA+.375,0,ZC),FORNI);
@@ -241,18 +241,19 @@ registraStanza({
        il Deposito, dove sfuma --- */
     /* facciata dell'edificio del Laboratorio, cima del suo parapetto (foto frontale dal drone: circa 8 m sopra le terrazze).
        Nella mappa nuova è alta come la fascia centrale sul patio, misurata con i raggi delle foto: 13,85 m (giro 95) */
-    const H2=M.realistica?13.85:15,vani=(st,z0)=>FV[st].map(([z,w,y0,h])=>({u:(z-z0)*KV,w,h,y0}));
+    const H2=M.realistica?13.85:15,/* d = metri tra il filo esterno e la mezzeria del muro: è obliquo, e senza la correzione il vano era 6 cm di lato rispetto all'infisso (giro 120) */
+      vani=(st,z0,d)=>FV[st].map(([z,w,y0,h])=>({u:(z-z0)*KV+d*.3295/KV,w,h,y0}));
     const lato=(z0,z1,h,copre,modo,fori,altro)=>{const me=muro([LO(z0)-.2,z0],[LO(z1)-.2,z1],h,.4,rosa,{},copre,fori,modo,altro);me.userData.fianco=true};
     /* nella mappa nuova la cima sul vicolo cala piano verso il Laboratorio (da 8,2 a 7,5 m), senza il gradino a metà (foto del fronte) */
     const lungo=(z0,z1)=>Math.hypot(LO(z1)-LO(z0),z1-z0),cala=(z0,z1,h0,h1)=>M.realistica?u=>h0+(h1-h0)*u/lungo(z0,z1):h1,HM=M.realistica?7.85:HP;
     lato(ZE,-11.95,cala(ZE,-11.95,HP,HM),FORNI);lato(-11.95,ZT,cala(-11.95,ZT,HM,7.5),PATIO);
     /* accanto al Laboratorio: resta anche con il Laboratorio attivo, sparisce solo quando sta tra la camera e la stanza. Nella mappa nuova
        con le finestre che danno sul vicolo (Francesco, giro 114): FV, infissi e vetri in prova/stanze/esterno.js */
-    lato(ZT,2.7,H2,['laboratorio'],'muro',M.realistica?vani('laboratorio',ZT):[],{davanti:['deposito']});
+    lato(ZT,2.7,H2,['laboratorio'],'muro',M.realistica?vani('laboratorio',ZT,.2):[],{davanti:['deposito']});
     /* accanto al Deposito (giro 113): più sottile, perché lì la parete della sala è 15 cm più in fuori, con la finestra vera; oltre il vano della scala sfuma.
        Nella mappa nuova finisce allo spigolo con il retro (giro 114) e comincia a 2,62: i due muri hanno spessori diversi e a 2,7 restava una fessura */
     {const R=M.realistica,d=R?2.62:2.7,b=R?ZR:13;
-      muro([LO(d)-.05,d],[LO(b)-.05,b],H2,.1,rosa,R?{}:{x1:[0,3.6]},DEP,R?vani('deposito',d):[{u:(5.17-d)*KV,w:.97*KV,y0:3.72,h:.76}],'muro',{davanti:['laboratorio']}).userData.fianco=true}
+      muro([LO(d)-.05,d],[LO(b)-.05,b],H2,.1,rosa,R?{}:{x1:[0,3.6]},DEP,R?vani('deposito',d,.05):[{u:(5.17-d)*KV,w:.97*KV,y0:3.72,h:.76}],'muro',{davanti:['laboratorio']}).userData.fianco=true}
     /* copertina del parapetto della terrazza dietro la scala, sul vicolo (mappa nuova, giro 95: le foto dal drone la mostrano) */
     if(M.realistica)fascia([LO(-11.95)-.2,-11.95],[LO(ZT)-.2,ZT],HM,.07,.52,{},PATIO).rotation.z=-Math.atan((HM-7.5)/lungo(-11.95,ZT));
     if(!FOTO)fascia([LO(ZE)-.2,ZE-.12],[LO(-11.95)-.2,-11.95],HT-.12,.16,.64,{},FORNI);   /* nella foto il marcapiano si ferma allo spigolo */
@@ -305,7 +306,7 @@ registraStanza({
       fuori(parapetto(B(S,.25,.9,ZT+11.95,tufoP,-5.6,HT,(-11.95+ZT)/2)),SU,true);
       /* fianco verso la chiesa (che non è disegnata): muro rosa fino al rialzo, e il fianco dell'edificio del Laboratorio */
       muro([XA+.15,ZF],[XA+.15,ZT],HT+.9,.3,rosa,{},SU);fascia([XA+.15,ZF],[XA+.15,ZT],HT+.9,.07,.42,{},SU);
-      const zf=M.realistica?ZR:12.5,sf=M.realistica?{}:{x1:[0,3.6]};   /* mappa nuova: fino al retro, disegnato in prova/stanze/esterno.js */
+      const zf=M.realistica?ZR-.1:12.5,sf=M.realistica?{}:{x1:[0,3.6]};   /* mappa nuova: fin dentro il retro (a filo spuntava una striscia rossa sul grigio, giro 120), disegnato in prova/stanze/esterno.js */
       muro([XT+.15,ZT],[XT+.15,zf],H2,.3,rosa,sf,EDIFICIO);fascia([XT+.15,ZT],[XT+.15,zf],H2,.07,.42,sf,EDIFICIO)}
   }
 });

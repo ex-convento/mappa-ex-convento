@@ -63,3 +63,6 @@ Nella mappa nuova la facciata rosa (lato `facciata`) e il muro dell'arco (lato `
 ## Confini con le altre stanze (giro 109)
 
 I lati `arco` e `facciata` sono muri di confine (`confine:true`): restano finché si guarda il patio e si dissolvono passando alla zona forni o al Laboratorio. Sostituisce la dissolvenza con lo zoom dei giri 98 e 99. Lo stesso vale per il lato `arco` della zona forni.
+
+## Giro 120
+- Si toccano le due porte e le finestre sopra il bagno e lungo la scala (testi in `contenuti/patio.json`).

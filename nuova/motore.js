@@ -355,13 +355,12 @@ const centro=a=>a.cc||(a.cc=(c=>a.grp.localToWorld(new THREE.Vector3(c[0],0,c[1]
 const vista=(a,k)=>{const v=a.def.viste[k];return[a.grp.localToWorld(new THREE.Vector3(...v[0])).toArray(),a.grp.localToWorld(new THREE.Vector3(...v[1])).toArray()]};
 
 /* etichette: porte (arancio) e zone (scure) */
+const PORTE=[];
 function porte(){(room.doors||[]).forEach(d=>{
-  const along=d.lungoZ??(d.wall==='ovest');
-  const g=new THREE.PlaneGeometry(along?0.5:d.w,along?d.w:0.5);g.rotateX(-Math.PI/2);
-  /* nelle stanze realistiche la piastra arancione stonava: resta invisibile (si tocca lo stesso), la porta si riconosce dall'etichetta */
-  const me=new THREE.Mesh(g,REALISTICHE[cur.id]||!ETICHETTE?new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}):new THREE.MeshBasicMaterial({color:0xd8642e}));
-  const y0=d.y0||0;me.position.set(d.p[0],y0+0.02,d.p[2]);me.userData={k:'door',id:d.id,d};cur.grp.add(me);if(!ETICHETTE){me.visible=false;return}pick.push(me);
-  tag(d.id,[d.p[0],y0+d.h*.6,d.p[2]]);
+  /* si tocca il vano (giro 120): un pannello grande come la porta, mai disegnato. Prima era una piastra a terra, tolta con le etichette, e le porte non rispondevano */
+  const y0=d.y0||0,me=new THREE.Mesh(new THREE.PlaneGeometry(d.w,d.h),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+  if(d.lungoZ??(d.wall==='ovest'))me.rotation.y=Math.PI/2;me.position.set(d.p[0],y0+d.h/2,d.p[2]);me.userData={k:'door',id:d.id,d};me.visible=false;cur.grp.add(me);PORTE.push(me);
+  if(ETICHETTE)tag(d.id,[d.p[0],y0+d.h*.6,d.p[2]]);
 })}
 
 
@@ -370,6 +369,8 @@ function glow(list,on,c=0x6a2408){sporco=true;list.forEach(o=>[].concat(o.materi
 let selList=[];
 let focus=null;
 function focusOn(n){
+  /* dove l'inquadratura automatica finisce dietro un mobile, la stanza dà la sua: visteZona {n:[[camera],[mira]]} (giro 120) */
+  const vz=(room.visteZona||{})[n];if(vz){setOn('');out();focus=n;fly(...vz.map(p=>cur.grp.localToWorld(new THREE.Vector3(...p)).toArray()));return}
   const box3=new THREE.Box3();ZBY[n].objs.forEach(o=>box3.expandByObject(o));
   const c=box3.getCenter(new THREE.Vector3()),sz=box3.getSize(new THREE.Vector3());
   const rc=centro(cur);let dir=new THREE.Vector3(rc.x-c.x,0,rc.z-c.z);if(dir.length()<0.8)dir.set(0.25,0,1).transformDirection(cur.grp.matrixWorld);dir.normalize();
@@ -427,7 +428,11 @@ cv.addEventListener('pointerup',e=>{if(GIOCO)return;
   const ora=performance.now(),doppio=!h.length&&ultimoTocco&&ora-ultimoTocco.t<350&&Math.hypot(e.clientX-ultimoTocco.x,e.clientY-ultimoTocco.y)<30;
   ultimoTocco=doppio||h.length?null:{t:ora,x:e.clientX,y:e.clientY};
   if(doppio&&!inside){avvicina();return}
-  select(h.length?h[0].object:null);
+  /* le porte solo se non si è toccato un oggetto; stando in una stanza anche se l'oggetto è 3 m oltre la porta, cioè nella stanza dietro (da fuori no: i muri
+     sono sfumati e il vano non si vede). Stanno fino a 60 cm dietro la faccia del muro (il portone, visto da fuori) */
+  const oltre=inside||Object.keys(AMB).some(dentroDi)?3:1e9,
+    porta=ray.intersectObjects(PORTE,false).find(i=>!(muro&&muro.distance<i.distance-.8)&&(!h.length||h[0].distance>i.distance+oltre));
+  select(porta?porta.object:h.length?h[0].object:null);
 });
 let ultimoTocco=null;
 function avvicina(){const p=ray.intersectObject(S,true).find(i=>i.object.visible&&i.object.isMesh&&[].concat(i.object.material)[0].opacity>0.5);
@@ -652,7 +657,7 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
     /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
     esterno:a.M?.esterno,
     /* ciò che la stanza disegnata presta al suo modulo: misure e attrezzi (oggi solo l'esterno) */
-    comune:a.M?.comune,
+    comune:a.M?.comune,selezionabile,
     /* per i dintorni (giro 117): il terreno lontano e il punto guardato (nel gioco non c'è: la camera segue la gatta) */
     terra:TERRA,mira:GIOCO?null:ctl.target};
   const scanP=st.scan&&!st.tieni?.includes('geo')?fetch(st.scan.file).then(r=>r.json()):null;

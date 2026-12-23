@@ -12,6 +12,8 @@ registraStanza({
   dentro:p=>p.z>2.7&&p.z<7.7&&p.x>-5.95&&p.x<5.2+.33*(p.z+.275)&&p.y<4.7,
   ombra:{left:-8,right:9,top:6,bottom:-6},
   direzioneZoom:{'1':[.1,0,-1],'2':[.35,0,-1],'3':[1,0,.35],'4':[0,0,1],'5':[-.2,0,1],'6':[-1,0,.35],'7':[-1,0,0],'8':[-.35,0,-1],'9':[-.5,0,.8],'10':[-.2,0,-1]},
+  /* tra il muretto e gli scaffali al centro, che lo coprivano (giro 120) */
+  visteZona:{'4':[[-1.2,3.2,5.3],[.9,.8,3.5]]},
   /* arredi e cose, dalle foto dello scan: posizioni e ingombri misurati, forme semplificate. Ogni gruppo è una mesh sola (M.A.pezzi) */
   oggetti(M){
     const {S,zone,ripiano,selectSlot,selezionabile,tag,rnd}=M,{pezzi}=M.A,q=rnd(113),PED=.58,PI=Math.PI;

@@ -26,6 +26,8 @@ registraStanza({
   ombra:{left:-8,right:8,top:6,bottom:-6},
   /* direzione da cui inquadrare una zona, se quella automatica non va bene */
   direzioneZoom:{'8':[-0.95,0,0.313]},
+  /* i quattro tavoli dalla parte della P4, per il lungo: prima la camera finiva nel Deposito (giro 120) */
+  visteZona:{'14':[[-5.2,3,-.4],[.2,.5,-.1]]},
 
   /* volta e binario dei faretti: costruiti subito, prima dello scan */
   struttura(M){
@@ -113,6 +115,8 @@ registraStanza({
     sulMuro(niche([5.08,-0.275],Math.atan2(.313,.95),-1,1.3,1.8,2.85,.2,1.0,1.1,3.82,[0x33414c,0x101820],6,'finestraEst'),[5.12,3.8,-0.275]);
     sulMuro(niche([-5.95,-0.79],0,1,1.15,.88,2.72,.26,.85,.55,3.2,[0xd9c58a,0x5a4a1e],0,'finestraP4'),[-5.99,3.2,-0.79]);
     wallDetails();
+    /* mappa nuova: oltre la P4 non c'è ancora lo Studio, solo il vuoto tra i muri. Un vano in ombra, visibile solo da dentro (giro 120) */
+    if(M.realistica){const v=new THREE.Mesh(new THREE.BoxGeometry(.6,1.96,1.2),std({color:0x2b2622,side:THREE.BackSide}));v.position.set(-6.33,.96,-.79);v.userData.senzaOmbra=true;S.add(v);sulMuro(v,[-5.99,1,-.79])}
     /* 1 torretta: telaio grigio scuro, 6 cassetti trasparenti con i nomi, aperti verso la sala (non verso il tavolo) */
     g=zone('1');{const x=-5.8,z=-2.28;
       [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>B(g,.035,1.5,.035,'dark',x+a*.14,0,z+b*.18));

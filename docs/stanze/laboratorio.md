@@ -87,3 +87,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Luce:** volume cotto con `tools/esporta_luce_sala.js` e poi `tools/cuoci_volume_sala.py`. Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
 - **Muri e vista di partenza (giro 118):** la vista «3D» parte dal lato del patio (`insieme` in `prova/stanze/laboratorio.js`), con il muro verso il Deposito chiuso in fondo; si apre andando di là. I muri tra camera e stanza spariscono del tutto: al 10% facevano una grana grigia.
 - **Nelle foto ma non nel modello:** icona, morsetti diversi, bidoni gialli e blu, faretti a muro.
+
+## Giro 120
+- Oltre la P4 un vano in ombra, provvisorio: da rifare quando si conosce lo Studio.
+- La zona 14 ha la sua inquadratura (`visteZona`). Le porte si toccano.

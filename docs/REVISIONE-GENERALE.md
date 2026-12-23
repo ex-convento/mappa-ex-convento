@@ -3,14 +3,14 @@
 Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione nuova per rivedere e migliorare tutta la mappa realistica. Le decisioni e i perché restano in `PERCORSO.md`, le misure nelle schede di `stanze/`.
 
 ## Com'è adesso
-- Online, giri 111–119: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte.
-- Peso della mappa intera sul telefono simulato: 849 pezzi, 728 000 triangoli, 23,6 MB di geometrie, 108 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8, posti finiti.
+- Online, giri 111–120: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
+- Peso della mappa intera sul telefono simulato: 855 pezzi, 728 000 triangoli, 23,7 MB di geometrie, 109 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8, posti finiti.
 - L'iPhone di Francesco apre la mappa (schermate del 22 dicembre). Velocità, fluidità e memoria su un telefono vero non sono mai state misurate.
 
 ## Da guardare: visto ma non sistemato
-1. **Prato dentro l'edificio.** Quando i tetti sfumano (viste dall'alto, zoom medio), tra le stanze ricostruite si vede l'erba: accanto alla zona forni e dietro la scala del patio. Servirebbe un pavimento neutro o un'altra soluzione.
-2. **Striscia scura tra Laboratorio e Deposito.** Con il muro aperto, dove poggiava resta un vuoto nero a terra.
-3. **Notte.** Patio e vicolo sono molto scuri e, da quando il faro guarda la strada (giro 119), anche la facciata della chiesa. Chiedere a Francesco com'è dal vero prima di aggiungere luci.
+1. **Prato dentro l'edificio:** fatto al giro 120.
+2. **Striscia scura tra Laboratorio e Deposito.** Al giro 120 non si è vista: riguardare se Francesco la segnala.
+3. **Notte.** Patio, vicolo e retro sono molto scuri e, da quando il faro guarda la strada (giro 119), anche la facciata della chiesa. Chiedere a Francesco com'è dal vero prima di aggiungere luci.
 4. **Da molto in alto.** Texture ripetute su prato e tetti, chiazze chiare sul prato dietro la chiesa e sul muro rosso degli Istituti: controllare se si leggono come difetti.
 5. **Volume di luce del Deposito.** Il giorno è quello del giro 113, la sera del 118 (vedi la scheda): rifarlo tutto scurisce un po' il giorno.
 6. **Velocità.** 108 programmi da compilare e un caricamento unico di tutte le stanze sono i costi più grandi all'avvio.
@@ -18,6 +18,7 @@ Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione
 
 ## Da chiedere a Francesco (non inventare)
 - Misure e nomi della zona forni segnati "da confermare" nella sua scheda; nomi delle zone e dei ripiani del Deposito; faretti del Laboratorio accesi di sera.
+- Cosa c'è dietro la P4 (lo Studio), dove portano la porta in cima alla scala del patio e la porta bianca a doghe; altezza della volta dei forni (4,7 m nella scheda, circa 5,2 dalle foto).
 - Posizione di alberi, casa bianca e strade nei dintorni: prese a occhio dal drone.
 - File grafico dello striscione e QR vero: quelli sul pannello sono ridisegnati a occhio.
 - Le sue foto e i suoi video non sono nel progetto (contengono persone) e una sessione nuova non li ha: se servono, chiederli.

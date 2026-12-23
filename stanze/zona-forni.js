@@ -26,6 +26,8 @@ registraStanza({
   dentro:p=>Math.abs(p.x)<3.45&&Math.abs(p.z)<2.05&&p.y<5.1,
   ombra:{left:-6,right:6,top:6,bottom:-6},
   direzioneZoom:{'1':[-0.35,0,1],'2':[0,0,1],'3':[0,0,1],'4':[1,0,0.25],'5':[-0.3,0,1],'6':[0.15,0,1],'8':[0.3,0,-1]},
+  /* davanti ai forni ci sono gli scaffali e i tavoli: la camera sta in mezzo alla sala (giro 120) */
+  visteZona:{'1':[[1.9,2.1,1.15],[2.45,.9,-1.5]],'2':[[1.1,2.1,1.15],[1.5,.9,-1.5]],'3':[[.75,2.1,1.15],[.45,.9,-1.5]],'5':[[-1.6,2.1,1.2],[-1.85,.7,-.75]],'9':[[2.9,3.1,-1.5],[.75,.5,1]]},
 
   /* muri e volta: costruiti subito, prima dello scan */
   struttura(M){

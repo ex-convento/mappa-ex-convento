@@ -51,11 +51,15 @@ piano([[0,0],[LARGO,0],[LARGO,ALTO],[0,ALTO]],[PORTA,FIN],-.012,fac,[0,LARGO,0,A
 
 /* portone: spalle e intradosso in pietra chiara come la cornice, ante dalla foto 12 cm dentro */
 const pietraVano=std(0xd8cdb8,{roughness:.9});
-spalle(PORTA,-.012,.12,pietraVano);
+/* le luci di riempimento dei forni non hanno ombre (posti finiti) e di sera accendevano queste spalle attraverso il muro: un filo chiaro
+   attorno al portone. Di sera la pietra si scurisce quanto basta a compensare (giro 120) */
+{const o=spalle(PORTA,-.012,.12,pietraVano.clone());M.allOra(h=>o.material.color.setHex(0xd8cdb8).multiplyScalar(1-.93*sera(h)))}
 {const ante=new THREE.MeshStandardNodeMaterial({map:foto('esterno_portone.webp'),roughness:.8});
   const me=piano(contorno(PORTA),[PORTICINA,FINESTRELLA],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true;
   /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
-  const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.12,.33,sp);spalle(FINESTRELLA,.12,.33,sp,true)}
+  const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.12,.33,sp);spalle(FINESTRELLA,.12,.33,sp,true);
+  /* soglia in pietra tra il lastricato e il pavimento dei forni: c'era una striscia d'erba. Resta anche quando la facciata sfuma */
+  B(S,PORTA.w,.05,.42,pietraVano,X0-PORTA.c,-.039,ZE+.205)}
 
 /* finestra: spalle intonacate, telaio in legno a due ante, vetro che specchia la piazzetta, inferriata davanti */
 const {c,w,y0,h}=FIN,DV=.13,legno=std(0x5e3d27,{roughness:.6}),ferro=std(0x2e3032,{roughness:.85,metalness:.35});
@@ -553,7 +557,7 @@ const scarpate=[[-3.73,-2,.5,3,5.5,8,10.5,13,16.62],[-20,-18,-16,-14,-11.95,-9.5
 /* terreno attorno (giro 116): in piano con i pavimenti, davanti scende fino ai piedi della gradinata; oltre il muretto a destra è già basso.
    Dello stesso materiale del terreno lontano del motore, che sta 75 cm più giù: lo fa dintorni.js, con alberi, case e paese (giro 117) */
 const RIGHE=[-42,-39,-36,-33.5,-31.5,-30,-28.5,-27],piano=(x,z)=>Math.max(-.735,-.03+Math.min(0,1.12*VY(Math.min(z,-20)))*(z<=-20?1:0)-.69*(1-sm(-19.6,-18.3,x))*(1-sm(-20,-12,z)));
-telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGHE,-25.5,-24,-20,-16,-12,20,60,159],(x,z)=>[x,piano(x,z)],M.terra.material=dintorni(M,sera,(x,z)=>Math.max(piano(x,z),z>16.4?colle(x,z)[1]:-1,x>BM(z)-.1&&z>-20&&z<16.6?VY(z)*(1-sm(0,11,x-BM(z)))-.04:-1)),M.S).userData={senzaOmbra:true,terreno:true};
+telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGHE,-25.5,-24,-20,-16,-12,20,60,159],(x,z)=>[x,piano(x,z)],M.terra.material=dintorni(M,sera,(x,z)=>Math.max(piano(x,z),z>16.4?colle(x,z)[1]:-1,x>BM(z)-.1&&z>-20&&z<16.6?VY(z)*(1-sm(0,11,x-BM(z)))-.04:-1),{ZE,ZT,ZR,X0,LO}),M.S).userData={senzaOmbra:true,terreno:true};
 /* il bordo del sagrato verso la strada: muretto di pietra che cresce mano a mano che la strada scende; dalla rientranza in poi sporge di 30 cm */
 {const g=new THREE.Group();M.S.add(g);E.slice(1).forEach((b,i)=>{const a=E[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     M.parete({da:a,a:b,h:b[0]<-5.5?.32:.05,base:u=>VY(a[1]+(b[1]-a[1])*u/l)-.1,sp:b[0]<-5.5?.34:.26,mat:M.comune.conci,padre:g})});fondi(M,g)}
@@ -591,6 +595,10 @@ function muretto(){return {colore:T.mix(T.vec3(.80,.72,.63),T.vec3(.88,.82,.74),
     fondi(M,g);if(st)segue(g,st);else M.esterno(g,[])})}
 /* infissi delle finestre sul vicolo (vani in stanze/esterno.js); il vetro non fa ombra: dal Deposito il sole deve entrare.
    Il muro accanto al Deposito è spesso 10 cm: lì l'infisso va a filo, o si vede la spalletta bianca della sala */
+const acceso=new THREE.MeshStandardNodeMaterial({color:0x1c242b,roughness:.3,emissive:0xffd9a3,emissiveIntensity:0});
 Object.entries(FV).forEach(([st,L])=>{const z0=L[0][0],V=new THREE.Group();M.S.add(V);V.position.set(LO(z0),0,z0);V.rotation.y=Math.atan2(1,-.3295);
-  finestre(M,V,L.map(([z,...r])=>[-(z-z0)*KV,...r]),[legno,scuro,pietraL],st==='deposito'?.07:0).userData.senzaOmbra=true;segue(V,st)})}
+  /* la prima finestra è quella della sala: di sera da fuori si vede accesa, con gli orari dei faretti (giro 120) */
+  const Q=L.map(([z,...r])=>[-(z-z0)*KV,...r]),n0=st==='deposito'?.07:0,v=finestre(M,V,Q.slice(0,1),[legno,acceso,pietraL],n0);v.userData.senzaOmbra=true;
+  if(Q[1])finestre(M,V,Q.slice(1),[legno,scuro,pietraL],n0).userData.senzaOmbra=true;
+  segue(V,st);M.allOra(h=>{v.material.emissiveIntensity=.55*sera(h)})})}
 }

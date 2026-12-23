@@ -116,3 +116,7 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 - **Fari sul palo:** `LUME` e `lente` in `prova/stanze/esterno.js`, un faretto senza ombre; accesi con `sera(h)`, dalle 18 alle 7.
 - **Finestre accese:** attributo `lume` per la casa bianca, sorteggio per cella (`sorte`) per il paese, in `prova/stanze/dintorni.js`.
 - **Fascia tra i muri del patio e il solaio della terrazza** (da 6,55 a 7,3 m, sopra l'arco e sopra il muro giallo): in `stanze/esterno.js`, solo con `M.realistica`.
+
+## Giro 120
+- Sotto l'edificio il terreno è un battuto di malta (`dentro` in `prova/stanze/dintorni.js`); soglia in pietra al portone.
+- Finestre di Laboratorio e Deposito sul vicolo accese dalle 18 alle 7 (`acceso` in `prova/stanze/esterno.js`).
