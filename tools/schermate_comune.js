@@ -28,8 +28,8 @@ async function apri(tel,[w,h]=[1280,800]){
 }
 /* aspetta window.pronto (tutte le texture, foto e modelli arrivati) */
 const pronto=(p,err,ms=240000)=>p.waitForFunction(()=>window.pronto,null,{timeout:ms}).catch(()=>err.push('timeout pronto'));
-/* errori utili: senza gli avvisi di Chromium headless (manca WebGPU, rallentamenti di ReadPixels) */
-const errori=err=>err.filter(e=>!/adapters|WebGPU is not|GPU stall due to ReadPixels/.test(e)).join(' | ')||'ok';
+/* errori utili: senza gli avvisi di Chromium headless (manca WebGPU, file chiesti in anticipo per stanze che la prova non carica, rallentamenti di ReadPixels) */
+const errori=err=>err.filter(e=>!/adapters|WebGPU is not|GPU stall due to ReadPixels|preloaded using link preload/.test(e)).join(' | ')||'ok';
 /* indirizzo per i controlli veloci: senza le riprese dei riflessi (?riflessi=0), che senza scheda grafica costano minuti.
    MAPPA_RIFLESSI=1 per vederli (immagini da mostrare) */
 const veloce=q=>process.env.MAPPA_RIFLESSI==='1'?q:q+(q.includes('?')?'&':'?')+'riflessi=0';

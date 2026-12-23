@@ -125,3 +125,6 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 ## Giro 120
 - Sotto l'edificio il terreno è un battuto di malta (`dentro` in `prova/stanze/dintorni.js`); soglia in pietra al portone.
 - Finestre di Laboratorio e Deposito sul vicolo accese dalle 18 alle 7 (`acceso` in `prova/stanze/esterno.js`).
+
+## Giro 123
+- Tetti: con la distanza il disegno della pietra si smorza (`via` in `terrazza()`).

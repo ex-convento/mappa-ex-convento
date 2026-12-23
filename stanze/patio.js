@@ -10,6 +10,8 @@ registraStanza({
   /* nella mappa unica: spostato rispetto al Laboratorio, stesso orientamento */
   posizione:{x:-3.42,z:-7.19,rot:0},
   centro:[0.05,-0.6],
+  /* con l'edificio chiuso il patio si vede solo dall'alto (motore, giro 123); i muri e ciò che ne esce restano */
+  portali:[[[-2.5,6.6,-4.8],[2.6,6.6,-4.8],[2.6,6.6,3.5],[-2.5,6.6,3.5]]],chiusoSotto:6.2,
   doors:[
     {id:'Bagno',p:[-2.1,1.1,1.58],w:1.1,h:2.2,wall:'del bagno',lungoZ:true},
     {id:'Scala',p:[2.2,1,3.0],w:0.8,h:2.0,y0:3.0,wall:'in cima alla scala',lungoZ:true}

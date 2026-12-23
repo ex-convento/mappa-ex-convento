@@ -807,3 +807,16 @@ Francesco, con una foto della sala sgomberata: «una pagina parallela in cui c'�
 - **Posti:** 40, in 9 file, con 55 cm a posto e 80 cm tra le file; 43 se le sedie si toccano (53 cm). Liberi: quasi 90 cm di corridoio dall'ingresso P3 alla pedana, un metro davanti al palco, il passaggio dalla P2, 25 cm per le gambe davanti a ogni sedia. Nella pagina si cambiano larghezza e distanza.
 - **Non è una verifica di sicurezza** (capienza, vie di uscita): è solo quante sedie ci stanno.
 - **Per la prenotazione:** ogni posto ha una sigla (fila + numero contato dal corridoio, es. C4) e si tocca già. Le misure vanno fissate prima di aprire le prenotazioni, perché cambiandole cambiano le sigle.
+
+### Giro 123 — da fuori si disegna solo ciò che si vede; tetti e vista del Deposito (23 dicembre 2026)
+
+Francesco: «continua con la revisione, fai tu». Prima aveva chiesto di velocizzare, se possibile.
+
+- **Ciò che è chiuso dentro l'edificio non si disegna più.** Nella vista di partenza la scheda grafica disegnava anche tutti gli oggetti delle stanze, coperti da muri e tetti pieni. Ora, quando tutto ciò che copre una stanza è pieno, restano solo i pezzi visibili da un'apertura (`portali` nel file di ogni stanza: porticina, finestrella, arco, P3, cima del patio). `toglieCoperti()` in `nuova/motore.js`.
+  - Vista di partenza: chiamate di disegno 777 → 391, triangoli 716 000 → 322 000. Dal vicolo 685 → 212, da ovest 730 → 263. Dove tetti o facciata sono sfumati non cambia niente.
+  - Le ombre restano quelle dell'edificio intero: quando una luce le ridisegna, quel fotogramma è completo.
+  - Controllo nuovo, `tools/verifica/coperti.js`: dieci viste con e senza il taglio, zero punti diversi in tutte.
+  - Una stanza nuova va descritta con i suoi `portali`; senza, si disegna sempre (nessun errore, solo più lavoro).
+- **Tetti:** la texture è un muro a filari sottili e da lontano sembrava legno. Da vicino è la stessa (scelta del giro 114); con la distanza il disegno si smorza verso il grigio medio.
+- **Deposito, vista «Dentro»:** partiva con un sacco azzurro in primo piano. Ora guarda il corridoio libero con la finestra in fondo.
+- Pezzi, programmi e texture come al giro 121. Mappa vecchia identica, la gatta non cade. La pagina della serata (giro 122) non è toccata. Quanto si guadagni in fluidità su un iPhone vero non è misurato.

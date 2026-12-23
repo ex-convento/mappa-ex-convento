@@ -438,9 +438,11 @@ function leccese(){return {colore:T.vec3(.62,.55,.43).mul(T.float(1).sub(T.smoot
    2,1). I filari corrono lungo x sui tetti alti e lungo z sulle terrazze sopra forni, patio e chiesa, come nelle riprese */
 function terrazza(){const t=tess('tetto_diff.webp'),q=T.mix(T.vec2(p.z,p.x),T.vec2(p.x,p.z),T.step(-3.9,p.z)),
     n1=T.mx_noise_float(T.vec3(p.x,p.z,0).mul(.35)),n2=T.mx_noise_float(T.vec3(q.x.mul(.9),q.y.mul(4.5),0)),n3=T.mx_noise_float(T.vec3(p.x,p.z,4).mul(5)),
-    tx=T.mix(T.texture(t,q.div(2.1)),T.texture(t,q.mul(T.vec2(-1,1)).div(3.3).add(.37)),T.smoothstep(-.12,.12,n1)).rgb,l=T.dot(tx,T.vec3(.3,.5,.2)),
-    licheni=T.smoothstep(.05,.7,n3.add(n1.mul(.6))),chiaro=T.smoothstep(.15,.5,n2.add(n3.mul(.3)));
-  let c=T.mix(tx,T.vec3(l).mul(T.vec3(1.03,1,.94)),.86).mul(l.sub(.19).mul(.7).add(1)).mul(.86);
+    tx=T.mix(T.texture(t,q.div(2.1)),T.texture(t,q.mul(T.vec2(-1,1)).div(3.3).add(.37)),T.smoothstep(-.12,.12,n1)).rgb,
+    /* da lontano i filari sottili, tutti in un verso, sembravano legno: il disegno si smorza verso il grigio medio e restano chiazze e licheni (giro 123) */
+    via=T.smoothstep(8,34,T.cameraPosition.sub(p).length()).mul(.78),l=T.mix(T.dot(tx,T.vec3(.3,.5,.2)),T.float(.19),via),
+    licheni=T.smoothstep(.05,.7,n3.add(n1.mul(.6))),chiaro=T.smoothstep(.15,.5,n2.add(n3.mul(.3))).mul(via.oneMinus());
+  let c=T.mix(tx,T.vec3(l).mul(T.vec3(1.03,1,.94)),T.mix(T.float(.86),T.float(1),via)).mul(l.sub(.19).mul(.7).add(1)).mul(.86);
   c=c.mul(n1.mul(.22).add(1)).mul(chiaro.mul(.28).add(.92));c=T.mix(c,T.vec3(.045,.043,.036),licheni.mul(.42));
   return {colore:c,rilievo:l.add(chiaro.mul(.1))}}
 /* fianco sul vicolo: la foto ripetuta per 30 m si vedeva incollata (Francesco). Qui intonaco consumato (Poly Haven, red_plaster_weathered,

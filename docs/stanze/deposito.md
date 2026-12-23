@@ -45,3 +45,6 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 
 ## Giro 120
 - La zona 4 ha la sua inquadratura (`visteZona` in `stanze/deposito.js`), tra il muretto e gli scaffali al centro. Le porte si toccano.
+
+## Giro 123
+- Vista «Dentro» spostata nel corridoio libero; `portali` per il disegno con l'edificio chiuso.
