@@ -43,12 +43,12 @@ Entrambe in **nicchia a bassorilievo** (pannello a filo muro con lo sguincio dip
 | 2 | Tavolo attrezzi | piano bianco, barattoli di pennelli, vaschetta | -4,85 ; -2,07 |
 | 3–4 | Zona stampi | tavolo in **legno bianco**, stampi in gesso sopra e sotto | -0,57 ; -2,08 |
 | 5 | Argilla bianca | bidone nero, coperchio verde | 0,84 ; -2,2 |
-| 6–7 | Argilla bianca e grès | rastrelliera a doghe (stampo ottagonale con cinghia arancione, secchio azzurro) + tavolo in **marmo bianco** con stampi grandi | 2,0 ; -1,92 |
+| 6–7 | Argilla bianca e grès | rastrelliera a doghe (stampo ottagonale con cinghia arancione, secchio azzurro) + tavolo in **pietra giallina** con stampi grandi e bilancia | 2,0 ; -1,92 |
 | 8 | Scaffalature | 3 moduli zincati lungo la parete est obliqua, 5 ripiani cliccabili ciascuno | 4,69 ; -0,6 |
-| 9 | Spianatrice | tavolo crema ad angolari, multistrato, rulli d'acciaio, volantini neri, volantone verde a 3 razze | 4,42 ; 1,65 |
+| 9 | Spianatrice | tavolo crema ad angolari, piano in legno con telo di cotone, un rullo d'acciaio, volantini neri, volantone verde a 3 razze | 4,42 ; 1,65 |
 | 10 | Zona mista | tavolo in **marmo grigio** | 0,8 ; 1,9 |
 | 11 | Zona gesso | tavolo in **marmo grigio**, secchio, morsetti appesi alla parete nord | -1,24 ; 1,85 |
-| 12 | Tornio alto | piano in acciaio **a L**, angolo verso P1 ritagliato, sedile in legno fissato al telaio, bordi rialzati sui lati verso P4 e P3, mobile blu con anta, pedale, lampada | -4,95 ; 1,4 |
+| 12 | Tornio alto | piano in acciaio **a L**, angolo verso P1 ritagliato, sedile in legno fissato al telaio, bordi rialzati lungo l'incavo (foto, giro 131), mobile blu con anta, pedale, lampada | -4,95 ; 1,4 |
 | 13 | Tornio basso | corpo blu su gambe nere, vasca bianca, vassoi laterali (ciotola, barattolo attrezzi), **uno sgabello sul lato ovest**, pedale | -4,9 ; 0,3 |
 | 14 | Tavoli da lavoro | **4** tavoli in marmo bianco (il quarto aggiunto a x = 2,7) | centro sala |
 
@@ -114,5 +114,13 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Pagina della serata, luci e misure (giro 129):** due faretti accesi e quattro PAR, tappeto, aste, cassa, kefiah, porta aperta; sedie rimisurate sulle piastrelle da 40 cm. Prenotazione dei posti (giro 128) in `docs/PRENOTAZIONI.md`. **Utili anche per la mappa:** la griglia delle piastrelle è da 40 cm e i faretti sul binario sono 10, non 8 (altri due a x −4, z −1,57 e x −5,5, z −0,95; quello che la mappa ha a x 2,17 ora sta a x 3). La mappa non è stata cambiata.
 
 ## Giro 130
-- Stampi, pennelli, secchi, bidone, morsetti e scaffali della mappa nuova sono in `arredi()` (`prova/stanze/laboratorio.js`), non più in `stanze/laboratorio.js`, che li disegna solo per la mappa vecchia. Se si sposta un oggetto va cambiato lì.
-- Ancora disegnati alla vecchia maniera: torretta, torni, spianatrice, cassa audio, quadro elettrico, nastri.
+- Stampi, pennelli, secchi, bidone, morsetti e scaffali della mappa nuova sono in `arredi()` (dal giro 131 in `prova/stanze/laboratorio_arredi.js`), non più in `stanze/laboratorio.js`, che li disegna solo per la mappa vecchia. Se si sposta un oggetto va cambiato lì.
+- Ancora disegnati alla vecchia maniera: quadro elettrico, nastri (torretta, torni, spianatrice e cassa rifatti al giro 131).
+
+## Giro 131
+- Sedici foto di Francesco (23/12/2026): tutte le cose di lavoro della mappa nuova sono in `prova/stanze/laboratorio_arredi.js`.
+- **Zona 3–4:** due tavoli a filo. Marmo su cavalletti da x −1,74 a −0,56, granito grigio su zampe da −0,56 a 0,60.
+- **Parete nord** (sparisce con quella del Deposito, `lati: ['deposito:sud']`): quattro morsetti a scatto, due seghe, due piatti, due faretti, una luce d'emergenza, lastre appoggiate.
+- **Bidoni** blu e giallo accanto a P3.
+- **Da chiedere a Francesco:** nelle foto si vede un solo scaffale; gli altri due ci sono ancora?
+- Restano fuori, come deciso: condizionatore, kefiah, sgabelli impilati, quadretto, oggetti di passaggio. I nomi sui cassetti della torretta non si scrivono.

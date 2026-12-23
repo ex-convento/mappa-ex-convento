@@ -46,7 +46,7 @@ function spalle(f,d0,d1,mat,sotto=false){const P=contorno(f),pos=[];
   const me=new THREE.Mesh(g,mat);me.receiveShadow=true;G.add(me);return me}
 
 /* facciata: la foto, con i due vani bucati (niente ombre: a un dito dal muro prenderebbe quella del muro stesso) */
-const fac=new THREE.MeshStandardNodeMaterial({map:foto('esterno_facciata.webp'),roughness:.92});
+const fac=radente(M,new THREE.MeshStandardNodeMaterial({map:foto('esterno_facciata.webp'),roughness:.92}));
 piano([[0,0],[LARGO,0],[LARGO,ALTO],[0,ALTO]],[PORTA,FIN],-.012,fac,[0,LARGO,0,ALTO]);
 
 /* portone: spalle e intradosso in pietra chiara come la cornice, ante dalla foto 12 cm dentro */
@@ -95,6 +95,19 @@ convento(M);
 function aFianco(M,o,id,davanti,[z0,z1]){M.esterno?.(o,[id],'muro',{es:[{x:-11,z:z0},{x:-11,z:z1}],davanti})}
 /* quanto è accesa una luce di sera: 0 di giorno, sale tra le 18 e le 19, si spegne tra le 6 e le 7 */
 const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>480*sera(h);
+/* le cinque lampade incassate nel sagrato (foto di notte di Francesco, giro 131): lavano il muro dal basso con una luce calda che si spegne verso
+   l'alto. Le luci vere sono finite (e costano a ogni materiale di tutta la mappa): questa è un conto dentro ai soli materiali della facciata, della
+   chiesa e dell'ala. Per ogni lampada: distanza, angolo con il muro (con il rilievo dell'intonaco) e quanto il punto sta sopra la lampada */
+let RADENTE=null;
+function radente(M,m){if(!M.comune?.terra)return m;const T=M.TSL;
+  if(!RADENTE){const {T:L,vetro}=M.comune.terra,acc=T.uniform(0),p=T.positionWorld,N=T.normalWorld;let E=T.float(0);
+    L.forEach(([x,z,y])=>{const d=T.vec3(x,y+.02,z).sub(p),q=d.length().add(.001),u=d.div(q);
+      E=E.add(N.dot(u).max(0).mul(u.y.negate().max(0).pow(.8)).div(q.pow(1.5).add(.25)))});
+    /* e il faro sul palo, che i muri accanto li prende quasi di taglio: qui un po' più avanti di dov'è, così l'ala e il muretto si accendono come nella foto */
+    {const d=T.vec3(-16.2,7,-31.8).sub(p),q=d.length(),u=d.div(q);E=E.add(N.dot(u).max(0).mul(T.smoothstep(14,6,q)).mul(.13))}
+    RADENTE=T.materialEmissive.add(T.diffuseColor.rgb.mul(T.vec3(1,.84,.62)).mul(E.mul(acc)).mul(T.step(p.z,L[1][1]+1.6)));
+    M.allOra(h=>{acc.value=2.6*sera(h);vetro.emissive.setHex(sera(h)?0xffe2b0:0x5a4a2a);vetro.emissiveIntensity=sera(h)?1+7*sera(h):1})}
+  m.emissiveNode=RADENTE;return m}
 /* un solo pezzo per materiale in un gruppo che sta fermo e sfuma tutto insieme (giro 114): infissi, cornici e pietre sono centinaia di
    blocchi, e sul telefono ogni pezzo costa un disegno. Tiene il segno 'terrazza', che serve a convento() per la pietra dei tetti */
 function fondi(M,g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L={};
@@ -144,13 +157,13 @@ function rosaFoto(tinta=1,tufo=1){const p=T.positionWorld,N=T.normalWorld;
 let NODI_INT,NODI_PIE;
 function intonaco(tinta=1){const m=new THREE.MeshStandardNodeMaterial({color:new THREE.Color(tinta,tinta,tinta),roughness:.95});
   if(!NODI_INT){const r=rosaFoto(T.materialColor.rgb,1);NODI_INT={colorNode:T.vec4(r.colore,1),normalNode:T.bumpMap(r.rilievo,T.float(.012))}}
-  Object.assign(m,NODI_INT);return M.polvere?M.polvere(m,.3,.2):m}
+  Object.assign(m,NODI_INT);radente(M,m);return M.polvere?M.polvere(m,.3,.2):m}
 /* pietra leccese delle lesene e delle cornici: crema, grana, qualche macchia */
 function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.9}),p=T.positionWorld;
   if(!NODI_PIE){const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
     NODI_PIE={colorNode:T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1),
       normalNode:T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01))}}
-  Object.assign(m,NODI_PIE);return M.polvere?M.polvere(m,.3,.2):m}
+  Object.assign(m,NODI_PIE);radente(M,m);return M.polvere?M.polvere(m,.3,.2):m}
 /* conci di pietra a vista (fianchi della chiesa, campanile, muretti del sagrato): filari da 31 cm sfalsati, ogni concio di un tono suo,
    licheni scuri; sopra i 12,9 m (solo il campanile) restano chiazze dell'intonaco rosso */
 let NODI_CON;
@@ -351,7 +364,7 @@ function piazzetta(gr,z0){
   /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari: a terra è un mezzo cerchio
      di una decina di metri con il palo al centro del lato dritto, metà sul sagrato e metà sulla strada (il bordo dietro del cono scende lungo il palo). Senza ombre: i posti con ombre sono finiti
      (8, vedi CLAUDE.md); distanza la spegne prima della parete della chiesa, dove il bordo del cono disegnava una striscia chiara (giro 121), e delle stanze dietro: senza ombre passerebbe i muri */
-  M.faretto({da:[X+.1,7.1,Z],verso:[X+10,3.9,Z],colore:0xffd9a6,intensita:LUME,angolo:1.26,penombra:.2,ombra:false,distanza:13.6,dalle:0,alle:24});
+  M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.8*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24});
   M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}
 /* il logo dell'Ex Convento: il portone ad arco con la porticina aperta. x, y = centro in basso, h = altezza, bianco su fondo f */

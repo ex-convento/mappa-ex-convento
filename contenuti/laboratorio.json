@@ -42,7 +42,7 @@
     {
       "numero": "3–4",
       "nome": "Zona stampi",
-      "descrizione": "Lavorazione a stampo su tavolo in legno bianco, con stampi in gesso sopra e sotto.",
+      "descrizione": "Lavorazione a stampo su due tavoli affiancati, uno in marmo bianco su cavalletti e uno in granito grigio, con gli stampi in gesso sopra e sotto.",
       "cosaSiFaQui": "lavorazione a stampo."
     },
     {
@@ -54,19 +54,19 @@
     {
       "numero": "6–7",
       "nome": "Argilla bianca e grès",
-      "descrizione": "Zona di lavoro per argilla bianca e grès porcellanato: rastrelliera a doghe e tavolo in marmo bianco con gli stampi grandi.",
+      "descrizione": "Zona di lavoro per argilla bianca e grès porcellanato: rastrelliera a doghe e tavolo con piano in pietra giallina, con gli stampi grandi e la bilancia.",
       "cosaSiFaQui": "lavorare l'argilla bianca e il grès porcellanato."
     },
     {
       "numero": "8",
       "nome": "Scaffalature",
-      "descrizione": "Da sinistra: engobbi, tornietti, barbottine e materiali da pittura. Al centro: smalti a pennello e smalti in polvere. A destra: spugne, materiali per la manutenzione dello spazio, smalti in polvere nelle buste grandi e altri stampi.",
+      "descrizione": "Da sinistra: attrezzi, tornietti, engobbi e materiali da pittura. Al centro: smalti a pennello e smalti in polvere. A destra: spugne, materiali per la manutenzione dello spazio, smalti in polvere nelle buste grandi e altri stampi.",
       "cosaSiFaQui": "prendere smalti, engobbi, tornietti e materiali."
     },
     {
       "numero": "9",
       "nome": "Spianatrice",
-      "descrizione": "Spianatrice su tavolo in angolari color crema, piano in multistrato, rulli d'acciaio regolabili con i volantini neri e volantone verde a tre razze.",
+      "descrizione": "Spianatrice su tavolo in angolari color crema, piano in legno coperto da un telo di cotone, rullo d'acciaio regolabile con i volantini neri e volantone verde a tre razze.",
       "cosaSiFaQui": "stendere lastre d'argilla con la spianatrice."
     },
     {
@@ -78,13 +78,13 @@
     {
       "numero": "11",
       "nome": "Zona gesso",
-      "descrizione": "Lavorazione del gesso su tavolo in marmo grigio, con i morsetti appesi alla parete.",
+      "descrizione": "Lavorazione del gesso su tavolo in marmo grigio, con i morsetti e le seghe appesi alla parete.",
       "cosaSiFaQui": "lavorare il gesso."
     },
     {
       "numero": "12",
       "nome": "Tornio alto",
-      "descrizione": "Tornio elettrico con seduta \"a incasso\" come i vecchi torni a pedale: piano in acciaio a L con l'angolo verso P1 ritagliato per il torniante, bordi rialzati sui lati verso P4 e P3, mobile blu con anta. Pedale a terra, lampada da tavolo.",
+      "descrizione": "Tornio elettrico con seduta \"a incasso\" come i vecchi torni a pedale: piano in acciaio a L con l'angolo verso P1 ritagliato per il torniante, bordi rialzati lungo l'incavo, mobile blu con anta. Pedale a terra, lampada da tavolo.",
       "cosaSiFaQui": "tornire al tornio alto, seduti nell'incavo del piano."
     },
     {
@@ -104,11 +104,11 @@
   "scaffali": {
     "_leggimi": "Tre moduli guardandoli di fronte: sinistro, centrale, destro. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
     "sinistro": [
-      { "titolo": "Barbottine", "descrizione": "Secchi di barbottina." },
-      { "titolo": "Tornietti", "descrizione": "Tornietti a mano per decorare e rifinire." },
+      { "titolo": "Attrezzi e contenitori", "descrizione": "Rotoli porta-attrezzi, contenitori e secchielli." },
+      { "titolo": "Dischi e vaschette", "descrizione": "Dischi di gesso, coperchi e vaschette di materiali da pittura." },
+      { "titolo": "Tornietti", "descrizione": "Tornietti a mano per decorare e rifinire, dischi e barattoli." },
       { "titolo": "Engobbi", "descrizione": "Barattoli di engobbi colorati." },
-      { "titolo": "Materiali da pittura", "descrizione": "Vaschette e materiali vari da pittura." },
-      { "titolo": "Materiali da pittura", "descrizione": "Bombolette e flaconi." }
+      { "titolo": "Materiali vari", "descrizione": "Gommapiuma e barattoli." }
     ],
     "centrale": [
       { "titolo": "Smalti in polvere", "descrizione": "Vaschette di smalti in polvere." },

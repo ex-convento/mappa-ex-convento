@@ -128,7 +128,10 @@ registraStanza({
       me.rotation.x=-Math.PI/2;me.castShadow=me.receiveShadow=true;S.add(me)}
     /* luci a terra lungo la facciata: una sul gradone, poi verso la lesena e oltre */
     {const anello=std({color:0x6d6a66}),vetro=std({color:0xf3ead2,emissive:0x5a4a2a});
-      [[-1.05,ZE-.35,.2],[-6.25,ZE-.6,0],[-9.5,ZE-.75,0],[-12.75,ZE-.75,0]].forEach(([x,z,y])=>{C(S,.13,.012,anello,x,y,z,20);C(S,.085,.016,vetro,x,y,z,20)})}
+      const T=[[-1.05,ZE-.35,.2],[-6.25,ZE-.6,0],[-9.5,ZE-.75,0],[-12.75,ZE-.75,0]];
+      /* mappa nuova: la quinta davanti all'ala e i vetri accesi di sera (giro 131, foto di notte): la luce sul muro la fa prova/stanze/esterno.js */
+      if(M.realistica){T.push([-17.35,ZE-.75,0]);M.comune.terra={T,vetro}}
+      T.forEach(([x,z,y])=>{C(S,.13,.012,anello,x,y,z,20);C(S,.085,.016,vetro,x,y,z,20)})}
     /* asfalto: scuro e caldo, rattoppi più scuri, crepe sottili, grana */
     const asfalto=seed=>Object.assign((g,p,W,H)=>{g.fillStyle='#625c57';g.fillRect(0,0,W,H);const q=rnd(seed);
       for(let i=0;i<W*H/(p*p)*.08;i++){g.fillStyle=`rgba(${q()<.5?'40,36,34':'120,112,104'},${.12+q()*.12})`;g.fillRect(q()*W,q()*H,p*(.4+q()*1.4),p*(.3+q()*.9))}
