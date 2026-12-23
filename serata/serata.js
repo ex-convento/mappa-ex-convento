@@ -8,37 +8,14 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const $=id=>document.getElementById(id);
 
 /* ---------- la disposizione ---------- */
-const SALA={
-  pedana:{x0:3.95,x1:4.75,z0:.02,z1:1.22,h:.144},          /* un pallet EUR 80 × 120 */
-  /* ingombri [x0, x1, z0, z1]: qui niente sedie */
-  ingombri:{
-    tavoliNord:[-2.62,-.45,1.42,2.5],mobiliSud:[-1.75,3.4,-2.5,-1.65],
-    P1:[-4.1,-3.02,1.45,2.5],P2:[2.475,3.725,1.99,2.5],P3:[-3.87,-2.66,-2.5,-1.1],
-    torni:[-6,-4.4,-2.5,2.5],tavoloAttrezzi:[-6,-3.98,-2.5,-1.67],cassa:[-4.5,-4.0,-1.6,-1.15]},
-  corridoio:[-1.65,-.78],     /* lungo i mobili della parete sud, dall'ingresso P3 fino alla pedana */
-  nord:2.42,                  /* il muro, meno lo zoccolo */
-  davanti:2.90,               /* bordo anteriore della prima fila: un metro abbondante dalla pedana */
-  dietro:-4.08                /* schienale dell'ultima fila: quasi 40 cm dai torni */
-};
+const SALA={pedana:{x0:3.95,x1:4.75,z0:.02,z1:1.22,h:.144}};          /* un pallet EUR 80 × 120 */
+/* le sedie come le hanno messe davvero, dalle due foto prese dalla pedana (23/12/2026, sera): 41, in due blocchi con il corridoio in mezzo. Camera calcolata
+   sui punti noti della sala; distanza tra le file letta dai piedi delle sedie, lungo il corridoio. Incertezza circa 10 cm.
+   x: centro della fila; nord e sud: centri dei posti, dal muro della P2 verso i mobili della P3 */
+const NORD=[2.15,1.605,1.06],SOLA=[1.06],SUD3=[-.065,-.615,-1.165],SUD4=[.14,-.39,-.92,-1.45],PASSO=.685,FILE=[[NORD,SUD3],[NORD,SUD3],[NORD,SUD4],[NORD,SUD4],[SOLA,SUD4],[SOLA,SUD4],[SOLA,SUD4]];
 /* sedie ISO impilabili (Francesco, 23/12/2026): struttura nera, cuscini in finta pelle bianca. 53 × 57 cm, alte 81: misure tipiche dei cataloghi, da
-   controllare con il metro. gambe: spazio libero davanti alla sedia; senza, due posti finivano contro il tavolo */
-const SEDIA={avanti:.285,indietro:.285,gambe:.25};
-/* file parallele alla pedana, dalla prima (A) all'ultima; posti contati dal corridoio. Una sedia c'è se il suo rettangolo, gambe comprese, non tocca niente */
-function filePer(davanti,posto,passo){
-  const file=[],E=.005;
-  for(let x=davanti-SEDIA.avanti;x-SEDIA.indietro>=SALA.dietro-E;x-=passo){
-    const lettera=String.fromCharCode(65+file.length),fila=[];
-    for(let z=SALA.corridoio[1];z+posto<=SALA.nord+E;z+=posto){
-      const r=[x-SEDIA.indietro,x+SEDIA.avanti+SEDIA.gambe,z,z+posto];
-      if(Object.values(SALA.ingombri).some(o=>r[0]<o[1]-E&&r[1]>o[0]+E&&r[2]<o[3]-E&&r[3]>o[2]+E))break;
-      fila.push({id:lettera+(fila.length+1),fila:lettera,numero:fila.length+1,x,z:z+posto/2});
-    }
-    file.push(fila)}
-  return file;
-}
-/* tutte le file possono arretrare di qualche decina di centimetri: si tiene la posizione che fa stare più sedie, la più vicina alla pedana a parità di posti */
-export function disponi({posto=.55,passo=.8}={}){let bene=null;
-  for(let i=0;i<=8;i++){const f=filePer(SALA.davanti-i*.05,posto,passo);if(!bene||f.flat().length>bene.flat().length)bene=f}return bene}
+   controllare con il metro. Posti numerati da sinistra guardando la pedana */
+const disponi=()=>FILE.map(([n,m],i)=>[...n,...m].sort((a,b)=>a-b).map((z,k)=>{const fila=String.fromCharCode(65+i);return{id:fila+(k+1),fila,numero:k+1,x:1.63-i*PASSO,z}}));
 
 /* ---------- scena ----------
    Nessuna luce accesa dal vivo: faretti, rimbalzi e ombre morbide sono calcolati prima (tools/serata_luce.*) e letti da luce.bin e luce_*.webp.
@@ -135,13 +112,14 @@ const DA_CUOCERE=[],SUPERFICI=[];   /* mesh con la luce nei vertici; superfici c
 let caso=7;const rnd=()=>(caso=(caso*16807)%2147483647)/2147483647;
 /* pezzi: geometria + matrice + colore, raccolti per gruppo e materiale e uniti alla fine. Le UV sono in metri, con la venatura lungo il lato più lungo */
 let dove=ARREDI;const PEZZI=new Map();
+let spostaX=0;
 function metti(m,col,g,mx){
   if(!g.index){const n=g.attributes.position.count;g.setIndex([...Array(n).keys()])}
   g.computeBoundingBox();const s=g.boundingBox.getSize(new THREE.Vector3()).toArray(),l=s.indexOf(Math.max(...s)),p=g.attributes.position,n=g.attributes.normal,N=p.count,uv=new Float32Array(N*2),co=new Float32Array(N*3),c=lin(C_[col]??col),k=m==='legno'?.84+rnd()*.3:.95+rnd()*.1,a=rnd()*3,b=rnd()*3;
   for(let i=0;i<N;i++){const q=[p.getX(i),p.getY(i),p.getZ(i)],w=[n.getX(i),n.getY(i),n.getZ(i)].map(Math.abs),f=w.indexOf(Math.max(...w)),r=[0,1,2].filter(t=>t!==f),v=r.includes(l)?l:r[1],u=r.find(t=>t!==v);
     uv[i*2]=q[u]+a;uv[i*2+1]=q[v]+b;co[i*3]=c.r*k;co[i*3+1]=c.g*k;co[i*3+2]=c.b*k}
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(co,3));for(const q of Object.keys(g.attributes))if(!['position','normal','uv','color'].includes(q))g.deleteAttribute(q);
-  if(mx)g.applyMatrix4(mx);if(!PEZZI.has(dove))PEZZI.set(dove,new Map());const G=PEZZI.get(dove);if(!G.has(m))G.set(m,[]);G.get(m).push(g)}
+  if(mx)g.applyMatrix4(mx);if(spostaX)g.translate(spostaX,0,0);if(!PEZZI.has(dove))PEZZI.set(dove,new Map());const G=PEZZI.get(dove);if(!G.has(m))G.set(m,[]);G.get(m).push(g)}
 const mat4=(x,y,z,rx=0,ry=0,rz=0)=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z);
 const passi=(l,t=.13)=>Math.max(1,Math.min(16,Math.round(l/t)));
 /* scatola tra due spigoli, eventualmente girata attorno al suo centro; cil: base a y0; tubo tra due punti; palla schiacciata; lastra sottile */
@@ -180,7 +158,8 @@ function arreda(){
   {const x=4.2,z=.62,y=.144;tornito('opaco','nero',[[0,.03],[.05,.028],[.125,.012],[.13,0],[0,0]],x,y,z);cil('metallo',0x4a4a4c,x,z,y+.02,.86,.011,.011,14);cil('metallo',0x6a6a6c,x,z,y+.86,.5,.0075,.0075,12);cil('opaco','nero',x,z,y+.82,.09,.018,.018,14);
     tubo('opaco','nero',[x+.015,y+1.35,z],[x-.03,y+1.385,z],.017,14);const a=[x+.05,y+1.36,z],b=[x-.1,y+1.445,z];tubo('opaco',0x2c2c2e,a,b,.0135,16);palla('metallo',0x77787a,x-.125,y+1.46,z,.026,.026,.026);tubo('metallo',0x9a9b9d,[x-.098,y+1.444,z],[x-.108,y+1.45,z],.0215,16);
     cavo('nero',[[x+.05,y+1.36,z],[x+.1,y+1.25,z+.01],[x+.03,y+.9,z+.02],[x+.02,y+.4,z-.02],[x+.06,y+.03,z-.03],[x+.3,y+.012,z-.1],[4.8,.1,z-.35],[4.86,.008,.1],[4.86,.006,-.6],[4.3,.006,-1.3],[3.95,.006,-1.55]],.0035)}
-  /* parete nord: i due tavoli accostati */
+  /* parete nord: i due tavoli accostati. Nelle foto con le sedie stanno 25 cm più verso l'ingresso di quanto letto nella prima */
+  spostaX=-.25;
   tavolo('granito',0xffffff,[-2.6,-1.54,1.42,2.45]);tavolo('pietra',0xffffff,[-1.5,-.47,1.42,2.45]);
   scatola('legno','pinoScuro',-1.42,-.55,.33,.36,1.5,2.4);cassetta('opaco','rosso',-1.4,-1.0,.36,.58,1.55,1.95);cassetta('opaco',0xd8d2c4,-1.45,-1.02,.36,.62,2.0,2.36);scatola('opaco','rosso',-.98,-.6,.36,.56,1.55,1.85);
   palla('opaco','blu',-.85,.56,2.08,.24,.2,.2,.08);palla('opaco',0x3f7a4d,-.68,.7,1.64,.12,.11,.11,.05);palla('opaco',0x5a4a3a,-.75,.42,1.98,.16,.1,.14,.08);
@@ -190,6 +169,7 @@ function arreda(){
   tornito('lucido','bianco',[[0,.03],[.11,.03],[.13,.055],[.14,.055],[.115,0],[0,0]],-1.62,.92,2.1);scatola('opaco','nero',-1.42,-1.24,.925,.985,1.72,1.92,[.25,.3,0]);scatola('opaco',0xdde6e2,-1.4,-1.26,.99,1.0,1.75,1.89,[.25,.3,0]);
   {const P=[];for(let i=0;i<34;i++){const a=i*.75,r=.15+.035*Math.sin(i*2.1);P.push([-1.95+Math.cos(a)*r*1.4,.928+i*.0009,1.78+Math.sin(a)*r*.62])}cavo('bianco',P,.0042);cavo('bianco',[[-1.4,.93,1.85],[-1.3,1.0,1.95],[-1.2,1.18,2.0],[-1.45,1.12,2.0],[-1.75,.94,1.95],[-2.05,.93,2.2]],.0045)}
   scatola('legno','pino',-1.95,-1.35,.922,.934,2.18,2.24,[0,.1,0]);
+  spostaX=0;
   /* parete sud, dall'ingresso verso la pedana */
   scatola('granito',0xffffff,-1.5,.55,.89,.92,-2.45,-1.72);[-1.36,-.42,.42].forEach(cavalletto);
   scatola('legno','grigioLegno',-1.3,.4,.33,.35,-2.35,-1.85);palla('opaco',0xd8d2c0,-1.1,.44,-2.05,.3,.13,.2,.13);palla('opaco',0xcfc9b8,-.62,.43,-2.1,.26,.11,.2,.15);palla('opaco',0xb9b19c,-.95,.13,-2.1,.34,.14,.2,.14);scatola('legno','grigioLegno',-.25,.25,.35,.6,-2.3,-2.0);
@@ -369,10 +349,8 @@ function pavimento(){
   const sh=[[[-6,-2.5],[4.37,-2.5],[6.02,2.5],[-6,2.5]],[[-4.02,2.5],[-3.02,2.5],[-3.02,2.745],[-4.02,2.745]],[[2.475,2.5],[3.725,2.5],[3.725,2.745],[2.475,2.745]]],
     g=new THREE.ShapeGeometry(sh.map(q=>new THREE.Shape(q.map(([x,z])=>new THREE.Vector2(x,-z))))).rotateX(-Math.PI/2),p=g.attributes.position,u=new Float32Array(p.count*2);
   for(let i=0;i<p.count;i++)u.set([(p.getX(i)-a[0])/w[0],1-(p.getZ(i)-a[1])/w[1]],i*2);g.setAttribute('uv1',new THREE.BufferAttribute(u,2));superficie(ARREDI,'pavimento',m,g,pt,404,170,[.5,.41,.32]);
-  /* il corridoio, segnato a terra con il nastro */
-  const L=[];for(let x=-2.5;x<3.7;x+=.4)L.push(new THREE.PlaneGeometry(.2,.022).rotateX(-Math.PI/2).translate(x+.1,.004,SALA.corridoio[1]-.02));CORRIDOIO=new THREE.Mesh(mergeGeometries(L),new THREE.MeshBasicMaterial({color:0xd8642e,transparent:true,opacity:.75}));S.add(CORRIDOIO);
 }
-let CORRIDOIO;const ALONI=[],verso=new THREE.Vector3();
+const ALONI=[],verso=new THREE.Vector3();
 
 /* ---------- luce calcolata ---------- */
 async function luci(){
@@ -392,12 +370,12 @@ async function luci(){
 }
 /* ripresa della sala per i riflessi: sedie escluse, tutti i muri accesi */
 function riflessi(){try{const v=Object.values(LATI).map(l=>l.visible),t=new THREE.WebGLCubeRenderTarget(256,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),k=new THREE.CubeCamera(.1,40,t);k.position.set(0,1.5,0);
-  Object.values(LATI).forEach(l=>{l.visible=true});SEDIE.visible=CORRIDOIO.visible=false;const al=[];LATI.volta.traverse(o=>{if(o.userData.alone){al.push(o);o.visible=false}});k.update(R,S);al.forEach(o=>{o.visible=true});SEDIE.visible=CORRIDOIO.visible=true;Object.values(LATI).forEach((l,i)=>{l.visible=v[i]});
+  Object.values(LATI).forEach(l=>{l.visible=true});SEDIE.visible=false;const al=[];LATI.volta.traverse(o=>{if(o.userData.alone){al.push(o);o.visible=false}});k.update(R,S);al.forEach(o=>{o.visible=true});SEDIE.visible=true;Object.values(LATI).forEach((l,i)=>{l.visible=v[i]});
   const g=new THREE.PMREMGenerator(R);S.environment=g.fromCubemap(t.texture).texture;g.dispose();t.dispose();sporca()}catch(e){console.warn('riflessi',e)}}
 
 /* ---------- sedie: tre mesh in copie multiple (telaio, seduta con il colore del posto, sigla) ---------- */
 let modo='sala';const SEDIE=gruppo();let POSTI=[],scelto=null,sedute=null;
-const PELLE=new THREE.Color(0xe9e5dc),SCELTO=new THREE.Color(0xff5a1f);
+const PELLE=new THREE.Color(0xe8e0cf),SCELTO=new THREE.Color(0xff5a1f);
 /* modello di kreems (Sketchfab, CC BY 4.0), senza texture e portato alle misure della sedia: già girato verso la pedana (+x) */
 const geoSedia=q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(q.p,v=>v/1e4),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(q.n,v=>v/100),3));g.setIndex(q.i);return g};
 let geoTelaio,geoSeduta;
@@ -409,18 +387,16 @@ function sigle(P){const n=8,r=Math.ceil(P.length/n),c=document.createElement('ca
     a.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0)).setPosition(p.x+.06,.497,p.z));return a});
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.Mesh(mergeGeometries(L),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}))}
 const mTelaio=std({color:0x2a2a2c,roughness:.42},'volume'),mSeduta=std({color:0xffffff,roughness:.42},'volume'),mTocco=new THREE.MeshBasicMaterial({visible:false});let tocco=null;
-const misure={posto:.55,passo:.8};
 /* ombra di una sedia sul pavimento, calcolata una volta: si moltiplica sopra le piastrelle */
 const geoOmbra=new THREE.PlaneGeometry(1.6,1.6).rotateX(-Math.PI/2).translate(0,.0025,0),mOmbra=new THREE.MeshBasicMaterial({map:CUOCI?null:tex(locale('ombra_sedia.webp'),{colore:false}),blending:THREE.MultiplyBlending,premultipliedAlpha:true,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1});
 let SIGLE=null;const mostraSigle=()=>modo==='sala'||modo==='alto';
 function prepara(){
   SEDIE.children.forEach(o=>{if(o.isInstancedMesh)o.dispose();else{o.geometry.dispose();o.material.map.dispose();o.material.dispose()}});SEDIE.clear();
-  const file=disponi(misure);POSTI=file.flat();scelto=null;$('posto').hidden=true;
+  const file=disponi();POSTI=file.flat();scelto=null;$('posto').hidden=true;
   const m4=new THREE.Matrix4(),copie=(g,m,sz)=>{const o=new THREE.InstancedMesh(g,m,POSTI.length);POSTI.forEach((p,i)=>o.setMatrixAt(i,m4.makeScale(1,1,sz).setPosition(p.x,0,p.z)));o.computeBoundingSphere();SEDIE.add(o);return o};
-  const tl=copie(geoTelaio,mTelaio,1);sedute=copie(geoSeduta,mSeduta,1);tocco=copie(geoTocco,mTocco,misure.posto);{const o=copie(geoOmbra,mOmbra,1);o.renderOrder=1}
+  const tl=copie(geoTelaio,mTelaio,1);sedute=copie(geoSeduta,mSeduta,1);tocco=copie(geoTocco,mTocco,.53);{const o=copie(geoOmbra,mOmbra,1);o.renderOrder=1}
   POSTI.forEach((p,i)=>sedute.setColorAt(i,PELLE));SIGLE=sigle(POSTI);SIGLE.visible=mostraSigle();SEDIE.add(SIGLE);
   $('n').textContent=POSTI.length;$('righe').textContent=`${file.length} file, dalla A davanti alla ${file.at(-1)[0].fila} in fondo`;
-  document.querySelectorAll('.scelte button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===misure[b.parentElement.dataset.k]));
   sporca()}
 function scegli(p){if(scelto)sedute.setColorAt(POSTI.indexOf(scelto),PELLE);scelto=p;if(p)sedute.setColorAt(POSTI.indexOf(p),SCELTO);sedute.instanceColor.needsUpdate=true;$('posto').hidden=!p;
   if(p){$('sigla').textContent=p.id;$('dove').textContent=`Fila ${p.fila}, posto ${p.numero}`;const d=Math.hypot(p.x-4.2,p.z-.62);$('dist').textContent=`a ${d.toFixed(1).replace('.',',')} m dal microfono`}sporca()}
@@ -467,7 +443,6 @@ for(const k of ['pointerup','pointercancel'])cv.addEventListener(k,e=>{dita=Math
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>vista(b.dataset.vista));
 $('siedi').onclick=()=>vista('posto');
 $('apri').onclick=()=>{const m=$('misure');m.hidden=!m.hidden;$('apri').setAttribute('aria-expanded',!m.hidden)};
-document.querySelectorAll('.scelte button').forEach(b=>b.onclick=()=>{misure[b.parentElement.dataset.k]=+b.dataset.v;prepara();if(modo==='posto')vista('sala')});
 
 /* ---------- avvio ---------- */
 try{

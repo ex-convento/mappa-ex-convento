@@ -854,3 +854,13 @@ Francesco ha indicato due modelli («le sedie nere alte sono così», «le sedie
 - **Luce della sera ricalcolata** con gli 8 faretti (`tools/cuoci_volume_sala.py`), ognuno a forza 0,5 invece di 1: sono di più, più bassi e puntati sui tavoli chiari, e a 0,8 la sala veniva slavata.
   - **Il canale del giorno è rimasto quello vecchio** (giro 113): ricalcolato oggi viene quasi buio, perché nell'esportazione non si vede più il cielo (nemmeno da 8 m di altezza). La causa non è cercata: va trovata in `tools/esporta_luce_sala.js` prima di rifare il giorno. La sera non ne risente: con i faretti vecchi il calcolo ridà il file di prima (correlazione 0,98).
 - **Mappa vecchia:** tiene il binario di prima (`stanze/laboratorio.js` lo disegna solo lì).
+
+### Giro 127 — le sedie della serata come sono davvero (23 dicembre 2026)
+
+Francesco ha mandato due foto della sala con le sedie già messe. La pagina le aveva lungo i tavoli della P3, con il corridoio su quel lato: sbagliato.
+
+- **41 sedie, 7 file, due blocchi con il corridoio in mezzo.** Dalla parte della P2: 3, 3, 3, 3, 1, 1, 1 (le singole stanno accanto ai due tavoli). Dalla parte della P3: 3, 3, 4, 4, 4, 4, 4. Contate in entrambe le foto.
+- **Misure:** camera calcolata su porte, zoccolo e faretti noti. Una fila ogni 68,5 cm, letta dai piedi delle sedie lungo il corridoio; corridoio 60 cm davanti e 40 dietro; prima fila a 2 m dalla pedana. Incertezza circa 10 cm. Le foto non sono nel progetto.
+- **Via il calcolo dei posti** e i comandi per cambiare larghezza e distanza: la disposizione adesso è una sola (`FILE` in `serata/serata.js`). **Le sigle sono cambiate**: posti contati da sinistra guardando il palco, file da A a G.
+- I due tavoli della parete nord stanno 25 cm più verso l'ingresso di quanto letto nella prima foto: altrimenti la quarta fila ci finiva dentro. Cuscini un po' più avorio. Luce rifatta.
+- Nelle foto ma non nella pagina: tappeto arrotolato sulla pedana, telo appeso sopra la P4, due lampade sul muro nord, aste dei microfoni, oggetti sui tavoli.
