@@ -330,6 +330,7 @@ function cassa(){const x=3.25,z=-1.62,m=mat4(x,0,z,0,-1.32),p=(mm,c,w,h,d,a,b,e,
   /* cassa a due vie: mobile più stretto dietro, griglia, tromba, maniglia, targhetta */
   p('opaco',0x151516,.41,.66,.2,0,2.27,.07);p('opaco',0x151516,.33,.655,.17,0,2.27,-.1);p('opaco',0x242427,.37,.6,.012,0,2.27,.174);for(let i=0;i<17;i++)p('opaco',0x101011,.36,.005,.004,0,1.995+i*.034,.181);p('metallo','acciaio',.07,.016,.004,0,2.02,.184);p('opaco',0x2c2c2f,.012,.1,.12,.209,2.3,.05);p('opaco',0x2c2c2f,.012,.1,.12,-.209,2.3,.05);
   cavo('nero',[[x+.12,2.1,z],[x+.1,1.8,z+.03],[x+.03,1.4,z+.03],[x+.03,.8,z+.035],[x+.1,.2,z+.08],[x+.02,.012,z+.18],[x-.2,.012,z+.12],[x-.26,.4,z+.02],[2.96,.95,-1.6],[2.84,.98,-1.62]],.004)}
+let PATIO=null;
 function palco(){tappeto();
   const a=asta([3.2,-.18],[[2.86,-.36],[3.14,.17],[3.47,-.33]],1),b=asta([3.21,.87],[[2.8,.88],[3.32,.55],[3.34,1.17]],-1);
   /* i cavi scendono lungo le aste e vanno al mixer */
@@ -419,7 +420,7 @@ function muri(){
   dove=LATI.sud;for(let i=0;i<4;i++)for(let k=0;k<3;k++){const w=.86,x=-4.75+i*w+(k%2)*.3;scatola('opaco',[0x8d867a,0x9a9284,0x847c70][(i+k*2)%3],x,x+w-.015,-.06,-.015,-2.76-(k+1)*.62,-2.76-k*.62-.015)}
   {const t=tela(512,320,(q,w,h)=>{const a=q.createLinearGradient(0,0,0,h);a.addColorStop(0,'#3b3d47');a.addColorStop(1,'#55534f');q.fillStyle=a;q.fillRect(0,0,w,h);for(let i=0;i<150;i++){q.fillStyle=rnd()<.5?'rgba(20,22,30,.12)':'rgba(150,150,160,.07)';q.fillRect(rnd()*w,(rnd()*20|0)*16,30+rnd()*50,15)}
       const arco=()=>{q.beginPath();q.moveTo(196,h);q.lineTo(196,140);q.arc(266,140,70,Math.PI,0);q.lineTo(336,h);q.closePath()};arco();q.fillStyle='#cf9d5c';q.fill();q.save();arco();q.clip();q.fillStyle='#6b4a33';q.fillRect(210,120,112,90);q.strokeStyle='#4c2810';q.lineWidth=2;for(let x=210;x<=322;x+=28)q.strokeRect(x,120,28,90);q.fillStyle='#1b2430';q.fillRect(240,210,34,86);q.fillStyle='#8a5a2a';q.fillRect(276,236,44,8);q.fillRect(280,244,5,46);q.fillRect(312,244,5,46);q.fillStyle='#a98560';q.fillRect(196,292,140,30);q.restore()}),
-    m=new THREE.Mesh(new THREE.PlaneGeometry(5,3.1),new THREE.MeshBasicMaterial({map:t,color:0x9a9a9a}));m.position.set(-3.6,1.48,-4.65);LATI.sud.add(m)}
+    m=new THREE.Mesh(new THREE.PlaneGeometry(5,3.1),new THREE.MeshBasicMaterial({map:t,color:0x9a9a9a}));m.position.set(-3.6,1.48,-4.65);LATI.sud.add(m);PATIO=m}
   const buio=new THREE.MeshStandardMaterial({color:0x05070c,roughness:.08,metalness:0,side:THREE.DoubleSide});illumina(buio,'vertici');
   const vetro=(G,w,h,x,y,z,ry)=>{const g=new THREE.PlaneGeometry(w,h).applyMatrix4(mat4(x,y,z,0,ry)),m=new THREE.Mesh(g,buio);m.userData.albedo=[.02,.025,.04];G.add(m);DA_CUOCERE.push(m)};
   /* finestra cieca sopra la porta a ovest */
@@ -587,7 +588,7 @@ function fotogramma(t){requestAnimationFrame(fotogramma);
   else ctl.update();
   if(!sporco)return;sporco=false;
   /* spaccato: spariscono i muri tra la camera e la sala, e la volta quando si guarda da sopra */
-  const c=cam.position;LATI.ovest.visible=c.x>-6;LATI.sud.visible=c.z>-2.5;LATI.nord.visible=c.z<2.5;LATI.est.visible=c.x<xEst(c.z);LATI.volta.visible=c.y<yVolta(c.z)&&LATI.ovest.visible&&LATI.sud.visible&&LATI.nord.visible&&LATI.est.visible;
+  const c=cam.position;LATI.ovest.visible=c.x>-6;LATI.sud.visible=c.z>-2.5;LATI.nord.visible=c.z<2.5;LATI.est.visible=c.x<xEst(c.z);LATI.volta.visible=c.y<yVolta(c.z)&&LATI.ovest.visible&&LATI.sud.visible&&LATI.nord.visible&&LATI.est.visible;if(PATIO)PATIO.visible=LATI.volta.visible;   /* il fondale del patio serve solo da dentro */
   /* l'alone c'è solo guardando il faretto dalla parte del vetro */
   for(const a of ALONI)a.material.opacity=.7*Math.max(0,verso.copy(c).sub(a.position).normalize().dot(a.userData.alone))**1.3;
   R.render(S,cam)}
