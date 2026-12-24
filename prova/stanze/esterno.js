@@ -53,7 +53,7 @@ piano([[0,0],[LARGO,0],[LARGO,ALTO],[0,ALTO]],[PORTA,FIN],-.012,fac,[0,LARGO,0,A
 const pietraVano=std(0xd8cdb8,{roughness:.9});
 spalle(PORTA,-.012,.12,pietraVano);
 {const ante=new THREE.MeshStandardNodeMaterial({map:foto('esterno_portone.webp'),roughness:.8});
-  const me=piano(contorno(PORTA),[PORTICINA,FINESTRELLA],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true;
+  const me=piano(contorno(PORTA),[PORTICINA,FINESTRELLA],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true;me.userData.vano='portone';   /* la porticina resta finché si vede questa faccia o quella interna (giro 139) */
   /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
   const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.12,.33,sp);spalle(FINESTRELLA,.12,.33,sp,true);
   /* soglia in pietra tra il lastricato e il pavimento dei forni: c'era una striscia d'erba. Resta anche quando la facciata sfuma */

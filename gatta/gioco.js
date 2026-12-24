@@ -42,6 +42,7 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   const tot=await TOTORE;gatta=tot;api.S.add(tot.grp);
   /* pezzi che sfumano o spariscono quando stanno tra la camera e la gatta: muri, volte, lati dello spaccato, pezzi dell'esterno */
   for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
+  api.S.traverse(o=>{if(o.userData.infisso)segna(o)});   /* le porte aperte (giro 139) */
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],.5,p[1],p[2]);
   window.gatta={posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,

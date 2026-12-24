@@ -48,7 +48,8 @@ MAT.lastreOmbra=fotoTassello('pavimento_lastre.webp',2.4,{color:0x8a8072});
 /* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,58 m */
 lato(parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:forati([ARCO],-2.43)}),'arco');
 /* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
-lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63},...forati(FIN_FACCIATA,-2.43)]}),'facciata');
+const FACCIATA=lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63},...forati(FIN_FACCIATA,-2.43)]}),'facciata');
+FACCIATA.userData.vano='P3';   /* l'anta a vetri del Laboratorio resta finché si vede questa faccia o quella interna (giro 139) */
 /* muro est (quello della scala), disegnato al posto del pezzo dello scan per avere i fori veri di finestre e porta, così vetri e porta stanno incassati */
 lato(parete({da:[2.47,-4.71],a:[2.47,3.49],h:6.63,base:-.1,sp:.1,mat:MAT.ocra,fori:forati([...FIN_EST,PORTA_SCALA],-4.71)}),'est');
 /* muro giallo (ovest) con due nicchie davvero incassate: lastra interna spessa 36 cm con i due vani e il foro della finestra,

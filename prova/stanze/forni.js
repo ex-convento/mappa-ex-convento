@@ -4,6 +4,7 @@
    Coordinate dello scan: x da −3,5 (arco verso il patio) a 3,5 (portone), z da −2,1 (forni) a 2,1 (scaffali dei pezzi).
    Volta (stime dalle foto, da controllare con il metro: docs/stanze/zona-forni.md): imposta a 3,0 m, chiave a 5,2 m, a botte appena
    acuta: due archi di raggio RA con i centri a ±CA dal mezzo, sull'imposta (tangente verticale all'imposta, spigolo leggero in chiave) */
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const LUCE=await import('./forni_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);   /* mappa di luce: vedi carte_luce.js */
 const IMP=3.0,HK=5.2,W=2.1,CA=((HK-IMP)**2-W*W)/(2*W),RA=W+CA;
 const vy=z=>IMP+Math.sqrt(Math.max(0,RA*RA-(Math.abs(z)+CA)**2));
@@ -39,17 +40,22 @@ lato(parete({da:[-3.47,-2.1],a:[-3.47,2.1],h:u=>vy(u-W),sp:.05,mat:MAT.intonaco,
 const PORTICINA=[-.34,.56,.01,2.0],FINESTRELLA=[-.905,.39,2.65,.35];
 lato(parete({da:[3.535,-2.1],a:[3.535,2.1],h:u=>vy(u-W),sp:.07,mat:MAT.intonaco,
   fori:[PORTICINA,FINESTRELLA].map(([c,w,y0,h])=>({u:c+W,w,y0,h}))}),'portone');
-/* aperte verso dentro, girate sul lato verso la chiesa (−z): l'anta della porticina e lo sportellino della finestrella */
-/* sulle due facce, i riquadri presi dalla foto della testata nel punto del vano (giro 69): la stessa anta, vista da dentro */
-{const T=M.TSL,ritaglio=([c,w,y0,h])=>{const m=new THREE.MeshStandardNodeMaterial({roughness:.7});
-    m.colorNode=T.texture(foto('forni_muro_portone.webp'),T.uv().mul(T.vec2(w/(2*W),h/HK)).add(T.vec2((c-w/2+W)/(2*W),y0/HK)));return m},[c,w,y0,h]=PORTICINA,[c2,w2,y2,h2]=FINESTRELLA;
-  lato(B(S,w,h-.01,.045,ritaglio(PORTICINA),3.49-w/2,y0,c-w/2+.025),'portone');lato(B(S,w2,h2,.03,ritaglio(FINESTRELLA),3.49-w2/2,y2,c2-w2/2+.017),'portone')}
+/* aperte verso dentro, girate sul lato verso la chiesa (−z), un po' oltre la perpendicolare come nel video di Francesco (24/12/2026): l'anta della
+   porticina e lo sportellino della finestrella. La faccia interna ha i riquadri della foto della testata (giro 69), quella esterna, che da aperte
+   guarda il vano, le doghe verticali della foto del portone. Restano finché si vede il muro da una delle due parti (giro 139) */
+{const ANTE=[[PORTICINA,.045,.17,[.715,.925]],[FINESTRELLA,.03,.12,[.30,.46]]],facce=(fuori,uv)=>mergeGeometries(ANTE.map(([[c,w,y0,h],sp,ang,U])=>{
+    const g=fuori?new THREE.PlaneGeometry(w,h-.01).translate(0,0,sp/2+.001):new THREE.BoxGeometry(w,h-.01,sp),q=g.attributes.uv;for(let i=0;i<q.count;i++)q.setXY(i,...uv(q.getX(i),q.getY(i),[c,w,y0,h],U));
+    return g.translate(-w/2,y0+h/2,sp/2+.002).rotateY(-ang).translate(3.49,0,c-w/2)})),
+    dentro=(u,v,[c,w,y0,h])=>[(c-w/2+W+u*w)/(2*W),(y0+v*h)/HK],doghe=(u,v,[,,y0,h],[u0,u1])=>[u0+u*(u1-u0),(y0+v*h)/3.89];
+  [['forni_muro_portone.webp',facce(false,dentro)],['esterno_portone.webp',facce(true,doghe)]].forEach(([file,g])=>{
+    const o=metti(S,g,new THREE.MeshStandardNodeMaterial({map:foto(file),color:file[0]==='e'?0xb79c92:0xffffff,roughness:.75}));M.infisso?M.infisso(o,'portone'):lato(o,'portone')})}
 /* foto (tools/forni_da_foto.py): muri lunghi 7,0 × 3,0 m fino all'imposta, testate 4,2 × 5,2 m tagliate sul profilo della volta.
    Il portone chiuso e la porta bianca a doghe sono nella foto */
 const FOTO=[lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-3.5,a1:3.5,H:IMP}),'forni'),
   lato(fotoMuro({file:'forni_muro_pezzi.webp',asse:'z',val:2.098,a0:-3.5,a1:3.5,H:IMP}),'pezzi'),
   lato(fotoMuro({file:'forni_muro_arco.webp',asse:'x',val:-3.443,a0:-W,a1:W,H:HK,cima:vy,fori:[ARCO]}),'arco'),
   lato(fotoMuro({file:'forni_muro_portone.webp',asse:'x',val:3.498,a0:-W,a1:W,H:HK,cima:vy,fori:[PORTICINA,FINESTRELLA]}),'portone')];
+FOTO[3].userData.vano='portone';
 /* volta: la foto srotolata copre una volta tutta la superficie (u = x, v = arco dal lato dei forni); uv1 in metri per la grana */
 /* color 1,4: sotto la volta arriva poca luce (solo dall'arco e dal portone) e senza la spinta la pietra chiara veniva bruna */
 const t=foto('forni_volta.webp'),m=grana(new THREE.MeshStandardNodeMaterial({map:t,roughness:.95,color:new THREE.Color(1.4,1.4,1.4)}),1,.6);

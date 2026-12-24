@@ -173,3 +173,4 @@ Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole pi
 
 ## Giro 120
 - Zone 1, 2, 3, 5 e 9 con la loro inquadratura (`visteZona` in `stanze/zona-forni.js`): quella automatica finiva dietro gli scaffali. Le porte si toccano.
+- **Porticina e sportellino (giro 139):** `M.infisso(…,'portone')`: restano finché si vede il portone da dentro o da fuori. Verso il vano hanno le doghe della faccia esterna, come nel video del 24/12/2026.
