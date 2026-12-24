@@ -141,3 +141,4 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 ## Giro 135
 - **Pietre:** `python3 tools/pietre_lab.py prova/texture` rifà `lab_marmo`, `lab_granito`, `lab_granito_scuro`, `lab_granito_fine`, `lab_giallina`. Zona 3–4: marmo a sinistra, sale e pepe a destra; zona 6–7: crema a macchioline.
 - **Riflessi delle aperture:** rettangoli `APERTURE` in `prova/stanze/laboratorio_luce.js`, colori in `prova/stanze/laboratorio.js`.
+- **P3 (giro 139):** telaio e anta sono un pezzo a sé, `M.infisso(…,'P3')`: restano finché si vede il muro dalla sala o dal patio.

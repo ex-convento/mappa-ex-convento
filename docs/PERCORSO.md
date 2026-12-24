@@ -986,3 +986,12 @@ Francesco, con una mezza luna disegnata sulla vista dall'alto di sera: «Attenua
 
 - **Sagoma:** la luce vale solo dentro una mezza luna di circa 7 m, con il lato dritto sul muretto e il bordo tondo sfumato (`FARO()` in `prova/stanze/esterno.js`, data alla luce con `colorNode`). È un conto sulla posizione: nessuna ombra e nessuna texture in più. Dietro il muretto, sulla chiesa e sul totem non arriva più niente.
 - **Più debole:** meno di un terzo di prima (0,24 invece di 0,8); in proporzione anche il chiarore del faro su ala e muretto.
+
+### Giro 139 — le porte aperte restano finché c'è il muro (24 dicembre 2026)
+
+Francesco: porticina del portone e porta a vetri del Laboratorio vanno bene aperte, ma si vedevano da una parte sola; devono sparire solo insieme ai rispettivi muri.
+
+- **Perché sparivano:** il muro ha due facce, una per stanza (portone: sala dei forni e facciata; P3: Laboratorio e facciata del patio). La porta seguiva solo la faccia della sua stanza: guardando dall'altra parte quella faccia si toglie, la facciata resta e il vano rimaneva senza porta.
+- **Regola nuova:** `M.infisso(oggetto, nome)` nel motore. La porta resta finché si vede almeno una delle facce segnate con `userData.vano = nome`, e se ne va quando sono sparite tutte e due. Vale anche per lo sportellino della finestrella.
+- **Porticina come nel video di Francesco:** aperta poco oltre la perpendicolare, con le doghe verticali della faccia esterna verso il vano (prima aveva i riquadri interni su tutte e due le facce).
+- **P3:** legno un po' più chiaro e caldo, come nella foto.

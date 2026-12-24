@@ -565,7 +565,7 @@ function frame(t){
     a.sospesi.forEach(r=>{const v=inside||!high;if(r.visible!==v){r.visible=v;sporco=true}})});
   tagBox.style.visibility=inside?'hidden':'';
   if(!sporco){aggiornaSuggerimento();return}
-  sporco=false;spaccato();const intero=toglieCoperti();rp?rp.render():R.render(S,cam);if(intero)sporco=true;
+  sporco=false;spaccato();infissi();const intero=toglieCoperti();rp?rp.render():R.render(S,cam);if(intero)sporco=true;
   const W=stage.clientWidth,H=stage.clientHeight;
   let near=0;
   /* numeri delle zone e porte di tutte le stanze: compaiono avvicinandosi (pieni entro 15 m dalla camera, spariti oltre 18 m),
@@ -679,6 +679,16 @@ function toglieCoperti(){
     Object.values(AMB).forEach(a=>{if(a.id!=='esterno')ciascuno(a,s=>-Math.sign(dc)*(k.n.dot(s.center)-k.d)>s.radius+.1&&contiene(muro,s)&&!fori.some(q=>tocca(q,s)))})}));
   tolti=[...via];tolti.forEach(o=>{o.visible=false});return false}
 function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
+/* porte aperte che stanno nello spessore di un muro con due facce, una per stanza (porticina del portone, P3; Francesco, giro 139): restano finché si
+   vede almeno una delle due facce e se ne vanno solo quando sono sparite tutte e due. Prima seguivano solo la faccia della loro stanza, e dall'altra
+   parte il vano restava senza porta. M.infisso(oggetto, nome) la porta; userData.vano = nome le facce del muro, in qualunque stanza */
+let INFISSI=null;
+function infisso(obj,nome){obj.userData.lati=[];obj.traverse(o=>{if(o.isMesh){trasparente(o);o.userData.infisso=nome}});return obj}
+function infissi(){
+  if(!INFISSI){INFISSI={};S.traverse(o=>{const n=o.userData.vano||o.userData.infisso;if(n)(INFISSI[n]??={muri:[],porte:[]})[o.userData.vano?'muri':'porte'].push(o)})}
+  Object.values(INFISSI).forEach(({muri,porte})=>{
+    const k=Math.max(...muri.map(o=>o.layers.isEnabled(0)?Math.min(...[].concat(o.material).map(m=>m.transparent?m.opacity/(m.userData.op0??1):1)):0));
+    porte.forEach(o=>{[].concat(o.material).forEach(m=>{m.opacity=k*(m.userData.op0??1);m.depthWrite=m.opacity>.9});o.layers.set(k<=.05?NASCOSTO:0)})})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
 const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);sporca()},dopoModelli:ombre}));
@@ -690,7 +700,7 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
     /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
     esterno:a.M?.esterno,
     /* ciò che la stanza disegnata presta al suo modulo: misure e attrezzi (oggi solo l'esterno) */
-    comune:a.M?.comune,selezionabile,
+    comune:a.M?.comune,selezionabile,infisso,
     /* per i dintorni (giro 117): il terreno lontano e il punto guardato (nel gioco non c'è: la camera segue la gatta) */
     terra:TERRA,mira:GIOCO?null:ctl.target};
   const scanP=st.scan&&!st.tieni?.includes('geo')?leggi(st.scan.file):null;

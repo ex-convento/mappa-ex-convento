@@ -62,9 +62,10 @@ export default function muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FE
   /* ---------- parete del patio ---------- */
   {const p=pezzi(),L=[],V=[];
     /* P3: telaio di legno scuro nel vano, anta a vetri aperta verso il patio con il maniglione rosso (foto) */
-    const BRUNO={c:0x4b2c1b,r:.42,u:.45,p:.2,g:[.35,0,0]},NE=col(0x18181a,.4),x0=-3.875,x1=-2.665,H=2.15,zt=-2.55,s=.075;
-    p.b(s,H,.07,BRUNO,x0+s/2,0,zt);p.b(s,H,.07,BRUNO,x1-s/2,0,zt);p.b(x1-x0-2*s,s,.07,BRUNO,(x0+x1)/2,H-s,zt);
-    p.con(x1-s-.01,.012,zt-.03,-1.16,p=>{const w=1.02,h=H-s-.02,d=.05;[0,1].forEach(i=>p.b(.085,h,d,BRUNO,-(i?w-.0425:.0425),0,0,0,.006));[[0,.11],[.82,.085],[h-.085,.085]].forEach(([y,a])=>p.b(w-.17,a,d,BRUNO,-w/2,y,0,0,.005));
+    /* un pezzo a sé: resta finché si vede il muro da una delle due parti, sala o patio (giro 139) */
+    const porta=pezzi(),LP=[],BRUNO={c:0x613b20,r:.42,u:.45,p:.2,g:[.35,0,0]},NE=col(0x18181a,.4),x0=-3.875,x1=-2.665,H=2.15,zt=-2.55,s=.075;
+    [x0+s/2,x1-s/2].forEach(x=>porta.b(s,H,.07,BRUNO,x,0,zt));porta.b(x1-x0-2*s,s,.07,BRUNO,(x0+x1)/2,H-s,zt);
+    porta.con(x1-s-.01,.012,zt-.03,-1.16,p=>{const w=1.02,h=H-s-.02,d=.05;[0,1].forEach(i=>p.b(.085,h,d,BRUNO,-(i?w-.0425:.0425),0,0,0,.006));[[0,.11],[.82,.085],[h-.085,.085]].forEach(([y,a])=>p.b(w-.17,a,d,BRUNO,-w/2,y,0,0,.005));
       /* listello fermavetro, maniglione e snodi neri */
       [[.11,.71],[.905,h-.085-.905]].forEach(([y,a])=>[-.09,-(w-.09)].forEach(X=>p.b(.012,a,d+.008,BRUNO,X,y,0)));p.c(.016,w-.16,{c:0xb02a24,r:.35,u:.2},-w+.08,1.0,.095,{rot:[0,0,-PI/2],seg:14});
       [-.05,-(w-.05)].forEach(X=>{p.b(.05,.17,.05,NE,X,.93,.05,0,.012);p.b(.04,.05,.07,NE,X,.975,.085,0,.012)});[.03,h-.1].forEach(y=>p.b(.06,.09,.05,NE,-(w-.02),y,.012,0,.014))});
@@ -99,8 +100,9 @@ export default function muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FE
     /* vetri della porta e i due fogli attaccati */
     const G=[...V.map(([w,h,y])=>new THREE.BoxGeometry(w-.16,h,.006).translate(-w/2,y+h/2,0))].map(g=>g.rotateY(-1.16).translate(x1-s-.01,0,zt-.03));
     const vetro=new THREE.Mesh(mergeGeometries(G),illumina(std({color:0xcfdcda,roughness:.08,transparent:true,opacity:.16,depthWrite:false})));S.add(vetro);
-    {const f=(k,u,y,w)=>{const c=Math.cos(1.16),t=Math.sin(1.16),d=.012;foglio(L,k,x1-s-.01-u*c-t*d,y,w,{zz:zt-.03-u*t+c*d,dy:-1.16})};f('bacheca',.42,1.55,.26);f('regole',.72,1.52,.2)}
-    const muro=chiudi(p,S),fogli=posa(L);[muro,fogli,vetro].forEach(o=>sulMuro(o,SUD))}
+    {const f=(k,u,y,w)=>{const c=Math.cos(1.16),t=Math.sin(1.16),d=.012;foglio(LP,k,x1-s-.01-u*c-t*d,y,w,{zz:zt-.03-u*t+c*d,dy:-1.16})};f('bacheca',.42,1.55,.26);f('regole',.72,1.52,.2)}
+    const muro=chiudi(p,S),fogli=posa(L);[muro,fogli].forEach(o=>sulMuro(o,SUD));
+    [chiudi(porta,S),posa(LP),vetro].forEach(o=>M.infisso(o,'P3'));S.children.find(o=>o.userData?.id==='Wall_3').userData.vano='P3'}
   /* bacheca: si tocca (stessa scheda di prima) */
   {const p=pezzi(),L=[];p.b(.36,.547,.018,{c:0x4c4d50,r:.5,m:.2,u:.3},-1.985,1.07,z+.002,0,.003);const o=new THREE.Group();S.add(o);o.add(chiudi(p,o,true));foglio(L,'bacheca',-1.985,1.3435,.35,{zz:z+.0125});const c=new THREE.Mesh(L[0],carta.clone());o.add(c);sulMuro(M.selezionabile(o,{k:'bacheca',sz:[.36,.55,.02]}),SUD)}
   /* quadro elettrico: cornice crema, sportello fumé con i portelli dietro e la serratura */
