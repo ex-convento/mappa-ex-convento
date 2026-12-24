@@ -932,3 +932,16 @@ Francesco: «continua con l'aspetto delle stanze». Guardate da vicino tutte e q
 - **Battiscopa** di pietra bruna, come nel Deposito. **Piastrelle** da 40 cm (misura di Francesco, erano 42) con le fughe sottili e scure al posto di quelle bianche; vale anche per il Deposito.
 - **Sacchi e buste** di tutte le stanze (`p.s()` in `prova/attrezzi.js`): pieghe morbide. `carta: true` tiene gli spigoli di prima, per la scultura accartocciata del Deposito.
 - **Peso:** 719 pezzi (741), 865 000 triangoli (834 000), 112 programmi (110), sempre 14 texture. Totore passa dalla P3 aperta, in tutti e due i versi.
+
+### Giro 134 — la luce del Laboratorio, punto per punto (24 dicembre 2026)
+
+Francesco ha chiesto che cosa separa la mappa da un modello iperrealistico; la voce più pesante è la luce. «Parti dalla luce del Laboratorio».
+
+- **Prima:** un solo volume in bianco e nero a passi di 20 cm. Le ombre sotto i tavoli e negli angoli non c'erano, e niente prendeva il colore di ciò che aveva accanto.
+- **Adesso:** pavimento, muri, volta e piani dei tavoli hanno una **mappa di luce** a colori, un punto ogni 2 cm circa (`prova/texture/lab_luce.webp`): giorno, sera rimbalzata e ombre dei faretti. Gli oggetti leggono un volume da 10 cm, con otto volte i punti di prima.
+- **Nessuna luce in più** e nessuna ombra in più per il telefono: è una texture sola, letta solo da quei materiali.
+- **Come si calcola:** `tools/luce_sala.js` prende dalla pagina la sala com'è, con i colori veri; `tools/luce_sala.c` tira i raggi (Embree); `tools/luce_sala.py` scrive le immagini. Dove stanno le superfici è in `prova/stanze/laboratorio_luce.js`, letto sia dalla pagina sia dal calcolo.
+- **Se si sposta un mobile grande va rifatta.** Finché non lo si fa, un piano spostato torna da solo a una luce media, ma la sua vecchia ombra resta a terra.
+- **Regolazioni a occhio:** la quantità di luce a metà sala è quella di prima; del colore dei rimbalzi di giorno ne resta meno di metà, perché il rosso del patio, preso tutto, tingeva i muri come nessuna foto mostra (la fotocamera lo toglie). Contrasto un po' più alto. Le cromature di sera non sono più bianche.
+- **Texture:** i muri erano saliti a 15 su 16; tolta la lettura del volume dai materiali che hanno la mappa di luce, il massimo è di nuovo 14. Pezzi, triangoli e programmi non cambiano.
+- Il Deposito resta con il suo volume: gli stessi attrezzi gli si possono applicare, se piace.
