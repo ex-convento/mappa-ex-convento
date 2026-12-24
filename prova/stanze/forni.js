@@ -4,6 +4,7 @@
    Coordinate dello scan: x da −3,5 (arco verso il patio) a 3,5 (portone), z da −2,1 (forni) a 2,1 (scaffali dei pezzi).
    Volta (stime dalle foto, da controllare con il metro: docs/stanze/zona-forni.md): imposta a 3,0 m, chiave a 5,2 m, a botte appena
    acuta: due archi di raggio RA con i centri a ±CA dal mezzo, sull'imposta (tangente verticale all'imposta, spigolo leggero in chiave) */
+const arredi=(await import('./forni_arredi.js'+new URL(import.meta.url).search)).default;   /* forni, cabina e il resto (giro 140) */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const LUCE=await import('./forni_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);   /* mappa di luce: vedi carte_luce.js */
 const IMP=3.0,HK=5.2,W=2.1,CA=((HK-IMP)**2-W*W)/(2*W),RA=W+CA;
@@ -56,6 +57,8 @@ const FOTO=[lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-
   lato(fotoMuro({file:'forni_muro_arco.webp',asse:'x',val:-3.443,a0:-W,a1:W,H:HK,cima:vy,fori:[ARCO]}),'arco'),
   lato(fotoMuro({file:'forni_muro_portone.webp',asse:'x',val:3.498,a0:-W,a1:W,H:HK,cima:vy,fori:[PORTICINA,FINESTRELLA]}),'portone')];
 FOTO[3].userData.vano='portone';
+/* i due muri lunghi erano fotografati con una luce più calda della testata del portone: riportati allo stesso crema (foto e video di Francesco, giro 140) */
+FOTO[0].material.color.setRGB(1.5,1.78,1.85);FOTO[1].material.color.setRGB(1.2,1.14,1.02);
 /* volta: la foto srotolata copre una volta tutta la superficie (u = x, v = arco dal lato dei forni); uv1 in metri per la grana */
 /* color 1,4: sotto la volta arriva poca luce (solo dall'arco e dal portone) e senza la spinta la pietra chiara veniva bruna */
 const t=foto('forni_volta.webp'),m=grana(new THREE.MeshStandardNodeMaterial({map:t,roughness:.95,color:new THREE.Color(1.4,1.4,1.4)}),1,.6);
@@ -92,6 +95,7 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false)});
 /* x, z e direzione (inclinate appena verso la sala); uguali per tools/luce_sala.js, che le legge da qui */
 const LAMPADE=3.3,FARETTI=[[-1.77,-1.99,.13,0,1],[1.53,-1.99,.13,0,1],[1.82,1.99,-.13,0,1],[-1.53,1.99,-.13,0,1]];
+if(M.comune)arredi(M);
 /* luce della sala (giri 84 e 137): di giorno il cielo e il sole che entrano da arco, porticina e finestrella e rimbalzano su muri, volta e pavimento, con i
    colori veri; di sera le applique. Muri, volta e pavimento hanno una mappa di luce (forni_luce.js), gli oggetti un volume da 10 cm. Il sole diretto resta quello
    della mappa, con le sue ombre */

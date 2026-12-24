@@ -995,3 +995,15 @@ Francesco: porticina del portone e porta a vetri del Laboratorio vanno bene aper
 - **Regola nuova:** `M.infisso(oggetto, nome)` nel motore. La porta resta finché si vede almeno una delle facce segnate con `userData.vano = nome`, e se ne va quando sono sparite tutte e due. Vale anche per lo sportellino della finestrella.
 - **Porticina come nel video di Francesco:** aperta poco oltre la perpendicolare, con le doghe verticali della faccia esterna verso il vano (prima aveva i riquadri interni su tutte e due le facce).
 - **P3:** legno un po' più chiaro e caldo, come nella foto.
+
+### Giro 140 — forni, cabina e compressore come nel video (24 dicembre 2026)
+
+Francesco ha mandato un video della zona forni senza persone, uno del patio, la registrazione dello scan e la foto del portone da dentro: «usa queste altre immagini/video come reference». Sono solo riferimento, non stanno nel progetto.
+
+- **Rifatti da zero** in `prova/stanze/forni_arredi.js`, una mesh per zona (`pezzi()`): i tre forni con i loro supporti e i refrattari sotto, la cabina a spruzzo, il compressore, il tavolino della smaltatura, l'angolo degli scarti accanto al portone.
+- **Cabina:** al giro 76 era sul modello di un'altra cabina indicata allora da Francesco. Ora è quella vera del video: telaio azzurro, fianchi di policarbonato, lampada rossa, vasca su rotelle, turbina blu con il motore sopra, lavagnetta arancio e foglio con l'elenco.
+- **Nuovi:** pila di secchi col coperchio arancio con la smerigliatrice, manici dei secchi, sacco lungo di plastica, quadro delle prese, vecchio quadro nel muro, cartello dell'estintore, lastre grigie nell'angolo.
+- **Marchi e scritte** non riportati: targhette con righe.
+- **Muri lunghi** riportati allo stesso crema della testata del portone: erano fotografati con una luce più calda e di giorno venivano marroni.
+- **Mappa di luce della sala** ricalcolata con i mobili nuovi e i muri più chiari.
+- **Peso:** 646 pezzi invece di 721 e 922 000 triangoli invece di 865 000; 10 texture al massimo, come prima.
