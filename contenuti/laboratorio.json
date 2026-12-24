@@ -96,7 +96,7 @@
     {
       "numero": "14",
       "nome": "Tavoli da lavoro",
-      "descrizione": "Quattro tavoli con piano in marmo bianco e struttura in pino.",
+      "descrizione": "Quattro tavoli in fila al centro della sala, con piano in marmo bianco di 1 × 1 m e struttura in pino.",
       "cosaSiFaQui": "lavorare al tavolo."
     }
   ],
@@ -155,7 +155,7 @@
     "finestraP4": {
       "categoria": "Finestra",
       "nome": "Finestrella sopra P4",
-      "descrizione": "In nicchia sopra la porta P4, vetro unico. Circa 0,85 × 0,55 m, da 2,90 a 3,45 m da terra."
+      "descrizione": "Sopra la porta P4, si apre sullo Studio. Circa 0,97 × 0,95 m, da 3,60 a 4,55 m da terra."
     }
   }
 }

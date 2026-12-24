@@ -6,7 +6,7 @@
    in prova/stanze/ e ricevono gli attrezzi di prova/attrezzi.js; della stanza disegnata usano solo la descrizione per la mappa
    (posizione, porte, viste, riquadro "dentro"). */
 import * as T from 'three/webgpu';
-import {mrt,normalView,vec4,uniform} from 'three/tsl';
+import {mrt,normalView,vec4,uniform,lights} from 'three/tsl';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
@@ -32,9 +32,7 @@ const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanz
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
-/* lo Studio (giro 143) è in prova: finché Francesco non dà il via si carica solo con ?studio=1 (o ?stanza=studio), anche in nuova/index.html */
-const AMBIENTI=['laboratorio','patio','zona-forni','deposito','esterno'];
-if((Q.get('studio')==='1'||Q.get('stanza')==='studio')&&!AMBIENTI.includes('studio'))AMBIENTI.push('studio');
+const AMBIENTI=['laboratorio','patio','zona-forni','deposito','studio','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
 /* ordine in cui le stanze compaiono dopo la prima: dalla facciata verso dentro */
@@ -694,7 +692,13 @@ function infissi(){
     porte.forEach(o=>{[].concat(o.material).forEach(m=>{m.opacity=k*(m.userData.op0??1);m.depthWrite=m.opacity>.9});o.layers.set(k<=.05?NASCOSTO:0)})})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
-const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);sporca()},dopoModelli:ombre}));
+/* le luci che una stanza chiusa può ricevere (giro 144). Tutti i materiali della mappa calcolavano tutte le luci: sole, faretti del patio, del portone e
+   dell'arco, palo del piazzale, quattro ombre. Dentro Laboratorio, Deposito e Studio arrivano solo il cielo e, da porte e finestre, il sole: ogni modulo dice con
+   soloLuci quali gli servono ('sole' e i nomi dati a faretto()), e i suoi programmi si accorciano. Si assegnano quando tutte le stanze ci sono */
+const GRUPPILUCI={};let luciPronte=false;
+function soloLuci(a,o){const L=a.soloLuci;if(!L||!luciPronte)return;const n=GRUPPILUCI[L.join()]??=lights([EMISFERO,...L.map(n=>n==='sole'?sun:S.getObjectByName(n)).filter(Boolean)]);
+  o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.isMeshBasicMaterial)x.lightsNode=n})})}
+const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);soloLuci(a,m);sporca()},dopoModelli:ombre}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
   a.LATI=AT.preparaLati(st.lati);
   const A=attrezziDi(a);a.catturaRiflessi=A.catturaRiflessi;
@@ -742,7 +746,7 @@ try{
     /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo,
        salvo quelli che il modulo tiene (tieni: ['geo','oggetti'] nella zona forni, giro 56: rifatti solo muri e volta) */
     if(moduli[i])['geo','struttura','oggetti'].forEach(k=>{if(!moduli[i].default.tieni?.includes(k))def[k]=null});
-    const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i],occhio:moduli[i]?.default.viste?.occhio};
+    const a=AMB[id]={id,def,grp:new THREE.Group(),CT:VUOTO(),ZONES:[],ZBY:{},walls:[],volte:[],sospesi:[],cerr:!cts[i],soloLuci:moduli[i]?.default.soloLuci,occhio:moduli[i]?.default.viste?.occhio};
     /* il modulo realistico può dare la sua vista d'insieme (Laboratorio, giro 118); la mappa vecchia tiene quella della descrizione */
     if(moduli[i]?.default.insieme)def.viste.insieme=moduli[i].default.insieme;
     /* idem per i numeri e le inquadrature delle zone che nella mappa nuova hanno cambiato posto (giro 132) */
@@ -762,6 +766,7 @@ try{
   /* pezzi che stanno sul lato di un'altra stanza (M.lato(o,'patio:facciata'), giro 98): lo spaccato di quella stanza li toglie insieme al suo muro */
   Object.values(AMB).forEach(a=>a.grp.traverse(o=>(o.userData.lati||[]).forEach(k=>{const [id,l]=k.split(':'),lt=l&&AMB[id]?.LATI?.find(x=>x.id===l);
     if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
+  luciPronte=true;Object.values(AMB).forEach(a=>soloLuci(a,a.grp));
   if(Q.get('unisci')!=='0'){const n=Object.values(AMB).map(unisciFermi);window.uniti=n.map(([p,d])=>p+'→'+d).join(' ')}
   usa(AMB[ID]);S.updateMatrixWorld(true);
   /* il gioco riceve la scena prima della preparazione dei programmi: i suoi materiali si preparano con quelli della mappa */

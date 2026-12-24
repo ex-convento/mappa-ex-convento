@@ -13,7 +13,7 @@ const vy=z=>IMP+Math.sqrt(Math.max(0,RA*RA-(Math.abs(z)+CA)**2));
 /* arco come quello del patio (stanze/patio.js: 2,40 × 3,58 m), centro a z = 0,02 */
 const ARCO=[.02,2.4,0,3.58,true];
 export default {
-  id:'forni',titolo:'Zona forni',
+  id:'forni',soloLuci:['sole','portone','arco'],titolo:'Zona forni',
   nota:'Prova dello stile realistico: zona forni, muri e volta dalle foto. La mappa vera resta quella di sempre.',
   /* nella mappa nuova restano pavimento dello scan (geo) e oggetti disegnati della stanza */
   tieni:['geo','oggetti'],
@@ -110,12 +110,12 @@ const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'forni_luce_volume.webp',passo
    così passa solo dai due vani. Le luci con le ombre sono quattro: sole, faretto del patio, questa e quella dall'arco */
 /* giro 94: più vicina alla porticina (1,2 m) perché il fascio fuori si allarghi (circa 2 m a 3 m dalla porta invece di 1), un po' più debole,
    cono larghissimo (1,3: il bordo cade fuori dal portone) e ombra più sfumata */
-faretto({da:[2.3,2.2,-.45],verso:[9,0,-.45],colore:0xffe2b8,intensita:13,angolo:1.3,penombra:1,dalle:18,alle:7,distanza:14,lontano:14,morbida:8});
+faretto({da:[2.3,2.2,-.45],verso:[9,0,-.45],colore:0xffe2b8,intensita:13,angolo:1.3,penombra:1,dalle:18,alle:7,distanza:14,lontano:14,morbida:8,nome:'portone'});
 /* lo stesso dall'arco verso il patio (giro 91, come la luce del giro 54): la sala illuminata rimanda fuori la luce delle applique; con le ombre
    sedie, bidoni e scala fanno ombra sul pavimento del patio (foto di Francesco di sera). */
 /* giro 93: ombre un po' più morbide (4) sul patio e sul piazzale. Il fascio della porticina parte dal centro della sala con il cono largo:
    prima, vicino al portone e stretto, sul portone si vedeva il cerchio del faro; ora la sua forma la fa solo il vano della porticina */
-faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.7,penombra:.8,dalle:18,alle:7,distanza:12,lontano:12,morbida:8});
+faretto({da:[-.4,2.3,0],verso:[-6.5,0,.02],colore:0xffe4c0,intensita:45,angolo:.7,penombra:.8,dalle:18,alle:7,distanza:12,lontano:12,morbida:8,nome:'arco'});
 allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:0;CHIARO.value=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));vetro.emissiveIntensity=on?3:0;M.sporca?.()});
 /* il muro dell'arco è anche del patio (giro 98, come nel patio): con la camera dal lato della zona forni sfuma con lo zoom e lascia vedere il patio */
 [...S.children].forEach(o=>{if(o.userData.lati?.includes('arco'))M.esterno?.(o,['patio','zona-forni'],'muro')})

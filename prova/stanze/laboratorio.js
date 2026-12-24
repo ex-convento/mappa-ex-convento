@@ -11,7 +11,7 @@ const LUCE=await import('./laboratorio_luce.js'+new URL(import.meta.url).search)
 const {uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);
 const arredi=(await import('./laboratorio_arredi.js'+new URL(import.meta.url).search)).default;   /* le cose di lavoro; stessa versione (?v=) di questo file */
 export default {
-  id:'laboratorio',titolo:'Laboratorio',
+  id:'laboratorio',soloLuci:['sole'],titolo:'Laboratorio',
   nota:'Prova dello stile realistico: Laboratorio, base di lavoro. Materiali e luce veri sono nella mappa nuova.',
   tieni:['geo','struttura','oggetti'],
   scan:{file:'../lab.json',muro:'intonaco',pavimento:'lastre',mobili:'mobili'},
@@ -22,7 +22,8 @@ export default {
   /* nella mappa si parte dal lato del patio (giro 118): il muro in comune con il Deposito resta chiuso in fondo finché non si va di là, come fa il Deposito */
   insieme:[[9,10.5,-11.5],[0,1,.3]],
   /* un solo scaffale, nell'angolo tra la parete sud e quella est (giro 132): la mappa vecchia ne tiene tre lungo la parete est */
-  etichette:{'8':[[3.79,2.2,-2.24]]},direzioneZoom:{'8':[0,0,1]},
+  /* posti del 24/12/2026 (giro 144) */
+  etichette:{'8':[[3.79,2.2,-2.24]],'9':[[.22,1.5,1.98]],'10':[[-2.45,1.25,1.9]],'14':[[-1.95,1.25,.05],[-.41,1.25,.03],[1.15,1.25,.02],[2.78,1.25,0]]},direzioneZoom:{'8':[0,0,1]},
   viste:{insieme:{p:[8.5,10,11.5],t:[0,1,0],etichetta:'3D'},alto:{p:[0,30,.01],t:[0,0,0],etichetta:"Dall'alto"},
     occhio:{p:[-3.27,1.55,-2.0],t:[2,1.3,1],etichetta:'Dentro',interna:true}},
   costruisci
@@ -110,7 +111,7 @@ S.traverse(o=>{if(!o.isMesh)return;
   const cx=o.geometry.boundingSphere?.center.x??(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere.center.x);
   L.forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial)return;visti.add(m);const k=m.name;
     if(k==='wall')muro(m);else if(k==='vault')volta(m);else if(k==='floor')Object.assign(m,pav);
-    else if(k==='marble')marmo(m,'lab_marmo.webp',1.3);else if(k==='marbleG')marmo(m,cx+o.position.x<-.2?'lab_granito_scuro.webp':'lab_granito.webp',1.15);
+    else if(k==='marble')marmo(m,'lab_marmo.webp',1.3);else if(k==='marbleG')marmo(m,o.userData.id==='table_other_rect_2'?'lab_granito_scuro.webp':'lab_granito.webp',1.15);
     else if(LEGNI[k]){if(k==='pine')m.color.set(0xc7a47c);if(k==='wwood')m.color.set(0xf1ede4);legno(m,LEGNI[k])}
     else if(!m.map&&!m.transparent)verniciato(m,VERNICI[k]||VERNICE);
     illumina(m)})});
@@ -121,17 +122,17 @@ for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(n
 /* i due muri di testa: lo scan aveva preso l'arco con sei lati, dritto in cima (Francesco, giro 121). Stesso muro, stessi vani, con la curva della volta
    (stanze/laboratorio.js). t = direzione lungo z, dal punto (x, z = 0) della faccia interna; il muro cresce di 10 cm verso fuori */
 {const THREE=M.THREE,Y=z=>2+Math.sqrt(2.77*2.77-Math.min(2.5,Math.abs(z))**2)+.02,
-  testa=(id,x,pendenza,fuori,[z0,z1,y0,y1])=>{const me=S.children.find(o=>o.userData?.id===id);if(!me)return;
+  testa=(id,x,pendenza,fuori,...vani)=>{const me=S.children.find(o=>o.userData?.id===id);if(!me)return;
     const k=Math.hypot(1,pendenza),sh=new THREE.Shape();sh.moveTo(-2.55*k,-.1);sh.lineTo(2.55*k,-.1);for(let i=40;i>=0;i--){const z=-2.55+5.1*i/40;sh.lineTo(z*k,Y(z))}
-    const f=new THREE.Path();f.moveTo(z0*k,y0);f.lineTo(z0*k,y1);f.lineTo(z1*k,y1);f.lineTo(z1*k,y0);f.closePath();sh.holes.push(f);
+    vani.forEach(([z0,z1,y0,y1])=>{const f=new THREE.Path();f.moveTo(z0*k,y0);f.lineTo(z0*k,y1);f.lineTo(z1*k,y1);f.lineTo(z1*k,y0);f.closePath();sh.holes.push(f)});
     const g=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false});
     /* assi: lungo il muro, in alto, e verso l'interno per una terna destra */
     const u=new THREE.Vector3(pendenza/k,0,1/k),v=new THREE.Vector3(0,1,0),w=u.clone().cross(v);
     g.translate(0,0,w.x*fuori>0?0:-.1);g.applyMatrix4(new THREE.Matrix4().makeBasis(u,v,w).setPosition(x,0,0));
     g.clearGroups();g.addGroup(0,1/0,0);g.computeBoundingBox();me.geometry.dispose();me.geometry=g};
   testa('Wall_1',5.145,.3286,1,[-.79,.26,3.08,4.61]);
-  /* con lo Studio (giro 143) il vano della P4 ha la misura dello scan nuovo: 1,28 × 2,31 m */
-  testa('Wall_2',-5.95,0,-1,M.ambienti?.includes('studio')?[-1.42,-.13,0,2.31]:[-1.36,-.22,0,1.91])}
+  /* la P4 ha la misura dello scan dello Studio: 1,28 × 2,31 m (giro 143). Sopra, la finestrella è un vano vero: si vede quella dello Studio (giro 144) */
+  testa('Wall_2',-5.95,0,-1,[-1.42,-.13,0,2.31],[-1.24,-.27,3.58,4.55])}
 
 /* mappa di luce (giro 134): muri, volta, pavimento e piani di marmo leggono la loro, punto per punto. Dopo arredi() e testa(): servono le forme finali */
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map((a,i)=>({...a,c:[[.62,.50,.36],[1.75,1.95,2.2],[1.1,1.2,1.3]][i]}))),fatti=new Set(),inv=new M.THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();const GRANDI=/^(wall|vault|floor|marble|marbleG)$/;
@@ -171,7 +172,8 @@ function binario({THREE,S,comune:{sospesi,mk,std}}){
   const MA={bianco:mk('rail'),scuro:mk('dark'),campana:std({color:0x9a968f,roughness:.42}),vetro:std({color:0xfff3c4,emissive:0x6a5a20})};
   for(const k in L){const me=new THREE.Mesh(mergeGeometries(L[k]),MA[k]);me.name='faretti';S.add(me);sospesi.push(me)}}
 /* sgabelli alti neri e verdi (giro 126): x, z, rotazione. Ai tavoli da lavoro: nella foto erano in fondo, ma con la sala sgomberata per la serata */
-const SGABELLI={sgabello_alto_nero:[[-.45,-.95,.5],[2.45,-.92,2.4]],sgabello_alto_verde:[[-1.95,.88,.3],[1.25,.98,3.6]]};
+/* i due neri ora stanno al bancone dello Studio (prova/stanze/studio_arredi.js) */
+const SGABELLI={sgabello_alto_verde:[[-1.14,-1.42,2.9],[.05,-1.4,3.4]]};
 /* UV in metri per i box di legno, con la venatura (v della texture) lungo il lato più lungo, come nelle tavole vere.
    Le geometrie dello scan le hanno già in metri */
 function uvLegno(o){const g=o.geometry,p=g.parameters;if(g.type!=='BoxGeometry'||!p)return;

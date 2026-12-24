@@ -7,15 +7,14 @@
 <meta name="claude:search" content="Nuova versione realistica della mappa 3D navigabile di un laboratorio di ceramica in un ex convento, ricostruita da scan LiDAR. Si ruota e si ingrandisce il modello, si passa alla vista dall'alto o dall'interno e si toccano zone, scaffali e attrezzature per leggerne la scheda. Stile disegnato a inchiostro su carta, con volta in tufo e muri a calce.">
 <script>
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261228b';
+const V='20261228c';
 /* ciò che serve all'avvio si chiede subito, tutto insieme (giro 121): prima ogni file aspettava il precedente. PRESTO: i dati già in viaggio, che motore.js
    ritira con leggi(); i moduli, le stanze disegnate e, se si parte da fuori, le foto della facciata */
 const PRESTO={};
 {const chiedi=(u,o)=>{PRESTO[u]=fetch(u,o).then(r=>r.json());PRESTO[u].catch(()=>{})},
   link=(href,o)=>document.head.appendChild(Object.assign(document.createElement('link'),{href,...o})),Q=new URLSearchParams(location.search);
-  ['./motore.js','./gestionale.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/dintorni.js','../prova/stanze/laboratorio.js','../prova/stanze/laboratorio_arredi.js','../prova/stanze/laboratorio_luce.js','../prova/stanze/carte_luce.js','../prova/stanze/deposito_luce.js','../prova/stanze/forni_luce.js','../prova/stanze/laboratorio_muri.js','../prova/stanze/deposito.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));
-  const studio=Q.get('studio')==='1'||Q.get('stanza')==='studio';   /* in prova, come nel motore (giro 143) */
-  ['laboratorio','patio','zona-forni','deposito',...(studio?['studio']:[]),'esterno'].forEach(id=>{link(`../stanze/${id}.js?v=${V}`,{rel:'preload',as:'script'});chiedi(`../contenuti/${id}.json`,{cache:'no-store'})});
+  ['./motore.js','./gestionale.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/dintorni.js','../prova/stanze/laboratorio.js','../prova/stanze/laboratorio_arredi.js','../prova/stanze/laboratorio_luce.js','../prova/stanze/carte_luce.js','../prova/stanze/deposito_luce.js','../prova/stanze/forni_luce.js','../prova/stanze/laboratorio_muri.js','../prova/stanze/deposito.js','../prova/stanze/forni_arredi.js','../prova/stanze/forni_scaffali.js','../prova/stanze/studio.js','../prova/stanze/studio_arredi.js','../prova/stanze/studio_luce.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));
+  ['laboratorio','patio','zona-forni','deposito','studio','esterno'].forEach(id=>{link(`../stanze/${id}.js?v=${V}`,{rel:'preload',as:'script'});chiedi(`../contenuti/${id}.json`,{cache:'no-store'})});
   ['lab','forni','patio'].forEach(f=>chiedi(`../${f}.json`));
   if(!Q.get('stanza')||Q.get('stanza')==='esterno'){const tel=matchMedia('(pointer:coarse)').matches||innerWidth<700?'-tel':'';
     ['esterno_facciata','esterno_intonaco_a','esterno_intonaco_b','esterno_portone'].forEach(f=>link(`../prova/texture/${f}${tel}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous'}))}}

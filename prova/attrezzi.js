@@ -154,13 +154,15 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{
     luceG=v=>v.mul(ga).div(v.add(gb)).add(gc),luceS=g=>g.mul(sa).div(g.add(sb)),GIORNO=luceG(V.r),
     /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
     RIMBALZO=luceS(V.g.mul(V.g));
+  const VERSI=faretti.map(([,,ax,az])=>new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize()),
+    DIREZIONI=T.uniformArray(VERSI.map(a=>new THREE.Vector4(a.x,a.y,a.z,0)),'vec4'),LENTI=T.uniformArray(faretti.map(([x,z,,,forza=1],i)=>new THREE.Vector4(x+VERSI[i].x*.1,quota+VERSI[i].y*.1,z+VERSI[i].z*.1,forza)),'vec4');
   /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
   const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=VISTA.toVar(),nv=NS.toVar(),
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
-    for(const [x,z,ax,az,forza=1] of faretti){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
-        l=vec3(x+a.x*.1,quota+a.y*.1,z+a.z*.1).sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(nv),0)).div(r.mul(r).add(1)).mul(forza).toVar();
-      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
+    /* un ciclo su due elenchi (giro 144): prima il conto era ripetuto per esteso per ogni faretto in ogni materiale, e i programmi erano lunghi il doppio */
+    T.Loop(faretti.length,({i})=>{const D=DIREZIONI.element(i),L4=LENTI.element(i),l=L4.xyz.sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
+        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(D.xyz).negate()).mul(max(d.dot(nv),0)).div(r.mul(r).add(1)).mul(L4.w).toVar();
+      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))});
     return e})().toVar();
   /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */
   const opaco=metallo?T.diffuseColor.rgb.mul(T.metalness.mul(metallo).oneMinus()):T.diffuseColor.rgb;
@@ -313,8 +315,8 @@ const FARETTI=new Set();
    dove il muro "vede" (non dietro i muretti né dentro gli oggetti) e non illumina il muro da cui parte. Si accende con il faretto */
 /* intensita: un numero, o una funzione dell'ora (per una luce sempre accesa che cambia dal giorno alla sera); lontano: fin dove fa ombra;
    morbida: raggio della sfumatura dell'ombra; mappa: lato della mappa delle ombre in pixel (di solito 1024 sul telefono, 2048 sul computer) */
-function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0,lontano=8,morbida=1,mappa}){
-  const l=new THREE.SpotLight(colore,0,distanza,angolo,penombra,2);l.position.set(...da);l.target.position.set(...verso);
+function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0,lontano=8,morbida=1,mappa,nome}){
+  const l=new THREE.SpotLight(colore,0,distanza,angolo,penombra,2);if(nome)l.name=nome;   /* nome: per soloLuci (nuova/motore.js) */l.position.set(...da);l.target.position.set(...verso);
   l.castShadow=ombra;l.shadow.mapSize.setScalar(mappa??(telefono?1024:2048));l.shadow.bias=-.0005;l.shadow.normalBias=.02;
   l.shadow.camera.near=.05;l.shadow.camera.far=lontano;l.shadow.radius=morbida;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
   S.add(l,l.target);if(ombra)FARETTI.add(l);

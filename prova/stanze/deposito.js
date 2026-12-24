@@ -14,7 +14,7 @@ const FIN={z:5.17,w:1.1,y0:3.42,h:1.16};  /* nicchia della finestra */
 export const FARETTI=[[-4.5,7.05,-.75,.35],[5.75,5.5,.15,.75],[5.7,4.0,-.1,.75],[1.2,7.0,-.8,0],[-4.5,4.7,.2,.8,.2]];   /* l'ultimo, sulla scala d'alluminio, è più debole degli altri (Francesco, giro 118) */
 const BIN={y:3.63,x0:-4.6,x1:5.75,z0:3.36,z1:7.05};
 export default {
-  id:'deposito',titolo:'Deposito',nota:'Deposito, dallo scan di Francesco.',
+  id:'deposito',soloLuci:['sole'],titolo:'Deposito',nota:'Deposito, dallo scan di Francesco.',
   tieni:['oggetti'],
   luce:{cielo:false,emisfero:1.7,ambiente:.7,esposizione:1.15},
   lati:[{id:'ovest',asse:'x',piano:-6.05,s:-1},{id:'est',n:[1/KE,0,-.3295/KE],d:EST(0)/KE+.05},{id:'nord',asse:'z',piano:7.83,s:1},

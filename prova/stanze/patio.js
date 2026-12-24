@@ -2,7 +2,7 @@
    muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti da modelli Sketchfab e Poly Haven (prova/texture/FONTI.md) o disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
 export default {
-  id:'patio',titolo:'Patio',
+  id:'patio',soloLuci:['sole','arco','patio'],titolo:'Patio',
   nota:'Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
     togli:['Floor_Room_1','Floor_Room_2','Wall_7','Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
@@ -352,7 +352,7 @@ function sc([x,y,z]){const dx=x-SC.o[0],dz=z-SC.o[1],c=Math.cos(SC.t),s=Math.sin
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,-.11).castShadow=false;/* il faretto non fa ombra alla sua luce */
   /* la sua luce (foto di Francesco, sera del 18 dicembre): dalle 19 si accende, calda, verso l'alto a 45° e dentro l'angolo.
      Esce davanti al faro. L'ombra della scala sui muri c'è ma leggera (intensità e sfocatura dell'ombra: giro 65; ?fo=0 la toglie) */
-  {const da=[-2.0,1.03,3.03],d=[0,.707,.707];const l=M.faretto({da:sc(da),verso:sc(da.map((v,i)=>v+d[i]*2)),angolo:1.2,penombra:.85,intensita:12,ombra:M.Q?.get('fo')!=='0',
+  {const da=[-2.0,1.03,3.03],d=[0,.707,.707];const l=M.faretto({da:sc(da),verso:sc(da.map((v,i)=>v+d[i]*2)),angolo:1.2,penombra:.85,nome:'patio',intensita:12,ombra:M.Q?.get('fo')!=='0',
     /* luce riflessa dal muro illuminato (giro 55): calda come il muro, dalla chiazza di luce sopra la scala a pioli verso il patio */
     rimbalzo:{da:sc([-2.0,2.6,3.3]),verso:sc([-2.0,2.1,2.3]),colore:0xf0b088,intensita:2.5,ombra:false}});
     l.shadow.intensity=+(M.Q?.get('fi')||.75);l.shadow.radius=4}
