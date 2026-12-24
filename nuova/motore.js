@@ -26,17 +26,19 @@ Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){re
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
 const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js',
   /* geometria e oggetti restano quelli disegnati, il modulo cambia materiali e luce (giro 111) */
-  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js'};
+  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js',studio:'../prova/stanze/studio.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
+/* lo Studio (giro 143) è in prova: finché Francesco non dà il via si carica solo con ?studio=1 (o ?stanza=studio), anche in nuova/index.html */
 const AMBIENTI=['laboratorio','patio','zona-forni','deposito','esterno'];
+if((Q.get('studio')==='1'||Q.get('stanza')==='studio')&&!AMBIENTI.includes('studio'))AMBIENTI.push('studio');
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
 /* ordine in cui le stanze compaiono dopo la prima: dalla facciata verso dentro */
-const ORDINE=['esterno','zona-forni','patio','laboratorio','deposito'];
+const ORDINE=['esterno','zona-forni','patio','laboratorio','deposito','studio'];
 const CONTENUTI=id=>`../contenuti/${id}.json`;
 const DEF={},AMB={};let cur=null;   /* descrizioni registrate, stato di ogni stanza, stanza attiva */
 let room=null,CT=null,ZONES=[],ZBY={};
@@ -333,7 +335,7 @@ function sfuma(m,v,l){const s=Math.max(0,Math.min(1,(m-v)/(l-v)));return 0.04+0.
 function estremi(me){me.updateWorldMatrix(true,false);if(!me.geometry.boundingBox)me.geometry.computeBoundingBox();const b=me.geometry.boundingBox,P=[];
   [[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].forEach(([x,z])=>P.push(new THREE.Vector3(x,b.min.y,z).applyMatrix4(me.matrixWorld)));
   let m=[P[0],P[1]],d=-1;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const e=Math.hypot(P[i].x-P[j].x,P[i].z-P[j].z);if(e>d){d=e;m=[P[i],P[j]]}}return m}
-const strumenti=a=>({S:a.grp,telefono,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
+const strumenti=a=>({S:a.grp,telefono,ambienti:AMBIENTI,B,C,mk,std,MK,TX,GM,rnd,canvasTex,mottle,stroke,veins,clouds,zone,pick,tag,ripiano,selectSlot,selezionabile,tavolo,volte:a.volte,sospesi:a.sospesi,
   niche:(...x)=>niche(a,...x),
   /* gruppo vuoto, già posizionato, dentro la stanza (o dentro p) */
   gruppo:(x=0,y=0,z=0,p=a.grp)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},
@@ -701,7 +703,7 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
     /* i pezzi dell'esterno sfumano con lo zoom (giro 67: la facciata realistica) */
     esterno:a.M?.esterno,
     /* ciò che la stanza disegnata presta al suo modulo: misure e attrezzi (oggi solo l'esterno) */
-    comune:a.M?.comune,selezionabile,infisso,
+    comune:a.M?.comune,selezionabile,infisso,ambienti:AMBIENTI,
     /* per i dintorni (giro 117): il terreno lontano e il punto guardato (nel gioco non c'è: la camera segue la gatta) */
     terra:TERRA,mira:GIOCO?null:ctl.target};
   const scanP=st.scan&&!st.tieni?.includes('geo')?leggi(st.scan.file):null;

@@ -122,7 +122,7 @@ registraStanza({
     sulMuro(niche([-5.95,-0.79],0,1,1.15,.88,2.72,.26,.85,.55,3.2,[0xd9c58a,0x5a4a1e],0,'finestraP4'),[-5.99,3.2,-0.79]);
     wallDetails();
     /* mappa nuova: oltre la P4 non c'è ancora lo Studio, solo il vuoto tra i muri. Un vano in ombra, visibile solo da dentro (giro 120) */
-    if(M.realistica){const v=new THREE.Mesh(new THREE.BoxGeometry(.6,1.96,1.2),std({color:0x2b2622,side:THREE.BackSide}));v.position.set(-6.33,.96,-.79);v.userData.senzaOmbra=true;S.add(v);sulMuro(v,[-5.99,1,-.79])}
+    if(M.realistica&&!M.ambienti?.includes('studio')){const v=new THREE.Mesh(new THREE.BoxGeometry(.6,1.96,1.2),std({color:0x2b2622,side:THREE.BackSide}));v.position.set(-6.33,.96,-.79);v.userData.senzaOmbra=true;S.add(v);sulMuro(v,[-5.99,1,-.79])}
     const VERI=!!M.realistica;
     /* 1 torretta: telaio grigio scuro, 6 cassetti trasparenti con i nomi, aperti verso la sala (non verso il tavolo) */
     if(!VERI){g=zone('1');const x=-5.8,z=-2.28;

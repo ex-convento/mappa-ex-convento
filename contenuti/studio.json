@@ -1,0 +1,51 @@
+{
+  "_leggimi": "Testi della mappa dello Studio. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md. Stanza in prova (dicembre 2026): si vede solo aggiungendo ?studio=1 all'indirizzo.",
+  "stanza": {
+    "nome": "Studio",
+    "descrizione": "Studio accanto al Laboratorio · volta a padiglione, bancone e scrivania",
+    "numeri": [
+      {
+        "valore": "24",
+        "unita": "m²",
+        "etichetta": "Superficie"
+      },
+      {
+        "valore": "5,1",
+        "unita": "m",
+        "etichetta": "Altezza al centro della volta"
+      },
+      {
+        "valore": "4,9 × 4,1",
+        "unita": "m",
+        "etichetta": "Senza le nicchie"
+      }
+    ],
+    "caratteristiche": [
+      {
+        "voce": "Volta",
+        "valore": "a padiglione, annerita, con una finestrella verso il Laboratorio"
+      },
+      {
+        "voce": "Nicchie",
+        "valore": "una grande ad arco e una più piccola con il frigo"
+      },
+      {
+        "voce": "Ingresso",
+        "valore": "dal Laboratorio, sotto un arco con due colonnine"
+      }
+    ]
+  },
+  "porte": {
+    "P4": {
+      "collegaA": "Laboratorio",
+      "note": ""
+    },
+    "P6": {
+      "collegaA": "Sala accanto, non ancora nella mappa",
+      "note": ""
+    }
+  },
+  "zone": [],
+  "scaffali": {},
+  "elementi": {}
+}

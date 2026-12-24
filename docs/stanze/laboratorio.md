@@ -92,7 +92,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - Muri di testa (`Wall_1`, `Wall_2`) rifatti con l'arco della volta, non più quello a sei lati dello scan. Vetro della finestra est chiaro di giorno.
 
 ## Giro 120
-- Oltre la P4 un vano in ombra, provvisorio: da rifare quando si conosce lo Studio.
+- Oltre la P4 un vano in ombra, provvisorio: da rifare quando si conosce lo Studio. Con lo Studio acceso (giro 143, in prova) il vano non c'è più e la P4 è 1,28 × 2,31 m.
 - La zona 14 ha la sua inquadratura (`visteZona`). Le porte si toccano.
 
 ## Giro 122

@@ -1,5 +1,5 @@
-/* Luce delle sale (Laboratorio, giro 134; Deposito, giro 136; zona forni, giro 137): dalla pagina prende la sala com'è adesso, calcola la luce (tools/luce_sala.c) e scrive le
-   immagini (tools/luce_sala.py). Uso, col server su 8123 e MAPPA_CDN187 come per gli screenshot: node tools/luce_sala.js cartella [raggi=256] [laboratorio|deposito|zona-forni]
+/* Luce delle sale (Laboratorio, giro 134; Deposito, giro 136; zona forni, giro 137; Studio, giro 143): dalla pagina prende la sala com'è adesso, calcola la luce (tools/luce_sala.c) e scrive le
+   immagini (tools/luce_sala.py). Uso, col server su 8123 e MAPPA_CDN187 come per gli screenshot: node tools/luce_sala.js cartella [raggi=256] [laboratorio|deposito|zona-forni|studio]
    (serve Embree: apt-get install libembree-dev)
    → prova/texture/lab_luce.webp o dep_luce.webp (superfici grandi) e *_luce_volume.webp (oggetti). Va rifatto se si spostano mobili grandi, muri o faretti.
    Con SOLO=1 non ricalcola: rifà solo le immagini da cartella/uscita.bin */
@@ -8,7 +8,7 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
 (async()=>{fs.mkdirSync(D,{recursive:true});fs.writeFileSync(D+'/package.json','{"type":"module"}');[NOME+'_luce.js','carte_luce.js'].forEach(f=>fs.copyFileSync(STANZE+f,D+'/'+f));
  const L=await import(path.resolve(D,NOME+'_luce.js')),{punto}=await import(path.resolve(D,'carte_luce.js')),C=L.CALCOLO,G=C.volume;
  if(!process.env.SOLO){
- const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0');await pronto(p,err,200000);await p.waitForTimeout(3000);
+ const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0'+(SALA==='studio'?'&studio=1':''));await pronto(p,err,200000);await p.waitForTimeout(3000);
  const r=await p.evaluate(SALA=>{window.ora&&window.ora(11);const S=window.scena;S.updateMatrixWorld(true);const V=S.position.constructor,out=[],cache=new Map();let sole=null;
   const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
   const media=t=>{if(!t?.image)return[1,1,1];if(!cache.has(t.uuid)){let m=[.5,.5,.5];try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.image,0,0,32,32);const d=g.getImageData(0,0,32,32).data;m=[0,0,0];for(let i=0;i<4096;i+=4)for(let k=0;k<3;k++)m[k]+=lin(d[i+k])/1024}catch{}cache.set(t.uuid,m)}return cache.get(t.uuid)};
