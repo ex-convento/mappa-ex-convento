@@ -945,3 +945,14 @@ Francesco ha chiesto che cosa separa la mappa da un modello iperrealistico; la v
 - **Regolazioni a occhio:** la quantità di luce a metà sala è quella di prima; del colore dei rimbalzi di giorno ne resta meno di metà, perché il rosso del patio, preso tutto, tingeva i muri come nessuna foto mostra (la fotocamera lo toglie). Contrasto un po' più alto. Le cromature di sera non sono più bianche.
 - **Texture:** i muri erano saliti a 15 su 16; tolta la lettura del volume dai materiali che hanno la mappa di luce, il massimo è di nuovo 14. Pezzi, triangoli e programmi non cambiano.
 - Il Deposito resta con il suo volume: gli stessi attrezzi gli si possono applicare, se piace.
+
+### Giro 135 — i materiali del Laboratorio visti da vicino (24 dicembre 2026)
+
+Francesco: «prima materiali e poi deposito». Dopo la luce, è la cosa che si nota di più.
+
+- **Pietre dei tavoli disegnate da zero** (`tools/pietre_lab.py`), guardando le foto: Carrara con le vene sottili tutte in un verso, granito beige a onde (zona mista), nero e grigio con fiamme rosa (zona gesso), sale e pepe (metà destra della zona stampi), crema a macchioline (argilla e grès). Prima erano marmi simili di ambientCG. Ogni tavolo mostra un pezzo diverso, e lo spigolo è smussato di 3 mm. Nessun punto viene dalle foto: niente licenze e niente luce del flash dentro l'immagine.
+- **Finestre e porta che si specchiano** nel marmo e un poco nel pavimento, di giorno: non è una ripresa a 360° (che sul telefono non parte, giro 96) ma un conto sul rettangolo dell'apertura, sfumato con la ruvidezza (`specchi` in `cotta()`, `prova/attrezzi.js`). Non sa se in mezzo c'è un mobile.
+- **Legno:** la stessa tavola di ambientCG a definizione doppia, vena più netta e in rilievo, meno arancio, ingrigito e sporco in basso.
+- **Muri:** grana fine sopra il rilievo del rullo, crepe sottili, schizzi d'argilla fitti dietro ai torni. **Pavimento:** marmorizzatura meno forte, velature di argilla e gesso dove si lavora. **Volta** più grigio-verde.
+- **Tinta di giorno sui muri:** abbassata ancora (0,3), restava rosata dietro ai torni.
+- **Peso:** pezzi, triangoli e programmi come prima, 14 texture al massimo; 480 KB di immagini in più.

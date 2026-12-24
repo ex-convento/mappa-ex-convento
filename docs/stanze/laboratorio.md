@@ -138,3 +138,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Luce:** `node tools/luce_sala.js cartella 400` (server su 8123, `MAPPA_CDN187`, Embree: `apt-get install libembree-dev`). Rifà `lab_luce.webp` e `lab_luce_volume.webp`. Da rifare se si spostano tavoli, scaffale, torni, muri o faretti.
 - Le carte (superfici con la loro mappa) sono in `prova/stanze/laboratorio_luce.js`. Se si sposta un tavolo, prima va corretta la sua carta.
 - `tools/cuoci_volume_sala.py` e `tools/esporta_luce_sala.js` restano per il Deposito.
+
+## Giro 135
+- **Pietre:** `python3 tools/pietre_lab.py prova/texture` rifà `lab_marmo`, `lab_granito`, `lab_granito_scuro`, `lab_granito_fine`, `lab_giallina`. Zona 3–4: marmo a sinistra, sale e pepe a destra; zona 6–7: crema a macchioline.
+- **Riflessi delle aperture:** rettangoli `APERTURE` in `prova/stanze/laboratorio_luce.js`, colori in `prova/stanze/laboratorio.js`.

@@ -43,7 +43,7 @@ def riempi(x, ok, assi, giri=400):
         nuovo = ~ok & (n > 0); x[nuovo] = s[nuovo] / n[nuovo][:, None]; ok |= nuovo
     return x
 lum = lambda x: (x @ LU)[..., None]
-TINTA = .45   # quanto resta del colore dei rimbalzi di giorno: come il bilanciamento del bianco di una fotocamera, che toglie quasi tutto il rosso del patio
+TINTA = .3   # quanto resta del colore dei rimbalzi di giorno: come il bilanciamento del bianco di una fotocamera, che toglie quasi tutto il rosso del patio
 BIANCO = (P[P[:, 7] > .8][:, :3]).mean(0); BIANCO = BIANCO / (BIANCO @ LU)
 def giorno(x):
     l = np.maximum(lum(x), 1e-6); v = 1 - np.exp(-l * K); t = np.clip(x / l / (1 + (BIANCO - 1) * .7), .2, 3); t = 1 + (t - 1) * TINTA; return t / lum(t) * v
