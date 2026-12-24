@@ -5,6 +5,7 @@
    Volta (stime dalle foto, da controllare con il metro: docs/stanze/zona-forni.md): imposta a 3,0 m, chiave a 5,2 m, a botte appena
    acuta: due archi di raggio RA con i centri a ±CA dal mezzo, sull'imposta (tangente verticale all'imposta, spigolo leggero in chiave) */
 const arredi=(await import('./forni_arredi.js'+new URL(import.meta.url).search)).default;   /* forni, cabina e il resto (giro 140) */
+const scaffali=(await import('./forni_scaffali.js'+new URL(import.meta.url).search)).default;   /* scaffali e tavoli (giro 141) */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const LUCE=await import('./forni_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);   /* mappa di luce: vedi carte_luce.js */
 const IMP=3.0,HK=5.2,W=2.1,CA=((HK-IMP)**2-W*W)/(2*W),RA=W+CA;
@@ -95,7 +96,7 @@ APPLIQUE.forEach(([x,s])=>{const zw=s*W,zi=zw-s*.07,muro=s<0?'forni':'pezzi';
   [HL+.037,HL-.041].forEach(y=>lato(B(S,.4,.004,.08,vetro,x,y,zi),muro).castShadow=false)});
 /* x, z e direzione (inclinate appena verso la sala); uguali per tools/luce_sala.js, che le legge da qui */
 const LAMPADE=3.3,FARETTI=[[-1.77,-1.99,.13,0,1],[1.53,-1.99,.13,0,1],[1.82,1.99,-.13,0,1],[-1.53,1.99,-.13,0,1]];
-if(M.comune)arredi(M);
+if(M.comune){arredi(M);scaffali(M);S.children.forEach(o=>{if(o.userData?.id?.startsWith?.('table_dining_rect'))o.visible=false})}   /* i due tavoli dello scan sono rifatti */
 /* luce della sala (giri 84 e 137): di giorno il cielo e il sole che entrano da arco, porticina e finestrella e rimbalzano su muri, volta e pavimento, con i
    colori veri; di sera le applique. Muri, volta e pavimento hanno una mappa di luce (forni_luce.js), gli oggetti un volume da 10 cm. Il sole diretto resta quello
    della mappa, con le sue ombre */

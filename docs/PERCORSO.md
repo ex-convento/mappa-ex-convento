@@ -1007,3 +1007,14 @@ Francesco ha mandato un video della zona forni senza persone, uno del patio, la 
 - **Muri lunghi** riportati allo stesso crema della testata del portone: erano fotografati con una luce più calda e di giorno venivano marroni.
 - **Mappa di luce della sala** ricalcolata con i mobili nuovi e i muri più chiari.
 - **Peso:** 646 pezzi invece di 721 e 922 000 triangoli invece di 865 000; 10 texture al massimo, come prima.
+
+### Giro 141 — scaffali e tavoli della zona forni come nel video (24 dicembre 2026)
+
+Francesco: la zona forni del giro 140 è fluida, «continua con gli scaffali e i tavoli dei forni».
+
+- **Rifatti** in `prova/stanze/forni_scaffali.js`, una mesh per zona: scaffali degli smalti (6), tavoli di appoggio (7), scaffali dei pezzi (8), tavoli dell'infornata (9). Prima gli oggetti erano messi a caso; ora ogni cosa sta sul ripiano dove si vede nel video: coralli, portacandele, tazze, ciotole, cono, anfora, testa con i codini, vaso con i baffi, angeli rosa, sacchi, terracotta da infornare, secchi e vaschette di smalto con l'etichetta rossa.
+- **Nuovi:** cartello giallo sulla porta a doghe (scritte solo accennate), ombrello sul portone, matassa di filo, borsa di tela, bidone rosso, pedana sotto il tavolo d'ardesia.
+- **Tolti i 14 modelli** di Poly Haven e Sketchfab del giro 80 (3,1 MB nel progetto): non servono più, un'attesa in meno all'apertura.
+- Le sculture sono semplificate: si riconoscono, non sono copie.
+- **Mappa di luce** ricalcolata con gli scaffali nuovi.
+- **Peso:** 570 pezzi (646 al giro 140), 834 000 triangoli (922 000), 10 texture al massimo; geometria 44 MB (38).

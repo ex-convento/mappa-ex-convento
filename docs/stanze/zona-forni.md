@@ -174,4 +174,5 @@ Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole pi
 ## Giro 120
 - Zone 1, 2, 3, 5 e 9 con la loro inquadratura (`visteZona` in `stanze/zona-forni.js`): quella automatica finiva dietro gli scaffali. Le porte si toccano.
 - **Porticina e sportellino (giro 139):** `M.infisso(…,'portone')`: restano finché si vede il portone da dentro o da fuori. Verso il vano hanno le doghe della faccia esterna, come nel video del 24/12/2026.
-- **Oggetti del giro 140:** zone 1–5, pila di secchi col coperchio arancio e angolo degli scarti in `prova/stanze/forni_arredi.js`, dal video di Francesco del 24/12/2026. Restano in `stanze/zona-forni.js` scaffali degli smalti (6), tavoli di appoggio (7), scaffali dei pezzi (8) e tavoli dell'infornata (9).
+- **Oggetti del giro 140:** zone 1–5, pila di secchi col coperchio arancio e angolo degli scarti in `prova/stanze/forni_arredi.js`, dal video di Francesco del 24/12/2026.
+- **Oggetti del giro 141:** zone 6–9, cartello, ombrello e filo in `prova/stanze/forni_scaffali.js`. In `stanze/zona-forni.js` restano solo gli oggetti della mappa vecchia.
