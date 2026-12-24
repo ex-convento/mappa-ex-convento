@@ -1,8 +1,8 @@
 {
-  "_leggimi": "Testi della mappa dello Studio. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md. Stanza in prova (dicembre 2026): si vede solo aggiungendo ?studio=1 all'indirizzo.",
+  "_leggimi": "Testi della mappa dello Studio. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md.",
   "stanza": {
     "nome": "Studio",
-    "descrizione": "Studio accanto al Laboratorio · volta a padiglione, bancone e scrivania",
+    "descrizione": "Studio accanto al Laboratorio · volta a padiglione, bancone, vetrina delle ceramiche e scrivania",
     "numeri": [
       {
         "valore": "24",

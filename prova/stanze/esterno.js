@@ -16,7 +16,7 @@ const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1
 const PORTICINA={c:3.26,w:.56,y0:.01,h:2.0},FINESTRELLA={c:3.825,w:.39,y0:2.65,h:.35};
 
 export default {
-  id:'esterno',titolo:'Esterno',
+  id:'esterno',soloLuci:['sole','portone','patio','palo'],titolo:'Esterno',
   tieni:['geo','struttura','oggetti'],
   viste:{occhio:{p:[-2.6,1.6,-27],t:[-7.5,4.2,-19.5]}},
   costruisci
@@ -307,7 +307,7 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
      Con l'edificio del Laboratorio fa un solo tetto; copre Laboratorio e Deposito e sfuma con lo zoom come gli altri fianchi --- */
   const O=new THREE.Group();M.S.add(O);const H=13.6,HR=13.3,ZT=-3.1,XS=-17.3,ZC=-1.5,xa=-11.82;
   /* con lo Studio (giro 143) il palazzo in basso comincia 1,3 m più in là: lì ci sono la sua parete e la porta verso la sala accanto */
-  const corpo=(h,d,z)=>{if(!M.ambienti?.includes('studio'))return B(O,xa-XS,h,d,rosa,(xa+XS)/2,0,z);const xb=xa-1.3,y=5.4;B(O,xa-XS,h-y,d,rosa,(xa+XS)/2,y,z);B(O,xb-XS,y,d,rosa,(xb+XS)/2,0,z)};
+  const corpo=(h,d,z)=>{const xb=xa-1.3,y=5.4;B(O,xa-XS,h-y,d,rosa,(xa+XS)/2,y,z);B(O,xb-XS,y,d,rosa,(xb+XS)/2,0,z)};
   corpo(11.3,3.6,ZT+1.8);tetto(B(O,xa-XS-.1,.1,3.5,grigio,(xa+XS)/2,11.3,ZT+1.8));B(O,xa-XS,.42,.25,rosa,(xa+XS)/2,11.3,ZT+.12);B(O,xa-XS+.05,.07,.4,leccese,(xa+XS)/2,11.72,ZT+.12);B(O,xa-XS,.14,.1,leccese,(xa+XS)/2,10.75,ZT-.03);
   corpo(HR-.8,ZR-.35-ZT-3.6,(ZT+3.6+ZR-.35)/2);tetto(B(O,xa-XS-.1,.1,ZR-.45-ZT-3.6,grigio,(xa+XS)/2,HR-.8,(ZT+3.6+ZR-.35)/2));B(O,xa-XS,.8,.25,rosa,(xa+XS)/2,HR-.8,ZT+3.72);
   B(O,XS-XI,H-.8,ZR-.35-ZC-.3,crema,(XS+XI)/2,0,(ZC+.3+ZR-.35)/2);tetto(B(O,XS-XI-.1,.1,ZR-.65-ZC,grigio,(XS+XI)/2,H-.8,(ZC+ZR-.05)/2));
@@ -320,7 +320,7 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
   B(O,1.25,1.9,.85,M.std(0xc9ccce,{roughness:.6}),-14.2,11.4,ZT+1.5);
   /* due finestre con l'inferriata sull'ala degli Istituti, verso il chiostro */
   const fx=new THREE.Group();fx.rotation.y=Math.PI/2;fx.position.set(XI,0,0);g.add(fx);finestre(M,fx,[[5.6,.8,8.9,1.45],[9.2,.8,8.9,1.45]],TINTE,.17);
-  fondi(M,O);aFianco(M,O,'laboratorio',['deposito','patio'],[-3.7,9.3])}
+  fondi(M,O);aFianco(M,O,'laboratorio',['deposito','patio','studio'],[-3.7,9.3])}
 
 /* --- campanile (rifatto al giro 115 sulle foto di Francesco, solo riferimento): sta sul tetto degli Istituti, vicino allo spigolo verso la
    chiesa. Fusto di tufo 1,05 × 1,80 m attraversato da un arco alto e stretto che guarda a est e a ovest; verso la piazzetta e verso il retro
@@ -368,7 +368,7 @@ function piazzetta(gr,z0){
   /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari, senza ombre: da sola passerebbe il muretto e arriverebbe sul prato e fino
      alla chiesa. Perciò ha una sagoma (Francesco, giro 138, con il disegno sulla mappa): mezza luna di RF metri con il lato dritto sul muretto,
      sfumata sul bordo tondo e niente dietro. u = metri davanti al muretto, v = metri lungo il muretto dal centro della mezza luna */
-  const l=M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.24*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24});
+  const l=M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.24*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24,nome:'palo'});
   l.colorNode=M.TSL.Fn(()=>FARO(M.TSL));
   M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}

@@ -8,7 +8,7 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
 (async()=>{fs.mkdirSync(D,{recursive:true});fs.writeFileSync(D+'/package.json','{"type":"module"}');[NOME+'_luce.js','carte_luce.js'].forEach(f=>fs.copyFileSync(STANZE+f,D+'/'+f));
  const L=await import(path.resolve(D,NOME+'_luce.js')),{punto}=await import(path.resolve(D,'carte_luce.js')),C=L.CALCOLO,G=C.volume;
  if(!process.env.SOLO){
- const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0'+(SALA==='studio'?'&studio=1':''));await pronto(p,err,200000);await p.waitForTimeout(3000);
+ const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0');await pronto(p,err,200000);await p.waitForTimeout(3000);
  const r=await p.evaluate(SALA=>{window.ora&&window.ora(11);const S=window.scena;S.updateMatrixWorld(true);const V=S.position.constructor,out=[],cache=new Map();let sole=null;
   const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
   const media=t=>{if(!t?.image)return[1,1,1];if(!cache.has(t.uuid)){let m=[.5,.5,.5];try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.image,0,0,32,32);const d=g.getImageData(0,0,32,32).data;m=[0,0,0];for(let i=0;i<4096;i+=4)for(let k=0;k<3;k++)m[k]+=lin(d[i+k])/1024}catch{}cache.set(t.uuid,m)}return cache.get(t.uuid)};
@@ -22,7 +22,7 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
    const s=amb(m);if(!s||(s==='zona-forni'&&SALA!=='zona-forni'))return;const M=[].concat(m.material),g=m.geometry,P=g.attributes.position,ix=g.index,n=ix?ix.count:P.count,v=new V,ti=g.attributes.tinta;
    const I=M.map(k=>{if(k.visible===false||(k.transparent&&(k.userData.op0??k.opacity)<.5))return null;const h=k.color?.getHex(),a=NOTI[k.name]&&s==='laboratorio'?NOTI[k.name]:(([x,y,z])=>[x*k.color.r,y*k.color.g,z*k.color.b])(media(k.map));
      const ri=k.userData.riflette;   /* colore medio detto dalla stanza, per i materiali che si dipingono con i nodi */
-     return{a:(ri||a).map(x=>Math.min(.85,x)),t:s===SALA?(h===0x33414c||h===0xd9c58a?3:0):(s==='laboratorio'||s==='deposito')&&SALA!=='zona-forni'?1:2}});
+     return{a:(ri||a).map(x=>Math.min(.85,x)),t:s===SALA?(h===0x33414c||h===0xd9c58a?3:0):(s==='laboratorio'||s==='deposito'||s==='studio')&&SALA!=='zona-forni'?1:2}});
    if(SALA!=='zona-forni'&&m.parent?.position.y>3.5&&m.parent.position.y<3.7&&m.parent.children.length===3)return;   /* i corpi dei faretti */
    const gr=g.groups.length&&M.length>1?g.groups:[{start:0,count:n,materialIndex:0}];
    for(let c=0;c<(m.isInstancedMesh?m.count:1);c++){mw.multiplyMatrices(INV,m.matrixWorld);if(m.isInstancedMesh){m.getMatrixAt(c,mi);mw.multiply(mi)}

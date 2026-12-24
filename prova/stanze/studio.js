@@ -8,7 +8,7 @@ const {XW,XE,ZN,ZS,IMP,quota,luna,distL,ZL}=LUCE;   /* misure e volta: le stesse
 /* quattro applique a 2,88 m, accese nelle foto: ognuna getta luce in su e in giù. x, z, direzione, forza. Le legge da qui anche tools/luce_sala.js */
 export const FARETTI=[[2.47,-1.4,0,.3,1],[2.47,1.88,0,.3,1],[-2.15,1.8,0,-.3,1],[-2.15,-1.42,0,-.3,1],[2.47,-1.4,3.1416,-.35,.8],[2.47,1.88,3.1416,-.35,.8],[-2.15,1.8,3.1416,.35,.8],[-2.15,-1.42,3.1416,.35,.8]];
 export default {
-  id:'studio',titolo:'Studio',nota:'Studio, dallo scan di Francesco.',
+  id:'studio',soloLuci:[],titolo:'Studio',nota:'Studio, dallo scan di Francesco.',
   luce:{cielo:false,emisfero:1.7,ambiente:.7,esposizione:1.15},
   lati:[{id:'lab',asse:'x',piano:-3.0,s:-1,confine:true},{id:'ovest',asse:'x',piano:2.75,s:1},{id:'nord',asse:'z',piano:-2.0,s:-1},{id:'sud',asse:'z',piano:2.4,s:1},{id:'volta',n:[0,1,0],d:IMP+.05,banda:[-.2,2.5]}],
   viste:{insieme:{p:[-.2,9,8.6],t:[.1,.7,.2],etichetta:'3D'},alto:{p:[.16,17,.24],t:[.16,0,.23],etichetta:"Dall'alto"},occhio:{p:[1.75,1.6,-1.0],t:[-.7,1.2,1.3],etichetta:'Dentro',interna:true}},
@@ -28,7 +28,7 @@ const muroC=(()=>{const n=N(W.mul(.7)).add(N(W.mul(2.3)).mul(.45)).toVar(),n2=N(
     caduto=T.smoothstep(0,.05,fitto),orlo=T.smoothstep(.1,.02,fitto).mul(caduto),umido=T.smoothstep(.0,.8,n.add(basso.mul(.35)).add(nicchia.mul(.35))),
     bianco=C0.rgb.mul(T.mix(T.vec3(1.02,1.01,.99),T.vec3(.86,.83,.75),umido)),sotto=T.vec3(.50,.46,.38).mul(n2.mul(.2).add(1));
     /* la lunetta sopra la cornice è annerita come la volta, con qualche scaglia di calce */
-    const nero=T.step(3.62,L3.y).mul(T.step(L3.x,-2.2)).mul(T.smoothstep(.5,.42,n2.add(n.mul(.4)))),muro=T.mix(bianco,sotto.mul(orlo.mul(-.2).add(1)),caduto.mul(.85));
+    const nero=T.step(3.62,L3.y).mul(T.step(L3.x,-2.2)).mul(T.step(-2.32,L3.x)).mul(T.smoothstep(.5,.42,n2.add(n.mul(.4)))),muro=T.mix(bianco,sotto.mul(orlo.mul(-.2).add(1)),caduto.mul(.85));
   return T.vec4(T.mix(muro,T.vec3(.13,.115,.092).mul(n2.mul(.25).add(1)),nero),1)})();
 const intonaco=texture('lab_intonaco_nor.webp',{metri:1.6,srgb:false}),
   rilievo=T.normalMap(T.texture(intonaco,T.uv().div(1.6)).rgb.mul(.62).add(T.texture(intonaco,T.uv().mul(1.9).add(.31)).rgb.mul(.38)),T.vec2(1.15));
@@ -57,11 +57,11 @@ const rett=(a,b,y0,y1)=>[[a,y0],[b,y0],[b,y1],[a,y1]];
 const arco=(c,a,imp,b,y0=0,n=32)=>[[c-a,y0],[c+a,y0],...Array.from({length:n+1},(_,i)=>{const t=Math.PI*i/n;return[c+a*Math.cos(t),imp+b*Math.sin(t)]})];
 const estrudi=(sh,sp)=>new THREE.ExtrudeGeometry(sh,{depth:sp,bevelEnabled:false});
 /* asse z: faccia su z0..z0+sp; asse x: l'ascissa del disegno diventa z, lo spessore va da x0 indietro (x0−sp) */
-const due=(g,l,m)=>{const [f,s]=g.groups;uvMetri(g);[[f,m],[s,m===MURO?MUROV:m]].forEach(([q,mt])=>{const k=new THREE.BufferGeometry();for(const a in g.attributes){const A=g.attributes[a];k.setAttribute(a,new THREE.BufferAttribute(A.array.slice(q.start*A.itemSize,(q.start+q.count)*A.itemSize),A.itemSize))}lato(metti(S,k,mt),l)})},
+const due=(g,l,m)=>{const [f,s]=g.groups;uvMetri(g);[[f,m],[s,m===MURO?MUROV:m]].forEach(([q,mt])=>{const k=new THREE.BufferGeometry();for(const a in g.attributes){const A=g.attributes[a];k.setAttribute(a,new THREE.BufferAttribute(A.array.slice(q.start*A.itemSize,(q.start+q.count)*A.itemSize),A.itemSize))}lato(metti(S,k,mt),...[].concat(l))})},
   muroZ=(sh,z0,sp,l,m=MURO)=>due(estrudi(sh,sp).translate(0,0,z0),l,m),
   muroX=(sh,x0,sp,l,m=MURO)=>due(estrudi(sh,sp).rotateY(-Math.PI/2).translate(x0,0,0),l,m),
   /* blocco in pianta [[x,z],...] da y0 a y1 */
-  blocco=(pts,y0,y1,l,m=MUROV)=>lato(metti(S,uvMetri(estrudi(Sh(pts.map(([x,z])=>[x,-z])),y1-y0).rotateX(-Math.PI/2).translate(0,y0,0)),m),l);
+  blocco=(pts,y0,y1,l,m=MUROV)=>lato(metti(S,uvMetri(estrudi(Sh(pts.map(([x,z])=>[x,-z])),y1-y0).rotateX(-Math.PI/2).translate(0,y0,0)),m),...[].concat(l));
 /* nord nella mappa: la nicchia grande ad arco, profonda 83 cm */
 {const s=Sh(rett(XW-.25,XE+.5,0,IMP));s.holes.push(Pa(arco(.04,1.69,1.45,1.52)));muroZ(s,ZN-.83,.83,'nord');muroZ(Sh(rett(-1.75,1.83,0,3.05)),ZN-.93,.1,'nord')}
 /* sud: la nicchia del frigo */
@@ -70,8 +70,10 @@ const due=(g,l,m)=>{const [f,s]=g.groups;uvMetri(g);[[f,m],[s,m===MURO?MUROV:m]]
 {const porta=rett(-.37,.87,0,2.2),a=Sh(rett(ZN,ZS,0,IMP)),b=Sh(rett(ZN,ZS,0,IMP));a.holes.push(Pa(porta),Pa(arco(-1.47,.16,1.1,.13,.99,14)));b.holes.push(Pa(porta));
   muroX(a,XE+.2,.2,'ovest');muroX(b,XE+.5,.3,'ovest')}
 /* est: l'arco con le colonnine, il vano della P4 con le spalle svasate e, sopra la cornice, la lunetta con la finestra */
-const ARC={c:.22,a:1.26,imp:2.2,b:.52},FIN=[-.25,.72,3.58,4.55];
-{const cima=Array.from({length:49},(_,i)=>{const z=ZS-(ZS-ZN)*i/48;return[z,Math.max(IMP,luna(z))]}),s=Sh([[ZN,0],[ZS,0],...cima]);s.holes.push(Pa(arco(ARC.c,ARC.a,ARC.imp,ARC.b)),Pa(rett(...FIN)));muroX(s,XW,.25,'lab');
+const ARC={c:.22,a:1.26,imp:2.2,b:.52},FIN=[-.25,.72,3.6,4.55];
+{const cima=Array.from({length:49},(_,i)=>{const z=ZS-(ZS-ZN)*i/48;return[z,Math.max(IMP,luna(z))]}),s=Sh(rett(ZN,ZS,0,IMP));s.holes.push(Pa(arco(ARC.c,ARC.a,ARC.imp,ARC.b)));muroX(s,XW,.25,'lab');
+  /* la parte sopra l'imposta va via con la volta: guardando dall'alto restava in piedi da sola, con la finestra (giro 144) */
+  const su=Sh([[FIN[0],IMP],[ZN,IMP],...cima.reverse().filter(q=>q[1]>IMP),[ZS,IMP],[FIN[1],IMP],[FIN[1],FIN[3]],[FIN[0],FIN[3]]]);muroX(su,XW,.25,['volta','lab']);
   const b=-2.54,f=-2.77,l=-3.2,y=IMP;blocco([[b,ZN],[b,-1.05],[f,-.385],[l,-.40],[l,ZN]],0,y,'lab');blocco([[b,ZS],[b,1.49],[f,.86],[l,.90],[l,ZS]],0,y,'lab');blocco([[f,-.385],[f,.86],[l,.90],[l,-.40]],2.31,y,'lab')}
 /* cornice dell'arco, sottarco e colonnine in pietra */
 {const anello=(a,b,i,j)=>{const n=36,p=[];for(let k=0;k<=n;k++){const t=Math.PI*k/n;p.push([ARC.c+(ARC.a+a)*Math.cos(t),ARC.imp+(ARC.b+b)*Math.sin(t)])}for(let k=n;k>=0;k--){const t=Math.PI*k/n;p.push([ARC.c+(ARC.a+i)*Math.cos(t),ARC.imp+(ARC.b+j)*Math.sin(t)])}return Sh(p)};
@@ -111,9 +113,11 @@ const BUIO=M.std(0x1a1c22,{side:THREE.BackSide,roughness:1});{const o=metti(S,ne
 const LEGNO={c:0x5a2c1a,r:.5,u:.5,p:.4,g:[.5,0,0]};
 const VETRO=new THREE.MeshStandardNodeMaterial({color:0x33414c,roughness:.25,emissive:0xaec6e4,emissiveIntensity:1});
 {const p=pezzi(),[a,b,y0,y1]=FIN,x=XW-.08,h=y1-y0,telaio=(q,w,H)=>{q.b(.06,H,.055,LEGNO,0,0,0);q.b(.06,H,.055,LEGNO,0,0,w-.055);[0,H-.055].forEach(y=>q.b(.06,.055,w,LEGNO,0,y,w/2-.0275))};
+  /* sguincio del vano fino al muro del Laboratorio (giro 144): di là si vede questa finestra */
+  [[-3.2,a-.12,a],[-3.2,b,b+.12]].forEach(([l,q0,q1])=>blocco([[-2.54,q0],[-2.54,q1],[l,q1],[l,q0]],IMP,y1+.12,['volta','lab']));blocco([[-2.54,a],[-2.54,b],[-3.2,b],[-3.2,a]],y1,y1+.12,['volta','lab']);
   p.con(x,y0+.02,a+.04,0,q=>telaio(q,b-a-.03,h-.04));
   p.con(XW-.03,y0+.04,a+.05,1.35,q=>{telaio(q,b-a-.1,h-.09)});
-  lato(p.mesh(),'lab');const v=metti(S,new THREE.PlaneGeometry(b-a,h).rotateY(Math.PI/2).translate(XW-.2,(y0+y1)/2,(a+b)/2),VETRO);v.castShadow=false;lato(v,'lab')}
+  lato(p.mesh(),'volta','lab');const v=metti(S,new THREE.PlaneGeometry(b-a,h).rotateY(Math.PI/2).translate(XW-.2,(y0+y1)/2,(a+b)/2),VETRO);v.castShadow=false;lato(v,'volta','lab')}
 
 /* ---------- applique: guscio grigio con i due vetri accesi ---------- */
 const ACCESO=new THREE.MeshStandardNodeMaterial({color:0xfff6e4,emissive:0xffe9c4,emissiveIntensity:8});

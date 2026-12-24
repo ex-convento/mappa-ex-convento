@@ -1,6 +1,6 @@
 # Stanza: Studio
 
-Annessa al Laboratorio, oltre la P4 (giro 143). **In prova:** nella mappa si vede solo con `?stanza=studio` o `?studio=1`; per i soci si accende quando Francesco dà il via (togliere la condizione in `nuova/motore.js` e `nuova/index.html`, mettendo `'studio'` negli elenchi).
+Annessa al Laboratorio, oltre la P4. Fatta al giro 143, nella mappa di tutti dal giro 144.
 
 - Scan: app 3D Model Anything, 24/12/2026 (264 foto con la posizione, mesh LiDAR). Solo riferimento, mai su GitHub.
 - File: `stanze/studio.js` (descrizione), `prova/stanze/studio.js` (muri, volta, lampade, luce), `prova/stanze/studio_arredi.js` (arredi), `prova/stanze/studio_luce.js` (misure, forma della volta e carte di luce), `contenuti/studio.json` (testi).
@@ -16,7 +16,7 @@ Quelle dello scan, in metri, pavimento a 0. Nella mappa: **x mappa = −9,20 −
 | Sala | x da −2,29 a 2,61; z da −1,80 a 2,27 (4,9 × 4,1 m) |
 | Volta a padiglione | imposta 3,60 m, centro 5,08 m; stesso profilo sui quattro lati (`quota(d)`) |
 | Lunetta della finestra | parabola con la cima a 5,07 m; finestra 0,97 × 0,97 m da 3,58 m |
-| P4 | 1,28 × 2,31 m (lo scan Polycam del Laboratorio diceva 1,14 × 1,91: in alto c'è una stoffa appesa); con lo Studio il vano nel muro del Laboratorio prende la misura nuova |
+| P4 | 1,28 × 2,31 m (lo scan Polycam del Laboratorio diceva 1,14 × 1,91: in alto c'è una stoffa appesa); il vano nel muro del Laboratorio ha la misura nuova |
 | Arco sulla P4 | da z −1,04 a 1,48, imposta 2,20, cima 2,72 m, profondo 25 cm |
 | P6, verso la sala accanto | 1,24 × 2,20 m, a ponente |
 | Nicchia grande (nord nella mappa) | larga 3,38, alta 2,97, profonda 0,83 m |
@@ -41,7 +41,16 @@ Il bidone nero della raccolta (Francesco: era lì solo per poco), marchi, scritt
 
 ## Nel resto della mappa
 
-Il muro del Laboratorio verso il palazzo (x −11,5) e il palazzo accanto entravano di 30 cm nello Studio: con lo Studio acceso si aprono sotto i 5,3 m (`stanze/esterno.js`, `corpo()` in `prova/stanze/esterno.js`).
+Il muro del Laboratorio verso il palazzo (x −11,5) e il palazzo accanto entravano di 30 cm nello Studio: ora si aprono sotto i 5,3 m (`stanze/esterno.js`, `corpo()` in `prova/stanze/esterno.js`).
+
+## Disposizione del 24/12/2026, sera (giro 144)
+
+Dalle foto di Francesco; lo scan era della mattina.
+- **Vetrina ovale** delle ceramiche (1,0 × 0,44 m, alta 1,88: misure lette in foto) dove c'era il tavolo, tra la nicchietta e la P6. Cinque piani, cartellini senza prezzo, telecamera in cima.
+- **Tavolo chiaro** nella nicchia grande, davanti al telo, con due sedie rosse e i vasetti bianchi; a destra il **tavolo pieghevole** chiuso, coi cassetti verso la sala, con sopra il termoventilatore.
+- **Bancone:** bauletto e alzata a un capo, tablet e terminale all'altro, bicchieri in mezzo; davanti i **due sgabelli neri** che erano nel Laboratorio.
+- **Tolti:** scatolone, cassetta e lastre di faesite, la sedia tra gli appendiabiti. Non riportati: scopa e pannello appoggiati al bancone (di passaggio), computer portatile, telefono, scritta sulla vetrina.
+- La parte del muro della P4 sopra l'imposta, con la finestra, va via con la volta guardando dall'alto.
 
 ## Da decidere con Francesco
 

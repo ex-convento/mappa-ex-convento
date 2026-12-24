@@ -92,7 +92,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - Muri di testa (`Wall_1`, `Wall_2`) rifatti con l'arco della volta, non più quello a sei lati dello scan. Vetro della finestra est chiaro di giorno.
 
 ## Giro 120
-- Oltre la P4 un vano in ombra, provvisorio: da rifare quando si conosce lo Studio. Con lo Studio acceso (giro 143, in prova) il vano non c'è più e la P4 è 1,28 × 2,31 m.
+- Oltre la P4 un vano in ombra, provvisorio: da rifare quando si conosce lo Studio. Tolto: ora c'è lo Studio, e la P4 è 1,28 × 2,31 m (giri 143 e 144).
 - La zona 14 ha la sua inquadratura (`visteZona`). Le porte si toccano.
 
 ## Giro 122
@@ -142,3 +142,12 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Pietre:** `python3 tools/pietre_lab.py prova/texture` rifà `lab_marmo`, `lab_granito`, `lab_granito_scuro`, `lab_granito_fine`, `lab_giallina`. Zona 3–4: marmo a sinistra, sale e pepe a destra; zona 6–7: crema a macchioline.
 - **Riflessi delle aperture:** rettangoli `APERTURE` in `prova/stanze/laboratorio_luce.js`, colori in `prova/stanze/laboratorio.js`.
 - **P3 (giro 139):** telaio e anta sono un pezzo a sé, `M.infisso(…,'P3')`: restano finché si vede il muro dalla sala o dal patio.
+
+## Giro 144 — disposizione del 24/12/2026
+Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratorio.js`); `stanze/laboratorio.js` tiene i posti vecchi per la mappa vecchia. Posti ricavati dalle foto con la prospettiva, usando come metro il marmo da 1 × 1 m (misura di Francesco): scarto stimato 5–10 cm.
+- **Tavoli da lavoro (14):** marmo 1,00 × 1,00 m, in fila al centro: x = −1,95, −0,41, 1,15, 2,78; z tra 0 e 0,05.
+- **Zona mista (10):** accanto a P1, x da −2,99 a −1,91. **Zona gesso (11):** non si è mossa.
+- **Spianatrice (9):** centro (0,22; 1,98), girata di 90° col volantone verso la sala.
+- **Sedute:** due sedie rosse e due sgabelli di vimini ai tavoli da lavoro, i due verdi alla zona stampi; i neri sono nello Studio.
+- **Finestrella sopra la P4:** vano vero da 3,60 a 4,55 m, si vede la finestra dello Studio. Prima era dipinta, più bassa e più piccola.
+- Non riportati: computer portatile (Francesco: ignorarlo), zaini, mascherina, stoffa sulla P4, nastro rosso a terra. I torni non si vedono bene nelle foto: restano dove erano.

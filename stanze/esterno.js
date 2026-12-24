@@ -22,7 +22,7 @@ registraStanza({
     const {S,B,C,std,TX,canvasTex,mottle,stroke,parete,gruppo,rnd,esterno}=M,tel=M.telefono??matchMedia('(pointer:coarse)').matches;
     const FORNI=['zona-forni'],PATIO=['patio'],
       /* il Deposito c'è solo nella mappa nuova: nella vecchia ciò che lo copre vale per il Laboratorio (nominarlo la fermava con un errore, giro 114) */
-      DEP=[M.realistica?'deposito':'laboratorio'],EDIFICIO=M.realistica?['laboratorio','deposito']:DEP;
+      DEP=[M.realistica?'deposito':'laboratorio'],EDIFICIO=M.realistica?['laboratorio','deposito','studio']:DEP;
     /* filo interno del muro lungo il vicolo: prosegue il muro obliquo del Laboratorio (passa per lo spigolo dei forni) */
     const L=z=>5.08+0.3295*(z+0.275);
     const ZF=-19.13,SP=.32,ZE=ZF-SP;           /* facciata: faccia interna (dietro il portone) e faccia sulla piazzetta */
@@ -313,6 +313,6 @@ registraStanza({
       muro([XA+.15,ZF],[XA+.15,ZT],HT+.9,.3,rosa,{},SU);fascia([XA+.15,ZF],[XA+.15,ZT],HT+.9,.07,.42,{},SU);
       const zf=M.realistica?ZR-.1:12.5,sf=M.realistica?{}:{x1:[0,3.6]};   /* mappa nuova: fin dentro il retro (a filo spuntava una striscia rossa sul grigio, giro 120), disegnato in prova/stanze/esterno.js */
       /* il muro verso il palazzo si apre dove c'è lo Studio, che ha la sua parete 30 cm più in là (giro 143) */
-      muro([XT+.15,ZT],[XT+.15,zf],H2,.3,rosa,sf,EDIFICIO,M.ambienti?.includes('studio')?[{u:-.55-ZT,w:5.9,y0:.0005,h:5.3}]:[]);fascia([XT+.15,ZT],[XT+.15,zf],H2,.07,.42,sf,EDIFICIO)}
+      muro([XT+.15,ZT],[XT+.15,zf],H2,.3,rosa,sf,EDIFICIO,M.realistica?[{u:-.55-ZT,w:5.9,y0:.0005,h:5.3}]:[]);fascia([XT+.15,ZT],[XT+.15,zf],H2,.07,.42,sf,EDIFICIO)}
   }
 });

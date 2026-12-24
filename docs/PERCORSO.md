@@ -374,3 +374,16 @@ Francesco ha mandato lo scan dello Studio, la stanza oltre la P4. Prima stanza f
 - **P4 più grande** con lo Studio acceso: 1,28 × 2,31 m, misura dello scan nuovo.
 - **Tolto il bidone nero** (Francesco: era lì solo temporaneamente).
 - **Peso con lo Studio:** 601 pezzi (570 senza), 896 000 triangoli (834 000), 10 texture al massimo per programma, nessuna luce in più.
+
+### Giro 144 — lo Studio nella mappa di tutti, disposizione nuova, apertura più leggera (24 dicembre 2026)
+
+Francesco: lo Studio va bene, ma «ci mette un'eternità a caricare»; unirlo alla mappa, con la nuova disposizione di Studio e Laboratorio (sedici foto, solo riferimento) e più veloce.
+
+- **Studio in `AMBIENTI`:** via la condizione `?studio=1`. I tetti del Laboratorio coprono anche lui, così da fuori non si disegna.
+- **Disposizione nuova** delle due stanze: posti e misure in `docs/stanze/studio.md` e `docs/stanze/laboratorio.md`. Luce delle due sale ricalcolata.
+- **Perché era lento:** ogni materiale di ogni stanza calcolava tutte e cinque le luci della mappa, con quattro ombre, anche dove non arrivano. Ora ogni modulo dice quali gli servono con `soloLuci` (`'sole'` e i nomi dati a `faretto()`): Laboratorio e Deposito solo il sole, Studio nessuna, le altre le loro. Chi aggiunge una luce deve darle un nome e metterla in `soloLuci` delle stanze che la ricevono.
+- **Faretti delle sale** in un ciclo (`luceFaretti`) invece che ripetuti per esteso in ogni programma.
+- **File di Studio e zona forni** chiesti subito all'apertura, non uno dopo l'altro.
+- **Misure sul telefono simulato, senza scheda grafica:** testo dei programmi 2,8 MB invece di 3,6 pur con una stanza in più; 9 texture al massimo invece di 10. Aprendo dallo Studio: prima vista 3,5 s (era 4,2), tutto pronto 27 s (era 33). Le immagini di patio, forni e facciata sono uguali a prima. Da provare sull'iPhone di Francesco.
+- **Peso:** 596 pezzi, 918 000 triangoli.
+- **Provato e lasciato:** comprimere i modelli delle piante del patio (circa 1,5 MB in meno, ma arrivano dopo che la mappa si vede e si rischia di rovinarli).
