@@ -919,3 +919,16 @@ Francesco: «Ne è rimasto uno, spostato a lato come nel modello della stand up.
 - **Motore:** un modulo realistico può dare `etichette`, `direzioneZoom` e `visteZona` sue, senza toccare la mappa vecchia. Uno scaffale senza modulo si chiama solo «Scaffale».
 - **Testi:** la mappa vecchia disegna ancora tre scaffali e legge lo stesso file, quindi `centrale` e `destro` restano in `contenuti/laboratorio.json`; la descrizione della zona 8 ora parla di uno.
 - **Totore:** il posto preferito è in cima allo scaffale nuovo; ci arriva dal tavolo del grès (provato).
+
+### Giro 133 — le pareti del Laboratorio, il battiscopa e i sacchi (24 dicembre 2026)
+
+Francesco: «continua con l'aspetto delle stanze». Guardate da vicino tutte e quattro: i punti più «disegnati» erano le cose appese ai muri del Laboratorio e i sacchi sfaccettati un po' ovunque. Rifatti dalle stesse foto del 23 dicembre.
+
+- **P3:** telaio di legno scuro e anta a vetri aperta verso il patio, con il maniglione rosso. Le pareti del passaggio sono di intonaco chiaro, non rosa.
+- **Parete del patio** (`prova/stanze/laboratorio_muri.js`, file nuovo): bacheca, rastrelliera di filo con i rotoli infilati nei ganci, estintore, quadro elettrico, pulsante d'allarme, cartelli, maschera, piatto traforato, disegni a china. Ora si dissolve insieme alla parete: prima, guardando da fuori, restava sospesa in aria.
+- **Parete nord:** i due attrezzi con il manico arancione erano palanchini, non seghe: corretti forma e testo. Aggiunti la tavola dipinta, due schizzi, la squadra azzurra e altre lastre appoggiate.
+- **Pannello accanto a P1:** mani di calce in verticale, truciolo e fascia sporca in basso, al posto delle macchie squadrate.
+- **Fogli e cartelli** sono in un'immagine sola disegnata dal codice: una texture al posto di cinque. Niente nomi, volti o marchi: tavola, maschera e manifesto sono inventati, simili solo nei colori. La kefiah e il quadretto restano fuori, come deciso.
+- **Battiscopa** di pietra bruna, come nel Deposito. **Piastrelle** da 40 cm (misura di Francesco, erano 42) con le fughe sottili e scure al posto di quelle bianche; vale anche per il Deposito.
+- **Sacchi e buste** di tutte le stanze (`p.s()` in `prova/attrezzi.js`): pieghe morbide. `carta: true` tiene gli spigoli di prima, per la scultura accartocciata del Deposito.
+- **Peso:** 719 pezzi (741), 865 000 triangoli (834 000), 112 programmi (110), sempre 14 texture. Totore passa dalla P3 aperta, in tutti e due i versi.

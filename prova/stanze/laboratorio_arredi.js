@@ -2,6 +2,7 @@
    Posti e ingombri vengono da stanze/laboratorio.js, che disegna gli stessi oggetti nella mappa vecchia; dove la foto dice altro vale la foto (vedi
    docs/PERCORSO.md, giro 131). Tutto con pezzi() (prova/attrezzi.js): una mesh per zona e una per ripiano, un materiale solo */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const muri=(await import('./laboratorio_muri.js'+new URL(import.meta.url).search)).default;
 export default function arredi(M,illumina){
   const {S,pezzi,comune:{zone,ripiano,selectSlot,tag},THREE}=M,PI=Math.PI,q=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(130);
   let mat=null;const chiudi=(p,g,suo)=>{const o=p.mesh(g);mat??=illumina(o.material.clone());o.material=suo?mat.clone():mat;o.castShadow=o.receiveShadow=true;return o},Z=(n,f)=>{const g=zone(n),p=pezzi();f(p);return chiudi(p,g)};
@@ -105,18 +106,8 @@ export default function arredi(M,illumina){
   /* 11 · zona gesso: secchio, sacchetto annodato e spugna sul granito; sotto, vasche azzurre */
   Z('11',p=>{const y=.915;secchio(p,.12,-1.55,y,1.65,{...BIANCO,u:.8},{ry:2.2,pieno:{c:0xe9e6dc,r:.95,u:.5}});p.s(.26,.13,.24,{c:0xbdb7a9,r:.4,u:.7},-1.3,y,2.2,{seme:90,ammacca:.35});p.c(.012,.035,{c:0xd9d6cb,r:.4},-1.3,y+.125,2.2,{seg:8});p.b(.09,.05,.065,SPUGNA,-1.05,y,2.05,[.5],.01);p.s(.05,.012,.04,GESSI[0],-1.36,y,1.72,{seme:7});schizzi(p,30,-1.8,-.66,y,1.3,2.4,.008);
     [[-1.5,1.9,.17],[-1.12,1.95,.16]].forEach(([x,z,r],i)=>p.t([[0,0],[r*.8,0],[r,.24],[r*1.08,.245],[r*1.08,.262],[r*.95,.262],[r*.76,.02],[0,.02]],{c:0x2470ad,r:.4,u:.6,p:.4},x,.244,z,1,{seg:26}));p.b(.3,.16,.22,{c:0xd9d9d4,r:.7,u:.3},-.86,.244,1.95,[.1]);p.s(.36,.24,.24,{c:0xe4e2da,r:.6,u:.4},-.5,.0,1.6,{seme:91,ammacca:.4})});
-  /* parete verso il Deposito (va via con lui): quattro morsetti a scatto neri e gialli, due piatti traforati, due seghe, fari da cantiere, lastre appoggiate */
-  Z('11',p=>{const GI={c:0xd9b01e,r:.45,u:.4};[-.36,-.45,-.53,-.7].forEach((x,i)=>{const L=[.72,.8,.86,.66][i],y=1.72-L,yb=y+[.02,.1,.06,.12][i];p.b(.008,L,.02,{c:0x26272a,r:.45,m:.4,u:.4},x,y,2.42);
-      p.b(.024,.05,.09,NERO,x,1.68,2.385,0,.008);p.b(.03,.03,.024,GI,x,1.69,2.338,0,.006);p.b(.03,.1,.05,NERO,x,yb,2.41,0,.01);p.b(.024,.035,.09,NERO,x,yb+.075,2.38,0,.008);p.b(.03,.03,.024,GI,x,yb+.078,2.334,0,.006);p.b(.018,.09,.022,NERO,x,yb-.05,2.375,[0,.35,0],.006);p.b(.012,.05,.016,GI,x,yb-.02,2.352,[0,.3,0],.004)});
-    [[-.98,1.71],[-2.07,1.74]].forEach(([x,y])=>{p.t([[0,0],[.1,.006],[.105,.012],[.098,.018],[0,.012]],{c:0x5a3a36,r:.45,u:.4},x,y,2.43,1,{seg:28,rot:[0,-PI/2,0]});for(let k=0;k<9;k++){const a=k*.7,r=k?.055+(k%2)*.02:0;p.c(.0055,.002,{c:0x1c1211,r:.9},x+Math.cos(a)*r,y+Math.sin(a)*r,2.414,{seg:8,rot:[0,PI/2,0]})}});
-    [-1.55,-1.72].forEach((x,i)=>{p.tubo([[x+.05,1.52,2.41],[x+.045,1.62,2.41],[x,1.66,2.41],[x-.05,1.6,2.41]],.013,{c:0xe08a1a,r:.45},14);p.b(.034,.44,.004,{c:0x8f8d86,r:.45,m:.4,u:.6},x+.03,1.11,2.42,[0,0,.06])});
-    faroMuro(p,-1.39,2.03,2.4,PI);faroMuro(p,.03,2.33,2.4,PI);emergenza(p,3.09,2.74,2.41,PI,.44);[[-2.2,.72,.5,-.1],[-2.42,.6,.42,.08],[-2.62,.5,.36,.12],[-.16,.78,.3,0]].forEach(([x,h,w,rz],i)=>p.b(w,h,.02,{c:[0xa9a498,0x9a7449,0x8d8a80,0xc2c4b4][i],r:.9,u:.6},x,0,2.27-i*.012,[0,.2,rz*.3]))}).userData.lati=['deposito:sud'];
-  /* parete del patio: luci di emergenza, faro da cantiere, cartelli delle zone, estintore, piatti */
-  {const p=pezzi(),z=-2.43,foglio=(x,y,w,h,c=0xf2f0e9,n=3)=>{p.b(w,h,.0015,{c,r:.9,u:.1},x,y,z,[0,0,(q()-.5)*.05]);for(let k=0;k<n;k++)p.b(w*(.5+q()*.3),.007,.0008,{c:0xa3242c,r:.9},x,y+h*(.75-k*.24),z+.0014,[0,0,(q()-.5)*.03]);[[0,h],[0,0],[-w/2,h/2],[w/2,h/2]].forEach(([a,b],k)=>p.b(k<2?.05:.022,k<2?.022:.05,.0012,NASTRO,x+a,y+b-(k<2?.011:.025),z+.002))};
-    emergenza(p,-3.3,2.62,-2.42,0,.36);p.b(.25,.12,.045,{c:0xd9d8d0,r:.5},-4.08,2.42,z+.01,0,.008);p.b(.21,.08,.004,{c:0x3a1210,r:.25},-4.08,2.44,z+.035);faroMuro(p,-.86,2.42,-2.4,0);
-    foglio(-.18,1.5,.25,.19);foglio(2.17,1.3,.3,.22);p.t([[0,0],[.075,.004],[.09,.014],[.085,.018],[0,.01]],{c:0x7e2a22,r:.35,u:.2},-2.52,2.02,z,1,{seg:26,rot:[0,PI/2,0]});p.t([[0,0],[.095,.006],[.1,.014],[0,.01]],{c:0xc9bfae,r:.9,u:.3},-.57,1.7,z,1,{seg:26,rot:[0,PI/2,0]});
-    p.b(.2,.3,.004,{c:0xf0efea,r:.5},-4.55,1.98,z,0);p.b(.2,.19,.002,{c:0xb51f24,r:.45},-4.55,2.09,z+.003);p.b(.15,.03,.001,{c:0x1b1b1b,r:.6},-4.55,2.0,z+.0045);p.agg(new THREE.CylinderGeometry(.0815,.0815,.26,20,1,true,-1.0,2.0),{c:0xece9e2,r:.4},-4.55,1.42,-2.36);p.agg(new THREE.CylinderGeometry(.0818,.0818,.035,20,1,true,-1.0,2.0),{c:0x1f3f80,r:.4},-4.55,1.52,-2.36);
-    p.tubo([[-4.55,1.76,-2.33],[-4.68,1.84,-2.34],[-4.7,1.95,-2.36],[-4.58,2.0,-2.37],[-4.46,1.93,-2.36],[-4.44,1.8,-2.34]],.013,{c:0x18181a,r:.4},24);p.b(.1,.012,.02,{c:0xb51f24,r:.4},-4.5,1.77,-2.33,[0,0,.25],.003);p.b(.09,.09,.04,{c:0xb51f24,r:.4},-4.05,1.45,z+.01,0,.008);p.b(.05,.05,.004,{c:0xe9e7e0,r:.4},-4.05,1.47,z+.032);chiudi(p,S)}
+  /* ciò che sta ai muri (laboratorio_muri.js) */
+  muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FERRO,PINO,NASTRO,CART}});
 
   /* 9 · spianatrice: telaio in lamiera crema con le zampe ad angolare imbullonate, tela sul piano, rullo zigrinato, traversa verde con i due volantini neri,
      volantone verde a tre razze dalla parte della sala */
