@@ -7,6 +7,7 @@
 /* parete est obliqua: da (4,37; −2,5) a (6,02; 2,5); normale verso l'esterno e distanza dall'origine */
 const EST=(()=>{const dx=1.65,dz=5,l=Math.hypot(dx,dz),n=[dz/l,0,-dx/l];return{n,d:n[0]*4.37+n[2]*-2.5,x:z=>4.37+(z+2.5)/5*1.65}})();
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const LUCE=await import('./laboratorio_luce.js'+new URL(import.meta.url).search);   /* dove stanno muri, pavimento e tavoli nella mappa di luce */
 const arredi=(await import('./laboratorio_arredi.js'+new URL(import.meta.url).search)).default;   /* le cose di lavoro; stessa versione (?v=) di questo file */
 export default {
   id:'laboratorio',titolo:'Laboratorio',
@@ -51,7 +52,7 @@ const LEGNI={pine:1,wwood:.3,ply:.55,plyb:.6,frame:.5,wood:.5};
 function vestiLaboratorio(M){
 const {S,TSL:T,luceFaretti,piastrelle,verniciato,polvere,pietra,texture,allOra,sporca}=M;
 /* luce del giorno cotta e faretti della sera: luceFaretti (prova/attrezzi.js) */
-const {SERA,illumina}=luceFaretti({file:'lab_luce_volume.png',griglia:{origine:[-5.9,.1,-2.4],passo:.2,n:[60,24,25]},faretti:FARETTI.map(f=>f.slice(0,5)),quota:QUOTA});
+const {SERA,illumina,cotta}=luceFaretti({file:'lab_luce_volume.webp',passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.6},griglia:{origine:[-5.9,.1,-2.4],passo:.1,n:[119,47,49]},faretti:FARETTI.map(f=>f.slice(0,5)),quota:QUOTA});
 
 /* ---------- materiali ---------- */
 const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;
@@ -114,6 +115,10 @@ for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(n
     g.translate(0,0,w.x*fuori>0?0:-.1);g.applyMatrix4(new THREE.Matrix4().makeBasis(u,v,w).setPosition(x,0,0));
     g.clearGroups();g.addGroup(0,1/0,0);g.computeBoundingBox();me.geometry.dispose();me.geometry=g};
   testa('Wall_1',5.145,.3286,1,[-.79,.26,3.08,4.61]);testa('Wall_2',-5.95,0,-1,[-1.36,-.22,0,1.91])}
+
+/* mappa di luce (giro 134): muri, volta, pavimento e piani di marmo leggono la loro, punto per punto. Dopo arredi() e testa(): servono le forme finali */
+{const su=cotta(LUCE.FILE),fatti=new Set(),inv=new M.THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();const GRANDI=/^(wall|vault|floor|marble|marbleG)$/;
+  S.traverse(o=>{if(!o.isMesh)return;const L=[].concat(o.material);if(!L.some(m=>GRANDI.test(m.name)))return;LUCE.uvLuce(o,M.THREE,inv);L.forEach(m=>{if(GRANDI.test(m.name)&&!fatti.has(m)){fatti.add(m);su(m)}})})}
 
 /* accensione con lo slider dell'ora, come le applique della zona forni: dalle 18 alle 7. Le lenti dei faretti si accendono, i vetri si spengono */
 const lenti=new Set(),vetri=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{const h=m.color?.getHex();if(h===0xfff3c4)lenti.add(m);if(h===0x33414c||h===0xd9c58a)vetri.add(m)})});

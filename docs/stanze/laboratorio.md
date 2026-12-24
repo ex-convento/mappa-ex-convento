@@ -133,3 +133,8 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - Cose ai muri, porta P3, pannello di P1 e battiscopa: `prova/stanze/laboratorio_muri.js`. I fogli sono celle (`K`) di un'immagine sola da 1024 disegnata lì.
 - Facce interne dei muri: z ±2,449, x −5,95; parete est da (4,335; −2,449) a (5,95; 2,449). Le cose appese stanno a z ±2,43.
 - Bacheca spostata dove sta nella foto: x −1,985, da 1,07 a 1,62 m.
+
+## Giro 134
+- **Luce:** `node tools/luce_sala.js cartella 400` (server su 8123, `MAPPA_CDN187`, Embree: `apt-get install libembree-dev`). Rifà `lab_luce.webp` e `lab_luce_volume.webp`. Da rifare se si spostano tavoli, scaffale, torni, muri o faretti.
+- Le carte (superfici con la loro mappa) sono in `prova/stanze/laboratorio_luce.js`. Se si sposta un tavolo, prima va corretta la sua carta.
+- `tools/cuoci_volume_sala.py` e `tools/esporta_luce_sala.js` restano per il Deposito.

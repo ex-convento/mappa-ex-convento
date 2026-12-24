@@ -138,19 +138,20 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
    giorno: la luce diffusa cotta con i rimbalzi, da porte e finestre; sera: i faretti del binario. La luce diretta (cono, distanza, inclinazione
    della superficie) si calcola qui, nei soli materiali della stanza; ombre e rimbalzi sono nel volume (tools/cuoci_volume_sala.py).
    Non sono luci di three.js: non pesano sul resto della mappa e non usano ombre.
+   curva: quanto si comprimono giorno e sera; con la mappa di luce gli angoli scuri sono veri e si possono lasciare più scuri (giro 134).
    file, griglia: come luceCielo; faretti: [x, z, ax, az (rotazione del corpo), forza (1)]; quota: altezza della lente; lampade: intensità della sera.
    Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
 const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/cuoci_volume_sala.py */
-function luceFaretti({file,griglia,faretti,quota}){
+function luceFaretti({file,griglia,faretti,quota,passo=.12,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
   const T=TSL,SERA=uniform(0),CALDA=vec3(1,.87,.70),
-    /* si legge 12 cm davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
-    V=leggiVolume(PS.add(T.normalWorld.mul(.12))),
+    /* si legge un passo (12 cm, o meno se il volume è fitto) davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
+    V=leggiVolume(PS.add(T.normalWorld.mul(passo))),
     /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
        accanto alle porte non si brucia */
-    GIORNO=V.r.mul(1.75).div(V.r.add(.5)).add(.22),
+    luceG=v=>v.mul(ga).div(v.add(gb)).add(gc),luceS=g=>g.mul(sa).div(g.add(sb)),GIORNO=luceG(V.r),
     /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
-    RIMBALZO=(g=>g.mul(.4).div(g.add(.2)))(V.g.mul(V.g));
+    RIMBALZO=luceS(V.g.mul(V.g));
   /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
   const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=T.cameraPosition.sub(positionWorld).normalize().toVar(),
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
@@ -159,8 +160,22 @@ function luceFaretti({file,griglia,faretti,quota}){
         f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).mul(forza).toVar();
       e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(T.normalWorld),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
     return e})().toVar();
-  const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
-  return {SERA,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
+  /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */
+  const opaco=metallo?T.diffuseColor.rgb.mul(T.metalness.mul(metallo).oneMinus()):T.diffuseColor.rgb;
+  const LUCE_SERA=T.materialEmissive.add(opaco.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
+  /* superfici grandi con la loro mappa di luce (giro 134, prova/stanze/laboratorio_luce.js): tre fasce in un'immagine, giorno a colori, sera rimbalzata
+     a colori, faretti visti. Dove il punto non è su una carta (spalle dei vani, bordi dei piani) l'attributo 'luce' porta
+     direttamente giorno e sera: niente volume qui, sarebbe una texture in più (sono 14 su 16, vedi CLAUDE.md).
+     aoNode è un numero solo: la tinta del giorno (il legno e l'ocra del patio che si riflettono sui muri bianchi) va nel colore, e di sera si spegne */
+  const cotta=file=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
+      LU=vec3(.2126,.7152,.0722),g=fascia(0).toVar(),e=fascia(1).toVar(),lg=g.dot(LU).toVar(),
+      v=mix(fuori,lg.div(.7),su),ao=luceG(v),tinta=mix(vec3(1),g.div(max(lg,.02)),su.mul(T.saturate(SERA.mul(2)).oneMinus())),
+      e2=e.mul(e),le=e2.dot(LU).toVar(),rim=mix(vec3(luceS(L.y)),e2.div(max(le,.0005)).mul(luceS(le)),su),visti=mix(float(1),fascia(2).r,su),
+      sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(SERA)),colori=new Map();
+    return m=>{const c=m.colorNode||materialColor;if(!colori.has(c))colori.set(c,(q=>vec4(q.rgb.mul(tinta),q.a))(vec4(c).toVar()));m.colorNode=colori.get(c);m.aoNode=ao;m.emissiveNode=sera;return m}};
+  return {SERA,cotta,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
+/* immagine di misure, non di colori: niente sRGB, niente ripetizione né versioni ridotte, la prima riga in basso */
+function IL_LUCE(file){const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
 /* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 40 cm (Francesco), di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
    altrove sono in diagonale (foto). Ognuna prende un pezzo diverso della lastra, con un tono un po' suo; fughe sottili, un po' più scure e appena incavate (foto, giro 133) */
 function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,dg=T.vec2(q.x.add(q.y),q.x.sub(q.y)).mul(Math.SQRT1_2),u=mix(dg,q,dritte).div(.40),
