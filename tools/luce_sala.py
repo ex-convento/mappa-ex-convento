@@ -1,22 +1,18 @@
 """Dai numeri di tools/luce_sala.c alle immagini della pagina (giro 134). Lo chiama tools/luce_sala.js.
-lab_luce.webp: tre fasce una sopra l'altra: giorno a colori, sera rimbalzata a colori, quanto si vedono i faretti (ombre).
-lab_luce_volume.webp: fette orizzontali affiancate; rosso giorno, verde sera rimbalzata, blu faretti visti."""
+*_luce.webp: tre fasce una sopra l'altra: giorno a colori, sera rimbalzata a colori, quanto si vedono i faretti (ombre).
+*_luce_volume.webp: fette orizzontali affiancate; rosso giorno, verde sera rimbalzata, blu faretti visti."""
 import sys, json
 import numpy as np
 from PIL import Image
 D, OUT = sys.argv[1:3]
-c = json.load(open(D + '/carte.json')); W, H = c['lato']; NX, NY, NZ = c['volume']; CARTE = c['carte']
+c = json.load(open(D + '/carte.json')); W, H = c['lato']; NX, NY, NZ = c['volume']; CARTE = c['carte']; NOME = c['nome']; VG, VS = c['livelli'] or (.4, .2)
 A = np.fromfile(D + '/uscita.bin', np.float32).reshape(-1, 8).astype(float)
 nP = sum(r[2] * r[3] for r in CARTE); P, Q = A[:nP], A[nP:]
-# le carte sono un filo più grandi della sala: i punti finiti dentro o dietro i muri non valgono
-with open(D + '/entra.bin', 'rb') as f: n = np.frombuffer(f.read(20), np.int32); f.seek(20 + int(n[0]) * 52); X = np.frombuffer(f.read(nP * 24), np.float32).reshape(-1, 6)
-x, y, z = X[:, 0], X[:, 1], X[:, 2]; m = .012
-P[~((np.abs(z) < 2.449 + (np.abs(X[:, 5]) > .9) * m - m * (np.abs(X[:, 5]) <= .9)) & ((x > -5.95 + m) | (X[:, 3] > .9)) & ((x < 5.145 + .3286 * z - m) | (X[:, 3] < -.9)) & (y < 2 + np.sqrt(2.77 ** 2 - np.minimum(z * z, 7)) - m + (X[:, 4] < -.2) * .1)), 7] = 0
 LU = np.array([.2126, .7152, .0722]); MEZZO = float(np.median((Q[:, :3] @ LU)[Q[:, 7] > .8]))
-# la luce del giorno resta alla forza di prima (media di mezzo della sala 0,53 nel volume dei giri 111–132): cambia come si distribuisce, non quanta ce n'è
-K = -np.log(1 - .52) / MEZZO
-# e la sera uguale: valore di mezzo 0,2 dopo la moltiplicazione per 4 (prima la pietra e il pavimento erano calcolati troppo chiari, e la sala rimbalzava di più)
-KS = .2 / 4 / float(np.median((Q[:, 3:6] @ LU)[Q[:, 7] > .8]))
+# la luce del giorno resta alla forza di prima (valore di mezzo in 'livelli', prova/stanze/*_luce.js; nel Laboratorio 0,53 nel volume dei giri 111–132): cambia come si distribuisce, non quanta ce n'è
+K = -np.log(1 - VG) / MEZZO
+# e la sera uguale: valore di mezzo (0,2) dopo la moltiplicazione per 4 (prima la pietra e il pavimento erano calcolati troppo chiari, e la sala rimbalzava di più)
+KS = VS / 4 / float(np.median((Q[:, 3:6] @ LU)[Q[:, 7] > .8]))
 print('giorno, valore di mezzo', round(MEZZO, 4), 'scala', round(K, 2), '| sera', np.round(np.median(Q[Q[:, 7] > .8][:, 3:6], 0), 4), file=sys.stderr)
 
 def sfuma(x, ok, s, assi):
@@ -60,10 +56,10 @@ for x, y, w, h in CARTE:
     for k in range(3): im[k * H + y - 1:k * H + y + h + 1, x - 1:x + w + 1] = b[..., k * 3:k * 3 + 3]
 # granello finissimo contro le righe nelle sfumature lunghe
 im = np.clip(im, 0, 1) * 255 + np.random.default_rng(1).uniform(-.5, .5, im.shape)
-Image.fromarray(im.round().clip(0, 255).astype(np.uint8)).save(OUT + '/lab_luce.webp', quality=93, method=6)
+Image.fromarray(im.round().clip(0, 255).astype(np.uint8)).save(OUT + '/%s_luce.webp' % NOME, quality=93, method=6)
 q = Q.reshape(NY, NZ, NX, 8); ok = q[..., 7] > .72
 s, o1 = sfuma(np.concatenate([lum(q[..., :3]), lum(q[..., 3:6]), q[..., 6:7]], -1), ok, .7, (0, 1, 2)); s = riempi(np.where(ok[..., None], s, 0), ok, (0, 1, 2))
 v = np.stack([1 - np.exp(-s[..., 0] * K), np.sqrt(s[..., 1] * 4 * KS), s[..., 2]], -1)
-Image.fromarray((np.concatenate(list(v), axis=1).clip(0, 1) * 255).round().astype(np.uint8)).save(OUT + '/lab_luce_volume.webp', quality=95, method=6)
+Image.fromarray((np.concatenate(list(v), axis=1).clip(0, 1) * 255).round().astype(np.uint8)).save(OUT + '/%s_luce_volume.webp' % NOME, quality=95, method=6)
 import os
-print('lab_luce.webp', os.path.getsize(OUT + '/lab_luce.webp') // 1024, 'KB · lab_luce_volume.webp', os.path.getsize(OUT + '/lab_luce_volume.webp') // 1024, 'KB', file=sys.stderr)
+print(NOME, 'luce', os.path.getsize(OUT + '/%s_luce.webp' % NOME) // 1024, 'KB · volume', os.path.getsize(OUT + '/%s_luce_volume.webp' % NOME) // 1024, 'KB', file=sys.stderr)

@@ -84,7 +84,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 - **Muri e volta:** intonaco con rilievo vero, volta grigio-oliva. Intonaco caduto e umidità nei punti visti nelle foto (`CADUTO_N`, `UMIDO_S`, `UMIDO_E`): posizione stimata a occhio.
 - **Pavimento:** piastrelle diritte per x < -2,36, in diagonale oltre; fughe chiare.
 - **Tavoli:** Carrara; marmo grigio nella zona mista, più scuro nella zona gesso. Texture simili, non le lastre vere.
-- **Luce:** volume cotto con `tools/esporta_luce_sala.js` e poi `tools/cuoci_volume_sala.py`. Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
+- **Luce:** oggi si rifà con `tools/luce_sala.js` (giro 134). Va rifatto se si spostano muri, finestre, faretti o mobili grandi. I faretti sono accesi di sera (scelta da confermare).
 - **Muri e vista di partenza (giro 118):** la vista «3D» parte dal lato del patio (`insieme` in `prova/stanze/laboratorio.js`), con il muro verso il Deposito chiuso in fondo; si apre andando di là. I muri tra camera e stanza spariscono del tutto: al 10% facevano una grana grigia.
 - **Nelle foto ma non nel modello:** icona, morsetti diversi, bidoni gialli e blu, faretti a muro.
 
@@ -137,7 +137,6 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 ## Giro 134
 - **Luce:** `node tools/luce_sala.js cartella 400` (server su 8123, `MAPPA_CDN187`, Embree: `apt-get install libembree-dev`). Rifà `lab_luce.webp` e `lab_luce_volume.webp`. Da rifare se si spostano tavoli, scaffale, torni, muri o faretti.
 - Le carte (superfici con la loro mappa) sono in `prova/stanze/laboratorio_luce.js`. Se si sposta un tavolo, prima va corretta la sua carta.
-- `tools/cuoci_volume_sala.py` e `tools/esporta_luce_sala.js` restano per il Deposito.
 
 ## Giro 135
 - **Pietre:** `python3 tools/pietre_lab.py prova/texture` rifà `lab_marmo`, `lab_granito`, `lab_granito_scuro`, `lab_granito_fine`, `lab_giallina`. Zona 3–4: marmo a sinistra, sale e pepe a destra; zona 6–7: crema a macchioline.

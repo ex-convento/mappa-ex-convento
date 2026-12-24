@@ -136,12 +136,12 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
     undefined,e=>{console.error('volume',e);GESTORE.itemEnd('volume')}))}
 /* ---------- sala con i faretti (Laboratorio giro 111, Deposito giro 113) ----------
    giorno: la luce diffusa cotta con i rimbalzi, da porte e finestre; sera: i faretti del binario. La luce diretta (cono, distanza, inclinazione
-   della superficie) si calcola qui, nei soli materiali della stanza; ombre e rimbalzi sono nel volume (tools/cuoci_volume_sala.py).
+   della superficie) si calcola qui, nei soli materiali della stanza; ombre e rimbalzi sono nel volume (tools/luce_sala.js).
    Non sono luci di three.js: non pesano sul resto della mappa e non usano ombre.
    curva: quanto si comprimono giorno e sera; con la mappa di luce gli angoli scuri sono veri e si possono lasciare più scuri (giro 134).
    file, griglia: come luceCielo; faretti: [x, z, ax, az (rotazione del corpo), forza (1)]; quota: altezza della lente; lampade: intensità della sera.
    Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
-const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/cuoci_volume_sala.py */
+const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/luce_sala.c (C0, C1) */
 function luceFaretti({file,griglia,faretti,quota,passo=.12,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
   const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),

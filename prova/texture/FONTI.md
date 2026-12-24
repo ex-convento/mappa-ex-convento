@@ -43,7 +43,7 @@ Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misura
 - `lab_piastrella.webp`: Marble020, pavimento. `lab_intonaco_nor.webp`: PaintedPlaster017 (solo il rilievo), muri e volta. `lab_pino.webp`: Wood092, legni.
 - `lab_luce.webp` e `lab_luce_volume.webp` (non scaricate): luce del Laboratorio, calcolata con `tools/luce_sala.js` (giro 134).
 - `dep_dettagli.webp` (Deposito, giro 113), tre texture in grigio nei tre canali, fatte con `tools/dettagli_materiali.py`: rosso `lab_pino.webp` (Wood092, ambientCG, CC0), verde Cardboard004 (ambientCG, CC0), blu [oriented_strand_board](https://polyhaven.com/a/oriented_strand_board) (Poly Haven, CC0).
-- `dep_luce_volume.png` (non scaricata): luce del Deposito, calcolata come quella del Laboratorio.
+- `dep_luce.webp` e `dep_luce_volume.webp` (non scaricate): luce del Deposito, calcolata come quella del Laboratorio (giro 136).
 
 Gioco della gatta (`gatta/modelli/`, giro 102):
 - `totore.glb`: "Somali Cat Animated ver 1.2" di DreamNoms, https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc — licenza CC-BY 4.0. Modificato con `tools/prepara_totore.py`: pelo sostituito con la mappa fornita da Francesco (`pelo_totore.jpg`, 512 px, giro 103), collo accorciato e coda assottigliata, occhi verde chiaro, tolti lastra, vetro degli occhi, baffi e vernici lucide. Fonte anche in `gatta/modelli/FONTE.txt`.

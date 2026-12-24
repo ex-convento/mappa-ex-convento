@@ -956,3 +956,13 @@ Francesco: «prima materiali e poi deposito». Dopo la luce, è la cosa che si n
 - **Muri:** grana fine sopra il rilievo del rullo, crepe sottili, schizzi d'argilla fitti dietro ai torni. **Pavimento:** marmorizzatura meno forte, velature di argilla e gesso dove si lavora. **Volta** più grigio-verde.
 - **Tinta di giorno sui muri:** abbassata ancora (0,3), restava rosata dietro ai torni.
 - **Peso:** pezzi, triangoli e programmi come prima, 14 texture al massimo; 480 KB di immagini in più.
+
+### Giro 136 — la stessa luce nel Deposito (24 dicembre 2026)
+
+- **Mappa di luce anche nel Deposito** (`prova/texture/dep_luce.webp`): corridoio, pedane e loro fronti, muri, volta, parapetto, gradini. Prima gli scaffali non facevano ombra a terra e sotto i tavoli era chiaro come sopra. Gli oggetti leggono un volume da 10 cm.
+- **Attrezzi in comune:** come funzionano le carte è in `prova/stanze/carte_luce.js`; ogni sala ha il suo elenco (`laboratorio_luce.js`, `deposito_luce.js`). Nel Deposito i riquadri dell'immagine si sistemano da soli. `tools/luce_sala.js cartella raggi [laboratorio|deposito]` vale per tutte e due; tolti `cuoci_volume_sala.py` ed `esporta_luce_sala.js`, che non servono più.
+- **Luce della sala accanto:** dalle porte P1 e P2 ogni sala riceve un chiarore fisso dell'altra, non un calcolo unico delle due.
+- I faretti del Deposito restano accesi anche di giorno, come nelle foto.
+- **Muri del Deposito** con la grana fine a due scale, come nel Laboratorio.
+- **Volta del Laboratorio:** al giro 134 per un verso delle normali leggeva ancora la luce media; ora legge la sua mappa.
+- **Peso:** 719 pezzi, 112 programmi, 14 texture al massimo, come prima.

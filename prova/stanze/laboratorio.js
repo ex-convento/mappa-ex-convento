@@ -8,6 +8,7 @@
 const EST=(()=>{const dx=1.65,dz=5,l=Math.hypot(dx,dz),n=[dz/l,0,-dx/l];return{n,d:n[0]*4.37+n[2]*-2.5,x:z=>4.37+(z+2.5)/5*1.65}})();
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const LUCE=await import('./laboratorio_luce.js'+new URL(import.meta.url).search);   /* dove stanno muri, pavimento e tavoli nella mappa di luce */
+const {uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);
 const arredi=(await import('./laboratorio_arredi.js'+new URL(import.meta.url).search)).default;   /* le cose di lavoro; stessa versione (?v=) di questo file */
 export default {
   id:'laboratorio',titolo:'Laboratorio',
@@ -37,7 +38,7 @@ lato(volta({x0:-6,x1:EST.x,W:2.5,y:z=>2+Math.sqrt(2.77*2.77-z*z),mat:MAT.intonac
 /* binario (giro 126, misurato sulla foto del 23/12/2026): quota, z dei due lati lunghi, x degli spigoli a est (sud, nord) e a ovest */
 const BINARIO={y:3.35,S:-1.57,N:1.52,E:[3.40,3.81],O:-5.5};
 /* faretti: x, z e quota dello snodo, direzione della luce (rotazione ax, az), forza; attacco sul binario (x, z). Sette si leggono nella foto, quello a
-   ovest viene dalla scheda. I primi cinque numeri di ognuno e QUOTA stanno anche in tools/cuoci_volume_sala.py */
+   ovest viene dalla scheda. I primi cinque numeri di ognuno e QUOTA li legge da qui anche tools/luce_sala.js */
 const QUOTA=3.166,FARETTI=[[-1.85,-1.52,.24,.15,.5,-1.82,-1.57],[.59,-1.52,.12,.07,.5,.62,-1.57],[2.14,-1.52,.13,.08,.5,2.17,-1.57],[-3.75,1.47,-.43,.37,.5,-3.71,1.52],
   [-1.61,1.58,.15,-.04,.5,-1.62,1.52],[.70,1.58,.13,.03,.5,.71,1.52],[3.42,-.96,.13,.37,.5,3.48,-.98],[-5.44,.78,-.12,-.42,.5,-5.5,.8]];
 /* come si comporta ogni materiale di mk() con la vernice degli attrezzi: usura (chiazze, colature), polvere sulle facce in alto, buccia
@@ -132,7 +133,7 @@ for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(n
 
 /* mappa di luce (giro 134): muri, volta, pavimento e piani di marmo leggono la loro, punto per punto. Dopo arredi() e testa(): servono le forme finali */
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map((a,i)=>({...a,c:[[.62,.50,.36],[1.75,1.95,2.2],[1.1,1.2,1.3]][i]}))),fatti=new Set(),inv=new M.THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();const GRANDI=/^(wall|vault|floor|marble|marbleG)$/;
-  S.traverse(o=>{if(!o.isMesh)return;const L=[].concat(o.material);if(!L.some(m=>GRANDI.test(m.name)))return;LUCE.uvLuce(o,M.THREE,inv);L.forEach(m=>{if(GRANDI.test(m.name)&&!fatti.has(m)){fatti.add(m);(/^(wall|vault)$/.test(m.name)?su:lucido)(m)}})})}
+  S.traverse(o=>{if(!o.isMesh)return;const L=[].concat(o.material);if(!L.some(m=>GRANDI.test(m.name)))return;uvLuce(LUCE,o,M.THREE,inv);L.forEach(m=>{if(GRANDI.test(m.name)&&!fatti.has(m)){fatti.add(m);(/^(wall|vault)$/.test(m.name)?su:lucido)(m)}})})}
 
 /* accensione con lo slider dell'ora, come le applique della zona forni: dalle 18 alle 7. Le lenti dei faretti si accendono, i vetri si spengono */
 const lenti=new Set(),vetri=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{const h=m.color?.getHex();if(h===0xfff3c4)lenti.add(m);if(h===0x33414c||h===0xd9c58a)vetri.add(m)})});
@@ -145,7 +146,7 @@ allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:0;lenti.forEach(m=>{m.emiss
 const LAMPADE=2.3;
 /* binario bianco a C con la fessura scura sotto, appeso alla volta con un cavetto ogni 91 cm; faretti con braccetto curvo, portalampada a bicchiere, lampada
    a campana grigia con la ghiera bianca, filo ad anello. Una mesh per materiale (sospesi: spariscono guardando dall'alto). Il nome li tiene fuori dal
-   calcolo della luce (tools/esporta_luce_sala.js) */
+   calcolo della luce (tools/luce_sala.js) */
 function binario({THREE,S,comune:{sospesi,mk,std}}){
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),L={bianco:[],scuro:[],campana:[],vetro:[]},{y:Y,S:zS,N:zN,E:[xS,xN],O:xO}=BINARIO,UNO=V(1,1,1),
     metti=(k,g,m)=>{g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);L[k].push(g)},
