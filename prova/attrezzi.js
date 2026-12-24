@@ -144,7 +144,7 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
 const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/cuoci_volume_sala.py */
 function luceFaretti({file,griglia,faretti,quota,passo=.12,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
-  const T=TSL,SERA=uniform(0),CALDA=vec3(1,.87,.70),
+  const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),
     /* si legge un passo (12 cm, o meno se il volume è fitto) davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
     V=leggiVolume(PS.add(T.normalWorld.mul(passo))),
     /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
@@ -167,13 +167,21 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,curva:{giorno:[ga,gb,
      a colori, faretti visti. Dove il punto non è su una carta (spalle dei vani, bordi dei piani) l'attributo 'luce' porta
      direttamente giorno e sera: niente volume qui, sarebbe una texture in più (sono 14 su 16, vedi CLAUDE.md).
      aoNode è un numero solo: la tinta del giorno (il legno e l'ocra del patio che si riflettono sui muri bianchi) va nel colore, e di sera si spegne */
-  const cotta=file=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
+  /* aperture (facoltative): {o, u, v, c} rettangoli di porte e finestre con il loro colore. Di giorno si specchiano nelle superfici lucide: il raggio riflesso
+     incontra il rettangolo, e il bordo sfuma con la ruvidezza e la distanza. Un conto di poche righe al posto delle riprese a 360° (giro 135) */
+  const cotta=(file,aperture=[])=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
       LU=vec3(.2126,.7152,.0722),g=fascia(0).toVar(),e=fascia(1).toVar(),lg=g.dot(LU).toVar(),
       v=mix(fuori,lg.div(.7),su),ao=luceG(v),tinta=mix(vec3(1),g.div(max(lg,.02)),su.mul(T.saturate(SERA.mul(2)).oneMinus())),
       e2=e.mul(e),le=e2.dot(LU).toVar(),rim=mix(vec3(luceS(L.y)),e2.div(max(le,.0005)).mul(luceS(le)),su),visti=mix(float(1),fascia(2).r,su),
-      sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(SERA)),colori=new Map();
-    return m=>{const c=m.colorNode||materialColor;if(!colori.has(c))colori.set(c,(q=>vec4(q.rgb.mul(tinta),q.a))(vec4(c).toVar()));m.colorNode=colori.get(c);m.aoNode=ao;m.emissiveNode=sera;return m}};
-  return {SERA,cotta,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
+      sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(SERA)),colori=new Map(),
+      specchi=T.Fn(()=>{const s=vec3(0).toVar(),oc=T.cameraPosition.sub(positionWorld).normalize().toVar(),n=T.normalWorld,r=oc.negate().reflect(n).toVar(),fr=oc.dot(n).max(0).oneMinus().pow(5).mul(.96).add(.04).toVar();
+        for(const {o,u,v:z,c} of aperture){const U=new THREE.Vector3(...u),Z=new THREE.Vector3(...z),lu=U.length(),lz=Z.length();U.divideScalar(lu);Z.divideScalar(lz);const N3=U.clone().cross(Z),k=vec3(N3.x,N3.y,N3.z),O=vec3(...o),
+            t=O.sub(PS).dot(k).div(r.dot(k)).toVar(),q=PS.add(r.mul(t)).sub(O).toVar(),w=t.abs().mul(T.roughness.mul(T.roughness)).mul(1.5).add(.015).toVar(),dentro=(a,l)=>smoothstep(w.negate(),w,a).mul(smoothstep(w.negate(),w,float(l).sub(a)));
+          s.addAssign(vec3(...c).mul(dentro(q.dot(vec3(U.x,U.y,U.z)),lu)).mul(dentro(q.dot(vec3(Z.x,Z.y,Z.z)),lz)).mul(T.step(0,t)).mul(T.min(1,float(.05).div(w).add(.35))))}
+        return s.mul(fr).mul(CHIARO).mul(T.saturate(lg.mul(1.6)))})(),
+      vesti=em=>m=>{const c=m.colorNode||materialColor;if(!colori.has(c))colori.set(c,(q=>vec4(q.rgb.mul(tinta),q.a))(vec4(c).toVar()));m.colorNode=colori.get(c);m.aoNode=ao;m.emissiveNode=em;return m};
+    return[vesti(sera),vesti(sera.add(specchi))]};
+  return {SERA,CHIARO,cotta,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
 /* immagine di misure, non di colori: niente sRGB, niente ripetizione né versioni ridotte, la prima riga in basso */
 function IL_LUCE(file){const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
 /* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 40 cm (Francesco), di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
@@ -182,7 +190,7 @@ function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,
     id=u.floor(),f=u.fract(),b=min(min(f.x,f.x.oneMinus()),min(f.y,f.y.oneMinus())),dentro=smoothstep(.004,.012,b),
     h=T.hash(id.x.add(id.y.mul(57)).add(4000)).toVar(),n=N(P.mul(1.7)).toVar(),
     lastra=nodoTexture(texture('lab_piastrella.webp',{metri:1}),f.mul(.46).add(T.vec2(h,h.mul(7.3).fract()))).rgb;
-  return {map:null,colorNode:vec4(mix(vec3(.30,.25,.19),lastra.mul(mix(vec3(.93,.94,.96),vec3(1.06,1.02,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
+  return {map:null,colorNode:vec4(mix(vec3(.33,.28,.215),mix(vec3(.462,.397,.305),lastra,.62).mul(mix(vec3(.91,.92,.94),vec3(1.07,1.03,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
     roughnessNode:mix(float(.9),float(.34).add(n.mul(.10)).add(h.mul(.06)),dentro),normalNode:T.bumpMap(dentro.mul(.0012))}}
 
 /* ---------- tanti pezzi in una mesh sola (Deposito, giro 113) ----------

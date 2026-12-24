@@ -50,16 +50,24 @@ export default function arredi(M,illumina){
      stesse mesh dello scan, quindi si toccano come prima: cambia solo la geometria */
   const cassa=(L)=>{const G=L.map(([w,h,d,x,y,z],n)=>{const g=new THREE.BoxGeometry(w,h,d).toNonIndexed(),P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,D=[w,h,d],l=D.indexOf(Math.max(...D)),s=n*.37%1;
       for(let i=0;i<P.count;i++){const c=[P.getX(i),P.getY(i),P.getZ(i)],k=[N.getX(i),N.getY(i),N.getZ(i)].findIndex(v=>Math.abs(v)>.5),a=[0,1,2].filter(j=>j!==k),v=a.includes(l)?l:a[1],u=a.find(j=>j!==v);U.setXY(i,c[u]+s,c[v]+s)}return g.translate(x,y+h/2,z)});return mergeGeometries(G)};
+  /* lastra di pietra con lo spigolo smussato di 3 mm, che prende la luce (foto); ogni tavolo ha un pezzo diverso della stessa pietra */
+  const lastra=([w,h,d,x,y,z],seme=0)=>{const a=w/2,b=d/2,c=.003,A=a-c,B_=b-c,k=h-c,q=[],f=(P,n,ax)=>[0,1,2,0,2,3].forEach(i=>q.push([P[i],n,ax]));
+    f([[-A,h,B_],[A,h,B_],[A,h,-B_],[-A,h,-B_]],[0,1,0]);f([[-a,0,-b],[a,0,-b],[a,0,b],[-a,0,b]],[0,-1,0]);
+    [[[-1,1],[1,1],[0,0,1]],[[1,1],[1,-1],[1,0,0]],[[1,-1],[-1,-1],[0,0,-1]],[[-1,-1],[-1,1],[-1,0,0]]].forEach(([[i,j],[m,o],n])=>{const g=(s,t,u,Y)=>[s*(u?A:a),Y,t*(u?B_:b)],r=Math.SQRT1_2;
+      f([g(i,j,0,0),g(m,o,0,0),g(m,o,0,k),g(i,j,0,k)],n);f([g(i,j,0,k),g(m,o,0,k),g(m,o,1,h),g(i,j,1,h)],[n[0]*r,r,n[2]*r])});
+    const g=new THREE.BufferGeometry(),v=w>d,U=[seme*.377%1,seme*.613%1];g.setAttribute('position',new THREE.Float32BufferAttribute(q.flatMap(e=>[e[0][0]+x,e[0][1]+y,e[0][2]+z]),3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.flatMap(e=>e[1]),3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(q.flatMap(([p,n])=>{const s=p[0]+n[0]*(h-p[1]),t=p[2]+n[2]*(h-p[1]);return v?[t+U[0],s+U[1]]:[s+U[0],t+U[1]]}),2));return g};
+  let nLastra=0;
   const gambe=(x0,x1,z0,z1,h,piano=true)=>{const a=.085,L=[],m=.025;[[x0,z0],[x1-a,z0],[x0,z1-a],[x1-a,z1-a]].forEach(([x,z])=>L.push([a-.002,h,a-.002,x+a/2,0,z+a/2]));
       [z0,z1].forEach((z,i)=>L.push([x1-x0,.085,.024,(x0+x1)/2,h-.085,z+(i?.0125:-.0125)]));[x0,x1].forEach((x,i)=>L.push([.024,.085,z1-z0+.05,x+(i?.0125:-.0125),h-.085,(z0+z1)/2]));
       if(piano){[x0+a/2,x1-a/2].forEach(x=>L.push([.03,.05,z1-z0-2*a+.02,x,.17,(z0+z1)/2]));for(let i=0;i<4;i++)L.push([x1-x0-a,.022,.05,(x0+x1)/2,.22,z0+a+.03+i*(z1-z0-2*a-.06)/3])}return L};
   const TAV={};S.children.forEach(o=>{const id=o.userData?.id;if(id?.startsWith('table_'))(TAV[id]??=[]).push(o)});
   const matDi=(id,k)=>[].concat(TAV[id][0].material)[k],PINOV=matDi('table_dining_rect_0',1),MARMO=matDi('table_dining_rect_0',0);
-  const rifai=(id,parti,mats)=>TAV[id]?.forEach(o=>{const G=parti.map(cassa),g=mergeGeometries(G,true);g.computeBoundingBox();g.computeBoundingSphere();o.geometry=g;if(mats)o.material=mats});
+  const rifai=(id,parti,mats)=>TAV[id]?.forEach(o=>{const G=parti.map(p=>p.length===1&&p[0][1]<.035&&p[0][2]>.1?lastra(p[0],++nLastra):cassa(p)),g=mergeGeometries(G,true);g.computeBoundingBox();g.computeBoundingSphere();o.geometry=g;if(mats)o.material=mats});
   [['table_dining_rect_3',.397,1.583,.898,-.5,.566],['table_dining_rect_2',-2.951,-1.865,.92,-.596,.406],['table_dining_rect_0',-1.211,-.174,.901,-.629,.417],['table_dining_rect_1',.257,1.341,.929,1.38,2.449],['table_other_rect_2',-1.848,-.617,.915,1.246,2.449]]
     .forEach(([id,x0,x1,h,z0,z1])=>rifai(id,[[[x1-x0,.026,z1-z0,(x0+x1)/2,h-.026,(z0+z1)/2]],gambe(x0+.055,x1-.055,z0+.055,z1-.055,h-.026)]));
   /* tavolo degli stampi: marmo su cavalletti a sinistra, granito grigio su zampe a destra, a filo; tavolo degli attrezzi: piano bianco su cavalletti */
-  const tinta=(m,c)=>{m=illumina(m.clone());m.color.setRGB(...c);return m},GRIGIO=tinta(matDi('table_dining_rect_1',0),[.92,1.02,1.16]),XG=-.56;
+  const tinta=(m,c)=>{m=illumina(m.clone());m.color.setRGB(...c);return m},GRIGIO=tinta(matDi('table_dining_rect_1',0),[1,1,1]),XG=-.56;GRIGIO.map=M.texture('lab_granito_fine.webp',{metri:.45});
   rifai('table_other_rect_1',[[[XG+1.741,.03,.73,(XG-1.741)/2,.917,-2.083]],gambe(XG+.03,.565,-2.42,-1.75,.917,true),[[.603-XG,.03,.733,(XG+.603)/2,.917,-2.0825]]],[MARMO,PINOV,GRIGIO]);
   rifai('table_other_rect_0',[[[1.707,.042,.772,-4.8335,.845,-2.063]],[[1.6,.02,.05,-4.8335,.825,-2.2]]],[matDi('table_other_rect_0',0),PINOV]);
 
@@ -94,7 +102,7 @@ export default function arredi(M,illumina){
     [-1,1].forEach(k=>p.b(.03,.05,.09,{...NERO,u:.5},.84+k*.24,.46,-2.2,0,.008))});
   /* 6–7 · stampo grande a otto lati con il coperchio e la cinghia arancione; sotto la rastrelliera secchio azzurro e bidone incrostato; tavolo in pietra
      giallina con stampi legati, dischi e bilancia gialla; sotto, il magazzino degli stampi */
-  {const t=new THREE.Mesh(cassa([[1.0,.028,1.0,2.49,.822,-1.92]]),tinta(matDi('table_dining_rect_1',0),[1.5,1.25,.78]));t.castShadow=t.receiveShadow=true;zone('6–7').add(t)}
+  {const t=new THREE.Mesh(lastra([1.0,.028,1.0,2.49,.822,-1.92],5),tinta(matDi('table_dining_rect_1',0),[1,1,1]));t.material.map=M.texture('lab_giallina.webp',{metri:.5});t.castShadow=t.receiveShadow=true;zone('6–7').add(t)}
   Z('6–7',p=>{const x6=1.535,z=-1.92,x7=2.49,y=.851;tondo(p,.2,.5,x6,.755,z,8,true);p.c(.014,.025,{c:0xb3262a,r:.4},x6+.11,1.255,z-.1,{seg:14});secchio(p,.13,x6-.17,0,z+.02,{c:0x6fb1bf,r:.4,u:.5,p:.3},{ry:.6,pieno:{c:0xd9d3c4,r:.6}});
     p.t([[0,0],[.14,0],[.145,.01],[.18,.36],[.19,.365],[.19,.385],[.172,.385],[.14,.2],[0,.2]],{c:0x26251f,r:.6,u:1,p:.5},x6+.16,0,z-.16,1,{seg:28});schizzi(p,14,x6+.05,x6+.28,.386,z-.3,z-.02,.01);
     stampo(p,.24,.36,.2,x7-.34,y,z-.34,{ry:.04,stretto:true});stampo(p,.19,.34,.18,x7-.09,y,z-.38,{ry:-.12,stretto:true});tondo(p,.085,.24,x7+.13,y,z-.36);stampo(p,.24,.2,.22,x7+.34,y,z-.34,{ry:.2,piano:true});[[.06,-.08,.095,.05],[.27,-.05,.12,.03],[-.12,-.12,.07,.09]].forEach(([dx,dz,r,h])=>disco0(p,r,h,GESSI[ns++%3],x7+dx,y,z+dz));

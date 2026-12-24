@@ -39,7 +39,7 @@ Esterno, giro 114 (Poly Haven, CC0, solo la mappa colore; tinte in pagina guarda
 - `muro_secco_diff.webp`: [broken_wall](https://polyhaven.com/a/broken_wall) di Rob Tuytel (tessera 3 m). Muro a secco del giardino.
 
 Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misurata nelle foto della stanza, che non sono nel progetto):
-- `lab_marmo.webp`: Marble012, tavoli e piano della zona argilla (Carrara). `lab_granito.webp`: Marble007, zona mista. `lab_granito_scuro.webp`: Marble013, zona gesso. Sono marmi simili, non le lastre vere.
+- `lab_marmo.webp`, `lab_granito.webp`, `lab_granito_scuro.webp`, `lab_granito_fine.webp`, `lab_giallina.webp` (non scaricate): pietre dei tavoli, disegnate con `tools/pietre_lab.py` (giro 135).
 - `lab_piastrella.webp`: Marble020, pavimento. `lab_intonaco_nor.webp`: PaintedPlaster017 (solo il rilievo), muri e volta. `lab_pino.webp`: Wood092, legni.
 - `lab_luce.webp` e `lab_luce_volume.webp` (non scaricate): luce del Laboratorio, calcolata con `tools/luce_sala.js` (giro 134).
 - `dep_dettagli.webp` (Deposito, giro 113), tre texture in grigio nei tre canali, fatte con `tools/dettagli_materiali.py`: rosso `lab_pino.webp` (Wood092, ambientCG, CC0), verde Cardboard004 (ambientCG, CC0), blu [oriented_strand_board](https://polyhaven.com/a/oriented_strand_board) (Poly Haven, CC0).
