@@ -2,6 +2,7 @@
    Misure dallo scan di Francesco (3D Model Anything, dicembre 2026), portate nelle coordinate del Laboratorio facendo combaciare P1 e P2:
    la sala sta oltre il muro nord del Laboratorio, z da 2,90 a 7,78; x da −6,0 alla parete obliqua sul vicolo (6,28…7,88).
    Colori e materiali dalle foto dello scan, solo come riferimento. Specifiche e stime: docs/stanze/deposito.md */
+const LUCE=await import('./deposito_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);   /* mappa di luce: vedi carte_luce.js */
 export const Z0=2.9,Z1=7.78,ZM=5.34,RV=2.6,CV=2.17,IMP=3.07,PED=.58;
 /* volta a botte: raggio 2,60 con il centro a 2,17 m; chiave 4,77 m */
 const vy=z=>CV+Math.sqrt(Math.max(0,RV*RV-(z-ZM)**2));
@@ -9,7 +10,7 @@ const vy=z=>CV+Math.sqrt(Math.max(0,RV*RV-(z-ZM)**2));
 const EST=z=>5.23+.3295*(z+.275),KE=Math.hypot(1,.3295);
 const X0=-6,XS=-4.95,XP=-4.75;            /* parete ovest, fianco della scala, faccia del parapetto verso la sala */
 const FIN={z:5.17,w:1.1,y0:3.42,h:1.16};  /* nicchia della finestra */
-/* faretti del binario, accesi nelle foto: x, z e direzione (come nel Laboratorio); la lente sta a 3,45 m. Uguali in tools/cuoci_volume_sala.py */
+/* faretti del binario, accesi nelle foto: x, z e direzione (come nel Laboratorio); la lente sta a 3,45 m. Li legge da qui anche tools/luce_sala.js */
 export const FARETTI=[[-4.5,7.05,-.75,.35],[5.75,5.5,.15,.75],[5.7,4.0,-.1,.75],[1.2,7.0,-.8,0],[-4.5,4.7,.2,.8,.2]];   /* l'ultimo, sulla scala d'alluminio, è più debole degli altri (Francesco, giro 118) */
 const BIN={y:3.63,x0:-4.6,x1:5.75,z0:3.36,z1:7.05};
 export default {
@@ -44,7 +45,9 @@ const muroC=(()=>{const n=N(P.mul(.7)).add(N(P.mul(2.3)).mul(.45)).toVar(),n2=N(
     sotto=T.mix(T.vec3(.50,.47,.40),T.vec3(.46,.455,.44),T.smoothstep(-.12,.12,N(P.mul(2.1).add(7)))).mul(n2.mul(.18).add(1));
   return T.vec4(T.mix(bianco,sotto.mul(orlo.mul(-.28).add(1)),caduto),C0.a)})();
 const intonaco=texture('lab_intonaco_nor.webp',{metri:1.6,srgb:false});
-const calce=c=>{const m=new THREE.MeshStandardNodeMaterial({color:c,roughness:.95,side:THREE.DoubleSide,normalMap:intonaco,normalScale:new THREE.Vector2(.8,.8)});m.colorNode=muroC;return m};
+/* lo stesso rilievo a due scale, come nel Laboratorio (giro 135): il rullo e la grana che si vede da vicino */
+const rilievo=T.normalMap(T.texture(intonaco,T.uv().div(1.6)).rgb.mul(.62).add(T.texture(intonaco,T.uv().mul(1.9).add(.31)).rgb.mul(.38)),T.vec2(1.15));
+const calce=c=>{const m=new THREE.MeshStandardNodeMaterial({color:c,roughness:.95,side:THREE.DoubleSide});m.colorNode=muroC;m.normalNode=rilievo;return m};
 const MURO=calce(0xf0ece4),OCRA=calce(0xcfab86);
 /* volta in tufo: la pietra del Laboratorio, più calda; verso il vicolo restano le chiazze chiare della vecchia calce */
 const VOLTA=pietra('tufo',0xffffff);{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(.4)).toVar(),c=T.smoothstep(-.1,.5,n.add(P.x.sub(4.6).mul(.16)));
@@ -54,8 +57,8 @@ const VOLTA=pietra('tufo',0xffffff);{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(
 const PAV=new THREE.MeshStandardNodeMaterial();{const q=piastrelle(T.step(.1,P.y)),pv=T.smoothstep(.15,.75,N(P.mul(1.3)).add(N(P.mul(6)).mul(.5))).mul(T.step(.1,P.y).mul(.35).add(.08));
   Object.assign(PAV,q);PAV.colorNode=T.vec4(T.mix(T.mix(q.colorNode.rgb,T.vec3(.50,.42,.33),.45).mul(T.vec3(.86,.74,.60)),T.vec3(.66,.62,.55),pv),1);PAV.roughnessNode=q.roughnessNode.add(pv.mul(.5))}
 
-/* quanto riflettono, per la cottura della luce (tools/esporta_luce_sala.js) */
-MURO.userData.albedo=.68;OCRA.userData.albedo=.42;VOLTA.userData.albedo=.3;PAV.userData.albedo=.3;
+/* di che colore riflettono, per il calcolo della luce (tools/luce_sala.js) */
+MURO.userData.riflette=[.72,.68,.60];OCRA.userData.riflette=[.54,.38,.25];VOLTA.userData.riflette=[.38,.31,.21];PAV.userData.riflette=[.36,.28,.20];
 
 /* ---------- muri ---------- */
 /* in comune con il Laboratorio: riempie i 40 cm tra le due facce, con gli sguinci di P1 e P2 */
@@ -86,7 +89,9 @@ lato(parete({da:[-4.85,5.5],a:[-4.85,7.79],h:u=>1.7+u*.73,sp:.2,mat:MURO}),'ness
 function pedana(pts,h=PED,fronte=OCRA){const sh=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.translate(0,h,0);metti(S,uvMetri(g),PAV).castShadow=false;
   const f=new THREE.ExtrudeGeometry(sh,{depth:h-.002,bevelEnabled:false});f.rotateX(-Math.PI/2);metti(S,uvMetri(f),fronte)}
 const NB=6.68,EB=5.55,SB=4.15;   /* bordi delle pedane: nord, est, sud */
-pedana([[XP,Z1],[XP,5.02],[-4.1,5.02],[-4.1,NB],[EB,NB],[EB,SB],[3.77,SB],[3.77,2.88],[EST(2.88)+.05,2.88],[EST(Z1)+.05,Z1]]);
+/* in due pezzi, a nord e a est di z 5,02: ognuno ha la sua carta di luce (deposito_luce.js) */
+pedana([[XP,Z1],[XP,5.02],[-4.1,5.02],[-4.1,NB],[EB,NB],[EB,5.02],[EST(5.02)+.05,5.02],[EST(Z1)+.05,Z1]]);
+pedana([[EB,5.02],[EB,SB],[3.77,SB],[3.77,2.88],[EST(2.88)+.05,2.88],[EST(5.02)+.05,5.02]]);
 pedana([[-3.08,2.88],[2.51,2.88],[2.51,SB],[-3.08,SB]]);
 pedana([[X0,2.88],[-4.1,2.88],[-4.1,4.12],[-4.72,4.12],[-4.72,5.5],[XS,5.5],[XS,5.2],[X0,5.2]]);
 /* due gradini verso il pianerottolo */
@@ -130,8 +135,11 @@ const LENTE=new THREE.MeshStandardNodeMaterial({color:0xfff3c4,emissive:0xffe2ae
   {const o=p.mesh();o.name='faretti';lato(o,'volta')}}
 
 /* ---------- luce ---------- */
-const {SERA,illumina}=luceFaretti({file:'dep_luce_volume.png',griglia:{origine:[-5.9,.1,3.0],passo:.2,n:[70,24,25]},faretti:FARETTI,quota:3.45});
+const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'dep_luce_volume.webp',passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.5},griglia:{origine:[-5.9,.1,3.0],passo:.1,n:[139,47,49]},faretti:FARETTI,quota:3.45});
 const visti=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial||m===LENTE||m===VETRO)return;visti.add(m);illumina(m)})});
+/* muri, volta, pedane e pavimento leggono la loro mappa di luce, punto per punto (giro 136) */
+{const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map(a=>({...a,c:[1.75,1.95,2.2]}))),G=new Set([MURO,OCRA,VOLTA,PAV]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
+  S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});[MURO,OCRA,VOLTA].forEach(su);lucido(PAV)}
 /* la sala ha solo una finestrella e due porte interne: i faretti restano accesi anche di giorno, come nelle foto; di sera sono l'unica luce */
-allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.6:2.8;LENTE.emissiveIntensity=on?9:7;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.02+1.1*g;sporca()});
+allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.6:2.8;LENTE.emissiveIntensity=on?9:7;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.02+1.1*g;CHIARO.value=g;sporca()});
 }

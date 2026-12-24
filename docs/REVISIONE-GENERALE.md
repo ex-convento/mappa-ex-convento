@@ -12,7 +12,7 @@ Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione
 2. **Striscia scura tra Laboratorio e Deposito.** Al giro 120 non si è vista: riguardare se Francesco la segnala.
 3. **Notte:** patio e vicolo quasi al buio vanno bene così (Francesco, giro 121).
 4. **Da molto in alto.** Tetti smorzati al giro 123. Restano la ripetizione sul prato e le chiazze chiare dietro la chiesa e sugli Istituti: controllare se si leggono come difetti.
-5. **Volume di luce del Deposito.** Il giorno è quello del giro 113, la sera del 118 (vedi la scheda): rifarlo tutto scurisce un po' il giorno.
+5. **Luce del Deposito:** rifatta al giro 136.
 6. **Velocità.** Avvio alleggerito al giro 121, disegno ai giri 123 e 125; Francesco la sente più fluida. Restano 109 programmi da compilare; i pezzi piccoli del Laboratorio sono uniti dal giro 130 (peso aggiornato al giro 131).
 7. **Documenti.** `PERCORSO.md` è lungo: i giri vecchi si possono spostare nell'archivio.
 
