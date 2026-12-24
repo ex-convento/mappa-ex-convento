@@ -6,7 +6,7 @@ export default {
   nota:'Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
     togli:['Floor_Room_1','Floor_Room_2','Wall_7','Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
-    materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
+    materiali:{Wall_7:'ocra',Wall_1:'passaggio',Wall_5:'passaggio',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
     /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
     fondale:['Floor_Room_3','Wall_1','Wall_5']},
   /* all'aperto: sole alto (giro 45). Quello basso d'inverno delle foto (az -120, alt 27) lasciava tutto il pavimento all'ombra dei muri e gli oggetti senza ombra */
@@ -37,6 +37,8 @@ const forati=(fori,da)=>fori.map(([c,w,y0,h,arco])=>({u:c-da,w,y0,h,arco}));
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
 MAT.ocra=pietra('tufo',0xfacb8e);
 MAT.rosa=pietra('tufo',0xf7aa94);
+/* pareti del passaggio verso il Laboratorio: intonaco chiaro, non rosa (foto di Francesco, giro 133) */
+MAT.passaggio=pietra('tufo',0xf3e6d2,{rilievo:.35});
 /* pavimento: texture a lastre ripetibile dalla foto ritoccata di Francesco (15 dicembre 2026), una tessera = 2,4 m; vale anche per lo scan */
 MAT.lastre=fotoTassello('pavimento_lastre.webp',2.4);
 /* nel passaggio verso il Laboratorio (sempre in ombra) la stessa foto, più scura */

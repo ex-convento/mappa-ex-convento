@@ -115,12 +115,12 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 
 ## Giro 130
 - Stampi, pennelli, secchi, bidone, morsetti e scaffali della mappa nuova sono in `arredi()` (dal giro 131 in `prova/stanze/laboratorio_arredi.js`), non più in `stanze/laboratorio.js`, che li disegna solo per la mappa vecchia. Se si sposta un oggetto va cambiato lì.
-- Ancora disegnati alla vecchia maniera: quadro elettrico, nastri (torretta, torni, spianatrice e cassa rifatti al giro 131).
+- Torretta, torni, spianatrice e cassa rifatti al giro 131; quadro elettrico e nastri al giro 133.
 
 ## Giro 131
 - Sedici foto di Francesco (23/12/2026): tutte le cose di lavoro della mappa nuova sono in `prova/stanze/laboratorio_arredi.js`.
 - **Zona 3–4:** due tavoli a filo. Marmo su cavalletti da x −1,74 a −0,56, granito grigio su zampe da −0,56 a 0,60.
-- **Parete nord** (sparisce con quella del Deposito, `lati: ['deposito:sud']`): quattro morsetti a scatto, due seghe, due piatti, due faretti, una luce d'emergenza, lastre appoggiate.
+- **Parete nord** (sparisce con quella del Deposito, `lati: ['deposito:sud']`): quattro morsetti a scatto, due palanchini, due piatti, due faretti, una luce d'emergenza, lastre appoggiate.
 - **Bidoni** blu e giallo accanto a P3.
 - Scaffali: ne è rimasto uno (giro 132).
 - Restano fuori, come deciso: condizionatore, kefiah, sgabelli impilati, quadretto, oggetti di passaggio. I nomi sui cassetti della torretta non si scrivono.
@@ -128,3 +128,8 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 ## Giro 132
 - Zona 8: posto, numero e inquadratura della mappa nuova sono in `prova/stanze/laboratorio.js` (`etichette`, `direzioneZoom`), che vincono su quelli di `stanze/laboratorio.js` (mappa vecchia).
 - `lab_luce_volume.png` ritoccato dove stavano i tre scaffali: se si ricuoce la luce della sala il ritocco non serve più.
+
+## Giro 133
+- Cose ai muri, porta P3, pannello di P1 e battiscopa: `prova/stanze/laboratorio_muri.js`. I fogli sono celle (`K`) di un'immagine sola da 1024 disegnata lì.
+- Facce interne dei muri: z ±2,449, x −5,95; parete est da (4,335; −2,449) a (5,95; 2,449). Le cose appese stanno a z ±2,43.
+- Bacheca spostata dove sta nella foto: x −1,985, da 1,07 a 1,62 m.

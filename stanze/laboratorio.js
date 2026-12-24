@@ -48,7 +48,7 @@ registraStanza({
   }
   vault();
   /* mappa nuova (giro 126): binario e faretti misurati sulla foto, in prova/stanze/laboratorio.js. Qui sotto quelli della mappa vecchia */
-  if(M.realistica)M.comune={sospesi,mk,std,zone:M.zone,ripiano:M.ripiano,selectSlot:M.selectSlot,tag:M.tag};
+  if(M.realistica)M.comune={sospesi,mk,std,zone:M.zone,ripiano:M.ripiano,selectSlot:M.selectSlot,tag:M.tag,sulMuro:M.sulMuro};
   /* binario elettrificato bianco tutto intorno alla sala, sospeso con tiranti alla volta, con 5 faretti */
   else{const Y=3.65,Z=2.0,X0=-5.7,X1=4.6,rm=mk('rail');
     const bar=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),m=new THREE.Mesh(new THREE.BoxGeometry(len,.035,.045),rm);m.position.set((x0+x1)/2,Y,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);S.add(m);sospesi.push(m)};
@@ -72,6 +72,8 @@ registraStanza({
       g.fillStyle='#2a2522';for(let d=0;d<14;d++){const a=q()*6.3,rr=q()*r*.8;g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,1.6,0,7);g.fill()}}
     g.font='12px sans-serif';g.fillText('Bozza',10,18)},1)}
   function wallDetails(){
+    /* mappa nuova: le cose ai muri sono in prova/stanze/laboratorio_muri.js (giro 133) */
+    if(M.realistica)return;
     /* disegni sopra la rastrelliera (parete sud) */
     const z=-2.43;
     [[1.25,1.92,.02,1],[1.2,1.55,-.03,2],[1.5,1.58,.04,3],[1.47,1.22,-.02,4],[1.18,1.2,.03,5]].forEach(([x,y,r,sd])=>{

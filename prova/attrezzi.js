@@ -161,13 +161,13 @@ function luceFaretti({file,griglia,faretti,quota}){
     return e})().toVar();
   const LUCE_SERA=T.materialEmissive.add(T.diffuseColor.rgb.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
   return {SERA,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
-/* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 42 cm, di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
-   altrove sono in diagonale (foto). Ognuna prende un pezzo diverso della lastra, con un tono un po' suo; fughe chiare e appena incavate */
-function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,dg=T.vec2(q.x.add(q.y),q.x.sub(q.y)).mul(Math.SQRT1_2),u=mix(dg,q,dritte).div(.42),
-    id=u.floor(),f=u.fract(),b=min(min(f.x,f.x.oneMinus()),min(f.y,f.y.oneMinus())),dentro=smoothstep(.006,.016,b),
+/* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 40 cm (Francesco), di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
+   altrove sono in diagonale (foto). Ognuna prende un pezzo diverso della lastra, con un tono un po' suo; fughe sottili, un po' più scure e appena incavate (foto, giro 133) */
+function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,dg=T.vec2(q.x.add(q.y),q.x.sub(q.y)).mul(Math.SQRT1_2),u=mix(dg,q,dritte).div(.40),
+    id=u.floor(),f=u.fract(),b=min(min(f.x,f.x.oneMinus()),min(f.y,f.y.oneMinus())),dentro=smoothstep(.004,.012,b),
     h=T.hash(id.x.add(id.y.mul(57)).add(4000)).toVar(),n=N(P.mul(1.7)).toVar(),
     lastra=nodoTexture(texture('lab_piastrella.webp',{metri:1}),f.mul(.46).add(T.vec2(h,h.mul(7.3).fract()))).rgb;
-  return {map:null,colorNode:vec4(mix(vec3(.62,.58,.50),lastra.mul(mix(vec3(.93,.94,.96),vec3(1.06,1.02,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
+  return {map:null,colorNode:vec4(mix(vec3(.30,.25,.19),lastra.mul(mix(vec3(.93,.94,.96),vec3(1.06,1.02,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
     roughnessNode:mix(float(.9),float(.34).add(n.mul(.10)).add(h.mul(.06)),dentro),normalNode:T.bumpMap(dentro.mul(.0012))}}
 
 /* ---------- tanti pezzi in una mesh sola (Deposito, giro 113) ----------
@@ -207,9 +207,10 @@ function pezzi(){
     c:(r,h,s,x,y0,z,{rb=r,seg=14,rot,aperto=false}={})=>agg(geo(`pzc${r},${h},${rb},${seg},${aperto}`,()=>metriTondi(new THREE.CylinderGeometry(r,rb,h,seg,1,aperto),r,h).translate(0,h/2,0)),s,x,y0,z,rot),
     /* tornito: profilo [[raggio, quota], ...] per la scala k (ceramiche, secchi) */
     t:(prof,s,x,y0,z,k=1,{seg=k<.16?11:16,rot}={})=>agg(geo(`pzt${prof},${k},${seg}`,()=>metriTondi(new THREE.LatheGeometry(prof.map(([r,h])=>new THREE.Vector2(r*k,h*k)),seg),.1,.3)),s,x,y0,z,rot),
-    /* sacco, straccio, busta: una palla schiacciata e ammaccata con la base piana */
-    s:(w,h,d,s,x,y0,z,{ry=0,seme=1,ammacca=.22,quadro=.55}={})=>agg(geo(`pzs${w},${h},${d},${seme},${ammacca},${quadro}`,()=>{const g=new THREE.SphereGeometry(1,...(Math.max(w,h,d)<.2?[9,6]:ammacca>.5&&w<.5?[20,14]:[15,10])),q=g.attributes.position,p=x=>Math.sign(x)*Math.abs(x)**quadro;
-      for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),Z=q.getZ(i),e=1+ammacca*(2*rumore3(X*2.1+9,Y*2.1+9,Z*2.1+9,seme)-1)+ammacca*.5*(2*rumore3(X*5+9,Y*5+9,Z*5+9,seme+5)-1);
+    /* sacco, straccio, busta: una palla schiacciata e ammaccata con la base piana; pieghe morbide (giro 133), o a spigoli
+       come la carta accartocciata (carta: true) */
+    s:(w,h,d,s,x,y0,z,{ry=0,seme=1,ammacca=.22,quadro=.55,carta=false}={})=>agg(geo(`pzs${w},${h},${d},${seme},${ammacca},${quadro},${carta}`,()=>{const g=new THREE.SphereGeometry(1,...(Math.max(w,h,d)<.2?[10,7]:carta?[20,14]:ammacca>.4?[24,16]:[18,12])),q=g.attributes.position,p=x=>Math.sign(x)*Math.abs(x)**quadro;
+      for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),Z=q.getZ(i),e=carta?1+ammacca*(2*rumore3(X*2.1+9,Y*2.1+9,Z*2.1+9,seme)-1)+ammacca*.5*(2*rumore3(X*5+9,Y*5+9,Z*5+9,seme+5)-1):1+ammacca*.8*(2*rumore3(X*1.9+9,Y*1.9+9,Z*1.9+9,seme)-1)-Math.min(.5,ammacca)*.34*Math.abs(2*rumore3(X*3.1+9+Y,Y*2.2+9,Z*3.1+9-Y,seme+5)-1)+Math.min(.5,ammacca)*.12*(2*rumore3(X*7+9,Y*4+9,Z*7+9,seme+3)-1);
         q.setXYZ(i,p(X)*w/2*e,Math.max(0,(p(Y)*e+1)*h/2),p(Z)*d/2*e)}
       g.computeVertexNormals();return metriTondi(g,w/2,h)}),s,x,y0,z,[ry]),
     tubo:(punti,r,s,seg)=>agg(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(a=>new THREE.Vector3(...a)),false,'catmullrom',.05),seg||punti.length*4,r,6,false),s,0,0,0),
