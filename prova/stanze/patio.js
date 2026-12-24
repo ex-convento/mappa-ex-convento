@@ -2,7 +2,7 @@
    muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti da modelli Sketchfab e Poly Haven (prova/texture/FONTI.md) o disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
 export default {
-  id:'patio',soloLuci:['sole','arco','patio'],titolo:'Patio',
+  id:'patio',soloLuci:['sole','arco','patio','riflesso'],titolo:'Patio',
   nota:'Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
     togli:['Floor_Room_1','Floor_Room_2','Wall_7','Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],

@@ -16,7 +16,7 @@ const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1
 const PORTICINA={c:3.26,w:.56,y0:.01,h:2.0},FINESTRELLA={c:3.825,w:.39,y0:2.65,h:.35};
 
 export default {
-  id:'esterno',soloLuci:['sole','portone','patio','palo'],titolo:'Esterno',
+  id:'esterno',soloLuci:['sole','portone','patio','riflesso','palo'],titolo:'Esterno',
   tieni:['geo','struttura','oggetti'],
   viste:{occhio:{p:[-2.6,1.6,-27],t:[-7.5,4.2,-19.5]}},
   costruisci

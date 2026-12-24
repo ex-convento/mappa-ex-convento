@@ -31,6 +31,12 @@ const TEX=new Map();
 let trattenuti=null;
 export const CARICHI={trattieni(){trattenuti??=[]},libera(){const f=trattenuti||[];trattenuti=null;f.forEach(g=>g())}};
 const quando=f=>trattenuti?trattenuti.push(f):f();
+/* le luci della mappa esistono, spente, prima delle stanze che le usano (giro 145): l'insieme delle luci entra nei programmi dei materiali, e così una stanza
+   si può mostrare prima che le altre siano costruite. {nome: fa ombra?}; faretto({nome}) riempie quella riservata */
+const RISERVATE={};
+export function riservaLuci(nomi,telefono){return Object.entries(nomi).map(([n,ombra])=>{const l=RISERVATE[n]=new THREE.SpotLight(0xffffff,0);l.name=n;l.castShadow=ombra;l.shadow.autoUpdate=false;
+  l.shadow.mapSize.setScalar(telefono?1024:2048);   /* già la misura giusta: cambiarla dopo butta via una texture in uso */
+  return l})}
 export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},dopoModelli=()=>{},smusso=true}){
 const GESTORE=THREE.DefaultLoadingManager;
 const IL=new THREE.ImageLoader(),GL=new GLTFLoader();
@@ -316,11 +322,12 @@ const FARETTI=new Set();
 /* intensita: un numero, o una funzione dell'ora (per una luce sempre accesa che cambia dal giorno alla sera); lontano: fin dove fa ombra;
    morbida: raggio della sfumatura dell'ombra; mappa: lato della mappa delle ombre in pixel (di solito 1024 sul telefono, 2048 sul computer) */
 function faretto({da,verso,colore=0xffc98a,intensita=6,angolo=.55,penombra=.6,dalle=19,alle=6,rimbalzo,ombra=true,distanza=0,lontano=8,morbida=1,mappa,nome}){
-  const l=new THREE.SpotLight(colore,0,distanza,angolo,penombra,2);if(nome)l.name=nome;   /* nome: per soloLuci (nuova/motore.js) */l.position.set(...da);l.target.position.set(...verso);
+  /* nome: per soloLuci (nuova/motore.js); se la luce è già riservata si riempie quella */
+  const l=RISERVATE[nome]||new THREE.SpotLight();if(nome)l.name=nome;l.color.set(colore);l.intensity=0;l.distance=distanza;l.angle=angolo;l.penumbra=penombra;l.decay=2;l.position.set(...da);l.target.position.set(...verso);
   l.castShadow=ombra;l.shadow.mapSize.setScalar(mappa??(telefono?1024:2048));l.shadow.bias=-.0005;l.shadow.normalBias=.02;
   l.shadow.camera.near=.05;l.shadow.camera.far=lontano;l.shadow.radius=morbida;l.shadow.autoUpdate=false;l.shadow.camera.layers.enableAll();
   S.add(l,l.target);if(ombra)FARETTI.add(l);
-  let r=null;if(rimbalzo){r=new THREE.SpotLight(rimbalzo.colore??0xf0b088,0,10,1.4,1,2);r.position.set(...rimbalzo.da);r.target.position.set(...rimbalzo.verso);
+  let r=null;if(rimbalzo){r=RISERVATE.riflesso||new THREE.SpotLight();r.name='riflesso';r.color.set(rimbalzo.colore??0xf0b088);r.intensity=0;r.distance=10;r.angle=1.4;r.penumbra=1;r.decay=2;r.position.set(...rimbalzo.da);r.target.position.set(...rimbalzo.verso);
     r.castShadow=rimbalzo.ombra!==false;r.shadow.mapSize.setScalar(telefono?512:1024);r.shadow.radius=6;r.shadow.bias=-.001;r.shadow.normalBias=.03;
     r.shadow.camera.near=.05;r.shadow.camera.far=10;r.shadow.autoUpdate=false;r.shadow.camera.layers.enableAll();S.add(r,r.target);if(r.castShadow)FARETTI.add(r)}
   allOra(h=>{const on=h>=dalle||h<alle,v=on?(typeof intensita==='function'?intensita(h):intensita):0;if(l.intensity!==v){l.intensity=v;if(ombra)l.shadow.needsUpdate=true;

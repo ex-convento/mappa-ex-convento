@@ -35,8 +35,6 @@ const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanz
 const AMBIENTI=['laboratorio','patio','zona-forni','deposito','studio','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
-/* ordine in cui le stanze compaiono dopo la prima: dalla facciata verso dentro */
-const ORDINE=['esterno','zona-forni','patio','laboratorio','deposito','studio'];
 const CONTENUTI=id=>`../contenuti/${id}.json`;
 const DEF={},AMB={};let cur=null;   /* descrizioni registrate, stato di ogni stanza, stanza attiva */
 let room=null,CT=null,ZONES=[],ZBY={};
@@ -92,7 +90,7 @@ const EMISFERO=AT.luceDiffusa(S,R,{Q,ambiente:.25,emisfero:.5});
 /* sole fisso, caldo, come quello del patio (−60°/52°, giro 50: l'ombra taglia in diagonale il patio). La mappa delle ombre si ridisegna solo
    quando cambia l'ora, arriva un modello o si passa dalla vista da lontano a quella da vicino. ?sole=az,alt per provarne un altro */
 const SOLE=AT.creaSole({S,Q,telefono,colore:0xffd2a0,intensita:3.2,az:-60,alt:52}),sun=SOLE.luce,dirSole=SOLE.dir;
-const LUCI=new THREE.Group();S.add(LUCI);   /* le luci di tutte le stanze, sempre visibile: vedi l'apertura a tappe in fondo */
+const LUCI=new THREE.Group();S.add(LUCI);LUCI.add(...AT.riservaLuci({portone:true,arco:true,patio:Q.get('fo')!=='0',riflesso:false,palo:false},telefono));   /* le luci di tutte le stanze, sempre visibile: vedi l'apertura a tappe in fondo */
 const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
 /* la mappa delle ombre copre un riquadro fisso (x min, x max, z min, z max, altezza), visto dal sole: da vicino gli edifici, da lontano anche
    i dintorni. Mai solo ciò che sta attorno al punto guardato: fuori dalla mappa delle ombre tutto risulta al sole, e guardando lontano da vicino
@@ -125,27 +123,28 @@ function veins(g,s,seed,col,n,wid){const q=rnd(seed);
 function clouds(g,s,seed,cols,n,r,a){const q=rnd(seed);for(let i=0;i<n;i++){const x0=q()*s,y0=q()*s,rr=r*(.5+q()),c=cols[i%cols.length];
   for(const ox of[-s,0,s])for(const oy of[-s,0,s]){const x=x0+ox,y=y0+oy;if(x+rr<0||y+rr<0||x-rr>s||y-rr>s)continue;
     const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}}}
-const TX={
-  marble:canvasTex(512,(g,s)=>{g.fillStyle='#f6f5f2';g.fillRect(0,0,s,s);clouds(g,s,7,['176,178,182','208,209,211'],26,90,.22);
+/* si disegnano la prima volta che servono (giro 145): farle tutte all'apertura costava mezzo secondo sul telefono, e quasi nessuna serve più */
+const TX=(F=>new Proxy({},{get:(o,k)=>o[k]??=F[k]?.()}))({
+  marble:()=>canvasTex(512,(g,s)=>{g.fillStyle='#f6f5f2';g.fillRect(0,0,s,s);clouds(g,s,7,['176,178,182','208,209,211'],26,90,.22);
     veins(g,s,17,'rgba(95,98,104,.55)',7,1.1);veins(g,s,27,'rgba(150,152,158,.35)',8,.8)},0.55),
-  marbleG:canvasTex(512,(g,s)=>{g.fillStyle='#707274';g.fillRect(0,0,s,s);clouds(g,s,9,['90,92,95','140,142,145'],30,80,.35);
+  marbleG:()=>canvasTex(512,(g,s)=>{g.fillStyle='#707274';g.fillRect(0,0,s,s);clouds(g,s,9,['90,92,95','140,142,145'],30,80,.35);
     veins(g,s,19,'rgba(235,236,238,.55)',9,1.2);veins(g,s,29,'rgba(200,202,205,.35)',8,.8)},0.55),
-  wwood:canvasTex(256,(g,s)=>{g.fillStyle='#f1ede4';g.fillRect(0,0,s,s);const q=rnd(31);
+  wwood:()=>canvasTex(256,(g,s)=>{g.fillStyle='#f1ede4';g.fillRect(0,0,s,s);const q=rnd(31);
     for(let i=0;i<8;i++){const y=q()*s,p=[];for(let x=-10;x<=s+10;x+=24)p.push([x,y+Math.sin(x/50+i)*4]);stroke(g,p,'rgba(190,176,150,.35)',1.2+q()*1.2)}},2),
-  pine:canvasTex(256,(g,s)=>{g.fillStyle='#ddb072';g.fillRect(0,0,s,s);const q=rnd(11);
+  pine:()=>canvasTex(256,(g,s)=>{g.fillStyle='#ddb072';g.fillRect(0,0,s,s);const q=rnd(11);
     for(let i=0;i<9;i++){const y=q()*s,p=[];for(let x=-10;x<=s+10;x+=24)p.push([x,y+Math.sin(x/50+i)*4]);stroke(g,p,'rgba(160,104,52,.45)',1.4+q()*1.5)}},2),
-  tiles:canvasTex(512,(g,s)=>{g.fillStyle='#eadcc0';g.fillRect(0,0,s,s);const q=rnd(5);
+  tiles:()=>canvasTex(512,(g,s)=>{g.fillStyle='#eadcc0';g.fillRect(0,0,s,s);const q=rnd(5);
     for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=`rgba(255,250,238,${.15+q()*.25})`;g.fillRect(i*s/2+6,j*s/2+6,s/2-12,s/2-12)}
     g.strokeStyle='#cdb994';g.lineWidth=5;[0,s/2,s].forEach(v=>{stroke(g,[[v,0],[v,s]],'#cfbc98',5);stroke(g,[[0,v],[s,v]],'#cfbc98',5)})},1/0.84),
-  plaster:canvasTex(1024,(g,s)=>{g.fillStyle='#efece6';g.fillRect(0,0,s,s);clouds(g,s,41,['224,219,210','252,251,248'],70,150,.4);
+  plaster:()=>canvasTex(1024,(g,s)=>{g.fillStyle='#efece6';g.fillRect(0,0,s,s);clouds(g,s,41,['224,219,210','252,251,248'],70,150,.4);
     clouds(g,s,43,['204,182,140'],4,70,.13);const q=rnd(47);
     for(let i=0;i<2600;i++){const x=q()*s,y=q()*s,r=.5+q()*1.3;g.fillStyle=q()<.5?'rgba(165,158,147,.22)':'rgba(255,255,255,.4)';g.beginPath();g.arc(x,y,r,0,7);g.fill()}},0.2),
-  tufo:canvasTex(512,(g,s)=>{g.fillStyle='#d9b57c';g.fillRect(0,0,s,s);const q=rnd(13);
+  tufo:()=>canvasTex(512,(g,s)=>{g.fillStyle='#d9b57c';g.fillRect(0,0,s,s);const q=rnd(13);
     for(let r=0;r<6;r++){const y=r*s/6;stroke(g,[[0,y],[s,y]],'rgba(170,128,72,.35)',2);for(let c=0;c<3;c++){const x=(c+(r%2)*.5)*s/3;stroke(g,[[x,y],[x,y+s/6]],'rgba(170,128,72,.3)',2)}}
     mottle(g,40,40,['#cfa86c','#e2c08b'],.3,13)},0.5),
   /* pietra leccese (tufo) intonacata di rosa, antica: grana fitta, porosità, corsi di conci appena visibili sotto l'intonaco.
      Una piastrella = 2 × 2 m (8 corsi da 25 cm, conci da 50 cm sfalsati); la usano la facciata del patio e tutto l'esterno */
-  rosa:canvasTex(512,(g,s)=>{g.fillStyle='#d99a86';g.fillRect(0,0,s,s);
+  rosa:()=>canvasTex(512,(g,s)=>{g.fillStyle='#d99a86';g.fillRect(0,0,s,s);
     clouds(g,s,71,['236,184,166','196,128,108'],14,150,.10);
     const q=rnd(73),c=s/8;
     for(let r=0;r<8;r++){const y=r*c;for(let k=0;k<4;k++){const x=((k+(r%2)*.5)*s/4)%s;
@@ -155,10 +154,10 @@ const TX={
     for(let i=0;i<22000;i++){const x=q()*s,y=q()*s,v=q();g.fillStyle=v<.45?`rgba(120,70,55,${.08+q()*.14})`:v<.9?`rgba(255,235,220,${.08+q()*.16})`:`rgba(90,50,40,${.2+q()*.2})`;
       const r=v<.9?.6+q()*1.1:.8+q()*1.6;g.beginPath();g.arc(x,y,r,0,7);g.fill()}},0.5),
   /* lastre di pietra irregolari (pavimento di zona forni e patio) */
-  lastre:canvasTex(512,(g,s)=>{g.fillStyle='#cfc6b6';g.fillRect(0,0,s,s);const q=rnd(61);clouds(g,s,63,['186,176,160','222,214,200'],30,70,.35);
+  lastre:()=>canvasTex(512,(g,s)=>{g.fillStyle='#cfc6b6';g.fillRect(0,0,s,s);const q=rnd(61);clouds(g,s,63,['186,176,160','222,214,200'],30,70,.35);
     let y=0;while(y<s){const h=s/5*(.8+q()*.5);let x=-q()*s/3;while(x<s){const w=s/3.2*(.7+q()*.7);stroke(g,[[x,y],[x,y+h]],'rgba(120,108,92,.55)',3);x+=w}stroke(g,[[0,y],[s,y]],'rgba(120,108,92,.55)',3);y+=h}
     mottle(g,300,3,['#a89c8a','#e6dfd2'],.35,67)},0.45)
-};
+});
 const GM=(()=>{const t=new THREE.DataTexture(new Uint8Array([118,104,96,255,192,184,176,255,255,255,255,255]),3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 /* materiali fisici (nella mappa disegnata erano "a fumetto", con i contorni): stessi colori e texture, rugosità 0,85 se la stanza non la dice */
 const std=(o)=>velato(new THREE.MeshStandardNodeMaterial(Object.assign({roughness:.85},o)));
@@ -638,7 +637,7 @@ function unisciFermi(a){
     if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||tenuti.has(o)||o.name||Object.keys(o.userData).some(k=>k!=='lati')||Array.isArray(m)||
       !g||Object.keys(g.morphAttributes).length||g.attributes.position.count>20000||o.renderOrder||!o.frustumCulled||o.customDepthMaterial)return;
     const p=ancora(o),mt=inv.copy(p.matrixWorld).invert().multiply(o.matrixWorld);if(mt.determinant()<=0)return;const f=firma(g);if(f.includes('null'))return;
-    const lt=(lati.get(o)||[]).map(id).join('|'),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt,ripianoDi.get(o)??''].join('/');
+    const lt=(lati.get(o)||[]).map(id).join('|')+(o.userData.lati||''),k=[p.uuid,firmaMat(m),f,o.castShadow,o.receiveShadow,o.layers.mask,lt,ripianoDi.get(o)??''].join('/');
     if(!per.has(k))per.set(k,{p,l:[],mt:[]});const e=per.get(k);e.l.push(o);e.mt.push(mt.clone())});
   let prima=0,dopo=0;
   for(const {p,l,mt} of per.values()){if(l.length<2)continue;
@@ -694,9 +693,9 @@ function infissi(){
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
 /* le luci che una stanza chiusa può ricevere (giro 144). Tutti i materiali della mappa calcolavano tutte le luci: sole, faretti del patio, del portone e
    dell'arco, palo del piazzale, quattro ombre. Dentro Laboratorio, Deposito e Studio arrivano solo il cielo e, da porte e finestre, il sole: ogni modulo dice con
-   soloLuci quali gli servono ('sole' e i nomi dati a faretto()), e i suoi programmi si accorciano. Si assegnano quando tutte le stanze ci sono */
-const GRUPPILUCI={};let luciPronte=false;
-function soloLuci(a,o){const L=a.soloLuci;if(!L||!luciPronte)return;const n=GRUPPILUCI[L.join()]??=lights([EMISFERO,...L.map(n=>n==='sole'?sun:S.getObjectByName(n)).filter(Boolean)]);
+   soloLuci quali gli servono ('sole' e i nomi dati a faretto()), e i suoi programmi si accorciano. */
+const GRUPPILUCI={};
+function soloLuci(a,o){const L=a.soloLuci;if(!L)return;const n=GRUPPILUCI[L.join()]??=lights([EMISFERO,...L.map(n=>n==='sole'?sun:LUCI.getObjectByName(n)).filter(Boolean)]);
   o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.isMeshBasicMaterial)x.lightsNode=n})})}
 const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);soloLuci(a,m);sporca()},dopoModelli:ombre}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
@@ -711,7 +710,9 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
     /* per i dintorni (giro 117): il terreno lontano e il punto guardato (nel gioco non c'è: la camera segue la gatta) */
     terra:TERRA,mira:GIOCO?null:ctl.target};
   const scanP=st.scan&&!st.tieni?.includes('geo')?leggi(st.scan.file):null;
-  await st.costruisci(M);
+  st.costruisci(M);
+  /* le luci passano subito nel loro gruppo, sempre visibile; e i testi tornano alla stanza attiva prima di qualunque attesa */
+  {const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o))}usa(AMB[ID]);
   /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,
      da lontano i due si alternavano a chiazze mentre si sposta la vista (giro 63) */
   if(a.grp.children.some(o=>!prima.has(o)&&o.name?.startsWith('pavimento_')))[...prima].forEach(o=>{if(o.userData?.k==='floor')a.grp.remove(o)});
@@ -752,45 +753,50 @@ try{
     /* idem per i numeri e le inquadrature delle zone che nella mappa nuova hanno cambiato posto (giro 132) */
     ['etichette','direzioneZoom','visteZona'].forEach(k=>{const n=moduli[i]?.default[k];if(n)def[k]={...def[k],...n}});
     const pz=def.posizione||{};a.grp.position.set(pz.x||0,0,pz.z||0);a.grp.rotation.y=pz.rot||0;a.grp.userData.amb=id;S.add(a.grp);a.grp.updateMatrixWorld(true);
-    a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);if(def.struttura)def.struttura(a.M);porte()});
+    a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);a.grp.visible=false});
   if(!AMB[ID])ID=Object.keys(AMB)[0];
   attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);size();
-  const geos=await Promise.all(AMBIENTI.map(id=>AMB[id]&&AMB[id].def.geo?leggi('../'+AMB[id].def.geo):null));
-  /* prima la stanza di partenza: le sue foto si scaricano per prime. Quelle delle altre aspettano che la mappa si veda (giro 121) */
-  for(const id of [ID,...AMBIENTI.filter(x=>x!==ID)]){const i=AMBIENTI.indexOf(id),a=AMB[id];if(!a)continue;usa(a);if(id!==ID&&!GIOCO)AT.CARICHI.trattieni();
-    if(geos[i])geos[i].parts.forEach(addPart);if(moduli[i])a.M.A=attrezziDi(a);if(a.def.oggetti)a.def.oggetti(a.M);
-    /* una stanza realistica che si rompe non ferma la mappa: le altre si vedono lo stesso */
-    if(moduli[i])await realistica(a,moduli[i]).catch(e=>console.error(id,e));
+  /* apertura a tappe (giri 84 e 145). Si costruisce e si mostra solo la stanza da cui si parte; le altre si costruiscono dopo, con la mappa già in uso,
+     una alla volta, dalla più vicina al punto che si guarda. Prima si costruivano tutte prima di mostrare la prima: su un telefono lento era metà dell'attesa.
+     L'esterno parte con il patio, perché la facciata alta è un muro del patio (giro 114). Il gioco le vuole tutte subito */
+  const INTERO=new THREE.Group();S.add(INTERO);const fatte=new Set(),pausa=()=>new Promise(r=>setTimeout(r,20));
+  async function costruisciStanza(id,respiro){const i=AMBIENTI.indexOf(id),a=AMB[id];if(!a||fatte.has(id))return;fatte.add(id);
+    const geo=a.def.geo?await leggi('../'+a.def.geo):null,torna=()=>usa(AMB[ID]);
+    try{usa(a);if(a.def.struttura)a.def.struttura(a.M);porte();if(geo)geo.parts.forEach(addPart);torna();if(respiro)await respiro();
+      usa(a);if(moduli[i])a.M.A=attrezziDi(a);if(a.def.oggetti)a.def.oggetti(a.M);torna();if(respiro)await respiro();
+      usa(a);if(moduli[i])await realistica(a,moduli[i]);
+    /* una stanza che si rompe non ferma la mappa: le altre si vedono lo stesso */
+    }catch(e){console.error(id,e)}
     /* il numero di una zona di un'altra stanza rende attiva quella stanza */
-    Object.values(ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}
-  /* pezzi che stanno sul lato di un'altra stanza (M.lato(o,'patio:facciata'), giro 98): lo spaccato di quella stanza li toglie insieme al suo muro */
-  Object.values(AMB).forEach(a=>a.grp.traverse(o=>(o.userData.lati||[]).forEach(k=>{const [id,l]=k.split(':'),lt=l&&AMB[id]?.LATI?.find(x=>x.id===l);
-    if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
-  luciPronte=true;Object.values(AMB).forEach(a=>soloLuci(a,a.grp));
-  if(Q.get('unisci')!=='0'){const n=Object.values(AMB).map(unisciFermi);window.uniti=n.map(([p,d])=>p+'→'+d).join(' ')}
-  usa(AMB[ID]);S.updateMatrixWorld(true);
+    if(ETICHETTE){usa(a);Object.values(a.ZBY).forEach(z=>z.tag.forEach(p=>tag(z.n,p,'z',()=>{if(cur.id!==id)attiva(id);selectZone(z.n)})))}torna();
+    /* pezzi che stanno sul lato di un'altra stanza (M.lato(o,'patio:facciata'), giro 98): lo spaccato di quella stanza li toglie insieme al suo muro */
+    Object.values(AMB).forEach(b=>b.grp.traverse(o=>(o.userData.lati||[]).forEach(k=>{const [r,l]=k.split(':'),lt=l&&AMB[r]?.LATI?.find(x=>x.id===l);
+      if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
+    soloLuci(a,a.grp);a.grp.visible=true;if(Q.get('unisci')!=='0'){const [p,d]=unisciFermi(a);window.uniti=(window.uniti||'')+id+' '+p+'→'+d+' '}a.grp.visible=false;a.grp.updateMatrixWorld(true);
+    /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito (giro 114) */
+    if(id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){INTERO.attach(w.me);w.me.userData.amb=a.id}});
+    /* ciò che il motore si era segnato sui muri di confine e sulle porte si rifà con la stanza nuova; i muri già aperti restano aperti */
+    const vecchi=CONFINI;CONFINI=null;INFISSI=null;Object.values(AMB).forEach(b=>b.walls.forEach(w=>{w.confine=w.presso=undefined}));
+    if(vecchi){confini(campo());vecchi.forEach(v=>{const n=CONFINI.find(c=>c.l===v.l);if(n)Object.assign(n,{aperto:v.aperto,vicino:v.vicino,k:v.k,o:v.o});if(n)n.l.nascosto=v.o<.06})}
+    sporco=true}
+  const PRIMA=ID;for(const id of GIOCO?[PRIMA,...AMBIENTI]:PRIMA==='esterno'?['esterno','patio']:[PRIMA]){if(id!==PRIMA&&!GIOCO)AT.CARICHI.trattieni();await costruisciStanza(id)}   /* foto e modelli della seconda aspettano che la mappa si veda (giro 121) */
+  S.updateMatrixWorld(true);
   /* il gioco riceve la scena prima della preparazione dei programmi: i suoi materiali si preparano con quelli della mappa */
-  if(GIOCO)await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO});
-  /* apertura a tappe (giro 84). Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica (centinaia).
-     Si mostra subito solo la stanza di partenza (di solito l'esterno), poi le altre una alla volta, preparate in sottofondo.
-     Le luci di tutte le stanze passano in un gruppo sempre visibile: l'insieme delle luci entra in ogni programma, e una luce che
-     arriva dopo farebbe rifare i programmi di tutta la mappa */
-  Object.values(AMB).forEach(a=>{const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o));a.grp.visible=a.id===ID});
-  /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito con l'esterno.
-     Prima arrivavano con il patio, e intanto la facciata alta aveva un buco al centro (giro 114) */
-  const INTERO=new THREE.Group();S.add(INTERO);
-  Object.values(AMB).forEach(a=>{if(a.id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){INTERO.attach(w.me);w.me.userData.amb=a.id}})});
+  if(GIOCO){Object.values(AMB).forEach(a=>{a.grp.visible=true});await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO})}
+  Object.values(AMB).forEach(a=>{a.grp.visible=a.id===PRIMA});
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
   const prepara=o=>rp?.prepara?rp.prepara(o):o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);
   size();await prepara(S).catch(e=>console.warn('compileAsync',e));
   AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
-  window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';$('motore').textContent='Motore grafico: '+window.motore;
+  window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>{$('motore').textContent='Motore grafico: '+window.motore+' · aperta in '+sec(window.tempoVisibile)+x};riga('');   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
-  for(const id of [...ORDINE,...AMBIENTI]){const a=AMB[id];if(!a||a.grp.visible)continue;
+  for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();
+    const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},a=manca.reduce((m,x)=>lontana(x)<lontana(m)?x:m),id=a.id;
+    await costruisciStanza(id,pausa);
     /* compileAsync guarda solo gli oggetti visibili, e li raccoglie subito: la stanza si accende per un istante, poi aspetta nascosta */
     a.grp.visible=true;const pr=prepara(a.grp);a.grp.visible=false;
     await pr.catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre()}
   await attendiCaricamenti();
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
-  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true}))})
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now()))}))})
 }catch(e){window.guasto(e)}

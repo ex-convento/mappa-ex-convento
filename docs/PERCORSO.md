@@ -387,3 +387,15 @@ Francesco: lo Studio va bene, ma «ci mette un'eternità a caricare»; unirlo al
 - **Misure sul telefono simulato, senza scheda grafica:** testo dei programmi 2,8 MB invece di 3,6 pur con una stanza in più; 9 texture al massimo invece di 10. Aprendo dallo Studio: prima vista 3,5 s (era 4,2), tutto pronto 27 s (era 33). Le immagini di patio, forni e facciata sono uguali a prima. Da provare sull'iPhone di Francesco.
 - **Peso:** 596 pezzi, 918 000 triangoli.
 - **Provato e lasciato:** comprimere i modelli delle piante del patio (circa 1,5 MB in meno, ma arrivano dopo che la mappa si vede e si rischia di rovinarli).
+
+### Giro 145 — si costruisce solo la stanza che si apre (24 dicembre 2026)
+
+Francesco: lo Studio «è ancora lento ad aprirsi». Provato con il telefono simulato rallentato (processore 4 volte più lento, rete da 12 Mbit, niente in memoria): 9,3 s aprendo dallo Studio, e metà se ne andava a costruire tutte e sei le stanze prima di mostrare la prima.
+
+- **Una stanza alla volta** (`costruisciStanza` in `nuova/motore.js`): si costruisce e si mostra quella da cui si parte, poi le altre dalla più vicina al punto guardato. L'esterno parte insieme al patio, perché la facciata alta è un muro del patio. Il gioco della gatta le vuole ancora tutte subito.
+- **Luci riservate** (`riservaLuci` in `prova/attrezzi.js`): le luci dei `faretto()` esistono spente fin dall'inizio, con la mappa delle ombre già della misura giusta; altrimenti ogni stanza che arriva farebbe rifare i programmi. Una luce nuova va aggiunta a quell'elenco, oltre che a `soloLuci`.
+- **Trame disegnate (`TX`)** solo quando servono.
+- **Elenco dei moduli di three.js** in cima alla pagina, prima dei file chiesti in anticipo.
+- **Luce riflessa del patio** (`riflesso`) rimessa in `soloLuci`: al giro 144 era rimasta fuori.
+- **Tempi** in fondo alla pagina, accanto al motore grafico: aperta in…, completa in…
+- **Risultato nella stessa prova:** Studio 4,1 s (era 9,3), pagina iniziale 6,0 s (era 9,9). Il resto della mappa, che si prepara mentre la si usa, nella prova finisce più tardi (38 s invece di 27). Viste di giorno e di sera confrontate con il giro 144: uguali. Da provare sull'iPhone di Francesco.
