@@ -97,12 +97,16 @@ const sera=h=>Math.max(0,Math.min(1,h-18),Math.min(1,7-h)),LUME=h=>480*sera(h);
    l'alto. Le luci vere sono finite (e costano a ogni materiale di tutta la mappa): questa è un conto dentro ai soli materiali della facciata, della
    chiesa e dell'ala. Per ogni lampada: distanza, angolo con il muro (con il rilievo dell'intonaco) e quanto il punto sta sopra la lampada */
 let RADENTE=null;
+/* la sagoma della luce del faro sul palo: vale 1 dentro la mezza luna, 0 fuori (giro 138). 18,3 e .067: posto e giro dell'ala, con cui il muretto è in fila */
+const RF=7.2;
+function FARO(T){const p=T.positionWorld,x=p.x.add(18.3),z=p.z.sub(ZE),u=x.mul(Math.cos(.067)).add(z.mul(Math.sin(.067))),v=z.mul(Math.cos(.067)).sub(x.mul(Math.sin(.067))).add(11.3);
+  return T.smoothstep(-.46,-.4,u).mul(T.smoothstep(RF-2.2,RF,T.vec2(u,v).length()).oneMinus())}
 function radente(M,m){if(!M.comune?.terra)return m;const T=M.TSL;
   if(!RADENTE){const {T:L,vetro}=M.comune.terra,acc=T.uniform(0),p=T.positionWorld,N=T.normalWorld;let E=T.float(0);
     L.forEach(([x,z,y])=>{const d=T.vec3(x,y+.02,z).sub(p),q=d.length().add(.001),u=d.div(q);
       E=E.add(N.dot(u).max(0).mul(u.y.negate().max(0).pow(.8)).div(q.pow(1.5).add(.25)))});
     /* e il faro sul palo, che i muri accanto li prende quasi di taglio: qui un po' più avanti di dov'è, così l'ala e il muretto si accendono come nella foto */
-    {const d=T.vec3(-16.2,7,-31.8).sub(p),q=d.length(),u=d.div(q);E=E.add(N.dot(u).max(0).mul(T.smoothstep(14,6,q)).mul(.13))}
+    {const d=T.vec3(-16.2,7,-31.8).sub(p),q=d.length(),u=d.div(q);E=E.add(N.dot(u).max(0).mul(T.smoothstep(14,6,q)).mul(FARO(T)).mul(.06))}
     RADENTE=T.materialEmissive.add(T.diffuseColor.rgb.mul(T.vec3(1,.84,.62)).mul(E.mul(acc)).mul(T.step(p.z,L[1][1]+1.6)));
     M.allOra(h=>{acc.value=2.6*sera(h);vetro.emissive.setHex(sera(h)?0xffe2b0:0x5a4a2a);vetro.emissiveIntensity=sera(h)?1+7*sera(h):1})}
   m.emissiveNode=RADENTE;return m}
@@ -359,10 +363,11 @@ function piazzetta(gr,z0){
   /* i due fari hanno il muretto alle spalle e guardano di traverso, a 90 gradi dalla facciata (Francesco, giro 119) */
   [-1,1].forEach(k=>{B(gr,.05,.05,.4,ferroGrigio,X,7.2,Z+k*.2);const f=B(gr,.36,.3,.2,buio,X,7.15,Z+k*.42);f.rotation.set(.6,Math.PI/2,0,'YXZ');
     M.metti(gr,new THREE.PlaneGeometry(.3,.24).translate(0,0,.104),lente,false).applyMatrix4(f.matrix.compose(f.position,f.quaternion,f.scale))});
-  /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari: a terra è un mezzo cerchio
-     di una decina di metri con il palo al centro del lato dritto, metà sul sagrato e metà sulla strada (il bordo dietro del cono scende lungo il palo). Senza ombre: i posti con ombre sono finiti
-     (8, vedi CLAUDE.md); distanza la spegne prima della parete della chiesa, dove il bordo del cono disegnava una striscia chiara (giro 121), e delle stanze dietro: senza ombre passerebbe i muri */
-  M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.8*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24});
+  /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari, senza ombre: da sola passerebbe il muretto e arriverebbe sul prato e fino
+     alla chiesa. Perciò ha una sagoma (Francesco, giro 138, con il disegno sulla mappa): mezza luna di RF metri con il lato dritto sul muretto,
+     sfumata sul bordo tondo e niente dietro. u = metri davanti al muretto, v = metri lungo il muretto dal centro della mezza luna */
+  const l=M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.24*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24});
+  l.colorNode=M.TSL.Fn(()=>FARO(M.TSL));
   M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}
 /* il logo dell'Ex Convento: il portone ad arco con la porticina aperta. x, y = centro in basso, h = altezza, bianco su fondo f */
