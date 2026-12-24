@@ -13,6 +13,7 @@ const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 /* attrezzi delle stanze realistiche e parti comuni del motore (renderer, luce, sole, post-produzione, spaccato, scan, caricamenti) */
 const AT=await import('../prova/attrezzi.js?v='+V);
 const {NASCOSTO}=AT;
+const GEST=await import('./gestionale.js?v='+V);   /* stato dei forni dal gestionale */
 const Q=new URLSearchParams(location.search);
 /* un gioco che usa la mappa (es. gatta/, giro 100): la pagina mette window.GIOCO prima di caricare il motore. Il motore costruisce
    le stesse stanze, ma niente OrbitControls, clic sugli oggetti, limiti della vista, sfumature e spaccato: camera e muri li guida il gioco.
@@ -42,7 +43,7 @@ let room=null,CT=null,ZONES=[],ZBY={};
 function usa(a){cur=a;room=a.def;CT=a.CT;ZONES=a.ZONES;ZBY=a.ZBY}
 const zoneData=n=>ZBY[n]||(ZBY[n]={n,name:'Zona '+n,desc:'',fare:'',tag:(room.etichette||{})[n]||[],objs:[],slots:false});
 function applyContent(c){CT=Object.assign(CT,c||{});
-  ZONES=(CT.zone||[]).map(z=>{const n=String(z.numero),o=zoneData(n);Object.assign(o,{name:z.nome||('Zona '+n),desc:z.descrizione||'',fare:z.cosaSiFaQui||''});return o});
+  ZONES=(CT.zone||[]).map(z=>{const n=String(z.numero),o=zoneData(n);Object.assign(o,{name:z.nome||('Zona '+n),desc:z.descrizione||'',fare:z.cosaSiFaQui||'',forno:z.forno||''});return o});
   if(!ZONES.length)ZONES=Object.keys(room.etichette||{}).map(zoneData);cur.ZONES=ZONES;}
 const el=(k,f)=>((CT.elementi||{})[k]||{})[f]||'';
 
@@ -384,7 +385,7 @@ function selectZone(n,noFly){
   glow(selList,false);const z=ZBY[n];selList=[];
   document.querySelectorAll('#zl button').forEach(b=>b.classList.toggle('on',b.dataset.z===n));
   const box=$('sel');box.hidden=false;
-  box.innerHTML=`<div class="k">Zona ${esc(z.n)}</div><h3>${esc(z.name)}</h3><p>${esc(z.desc)}</p>`+(z.fare?`<p><b>Cosa si fa qui:</b> ${esc(z.fare)}</p>`:'')+(z.slots?'<p><b>Tocca un ripiano per vedere cosa contiene.</b></p>':'');mirror();
+  box.innerHTML=`<div class="k">Zona ${esc(z.n)}</div><h3>${esc(z.name)}</h3>${GEST.scheda(z.forno)}<p>${esc(z.desc)}</p>`+(z.fare?`<p><b>Cosa si fa qui:</b> ${esc(z.fare)}</p>`:'')+(z.slots?'<p><b>Tocca un ripiano per vedere cosa contiene.</b></p>':'');mirror();if(z.forno)GEST.riempi(z.forno);
   if(!noFly&&!inside)focusOn(n);
 }
 function selectSlot(sl){
