@@ -108,7 +108,7 @@ Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa
 
 - Ombre e luce sul piazzale (giro 81): due faretti sotto la volta con ombre morbide; di notte la luce esce dalla porticina sul piazzale.
 - Ombre (giro 83): cielo attenuato dentro la sala; due luci con ombre definite, dalla volta (sempre) e dal portone (di giorno).
-- Luce (giro 84): luce diffusa cotta con i rimbalzi (`prova/texture/forni_luce_volume.png`, `tools/cuoci_volume_rimbalzi.py`); di giorno luce morbida dalla porticina e dall'arco, di sera le applique con le ombre (accese dalle 18 alle 7). Per rifare il volume: esportare i triangoli della stanza dalla pagina e rilanciare lo strumento.
+- Luce (giro 137): mappa di luce `forni_luce.webp` e volume `forni_luce_volume.webp`. Per rifarle: `node tools/luce_sala.js cartella 300 zona-forni`. Le superfici e le applique verso la volta sono in `prova/stanze/forni_luce.js`, quelle verso il basso in `FARETTI` (`prova/stanze/forni.js`). Da rifare se si spostano forni, tavoli o scaffali.
 
 ## Giro 87 — solo luci vere nella zona forni (19 dicembre 2026)
 

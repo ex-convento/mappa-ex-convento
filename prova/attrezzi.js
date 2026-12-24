@@ -142,23 +142,25 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
    file, griglia: come luceCielo; faretti: [x, z, ax, az (rotazione del corpo), forza (1)]; quota: altezza della lente; lampade: intensità della sera.
    Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
 const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/luce_sala.c (C0, C1) */
-function luceFaretti({file,griglia,faretti,quota,passo=.12,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
+function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
+  /* nella mappa la zona forni è girata di 90°: normali e direzioni si riportano nella sala, come le posizioni (PS) */
+  const qui=v=>ruotata?U_INV.mul(vec4(v,0)).xyz:v,NS=qui(TSL.normalWorld),VISTA=qui(TSL.cameraPosition.sub(positionWorld)).normalize();
   const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),
     /* si legge un passo (12 cm, o meno se il volume è fitto) davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
-    V=leggiVolume(PS.add(T.normalWorld.mul(passo))),
+    V=leggiVolume(PS.add(NS.mul(passo))),
     /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
        accanto alle porte non si brucia */
     luceG=v=>v.mul(ga).div(v.add(gb)).add(gc),luceS=g=>g.mul(sa).div(g.add(sb)),GIORNO=luceG(V.r),
     /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
     RIMBALZO=luceS(V.g.mul(V.g));
   /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
-  const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=T.cameraPosition.sub(positionWorld).normalize().toVar(),
+  const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=VISTA.toVar(),nv=NS.toVar(),
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
     for(const [x,z,ax,az,forza=1] of faretti){const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),
         l=vec3(x+a.x*.1,quota+a.y*.1,z+a.z*.1).sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(T.normalWorld),0)).div(r.mul(r).add(1)).mul(forza).toVar();
-      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(T.normalWorld),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
+        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(vec3(a.x,a.y,a.z)).negate()).mul(max(d.dot(nv),0)).div(r.mul(r).add(1)).mul(forza).toVar();
+      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))}
     return e})().toVar();
   /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */
   const opaco=metallo?T.diffuseColor.rgb.mul(T.metalness.mul(metallo).oneMinus()):T.diffuseColor.rgb;
@@ -174,14 +176,18 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,curva:{giorno:[ga,gb,
       v=mix(fuori,lg.div(.7),su),ao=luceG(v),tinta=mix(vec3(1),g.div(max(lg,.02)),su.mul(T.saturate(SERA.mul(2)).oneMinus())),
       e2=e.mul(e),le=e2.dot(LU).toVar(),rim=mix(vec3(luceS(L.y)),e2.div(max(le,.0005)).mul(luceS(le)),su),visti=mix(float(1),fascia(2).r,su),
       sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(SERA)),colori=new Map(),
-      specchi=T.Fn(()=>{const s=vec3(0).toVar(),oc=T.cameraPosition.sub(positionWorld).normalize().toVar(),n=T.normalWorld,r=oc.negate().reflect(n).toVar(),fr=oc.dot(n).max(0).oneMinus().pow(5).mul(.96).add(.04).toVar();
+      specchi=T.Fn(()=>{const s=vec3(0).toVar(),oc=VISTA.toVar(),n=NS.toVar(),r=oc.negate().reflect(n).toVar(),fr=oc.dot(n).max(0).oneMinus().pow(5).mul(.96).add(.04).toVar();
         for(const {o,u,v:z,c} of aperture){const U=new THREE.Vector3(...u),Z=new THREE.Vector3(...z),lu=U.length(),lz=Z.length();U.divideScalar(lu);Z.divideScalar(lz);const N3=U.clone().cross(Z),k=vec3(N3.x,N3.y,N3.z),O=vec3(...o),
             t=O.sub(PS).dot(k).div(r.dot(k)).toVar(),q=PS.add(r.mul(t)).sub(O).toVar(),w=t.abs().mul(T.roughness.mul(T.roughness)).mul(1.5).add(.015).toVar(),dentro=(a,l)=>smoothstep(w.negate(),w,a).mul(smoothstep(w.negate(),w,float(l).sub(a)));
           s.addAssign(vec3(...c).mul(dentro(q.dot(vec3(U.x,U.y,U.z)),lu)).mul(dentro(q.dot(vec3(Z.x,Z.y,Z.z)),lz)).mul(T.step(0,t)).mul(T.min(1,float(.05).div(w).add(.35))))}
         return s.mul(fr).mul(CHIARO).mul(T.saturate(lg.mul(1.6)))})(),
       vesti=em=>m=>{const c=m.colorNode||materialColor;if(!colori.has(c))colori.set(c,(q=>vec4(q.rgb.mul(tinta),q.a))(vec4(c).toVar()));m.colorNode=colori.get(c);m.aoNode=ao;m.emissiveNode=em;return m};
     return[vesti(sera),vesti(sera.add(specchi))]};
-  return {SERA,CHIARO,cotta,illumina:m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m}}}
+  const illumina=m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m};
+  /* tutti gli oggetti della stanza, anche i modelli che arrivano dopo (zona forni, giro 137) */
+  const tutto=salvo=>{ILLUMINA=m=>{if(m.isMeshStandardNodeMaterial&&!salvo.has(m)&&!m.userData.illuminato){m.userData.illuminato=true;illumina(m)}return m};S.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)})};
+  return {SERA,CHIARO,cotta,tutto,illumina}}
+let ILLUMINA=null;
 /* immagine di misure, non di colori: niente sRGB, niente ripetizione né versioni ridotte, la prima riga in basso */
 function IL_LUCE(file){const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
 /* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 40 cm (Francesco), di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
@@ -325,7 +331,7 @@ let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>
 const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
 function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
-  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);p.add(m);dopoModello(m);ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);dopoModello(m);ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 /* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
    pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
    o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello); o.fatto(copie): appena ci sono */
@@ -487,7 +493,7 @@ function tinta(m,colore,{roughness,map,solo}={}){const c=new THREE.Color(colore)
 /* numeri casuali ripetibili (stesso seme, stesse foglie a ogni apertura) */
 let seme=7;const caso=()=>{seme=seme+0x6D2B79F5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* tante copie della stessa mesh in una sola chiamata di disegno: pose = [[posizione, rotazione (Euler), scala (numero o Vector3)], ...] */
-function copie(p,geo,m,pose,ombra=true){const im=new THREE.InstancedMesh(geo,m,pose.length),mx=new THREE.Matrix4(),qt=new THREE.Quaternion(),sc=new THREE.Vector3();
+function copie(p,geo,m,pose,ombra=true){ILLUMINA?.(m);const im=new THREE.InstancedMesh(geo,m,pose.length),mx=new THREE.Matrix4(),qt=new THREE.Quaternion(),sc=new THREE.Vector3();
   pose.forEach(([pos,rot,s],i)=>{qt.setFromEuler(rot);if(s?.isVector3)sc.copy(s);else sc.setScalar(s??1);mx.compose(pos,qt,sc);im.setMatrixAt(i,mx)});
   im.castShadow=ombra;im.receiveShadow=true;p.add(im);return im}
 /* tanti box uguali (sbarre, chiodi, pioli) in una sola chiamata di disegno: basi [x,y0,z] come in B */

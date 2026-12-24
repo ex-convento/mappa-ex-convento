@@ -43,6 +43,7 @@ Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misura
 - `lab_piastrella.webp`: Marble020, pavimento. `lab_intonaco_nor.webp`: PaintedPlaster017 (solo il rilievo), muri e volta. `lab_pino.webp`: Wood092, legni.
 - `lab_luce.webp` e `lab_luce_volume.webp` (non scaricate): luce del Laboratorio, calcolata con `tools/luce_sala.js` (giro 134).
 - `dep_dettagli.webp` (Deposito, giro 113), tre texture in grigio nei tre canali, fatte con `tools/dettagli_materiali.py`: rosso `lab_pino.webp` (Wood092, ambientCG, CC0), verde Cardboard004 (ambientCG, CC0), blu [oriented_strand_board](https://polyhaven.com/a/oriented_strand_board) (Poly Haven, CC0).
+- `forni_luce.webp` e `forni_luce_volume.webp` (non scaricate): luce della zona forni, calcolata allo stesso modo (giro 137).
 - `dep_luce.webp` e `dep_luce_volume.webp` (non scaricate): luce del Deposito, calcolata come quella del Laboratorio (giro 136).
 
 Gioco della gatta (`gatta/modelli/`, giro 102):

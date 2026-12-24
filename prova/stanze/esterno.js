@@ -51,9 +51,7 @@ piano([[0,0],[LARGO,0],[LARGO,ALTO],[0,ALTO]],[PORTA,FIN],-.012,fac,[0,LARGO,0,A
 
 /* portone: spalle e intradosso in pietra chiara come la cornice, ante dalla foto 12 cm dentro */
 const pietraVano=std(0xd8cdb8,{roughness:.9});
-/* le luci di riempimento dei forni non hanno ombre (posti finiti) e di sera accendevano queste spalle attraverso il muro: un filo chiaro
-   attorno al portone. Di sera la pietra si scurisce quanto basta a compensare (giro 120) */
-{const o=spalle(PORTA,-.012,.12,pietraVano.clone());M.allOra(h=>o.material.color.setHex(0xd8cdb8).multiplyScalar(1-.93*sera(h)))}
+spalle(PORTA,-.012,.12,pietraVano);
 {const ante=new THREE.MeshStandardNodeMaterial({map:foto('esterno_portone.webp'),roughness:.8});
   const me=piano(contorno(PORTA),[PORTICINA,FINESTRELLA],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true;
   /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
