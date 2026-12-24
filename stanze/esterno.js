@@ -312,6 +312,7 @@ registraStanza({
       /* fianco verso la chiesa (che non è disegnata): muro rosa fino al rialzo, e il fianco dell'edificio del Laboratorio */
       muro([XA+.15,ZF],[XA+.15,ZT],HT+.9,.3,rosa,{},SU);fascia([XA+.15,ZF],[XA+.15,ZT],HT+.9,.07,.42,{},SU);
       const zf=M.realistica?ZR-.1:12.5,sf=M.realistica?{}:{x1:[0,3.6]};   /* mappa nuova: fin dentro il retro (a filo spuntava una striscia rossa sul grigio, giro 120), disegnato in prova/stanze/esterno.js */
-      muro([XT+.15,ZT],[XT+.15,zf],H2,.3,rosa,sf,EDIFICIO);fascia([XT+.15,ZT],[XT+.15,zf],H2,.07,.42,sf,EDIFICIO)}
+      /* il muro verso il palazzo si apre dove c'è lo Studio, che ha la sua parete 30 cm più in là (giro 143) */
+      muro([XT+.15,ZT],[XT+.15,zf],H2,.3,rosa,sf,EDIFICIO,M.ambienti?.includes('studio')?[{u:-.55-ZT,w:5.9,y0:.0005,h:5.3}]:[]);fascia([XT+.15,ZT],[XT+.15,zf],H2,.07,.42,sf,EDIFICIO)}
   }
 });

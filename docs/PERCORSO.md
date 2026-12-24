@@ -362,3 +362,15 @@ Dopo la revisione generale del gestionale Francesco ha chiesto di migliorare tut
 - **Indirizzo principale:** `index.html` porta alla mappa nuova; la vecchia si apre con `?vecchia` e resta per le cornici già incorporate (`?embed`).
 - **Memoria offline:** il `sw.js` del sito principale (app Bar e Forni) non tocca più i file della mappa.
 - **Documenti:** giri 70–129 in archivio.
+
+### Giro 143 — lo Studio, in prova (24 dicembre 2026)
+
+Francesco ha mandato lo scan dello Studio, la stanza oltre la P4. Prima stanza fatta con lo scan 3D Model Anything partendo da zero.
+
+- **Costruito** tutto in codice, senza modelli scaricati: volta a padiglione con la lunetta della finestra, arco con le colonnine sulla P4, due nicchie, bancone di truciolato con i rosoni, frigo, scrivania, tavolo con le sedie rosse, nicchia grande con le sue cose. Misure e stime in `docs/stanze/studio.md`.
+- **Allineato con la P4:** la stanza è girata di 180° rispetto al Laboratorio. Dalla P4 si vede l'una dall'altro e si passa camminando con lo zoom.
+- **In prova:** si vede solo con `?stanza=studio` o `?studio=1`. Perché: i soci non devono trovarla prima che Francesco l'abbia guardata. Senza quell'indirizzo la mappa è quella di prima (570 pezzi).
+- **Muri che entravano nella stanza:** il muro alto verso il palazzo e il palazzo stesso, disegnati quando lo Studio non si conosceva. Con lo Studio acceso si aprono in basso; da fuori non cambia niente.
+- **P4 più grande** con lo Studio acceso: 1,28 × 2,31 m, misura dello scan nuovo.
+- **Tolto il bidone nero** (Francesco: era lì solo temporaneamente).
+- **Peso con lo Studio:** 601 pezzi (570 senza), 896 000 triangoli (834 000), 10 texture al massimo per programma, nessuna luce in più.

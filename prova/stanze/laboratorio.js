@@ -129,7 +129,9 @@ for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(n
     const u=new THREE.Vector3(pendenza/k,0,1/k),v=new THREE.Vector3(0,1,0),w=u.clone().cross(v);
     g.translate(0,0,w.x*fuori>0?0:-.1);g.applyMatrix4(new THREE.Matrix4().makeBasis(u,v,w).setPosition(x,0,0));
     g.clearGroups();g.addGroup(0,1/0,0);g.computeBoundingBox();me.geometry.dispose();me.geometry=g};
-  testa('Wall_1',5.145,.3286,1,[-.79,.26,3.08,4.61]);testa('Wall_2',-5.95,0,-1,[-1.36,-.22,0,1.91])}
+  testa('Wall_1',5.145,.3286,1,[-.79,.26,3.08,4.61]);
+  /* con lo Studio (giro 143) il vano della P4 ha la misura dello scan nuovo: 1,28 × 2,31 m */
+  testa('Wall_2',-5.95,0,-1,M.ambienti?.includes('studio')?[-1.42,-.13,0,2.31]:[-1.36,-.22,0,1.91])}
 
 /* mappa di luce (giro 134): muri, volta, pavimento e piani di marmo leggono la loro, punto per punto. Dopo arredi() e testa(): servono le forme finali */
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map((a,i)=>({...a,c:[[.62,.50,.36],[1.75,1.95,2.2],[1.1,1.2,1.3]][i]}))),fatti=new Set(),inv=new M.THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();const GRANDI=/^(wall|vault|floor|marble|marbleG)$/;

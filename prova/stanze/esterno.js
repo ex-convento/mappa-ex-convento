@@ -306,8 +306,10 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
   /* --- il convento continua dietro la chiesa (giro 114): il blocco della scala, più basso, e il corpo color crema fino all'ala.
      Con l'edificio del Laboratorio fa un solo tetto; copre Laboratorio e Deposito e sfuma con lo zoom come gli altri fianchi --- */
   const O=new THREE.Group();M.S.add(O);const H=13.6,HR=13.3,ZT=-3.1,XS=-17.3,ZC=-1.5,xa=-11.82;
-  B(O,xa-XS,11.3,3.6,rosa,(xa+XS)/2,0,ZT+1.8);tetto(B(O,xa-XS-.1,.1,3.5,grigio,(xa+XS)/2,11.3,ZT+1.8));B(O,xa-XS,.42,.25,rosa,(xa+XS)/2,11.3,ZT+.12);B(O,xa-XS+.05,.07,.4,leccese,(xa+XS)/2,11.72,ZT+.12);B(O,xa-XS,.14,.1,leccese,(xa+XS)/2,10.75,ZT-.03);
-  B(O,xa-XS,HR-.8,ZR-.35-ZT-3.6,rosa,(xa+XS)/2,0,(ZT+3.6+ZR-.35)/2);tetto(B(O,xa-XS-.1,.1,ZR-.45-ZT-3.6,grigio,(xa+XS)/2,HR-.8,(ZT+3.6+ZR-.35)/2));B(O,xa-XS,.8,.25,rosa,(xa+XS)/2,HR-.8,ZT+3.72);
+  /* con lo Studio (giro 143) il palazzo in basso comincia 1,3 m più in là: lì ci sono la sua parete e la porta verso la sala accanto */
+  const corpo=(h,d,z)=>{if(!M.ambienti?.includes('studio'))return B(O,xa-XS,h,d,rosa,(xa+XS)/2,0,z);const xb=xa-1.3,y=5.4;B(O,xa-XS,h-y,d,rosa,(xa+XS)/2,y,z);B(O,xb-XS,y,d,rosa,(xb+XS)/2,0,z)};
+  corpo(11.3,3.6,ZT+1.8);tetto(B(O,xa-XS-.1,.1,3.5,grigio,(xa+XS)/2,11.3,ZT+1.8));B(O,xa-XS,.42,.25,rosa,(xa+XS)/2,11.3,ZT+.12);B(O,xa-XS+.05,.07,.4,leccese,(xa+XS)/2,11.72,ZT+.12);B(O,xa-XS,.14,.1,leccese,(xa+XS)/2,10.75,ZT-.03);
+  corpo(HR-.8,ZR-.35-ZT-3.6,(ZT+3.6+ZR-.35)/2);tetto(B(O,xa-XS-.1,.1,ZR-.45-ZT-3.6,grigio,(xa+XS)/2,HR-.8,(ZT+3.6+ZR-.35)/2));B(O,xa-XS,.8,.25,rosa,(xa+XS)/2,HR-.8,ZT+3.72);
   B(O,XS-XI,H-.8,ZR-.35-ZC-.3,crema,(XS+XI)/2,0,(ZC+.3+ZR-.35)/2);tetto(B(O,XS-XI-.1,.1,ZR-.65-ZC,grigio,(XS+XI)/2,H-.8,(ZC+ZR-.05)/2));
   const FC=[[-18.7,.85,10.8,1.1],[-23,.9,10.7,1.15],[-18.8,.85,6.2,.75],[-23.3,.95,5.9,.9],[-18.9,.6,3.5,.55],[-23,1,3.3,.8]];
   M.parete({da:[XI,ZC+.15],a:[XS,ZC+.15],h:H,sp:.3,mat:crema,padre:O,fori:FC.map(([x,w,y0,h])=>({u:x-XI,w,h,y0}))});
