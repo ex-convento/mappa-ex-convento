@@ -1,6 +1,6 @@
 /* Mappe di luce delle sale (giri 134 e 136): attrezzi comuni a laboratorio_luce.js e deposito_luce.js, letti dalla pagina e da tools/luce_sala.js.
    Ogni carta è un rettangolo: angolo o, lati u × w e v × h (metri, coordinate della sala), normale n, riquadro r = [x, y, larghezza, altezza] in punti;
-   oppure un pezzo di volta a botte lungo x: volta [quota del centro, raggio, z del centro], h = angolo.
+   foto: true per i muri fotografati, che a volte hanno la normale verso fuori. Oppure un pezzo di volta a botte lungo x: volta [quota del centro, raggio, z del centro], h = angolo, da = angolo di partenza dalla verticale (se manca, −h/2).
    Se un mobile si sposta, il suo piano non combacia più con nessuna carta e torna da solo a una luce media: l'immagine va ricalcolata */
 export const piano=(x0,x1,y,z0,z1,r)=>({o:[x0,y,z0],u:[1,0,0],w:x1-x0,v:[0,0,1],h:z1-z0,n:[0,1,0],r});
 /* sistema i riquadri nell'immagine, dai più alti, a file; passo = metri per punto di ogni carta */
@@ -8,13 +8,14 @@ export function impacca(C,[W,H]){const L=C.map(c=>{const l=c.volta?c.h*c.volta[1
   const file=[];let y=0;for(const c of L){const [,,w,h]=c.r,a=w+2,b=h+2;let f=file.find(f=>f.x+a<=W&&b<=f.h);if(!f){f={y,x:0,h:b};y+=b;file.push(f)}c.r[0]=f.x+1;c.r[1]=f.y+1;f.x+=a}
   if(y>H)console.error('carte di luce: non ci stanno',y,H);return C}
 /* punto (a, b da 0 a 1) di una carta: posizione e normale */
-export function punto(c,a,b){if(c.volta){const f=(b-.5)*c.h,[y,r,z=0]=c.volta;return[[c.o[0]+a*c.w,y+r*Math.cos(f),z+r*Math.sin(f)],[0,-Math.cos(f),-Math.sin(f)]]}
+export function punto(c,a,b){if(c.volta){const f=(c.da??-c.h/2)+b*c.h,[y,r,z=0]=c.volta;return[[c.o[0]+a*c.w,y+r*Math.cos(f),z+r*Math.sin(f)],[0,-Math.cos(f),-Math.sin(f)]]}
   return[[0,1,2].map(i=>c.o[i]+c.u[i]*a*c.w+c.v[i]*b*c.h),c.n]}
 /* coordinate (a, b) su una carta di un vertice (posizione p, normale n, nella sala); null se non ci sta */
 const t01=x=>Math.max(0,Math.min(1,x));
 function su(c,p,n){
-  if(c.volta){const [y,r,z=0]=c.volta,R=Math.hypot(p[1]-y,p[2]-z);if(Math.abs(R-r)>.04||Math.abs(n[1])<.2||p[1]<y+.85)return null;return[t01((p[0]-c.o[0])/c.w),t01(Math.atan2(p[2]-z,p[1]-y)/c.h+.5)]}
-  if(n[0]*c.n[0]+n[1]*c.n[1]+n[2]*c.n[2]<.97)return null;const d=p.map((v,i)=>v-c.o[i]),s=q=>d[0]*q[0]+d[1]*q[1]+d[2]*q[2];if(Math.abs(s(c.n))>.02)return null;
+  if(c.volta){const [y,r,z=0]=c.volta,R=Math.hypot(p[1]-y,p[2]-z),f=(Math.atan2(p[2]-z,p[1]-y)-(c.da??-c.h/2))/c.h;
+    if(Math.abs(R-r)>.04||Math.abs(n[1]*(p[1]-y)+n[2]*(p[2]-z))<.9*R||f<-.06||f>1.06)return null;return[t01((p[0]-c.o[0])/c.w),t01(f)]}
+  const vs=n[0]*c.n[0]+n[1]*c.n[1]+n[2]*c.n[2];if((c.foto?Math.abs(vs):vs)<.97)return null;const d=p.map((v,i)=>v-c.o[i]),s=q=>d[0]*q[0]+d[1]*q[1]+d[2]*q[2];if(Math.abs(s(c.n))>.02)return null;
   const a=s(c.u)/c.w,b=s(c.v)/c.h,t=c.margine??(c.n[1]>.5&&c.o[1]>.1?.01:.12);return a<-t||a>1+t||b<-(c.sotto||t)||b>1+t?null:[a,b]}
 /* scrive in ogni geometria l'attributo 'luce', triangolo per triangolo: x, y nell'immagine (0–1) e 1 se i tre vertici stanno sulla stessa carta; altrimenti
    giorno, sera e 0, con valori medi della sala (spalle delle porte, bordi dei piani), più scuri sotto */

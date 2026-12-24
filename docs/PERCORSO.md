@@ -966,3 +966,16 @@ Francesco: «prima materiali e poi deposito». Dopo la luce, è la cosa che si n
 - **Muri del Deposito** con la grana fine a due scale, come nel Laboratorio.
 - **Volta del Laboratorio:** al giro 134 per un verso delle normali leggeva ancora la luce media; ora legge la sua mappa.
 - **Peso:** 719 pezzi, 112 programmi, 14 texture al massimo, come prima.
+
+### Giro 137 — luci e ombre della zona forni (24 dicembre 2026)
+
+Francesco: «Parti da luci e ombre». Di giorno sotto i forni e i tavoli non c'era ombra; di sera le ombre erano nere e tutto il resto piatto.
+
+- **Mappa di luce** (`prova/texture/forni_luce.webp`) per pavimento, muri e volta, e volume da 10 cm per gli oggetti, con gli stessi attrezzi di Laboratorio e Deposito. Di giorno la luce entra da arco, porticina e finestrella e rimbalza con i colori veri; di sera viene dalle quattro applique, come tubi da 40 cm: ombre morbide.
+- **Dieci luci in meno in tutta la mappa.** Applique verso il basso (4, con le ombre), verso l'alto (4) e riempimento (2) erano luci di three.js: ogni oggetto di ogni stanza le calcolava. Ora la luce verso il basso è un conto nei soli materiali della stanza, il resto è nel calcolo. **Le luci con le ombre passano da 8 a 4** (sole, faretto del patio, le due che escono da porticina e arco): si liberano quattro posti.
+- **Restano com'erano** il sole vero con le sue ombre e le due luci di sera verso piazzale e patio (giri 91–94, approvate da Francesco).
+- **Tolto il rimedio del giro 120:** le luci di riempimento passavano il muro e accendevano la pietra del portone, che di sera si scuriva apposta. Non ci sono più.
+- **Che cosa si perde:** di sera, nella zona forni, Totore non fa più ombra con le applique: quelle ombre sono calcolate prima.
+- La zona forni nella mappa è girata di 90°: `luceFaretti({ruotata:true})` riporta normali e direzioni nella sala.
+- **Peso:** texture al massimo da 14 a 10 per programma, 117 programmi (112). Nella prova senza scheda grafica il Laboratorio di sera si disegna in circa 0,32 s invece di 0,39; la zona forni poco meno di prima. Sull'iPhone non è misurato.
+- Tolti `cuoci_volume_rimbalzi.py` e il volume del giro 84.
