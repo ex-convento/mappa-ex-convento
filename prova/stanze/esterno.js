@@ -16,7 +16,7 @@ const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1
 const PORTICINA={c:3.26,w:.56,y0:.01,h:2.0},FINESTRELLA={c:3.825,w:.39,y0:2.65,h:.35};
 
 export default {
-  id:'esterno',soloLuci:['sole','portone','patio','riflesso','palo'],titolo:'Esterno',
+  id:'esterno',soloLuci:['sole','portone','palo'],sagome:{palo:FARO},titolo:'Esterno',
   tieni:['geo','struttura','oggetti'],
   viste:{occhio:{p:[-2.6,1.6,-27],t:[-7.5,4.2,-19.5]}},
   costruisci
@@ -368,8 +368,7 @@ function piazzetta(gr,z0){
   /* di sera si accendono (giro 118). Una luce sola per tutti e due i fari, senza ombre: da sola passerebbe il muretto e arriverebbe sul prato e fino
      alla chiesa. Perciò ha una sagoma (Francesco, giro 138, con il disegno sulla mappa): mezza luna di RF metri con il lato dritto sul muretto,
      sfumata sul bordo tondo e niente dietro. u = metri davanti al muretto, v = metri lungo il muretto dal centro della mezza luna */
-  const l=M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.24*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24,nome:'palo'});
-  l.colorNode=M.TSL.Fn(()=>FARO(M.TSL));
+  M.faretto({da:[X+.1,7.1,Z],verso:[X+4,1.5,Z+1.5],colore:0xfff0d8,intensita:h=>.24*LUME(h),angolo:1.45,penombra:.5,ombra:false,distanza:15,dalle:0,alle:24,nome:'palo'});
   M.allOra(h=>{lente.emissiveIntensity=9*sera(h)})
   fondi(M,gr)}
 /* il logo dell'Ex Convento: il portone ad arco con la porticina aperta. x, y = centro in basso, h = altezza, bianco su fondo f */

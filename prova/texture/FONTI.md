@@ -9,7 +9,7 @@ Tinte di partenza (dai fotogrammi del video del patio, schiarite verso il pastel
 ocra `#eeba8b`, rosa `#dfa99a`. Vanno ritoccate in pagina finché la resa sotto il sole non coincide con il video.
 - `legno_*`: Poly Haven, weathered_planks (CC0). Legno vecchio del pannello arancione e delle due tavole vicino all’arco.
 
-Modelli 3D (`prova/modelli/`, scaricati con `tools/scarica_modello.py`): Poly Haven, CC0 — `planter_pot_clay`, `weed_plant_02`. I modelli della zona forni del giro 80 (scaffali, vasi, scatole, sgabello, cono) non ci sono più: dal giro 141 tutto è disegnato nel codice. Tutti alleggeriti con `tools/prepara_modello.py`.
+Modelli 3D (`prova/modelli/`, scaricati con `tools/scarica_modello.py`): Poly Haven, CC0 — `planter_pot_clay`, `weed_plant_02`. I modelli della zona forni del giro 80 (scaffali, vasi, scatole, sgabello, cono) non ci sono più: dal giro 141 tutto è disegnato nel codice. Tutti alleggeriti con `tools/prepara_modello.py`. Dal giro 146 le geometrie sono compresse con meshopt (file `<nome>_c.bin`), tranne `weed_plant_02`.
 
 Modelli 3D da Sketchfab (licenza CC-BY 4.0, scaricati con `tools/scarica_sketchfab.py`, alleggeriti con `tools/prepara_modello.py`; la fonte è anche in `FONTE.txt` dentro ogni cartella):
 - `scala`: "A wooden ladder" di G-Box (gabszf), https://sketchfab.com/3d-models/a-wooden-ladder-83dbc196405d4e9a8b332d0d504c05d5 — ridotta a 6000 triangoli, colore schiarito e desaturato (legno vecchio grigio).

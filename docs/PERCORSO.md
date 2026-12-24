@@ -399,3 +399,17 @@ Francesco: lo Studio «è ancora lento ad aprirsi». Provato con il telefono sim
 - **Luce riflessa del patio** (`riflesso`) rimessa in `soloLuci`: al giro 144 era rimasta fuori.
 - **Tempi** in fondo alla pagina, accanto al motore grafico: aperta in…, completa in…
 - **Risultato nella stessa prova:** Studio 4,1 s (era 9,3), pagina iniziale 6,0 s (era 9,9). Il resto della mappa, che si prepara mentre la si usa, nella prova finisce più tardi (38 s invece di 27). Viste di giorno e di sera confrontate con il giro 144: uguali. Da provare sull'iPhone di Francesco.
+
+### Giro 146 — ogni programma grafico si prepara una volta sola (24 dicembre 2026)
+
+Francesco: «è ancora lento ad aprirsi». Sul suo iPhone la riga in fondo alla pagina dice: aperta in 5,6 s, completa in 87,0 s. Prova nuova: una scheda WebGPU finta, che conta i programmi grafici chiesti al telefono. Il processore da solo finisce in 12 s: il resto sono i programmi. Aprendo dallo Studio erano 92, e più di metà fermavano la mappa.
+
+- **Programmi buttati e rifatti:** quando arrivava una stanza cambiava la chiave delle luci e three.js scartava i programmi già pronti. Due cause: l'ordine delle luci (ora fisso in `LUCI`) e la sagoma del faro del piazzale messa dopo (ora `sagome` nel modulo, data prima del primo disegno con `sagomaLuce`). **Regola: dopo il primo fotogramma non cambiare l'ordine, il numero, le ombre o il `colorNode` delle luci.**
+- **Preparazione che non serviva:** la camera non guardava ancora la stanza, quindi quasi niente veniva preparato, e il livello di disegno (`_callDepth`) era diverso da quello vero. Tutto si rifaceva al primo fotogramma, bloccandolo.
+- **Una preparazione alla volta** (`rp.prepara` ha una fila): three.js non ne regge due insieme.
+- **Muri in comune e modelli che arrivano tardi** si vedono solo a programmi pronti.
+- **Ciò che è fuori dall'inquadratura** si prepara dopo, in sottofondo, a mappa completa.
+- **Luci dell'esterno:** via quelle del patio (`patio`, `riflesso`), che lì non cambiano niente nemmeno di sera.
+- **Modelli compressi** con meshopt: 5,3 MB → 1,9. Non `weed_plant_02`: il patio usa le sue foglie una per una e la compressione le rendeva enormi.
+- **Tempi stanza per stanza** nella riga in fondo alla pagina.
+- **Risultato con la scheda finta** (processore 3 volte più lento, 0,3 s per programma): Studio completo in 18 s invece di 27, pagina iniziale in 24 invece di 40. Il codice dei programmi che fermano la mappa scende da 1734 a 149 KB dalla pagina iniziale. «Aperta in» sale di circa un secondo e mezzo, perché ora conta anche la preparazione che prima bloccava subito dopo. La scheda finta non dice i tempi veri: da provare sull'iPhone.

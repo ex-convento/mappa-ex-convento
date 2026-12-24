@@ -697,7 +697,9 @@ function infissi(){
 const GRUPPILUCI={};
 function soloLuci(a,o){const L=a.soloLuci;if(!L)return;const n=GRUPPILUCI[L.join()]??=lights([EMISFERO,...L.map(n=>n==='sole'?sun:LUCI.getObjectByName(n)).filter(Boolean)]);
   o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.isMeshBasicMaterial)x.lightsNode=n})})}
-const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);soloLuci(a,m);sporca()},dopoModelli:ombre}));
+/* un modello che arriva quando la sua stanza è già preparata si vede solo a programmi pronti: altrimenti il telefono si ferma a farli (giro 146) */
+let prepara=null;const preparaTardi=m=>{if(!prepara||!m.visible)return;m.visible=false;return prepara(m).catch(e=>console.warn('compileAsync',e)).then(()=>{m.visible=true;sporco=true})};
+const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);soloLuci(a,m);sporca();return a.pronta&&preparaTardi(m)},dopoModelli:ombre}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
   a.LATI=AT.preparaLati(st.lati);
   const A=attrezziDi(a);a.catturaRiflessi=A.catturaRiflessi;
@@ -712,7 +714,7 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
   const scanP=st.scan&&!st.tieni?.includes('geo')?leggi(st.scan.file):null;
   st.costruisci(M);
   /* le luci passano subito nel loro gruppo, sempre visibile; e i testi tornano alla stanza attiva prima di qualunque attesa */
-  {const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o))}usa(AMB[ID]);
+  {const l=[];a.grp.traverse(o=>{if(o.isLight){l.push(o);if(o.target)l.push(o.target)}});l.forEach(o=>LUCI.attach(o));LUCI.children.sort((a,b)=>a.id-b.id)}usa(AMB[ID]);   /* sempre nello stesso ordine: l'ordine delle luci entra nella chiave dei programmi, e ogni cambio li fa rifare tutti (giro 146) */
   /* se il modulo ridisegna il pavimento (un oggetto chiamato 'pavimento_…'), quello della geometria disegnata sotto non serve: a pochi millimetri,
      da lontano i due si alternavano a chiazze mentre si sposta la vista (giro 63) */
   if(a.grp.children.some(o=>!prima.has(o)&&o.name?.startsWith('pavimento_')))[...prima].forEach(o=>{if(o.userData?.k==='floor')a.grp.remove(o)});
@@ -755,11 +757,13 @@ try{
     const pz=def.posizione||{};a.grp.position.set(pz.x||0,0,pz.z||0);a.grp.rotation.y=pz.rot||0;a.grp.userData.amb=id;S.add(a.grp);a.grp.updateMatrixWorld(true);
     a.M=strumenti(a);a.M.realistica=!!moduli[i];usa(a);applyContent(cts[i]);a.grp.visible=false});
   if(!AMB[ID])ID=Object.keys(AMB)[0];
-  attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);size();
+  moduli.forEach(m=>Object.entries(m?.default.sagome||{}).forEach(e=>AT.sagomaLuce(...e)));
+  attiva(ID);const v=vista(cur,'insieme');cam.position.set(...v[0]);ctl.target.set(...v[1]);cam.lookAt(ctl.target);size();
   /* apertura a tappe (giri 84 e 145). Si costruisce e si mostra solo la stanza da cui si parte; le altre si costruiscono dopo, con la mappa già in uso,
      una alla volta, dalla più vicina al punto che si guarda. Prima si costruivano tutte prima di mostrare la prima: su un telefono lento era metà dell'attesa.
      L'esterno parte con il patio, perché la facciata alta è un muro del patio (giro 114). Il gioco le vuole tutte subito */
-  const INTERO=new THREE.Group();S.add(INTERO);const fatte=new Set(),pausa=()=>new Promise(r=>setTimeout(r,20));
+  const tappe=window.tappe=[],tappa=(...x)=>tappe.push([...x,Math.round(performance.now())]);   /* diagnostica: quando ogni stanza è costruita e pronta */
+  const INTERO=new THREE.Group(),ATTESA=new THREE.Group();ATTESA.visible=false;S.add(INTERO,ATTESA);const fatte=new Set(),pausa=()=>new Promise(r=>setTimeout(r,20));
   async function costruisciStanza(id,respiro){const i=AMBIENTI.indexOf(id),a=AMB[id];if(!a||fatte.has(id))return;fatte.add(id);
     const geo=a.def.geo?await leggi('../'+a.def.geo):null,torna=()=>usa(AMB[ID]);
     try{usa(a);if(a.def.struttura)a.def.struttura(a.M);porte();if(geo)geo.parts.forEach(addPart);torna();if(respiro)await respiro();
@@ -774,9 +778,10 @@ try{
       if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
     soloLuci(a,a.grp);a.grp.visible=true;if(Q.get('unisci')!=='0'){const [p,d]=unisciFermi(a);window.uniti=(window.uniti||'')+id+' '+p+'→'+d+' '}a.grp.visible=false;a.grp.updateMatrixWorld(true);
     /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito (giro 114) */
-    if(id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){INTERO.attach(w.me);w.me.userData.amb=a.id}});
+    if(id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){(window.tempoVisibile?ATTESA:INTERO).attach(w.me);w.me.userData.amb=a.id}});
     /* ciò che il motore si era segnato sui muri di confine e sulle porte si rifà con la stanza nuova; i muri già aperti restano aperti */
     const vecchi=CONFINI;CONFINI=null;INFISSI=null;Object.values(AMB).forEach(b=>b.walls.forEach(w=>{w.confine=w.presso=undefined}));
+    tappa(id,'costruita');
     if(vecchi){confini(campo());vecchi.forEach(v=>{const n=CONFINI.find(c=>c.l===v.l);if(n)Object.assign(n,{aperto:v.aperto,vicino:v.vicino,k:v.k,o:v.o});if(n)n.l.nascosto=v.o<.06})}
     sporco=true}
   const PRIMA=ID;for(const id of GIOCO?[PRIMA,...AMBIENTI]:PRIMA==='esterno'?['esterno','patio']:[PRIMA]){if(id!==PRIMA&&!GIOCO)AT.CARICHI.trattieni();await costruisciStanza(id)}   /* foto e modelli della seconda aspettano che la mappa si veda (giro 121) */
@@ -785,18 +790,19 @@ try{
   if(GIOCO){Object.values(AMB).forEach(a=>{a.grp.visible=true});await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO})}
   Object.values(AMB).forEach(a=>{a.grp.visible=a.id===PRIMA});
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
-  const prepara=o=>rp?.prepara?rp.prepara(o):o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);
-  size();await prepara(S).catch(e=>console.warn('compileAsync',e));
+  prepara=rp?.prepara||(o=>{const v=o.visible;o.visible=true;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);o.visible=v;return p});
+  size();AMB[PRIMA].pronta=true;await prepara(S).catch(e=>console.warn('compileAsync',e));
   AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>{$('motore').textContent='Motore grafico: '+window.motore+' · aperta in '+sec(window.tempoVisibile)+x};riga('');   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
   for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();
     const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},a=manca.reduce((m,x)=>lontana(x)<lontana(m)?x:m),id=a.id;
     await costruisciStanza(id,pausa);
-    /* compileAsync guarda solo gli oggetti visibili, e li raccoglie subito: la stanza si accende per un istante, poi aspetta nascosta */
-    a.grp.visible=true;const pr=prepara(a.grp);a.grp.visible=false;
-    await pr.catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre()}
-  await attendiCaricamenti();
+    if(ATTESA.children.length){await prepara(ATTESA).catch(e=>console.warn('compileAsync',e));[...ATTESA.children].forEach(o=>INTERO.attach(o));sporco=true}
+    a.pronta=true;await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre();tappa(id,'pronta')}
+  await attendiCaricamenti();tappa('scaricamenti','finiti');
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
-  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now()))}))})
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+')');
+    /* a mappa completa, in sottofondo, i programmi di ciò che finora era fuori dall'inquadratura: così girando la vista non ci si ferma (giro 146) */
+    if(rp?.prepara)(async()=>{for(const g of [AMB[ID].grp,INTERO,...Object.values(AMB).map(a=>a.grp)]){await rp.prepara(g,true);await pausa()}window.preparato=performance.now()|0})().catch(e=>console.warn('compileAsync',e))}))})
 }catch(e){window.guasto(e)}
