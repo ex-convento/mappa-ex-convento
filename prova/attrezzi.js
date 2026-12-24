@@ -13,6 +13,7 @@ import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';   /* i modelli sono compressi (giro 146): un terzo dei byte */
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 const DIR=new URL('./',import.meta.url).href;
@@ -37,9 +38,11 @@ const RISERVATE={};
 export function riservaLuci(nomi,telefono){return Object.entries(nomi).map(([n,ombra])=>{const l=RISERVATE[n]=new THREE.SpotLight(0xffffff,0);l.name=n;l.castShadow=ombra;l.shadow.autoUpdate=false;
   l.shadow.mapSize.setScalar(telefono?1024:2048);   /* già la misura giusta: cambiarla dopo butta via una texture in uso */
   return l})}
+/* la sagoma di una luce (il colore calcolato punto per punto) si dà prima del primo disegno: messa dopo, fa rifare i programmi di tutta la mappa (giro 146) */
+export const sagomaLuce=(nome,f)=>{const l=RISERVATE[nome];if(l)l.colorNode=TSL.Fn(()=>f(TSL))};
 export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},dopoModelli=()=>{},smusso=true}){
 const GESTORE=THREE.DefaultLoadingManager;
-const IL=new THREE.ImageLoader(),GL=new GLTFLoader();
+const IL=new THREE.ImageLoader(),GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 /* come TextureLoader, ma la richiesta può aspettare (CARICHI) */
 const TL={load(u){const t=new THREE.Texture();quando(()=>IL.load(u,im=>{t.image=im;t.needsUpdate=true}));return t}};
 const ANISO=R.getMaxAnisotropy();
@@ -337,18 +340,18 @@ const MODELLI={};
 /* le ombre (faretti, e con dopoModelli quelle del sole) si ridisegnano una volta sola quando smettono di arrivare modelli (giro 82):
    una per modello, nei primi secondi, erano decine di ridisegni di tutta la mappa per ogni luce */
 let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>{FARETTI.forEach(l=>l.shadow.needsUpdate=true);dopoModelli();sporca()},250)};
-const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
+const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf?v=${VER}`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
 function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
-  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);dopoModello(m);ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);ombreFaretti();return dopoModello(m)?.then(ombreFaretti)}).catch(e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 /* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
    pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
    o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello); o.fatto(copie): appena ci sono */
 function copieModello(nome,p,pose,o={}){if(!pose.length)return;GESTORE.itemStart('copie-'+nome);
-  caricaModello(nome).then(sc=>{sc.updateMatrixWorld(true);sc.traverse(me=>{if(!me.isMesh)return;
+  caricaModello(nome).then(sc=>{const attese=[];sc.updateMatrixWorld(true);sc.traverse(me=>{if(!me.isMesh)return;
       const g=me.geometry.clone().applyMatrix4(me.matrixWorld),m=o.materiale?o.materiale(me.material):me.material,im=copie(p,g,m,pose);
       if(pose.some(q=>q[3]!=null)){const c=new THREE.Color();pose.forEach((q,i)=>im.setColorAt(i,q[3]!=null?c.set(q[3]):c.set(0xffffff)));im.instanceColor.needsUpdate=true}
-      o.fatto?.(im);dopoModello(im)});ombreFaretti()},e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
+      o.fatto?.(im);attese.push(dopoModello(im))});ombreFaretti();return Promise.all(attese).then(ombreFaretti)}).catch(e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('copie-'+nome))}
 
 /* materiale del glTF (MeshStandardMaterial) rifatto come materiale a nodi, per dargli la luce del cielo e la polvere */
 const aNodi=m=>{if(m.isNodeMaterial)return m;const n=new THREE.MeshStandardNodeMaterial();
@@ -609,8 +612,20 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
      chiamata (la passata a due uscite): i fotogrammi in mezzo disegnavano lì. Ogni pezzo rimette invece quella di prima della preparazione */
   let prima=null;/* il primo pezzo parte già dentro la chiamata, a destinazione cambiata */
   const inizio=R._beginPreCompile;R._beginPreCompile=function(st){if(st.item){st.outputRenderTarget=prima?prima[0]:this._renderTarget;st.outputMRT=prima?prima[1]:this._mrt}return inizio.call(this,st)};
-  rp.prepara=o=>{const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
-    prima=[rt,mr];R.setRenderTarget(b);R.setMRT(sp.getMRT());const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);R.setRenderTarget(rt);R.setMRT(mr);prima=null;return p};
+  /* three.js prepara i materiali a pezzi di 8 ms e dopo ogni pezzo aspetta un fotogramma intero (CompileScheduler). Finché si prepara, quell'attesa diventa un
+     passo di coda: il telefono ridisegna e sente le dita lo stesso, tra un pezzo e l'altro. Si riconosce dalla funzione senza argomenti (il ciclo dei fotogrammi ne
+     ha due); un'attesa vera ogni 12 pezzi, per sicurezza (giro 146: da solo guadagna poco, il grosso erano i programmi rifatti) */
+  let inCorso=0,pezzi=0;const RAF=self.requestAnimationFrame.bind(self),coda=new MessageChannel(),attesa=[];coda.port1.onmessage=()=>attesa.shift()?.(performance.now());
+  self.requestAnimationFrame=f=>{if(inCorso&&!f.length&&++pezzi%12){attesa.push(f);coda.port2.postMessage(0);return 0}return RAF(f)};
+  /* si prepara ciò che la camera vede (tutto = true: anche il resto) e al livello di disegno (_callDepth) della passata vera (la terza: schermo, FXAA, scena): altrimenti al primo fotogramma three.js rifà il lavoro, e la mappa si blocca (giro 146) */
+  let fila=Promise.resolve();/* una preparazione alla volta: three.js non ne regge due insieme */
+  const subito=(o,tutto)=>{inCorso++;const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget,v=o.visible;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
+    /* gli oggetti si raccolgono subito, dentro la chiamata: basta accendere il gruppo per un istante */
+    o.visible=true;const fuori=[];if(tutto)o.traverseVisible(m=>{if(m.frustumCulled){m.frustumCulled=false;fuori.push(m)}});
+    prima=[rt,mr];R.setRenderTarget(b);R.setMRT(sp.getMRT());R._callDepth+=2;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);R._callDepth-=2;R.setRenderTarget(rt);R.setMRT(mr);prima=null;
+    fuori.forEach(m=>{m.frustumCulled=true});o.visible=v;
+    return p.finally(()=>{inCorso--})};
+  rp.prepara=(o,tutto)=>{const p=fila.then(()=>subito(o,tutto));fila=p.catch(()=>{});return p};
   return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
