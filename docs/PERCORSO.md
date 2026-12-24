@@ -979,3 +979,10 @@ Francesco: «Parti da luci e ombre». Di giorno sotto i forni e i tavoli non c'e
 - La zona forni nella mappa è girata di 90°: `luceFaretti({ruotata:true})` riporta normali e direzioni nella sala.
 - **Peso:** texture al massimo da 14 a 10 per programma, 117 programmi (112). Nella prova senza scheda grafica il Laboratorio di sera si disegna in circa 0,32 s invece di 0,39; la zona forni poco meno di prima. Sull'iPhone non è misurato.
 - Tolti `cuoci_volume_rimbalzi.py` e il volume del giro 84.
+
+### Giro 138 — la luce del faro attenuata e tagliata (24 dicembre 2026)
+
+Francesco, con una mezza luna disegnata sulla vista dall'alto di sera: «Attenua e taglia questa luce». Al giro 131 il faro era diventato troppo forte e passava oltre il muretto: accendeva il prato e gli alberi dietro.
+
+- **Sagoma:** la luce vale solo dentro una mezza luna di circa 7 m, con il lato dritto sul muretto e il bordo tondo sfumato (`FARO()` in `prova/stanze/esterno.js`, data alla luce con `colorNode`). È un conto sulla posizione: nessuna ombra e nessuna texture in più. Dietro il muretto, sulla chiesa e sul totem non arriva più niente.
+- **Più debole:** meno di un terzo di prima (0,24 invece di 0,8); in proporzione anche il chiarore del faro su ala e muretto.

@@ -132,3 +132,4 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 ## Giro 131
 - **Cinque lampade a terra** lungo la facciata: x −1,05, −6,25, −9,5, −12,75 e −17,35 (quest'ultima solo nella mappa nuova), in `stanze/esterno.js`. La luce sul muro è in `radente()` (`prova/stanze/esterno.js`), un conto nei materiali: nessuna luce in più.
 - **Faro sul palo:** 0xfff0d8, angolo 1,45, `distanza` 15 m, bordo sfumato. Ala e muretto accanto si accendono da `radente()`.
+- **Faro attenuato e tagliato (giro 138, disegno di Francesco):** mezza luna di circa 7 m davanti al muretto (`FARO()`, raggio `RF`), intensità 0,24 invece di 0,8; niente luce sul prato dietro. Sostituisce le distanze scritte sopra come limite della luce.
