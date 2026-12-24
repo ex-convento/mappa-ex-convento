@@ -28,19 +28,19 @@
   "zone": [
     {
       "numero": "1",
-      "nome": "Forno rosso",
+      "nome": "Forno rosso", "forno": "ROSSO",
       "descrizione": "Forno elettrico rosso su un tavolo di metallo. Sotto ci sono le lastre refrattarie (i ripiani del forno).",
       "cosaSiFaQui": "cuocere i pezzi; prendere i ripiani per caricare il forno"
     },
     {
       "numero": "2",
-      "nome": "Forno bianco Protec",
+      "nome": "Forno bianco Protec", "forno": "BIANCO",
       "descrizione": "Forno elettrico bianco Protec su un supporto nero. Sotto ci sono i rialzini: colonnine, tasselli per le piastrelle e supporti per i piatti.",
       "cosaSiFaQui": "cuocere i pezzi; prendere i rialzini per l'infornata"
     },
     {
       "numero": "3",
-      "nome": "Forno blu Colorobbia",
+      "nome": "Forno blu Colorobbia", "forno": "BLU",
       "descrizione": "Forno elettrico blu Colorobbia, accanto al forno bianco. Sotto ci sono ripiani e rialzini.",
       "cosaSiFaQui": "cuocere i pezzi"
     },

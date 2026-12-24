@@ -4,7 +4,7 @@ Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione
 
 ## Com'è adesso
 - Online, giri 111–130: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
-- Peso della mappa intera sul telefono simulato: 856 pezzi, 728 000 triangoli, 23,7 MB di geometrie, 109 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8, posti finiti.
+- Peso della mappa intera sul telefono simulato: 856 pezzi, 728 000 triangoli, 23,7 MB di geometrie, 109 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8 allora; dal giro 137 sono 4 e le texture 10 (pesi aggiornati: giro 141).
 - L'iPhone di Francesco apre la mappa (schermate del 22 dicembre). Velocità, fluidità e memoria su un telefono vero non sono mai state misurate.
 
 ## Da guardare: visto ma non sistemato
@@ -13,8 +13,8 @@ Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione
 3. **Notte:** patio e vicolo quasi al buio vanno bene così (Francesco, giro 121).
 4. **Da molto in alto.** Tetti smorzati al giro 123. Restano la ripetizione sul prato e le chiazze chiare dietro la chiesa e sugli Istituti: controllare se si leggono come difetti.
 5. **Luce del Deposito:** rifatta al giro 136.
-6. **Velocità.** Avvio alleggerito al giro 121, disegno ai giri 123 e 125; Francesco la sente più fluida. Restano 109 programmi da compilare; i pezzi piccoli del Laboratorio sono uniti dal giro 130 (peso aggiornato al giro 131).
-7. **Documenti.** `PERCORSO.md` è lungo: i giri vecchi si possono spostare nell'archivio.
+6. **Velocità.** Avvio alleggerito al giro 121, disegno ai giri 123 e 125; Francesco la sente più fluida. Restavano 109 programmi da compilare; i pezzi piccoli del Laboratorio sono uniti dal giro 130 (peso aggiornato al giro 131).
+7. **Documenti:** i giri 70–129 sono passati in `PERCORSO-archivio.md` al giro 142.
 
 ## Da chiedere a Francesco (non inventare)
 - Misure e nomi della zona forni segnati "da confermare" nella sua scheda; nomi delle zone e dei ripiani del Deposito; faretti del Laboratorio accesi di sera.

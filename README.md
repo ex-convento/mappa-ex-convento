@@ -2,10 +2,10 @@
 
 Mappa 3D illustrata e navigabile degli ambienti dell'Ex Convento (Ex Frantoio, Grottaglie), pensata per i soci e da integrare nel gestionale.
 
-Contiene **Laboratorio, patio, zona forni ed esterno**, in un'unica mappa: forme e misure dagli scan LiDAR, oggetti e materiali da foto e video.
+Contiene **Laboratorio, Deposito, patio, zona forni ed esterno**, in un'unica mappa: forme e misure dagli scan LiDAR, oggetti e materiali da foto e video.
 
-- **Mappa nuova** (`nuova/`), realistica: è quella su cui si lavora. Patio, zona forni ed esterno sono rifatti dalle foto; il Laboratorio ha materiali e luce realistici sulle forme della mappa disegnata.
-- **Mappa vecchia** (`index.html`), illustrata: resta com'è.
+- **Mappa nuova** (`nuova/`), realistica: è quella su cui si lavora e quella che si apre dall'indirizzo principale. Nelle schede dei forni mostra i posti liberi del gestionale (`nuova/gestionale.js`). Patio, zona forni ed esterno sono rifatti dalle foto; il Laboratorio ha materiali e luce realistici sulle forme della mappa disegnata.
+- **Mappa vecchia** (`index.html?vecchia`), illustrata: resta com'è. Senza `?vecchia` (o `?embed`) l'indirizzo principale porta alla nuova.
 - **Gioco di Totore** (`gatta/`): si è la gattina del convento e si esplorano le stanze della mappa nuova.
 
 ## Da dove partire
@@ -60,7 +60,7 @@ Con `?embed=1` la pagina mostra solo la mappa, a tutta cornice (senza titolo né
 Da incollare in un blocco HTML del sito (WordPress, Wix, Squarespace…):
 
 ```html
-<iframe src="https://ex-convento.github.io/mappa-ex-convento/?embed=1"
+<iframe src="https://ex-convento.github.io/mappa-ex-convento/nuova/?embed=1"
         title="Mappa 3D dell'Ex Convento"
         style="width:100%;height:600px;border:0;border-radius:8px"
         loading="lazy" allow="fullscreen"></iframe>
