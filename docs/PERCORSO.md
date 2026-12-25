@@ -454,3 +454,10 @@ Francesco: ombre e riflessi del pavimento dello Studio sono perfetti; Laboratori
 - **Laboratorio:** faretti accesi anche di giorno (al 60% della sera), come nelle altre due sale: le ombre degli oggetti e i lampi sulle piastrelle vengono da lì. Meno velature di argilla sul pavimento.
 - La posa resta quella delle foto (diritta o in diagonale secondo la sala).
 - **Tempi alla prima apertura con WebGL2 e la bozza:** aperta in 7,8 s, completa in 73,6 s (113 programmi). Troppo per Francesco. Ogni programma costa circa mezzo secondo, corto o lungo che sia: `prova/misura/` serve a capire perché sul suo telefono, prima di scegliere come ridurli.
+
+### Giro 151 — i programmi si chiedono a gruppi (25 dicembre 2026)
+
+Misura sull'iPhone di Francesco con WebGL2 (`prova/misura/`): un programma vuoto 49 ms, uno corto 635, uno lungo 737, più 50–110 ms al primo disegno. Dieci lunghi chiesti insieme sono pronti in 2,8 s invece di 7,4.
+
+- **Gruppi di almeno 10** con WebGL2 (prima si scendeva a 2, buono per WebGPU che ne fa uno alla volta).
+- **Corti e lunghi costano quasi uguale:** il costo sta in qualcosa di comune a tutti. La pagina di misura ora toglie e aggiunge gli ingredienti uno per volta, per trovarlo.

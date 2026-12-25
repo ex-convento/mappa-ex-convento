@@ -794,8 +794,10 @@ try{
   size();AMB[PRIMA].pronta=true;
   /* apertura con la bozza (giro 149): tutto l'edificio in tinta unita, poi i materiali veri. Se il telefono ha già i programmi in memoria sono pronti in un attimo e la
      bozza non si vede: per questo si aspetta fino a 1,5 s prima di mostrarla */
-  const A_BOZZA=!GIOCO&&rp?.abbozza&&Q.get('bozza')!=='0',DA_FARE=new Map();let n=4,resta=1;
-  const passo=async L=>{const t=performance.now();resta=await rp.completa(L,n);const dt=performance.now()-t;n=dt<400?Math.min(n*2,32):Math.max(2,n>>1);sporco=true;return dt};
+  const A_BOZZA=!GIOCO&&rp?.abbozza&&Q.get('bozza')!=='0',DA_FARE=new Map(),
+    /* con WebGL2 l'iPhone ne prepara tanti insieme: 10 in 2,8 s invece di 7,4 (giro 151, prova/misura). Con WebGPU uno alla volta */
+    MINIMO=R.backend.isWebGPUBackend?2:10;let n=Math.max(4,MINIMO),resta=1;
+  const passo=async L=>{const t=performance.now();resta=await rp.completa(L,n);const dt=performance.now()-t;n=dt<400?Math.min(n*2,32):Math.max(MINIMO,n>>1);sporco=true;return dt};
   if(A_BOZZA){rp.luciBozza(lights([EMISFERO,sun]));const L=await rp.abbozza(S);DA_FARE.set(PRIMA,L);
     for(const t=performance.now();L.size&&resta>.1&&performance.now()-t<1500;)await passo(L)}
   else await prepara(S).catch(e=>console.warn('compileAsync',e));
