@@ -5,6 +5,10 @@
 const {RILIEVO}=await import('./giardino_rilievo.js'+new URL(import.meta.url).search);
 export const BAR={x:3.85,z:18.1},LAMP_H=2.0;   /* il gazebo; altezza da terra del bordo della cupola */
 export const g0=x=>Math.max(1.8,2.62+.096*(x+5.5));
+/* pini dietro il giardino: [x, z, altezza]; chiome in dintorni.js, tronchi in giardino.js */
+export const PINI=[[-4.6,19.8,11.5],[-5.2,27,12],[4.4,23.6,11],[9.6,24.2,11.5],[-12.8,22,8.5],[-12,29,11],[1,31.5,10],[8.5,31.5,9],[-20,29,10],[-28,29,9]];
+/* quota del terreno alto dietro il muro a secco, dov'è il piede dei pini */
+export const colle=(x,z)=>Math.max(4.9,5.4+.15*(Math.min(x,9)+4.4))-.1+.8*Math.min(1,Math.max(0,(z-17.05)/4.45));
 /* nodo della luce serale su un punto (posizione e normale nel mondo), da moltiplicare per il colore; f = forza, 0 di giorno */
 export function luce(T,f,ZR=9.35){const P=T.positionWorld,n=T.normalWorldGeometry,muro=[[-6.24,5.75,[1,.62,.25],1],[-1.3,5.75,[.86,.95,1],1.5]].reduce((e,[x,y,c,k])=>{const d=T.vec3(x,y,ZR+.32).sub(P),q=d.length().add(.05),u=d.div(q);
     return e.add(T.vec3(...c).mul(n.dot(u).max(0).mul(T.smoothstep(-.1,.55,u.y)).div(q.mul(q).add(.35)).mul(k)))},T.vec3(0));

@@ -22,7 +22,7 @@ Calcolo unico delle camere di nove immagini (stessi punti visti da più posizion
 | Corpo alto a sud | `x` da -34 a -17,6, `z` da 16,55, 11,15 m |
 | Pini | posti dalla ripresa dall'alto, in `prova/stanze/dintorni.js` |
 
-| Barre di corten | `x` 0,95 … -8,6; a `h` metri da terra `z = 16,42 + 0,118·h`; corrente a 1,32 m |
+| Barre di corten | `x` 0,95 … -8,6; a `h` metri da terra `z = 16,48 + 0,118·h`; corrente a 1,32 m; rete dal corrente a 4,97 m |
 | Bancone del bar | faccia a `z = 16,7`, largo 2,4 m, piano a 1,15 m; sagome in `giardino_sagome.js` (millimetri, dalla foto) |
 | Lampadario | centro del gazebo, bordo della cupola a 2,0 m da terra |
 | Varco sfondato in fondo | `x = -21,3`, `z` 14,0–15,6, alto 1,95 m; contorno `VARCO` in `giardino_muri.js` |
@@ -40,4 +40,5 @@ Calcolo unico delle camere di nove immagini (stessi punti visti da più posizion
 - Prima palco, sdraio e gazebo erano esclusi perché temporanei (giro 114); Francesco li ha chiesti con le foto del giro 165.
 - Non riportati: persone, cartelli, scritte (tranne l'insegna BAR, fatta a mano), casse e attrezzi di passaggio.
 - Il lampadario del bar nelle foto non si distingue: forma e misura (44 cm) dalla descrizione di Francesco.
-- **Da confermare con Francesco:** se palco e gazebo ci sono sempre; nome della porta del portale (P7); dove portano le due porte in cima alle scale; superficie (stimata).
+- Palco, gazebo e sedute ci sono sempre (Francesco, giro 167).
+- **Da confermare con Francesco:** nome della porta del portale (P7); dove portano le due porte in cima alle scale; superficie (stimata).

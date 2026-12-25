@@ -5,6 +5,7 @@
    il convento resta sempre in vista. Le posizioni vengono dalla ripresa dall'alto, con qualche metro di incertezza; non fanno ombra
    (tranne il fico) e la gatta li attraversa (userData.contesto).
    Assi: +x vicolo, -x Istituti, -z piazzetta e strada, +z giardino. quota(x,z) = altezza del terreno vicino; sera(ora) = 0 di giorno, 1 di notte */
+const GIA=await import('./giardino_muri.js'+new URL(import.meta.url).search);
 export default function dintorni(M,sera,quota,{ZE,ZT,ZR,X0,LO}){
 const {THREE,TSL:T}=M,G=new THREE.Group();M.S.add(G);
 const caso=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(117),tra=(a,b)=>a+(b-a)*caso();
@@ -66,9 +67,9 @@ const VERDI=[[.50,.36,.55],[.40,.30,.50],[.62,.46,.62],[.34,.27,.46]],vicini=[],
 const cespo=(x,z,h,y=quota(x,z)-.15,t=VERDI[caso()*4|0],l=1)=>vicini.push([x,y,z,h,l,t]);
 /* fico sullo spigolo dell'ala, che ricade sul muretto (foto dalla strada) */
 const FICO=[.34,.30,.36];[[-19.4,-26.3,3.1,2.2],[-20.3,-27.4,2.6,2.0],[-19.0,-27.6,2.0,1.7],[-21.6,-26.5,2.6,1.6]].forEach(([x,z,h,y])=>cespo(x,z,h,y,FICO));const FICHI=vicini.length;
-/* pineta dietro il giardino (posti dalle foto dall'alto, giro 165): tronco e quattro o cinque ciuffi */
-const pino=(x,z,h)=>{const y=quota(x,z);blocco(x,z,.38,h*.7,.38,caso(),0x5d4a3a,y-.5,y+h);for(let i=0;i<5;i++){const a=i*1.26+caso(),r=i<4?h*.2:0;cespo(x+Math.cos(a)*r,z+Math.sin(a)*r,h*tra(.42,.52),y+h*(i<4?tra(.36,.5):.62),[.36,.30,.46],1.15)}};
-[[-4.6,19.8,11.5],[-5.2,27,12],[4.4,23.6,11],[9.6,24.2,11.5],[-12.8,22,8.5],[-12,29,11],[1,31.5,10],[8.5,31.5,9],[-20,29,10],[-28,29,9]].forEach(a=>pino(...a));
+/* pineta dietro il giardino (posti dalle foto dall'alto, giro 165): quattro o cinque ciuffi l'uno; i tronchi sono in giardino.js (giro 167) */
+const pino=(x,z,h)=>{const y=quota(x,z);caso();for(let i=0;i<5;i++){const a=i*1.26+caso(),r=i<4?h*.2:0;cespo(x+Math.cos(a)*r,z+Math.sin(a)*r,h*tra(.42,.52),y+h*(i<4?tra(.36,.5):.62),[.36,.30,.46],1.15)}};
+GIA.PINI.forEach(a=>pino(...a));
 /* macchia fitta a destra della piazzetta e lungo gli Istituti; siepi del giardino della casa; ulivi lungo i muretti bianchi */
 for(let i=0;i<26;i++)cespo(tra(-38,-21.5),tra(-47,-28),tra(2.4,4.6));
 for(let i=0;i<34;i++)cespo(tra(-66,-45),tra(-48,12),tra(3,5.6));

@@ -16,7 +16,7 @@ allOra(h=>{SERA.value=GIA.quantoSera(h)});
 const posa=(p,g)=>{const o=p.mesh(g);o.material=o.material.clone();o.material.emissiveNode=T.materialEmissive.add(LAMPADE);return via(o)};
 /* ---------- sostanze ---------- */
 const BANC={c:0x8d7f6d,r:.9,u:.7,p:.2,g:[1,0,0]},BANS={c:0x5d5245,r:.92,u:.7,p:.2,g:[1,0,0]},CUSC={c:0xe2e0da,r:.85,u:.15,p:.05},BLOC={c:0xa3a5a1,r:.95,u:.6,p:.2},CEPPO={c:0x7d6a55,r:.95,u:.7,p:.1},TAGLIO={c:0x8f6a48,r:.9,u:.6,p:.1},
-  NERO={c:0x1d1d20,r:.7,u:.3,p:.1},PLASTICA={c:0x2c2f31,r:.5,u:.5,p:.3},FERRO={c:0x8f9496,r:.4,m:.6,u:.3},RUG={c:0x5a4038,r:.85,m:.1,u:.7},TELA={c:0xd2c7b6,r:.9,u:.25,p:.05},TENDA={c:0xb9a288,r:.9,u:.3},PALO={c:0x33302e,r:.55,m:.2,u:.3},
+  NERO={c:0x1d1d20,r:.7,u:.3,p:.1},PLASTICA={c:0x2c2f31,r:.5,u:.5,p:.3},FERRO={c:0x8f9496,r:.4,m:.6,u:.3},RUG={c:0x5a4038,r:.85,m:.1,u:.7},RETE={c:0x6b4a3c,r:.85,m:.1,u:.6},TELA={c:0xd2c7b6,r:.9,u:.25,p:.05},TENDA={c:0xb9a288,r:.9,u:.3},PALO={c:0x33302e,r:.55,m:.2,u:.3},
   ASSE=[{c:0x9f8d72,r:.75,u:.8,p:.3,g:[1,0,0]},{c:0x9b9184,r:.75,u:.55,p:.3,g:[1,0,0]},{c:0xa68c60,r:.72,u:.8,p:.3,g:[1,0,0]},{c:0x988b78,r:.75,u:.6,p:.3,g:[1,0,0]}],VERDE={c:0x1a6331,r:1,u:.12},VASO={c:0xa3694a,r:.9,u:.4};
 /* ---------- forme ricorrenti ---------- */
 /* bancale 1,2 × 0,8: assi sopra, tre morali, assi sotto */
@@ -114,7 +114,7 @@ posa(p,g)}
 seduta(p,5.05,12.05,.08,{dorso:false,storto:.03});seduta(p,7.0,11.95,-.06,{dorso:false,storto:-.04});
 /* tavolini di blocchi, uno con lo straccio nero; tra una seduta e l'altra blocchi con i vasi */
 [[-2.34,11.9,1],[.19,12.05,1],[2.38,12.2,2]].forEach(([x,z,n],i)=>{for(let k=0;k<n;k++)[-.125,.125].forEach(d=>blocco(p,x,g0(x)+k*.203,z+d,(k%2?.02:0)+i*.1))});p.s(.3,.12,.26,NERO,2.38,g0(2.38)+.4,12.2,{seme:31,ammacca:.7,carta:true});
-[[-1.72,10.1],[-.05,10.15],[1.62,10.2]].forEach(([x,z],i)=>{blocco(p,x,g0(x),z,PI/2);p.t([[0,0],[.07,0],[.1,.15],[.11,.15],[.11,.17],[.09,.17],[.06,.02],[0,.02]],VASO,x,g0(x)+.2,z-.05,1,{seg:16});p.s(.22,.2,.22,{c:0x3f5a26,r:.9},x,g0(x)+.33,z-.05,{seme:33+i,ammacca:.7,carta:true})});
+[[-1.72,10.1],[-.05,10.15],[1.62,10.2]].forEach(([x,z],i)=>{blocco(p,x,g0(x),z,PI/2);p.t([[0,0],[.07,0],[.1,.15],[.11,.15],[.11,.17],[.09,.17],[.06,.02],[0,.02]],VASO,x,g0(x)+.2,z-.05,1,{seg:16});for(let k=0;k<18;k++){const a=k*2.4,l=.17+.05*(k%4),e=new THREE.SphereGeometry(1,7,5).scale(l*.5,.006,.034).translate(l*.5,0,0).rotateZ(.25+.24*(k%5)).rotateY(-a);p.agg(e,{c:[0x4f7a2e,0x5f8a38,0x3f6a28][k%3],r:.7,u:.3},x,g0(x)+.36+.012*(k%4),z-.05)}});
 /* ceppi e bidoni, pietre sparse, lastra ai piedi della scala corta */
 ceppo(p,3.62,11.35,.25,.6);bidone(p,3.3,10.35,.24,.55,{c:0x5c6264,r:.5,u:.4});bidone(p,-6.55,9.85,.25,.6);bidone(p,-7.05,10.3,.23,.55,{c:0x27304a,r:.5,u:.4});bidone(p,-5.4,16.45,.27,.66);bidone(p,-6.0,16.4,.27,.66,PLASTICA);bidone(p,-3.7,16.3,.24,.55,{c:0x5c6264,r:.5,u:.4});
 p.b(.95,.03,.5,TAGLIO,4.62,g0(4.6)+.16,10.55,[PI/2,0,.55]);posa(p,g)}
@@ -125,12 +125,19 @@ p.con(-6.24,5.78,ZR+.02,0,p=>{p.b(.1,.1,.03,CAVO,0,0,0);p.tubo([[0,.05,.02],[0,.
 p.con(-1.3,5.72,ZR+.02,0,p=>{p.b(.04,.24,.2,NERO,0,0,.1);p.b(.34,.24,.05,NERO,0,0,.26,[0,.5,0],.01)});
 p.tubo([[-6.2,5.8,ZR+.02],[-5.2,5.72,ZR+.02],[-4.9,5.5,ZR+.02],[-3.9,5.42,ZR+.02],[-2.6,5.5,ZR+.02],[-1.4,5.75,ZR+.02]],.008,CAVO,20);p.tubo([[-4.95,5.5,ZR+.02],[-4.93,3.4,ZR+.02]],.007,CAVO,1);p.b(.09,.14,.06,NERO,-4.93,3.3,ZR+.03);
 /* tubi di corten (giro 166): davanti al muro, il piede staccato e la testa appoggiata al ciglio; non attraversano le pietre. La retta: a h metri da terra il palo sta a z = zp(h).
-   Dietro, alla quota dove la roccia diventa muro, il corrente legato con i morsetti; sopra il ciglio la rete */
-const zp=h=>16.42+.118*h,XP=[.95,-.72,-2.2,-3.8,-5.4,-7.0,-8.6],pu=(x,h,dz=0)=>[x+.008*h,g0(x)+h,zp(h)+dz];XP.forEach((x,i)=>{p.tubo([pu(x,-.1),pu(x,5)],.03,RUG,1);p.b(.085,.05,.1,{c:0x3d2f2b,r:.8,m:.2,u:.7},...pu(x,1.29,.025));p.b(.1,.012,.1,RUG,x,g0(x)-.004,zp(0));if(i)for(let k=0;k<3;k++)p.tubo([pu(XP[i-1],3.55+k*.65),pu(x,3.55+k*.65)],.004,RUG,1);
-  for(let k=1;k<5&&i;k++){const X=XP[i-1]+(x-XP[i-1])*k/5;p.tubo([pu(X,3.5),pu(X,4.9)],.0035,RUG,1)}});
+   Dietro, alla quota dove la roccia diventa muro, il corrente legato con i morsetti; la rete elettrosaldata, dal corrente in su, addossata al muro ma sempre davanti: le pietre arrivano al massimo a z = 16,87, la rete resta almeno 4 cm davanti (Francesco, giro 167) */
+const zp=h=>16.48+.118*h,XP=[.95,-.72,-2.2,-3.8,-5.4,-7.0,-8.6],pu=(x,h,dz=0)=>[x+.008*h,g0(x)+h,zp(h)+dz];XP.forEach((x,i)=>{p.tubo([pu(x,-.1),pu(x,5)],.03,RUG,1);p.b(.085,.05,.1,{c:0x3d2f2b,r:.8,m:.2,u:.7},...pu(x,1.29,.025));p.b(.1,.012,.1,RUG,x,g0(x)-.004,zp(0));if(i)for(let k=0;k<15;k++)p.tubo([pu(XP[i-1],1.4+k*.25,.028),pu(x,1.4+k*.25,.028)],.008,RETE,1);
+  for(let k=1;k<7&&i;k++){const X=XP[i-1]+(x-XP[i-1])*k/7;p.tubo([pu(X,1.33,.028),pu(X,4.97,.028)],.008,RETE,1)}});
 p.tubo([pu(1.15,1.32,.056),pu(-8.8,1.32,.056)],.026,RUG,1);p.tubo([pu(1.0,4.0),[3.4,g0(3)+3.9,20.0]],.026,RUG,1);p.tubo([pu(1.0,3.55),[3.0,g0(3)+3.3,19.8]],.024,RUG,1);
+/* la stessa rete tra i due tubi che scavalcano verso il gazebo (foto) */
+{const A=[pu(1.0,4.0),[3.4,g0(3)+3.9,20.0]],B=[pu(1.0,3.55),[3.0,g0(3)+3.3,19.8]],q=([a,b],t)=>a.map((v,i)=>v+(b[i]-v)*t),m=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);for(let i=1;i<14;i++)p.tubo([q(A,i/14),q(B,i/14)],.008,RETE,1);for(let i=1;i<3;i++)p.tubo([m(A[0],B[0],i/3),m(A[1],B[1],i/3)],.008,RETE,1)}
+
 /* un palo nero e due aste appoggiate al muro */
 p.tubo([[-9.6,g0(-9.6),15.9],[-10.2,g0(-9.6)+2.3,16.66]],.03,NERO,1);
+/* tronchi dei pini: rastremati, un po' storti, con i rami che entrano nelle chiome */
+{const CO={c:0x6a574a,r:.97,u:.9},ram=(P,r0,r1,n=8)=>{const c=new THREE.CatmullRomCurve3(P.map(a=>new THREE.Vector3(...a))),e=new THREE.TubeGeometry(c,P.length*3,1,n,false),q=e.attributes.position,k=P.length*3+1,o=new THREE.Vector3();for(let i=0;i<k;i++){const t=i/(k-1),r=r0+(r1-r0)*t;c.getPointAt(t,o);for(let j=0;j<=n;j++){const m=i*(n+1)+j,b=1+.13*Math.sin(j*2.4+i*.9)*(j%n?1:0);q.setXYZ(m,o.x+(q.getX(m)-o.x)*r*b,o.y+(q.getY(m)-o.y)*r*b,o.z+(q.getZ(m)-o.z)*r*b)}}e.computeVertexNormals();p.agg(e,CO,0,0,0)};
+GIA.PINI.forEach(([x,z,h],i)=>{const y=GIA.colle(x,z)-.6,a=i*2.1,l=h*.05,X=t=>[x+Math.cos(a)*l*Math.sin(t*3),y+t*h*.72,z+Math.sin(a)*l*Math.sin(t*3)];ram([X(0),X(.25),X(.5),X(.75),X(1)],h*.024,h*.012);
+  for(let k=0;k<4;k++){const b=a+k*1.6,s=X(.62+k*.1),d=h*(.2-k*.02);ram([s,[s[0]+Math.cos(b)*d*.5,s[1]+h*.05,s[2]+Math.sin(b)*d*.5],[s[0]+Math.cos(b)*d,s[1]+h*.13,s[2]+Math.sin(b)*d]],h*.008,h*.003,5)}})}
 /* fichi d'India sul muro in fondo: pale una sull'altra */
 const pala=(x,y,z,h,ry,inc,liv)=>{const FI={c:[0x5f7a3c,0x6b8545,0x55703a,0x7d8c48][Math.floor(caso()*4)],r:.75,u:.35,p:.1},e=new THREE.SphereGeometry(1,8,6).scale(h*.36,h*.5,h*.075).translate(0,h*.48,0).rotateZ(inc).rotateY(ry);p.agg(e,FI,x,y,z);
   if(liv>0)for(let k=0;k<(liv>1?2:1+(caso()<.5));k++){const a=inc+(k?-.65:.55)*(.6+caso()*.6),d=h*.86;pala(x-Math.sin(inc)*d*Math.cos(ry),y+Math.cos(inc)*d,z+Math.sin(inc)*d*Math.sin(ry),h*(.78+caso()*.2),ry+(caso()-.5)*1.4,a,liv-1)}};
@@ -138,13 +145,15 @@ const pala=(x,y,z,h,ry,inc,liv)=>{const FI={c:[0x5f7a3c,0x6b8545,0x55703a,0x7d8c
 /* cycas accanto al portale: fronde arcuate, le più basse secche */
 const fronda=(x,y,z,a,L,alto,s)=>{const V=[],I=[],n=14;for(let i=0;i<=n;i++){const t=i/n,r=L*Math.sin(t*1.25)/.95,h=alto*Math.sin(t*2.15)-t*t*L*.25,l=.17*Math.sin(Math.min(1,t*1.15)*PI)**.6+.012,d=i%2?.55:1;[-l*d,0,l*d].forEach((o,k)=>V.push(r*Math.cos(a)-o*Math.sin(a),h+(k===1?0:-.035),r*Math.sin(a)+o*Math.cos(a)));if(i)for(let k=0;k<2;k++){const A=(i-1)*3+k,B=A+3;I.push(A,B,A+1,A+1,B,B+1,A,A+1,B,A+1,B+1,B)}}
   const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(V,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(V.length/3*2),2));e.setAttribute('normal',new THREE.Float32BufferAttribute(V.map((_,i)=>i%3===1?1:0),3));e.setIndex(I);p.agg(e,s,x,y,z)};
-[[8.75,11.75,1],[9.5,12.4,.85]].forEach(([x,z,k])=>{const y=g0(x);p.t([[0,0],[.17,0],[.19,.15],[.15,.4],[.08,.46],[0,.46]],{c:0x5a4a3a,r:1,u:.6},x,y,z,k,{seg:12});for(let i=0;i<20;i++){const b=i<6;fronda(x,y+.36*k,z,i*2.4+k,(b?.95:1.05)*k,(b?.1:.45+(i%4)*.16)*k,b?{c:0x8f6f3c,r:.9,u:.3}:{c:[0x3d5a2c,0x476634][i%2],r:.8,u:.3})}});
+[[8.75,11.75,1],[9.5,12.4,.85]].forEach(([x,z,k])=>{const y=g0(x);p.t([[0,0],[.17,0],[.19,.15],[.15,.4],[.08,.46],[0,.46]],{c:0x5a4a3a,r:1,u:.6},x,y,z,k,{seg:12});for(let i=0;i<20;i++){const b=i<6;fronda(x,y+.36*k,z,i*2.4+k,(b?.95:1.05)*k,(b?.1:.45+(i%4)*.16)*k,b?{c:0x8f6f3c,r:.9,u:.3}:{c:[0x4d6b2e,0x5a7a36][i%2],r:.8,u:.3})}});
 /* rami del fico accanto al portale */
 {const N={c:0x7d7468,r:.9,u:.4},R=[[[9.3,3.9,10.55],[9.2,5.0,10.7],[9.0,6.2,11.0],[8.6,7.2,11.3]],[[9.2,5.0,10.7],[8.5,5.9,11.4],[7.9,6.5,12.0]],[[9.1,5.6,10.85],[9.7,6.8,11.0],[9.8,7.7,11.2]]];R.forEach((c,i)=>p.tubo(c,i?.028:.05,N,10))}
 /* ciuffi d'erba e pianticelle basse, più fitti ai bordi */
 {const e=new THREE.BufferGeometry(),V=[],N=[],I=[];for(let i=0;i<15;i++){const a=i*2.4,r=.012+.014*(i%4),h=.055+.075*((i*7)%5)/4,w=.0035,c=Math.cos(a),s=Math.sin(a),k=V.length/3,o=.03+.03*(i%3);V.push(c*r-s*w,0,s*r+c*w,c*r+s*w,0,s*r-c*w,c*(r+o*.45)-s*w*.7,h*.7,s*(r+o*.45)+c*w*.7,c*(r+o),h,s*(r+o));for(let j=0;j<4;j++)N.push(c*.25,.95,s*.25);I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+1,k,k+2,k+3,k+1)}
 e.setAttribute('position',new THREE.Float32BufferAttribute(V,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(V.length/3*2),2));e.setIndex(I);
 for(let i=0;i<230;i++){const q=caso(),z=q<.42?9.5+caso()*.9:q<.8?15.5+caso()*1.2:11+caso()*4.5,x=-12.3+caso()*20.6;if(z>15&&x>1.2||x>4&&z<11)continue;p.agg(e,{c:[0x7d8436,0x989248,0x6b7430,0xb3a263][i%4],r:.9,u:.3},x,g0(x)-.01,z,[caso()*6,(caso()-.5)*.3])}
+/* erba sul ciglio del muro */
+for(let i=0;i<110;i++){const x=-16.5+caso()*17.6;p.agg(e.clone().scale(1.5,1.7+caso(),1.5),{c:[0x6d7f35,0x7f8c42,0x586c2f,0x9a9450][i%4],r:.9,u:.3},x,GIA.colle(x,17)+.12,16.99+caso()*.5,[caso()*6,(caso()-.6)*.4])}
 /* sul muro a secco, dai giunti (foto): qualche ciuffo */
 for(let i=0;i<26;i++){const x=-9+caso()*9.8;p.agg(e,{c:[0x5c7034,0x6f8038,0x8a8c48][i%3],r:.9,u:.3},x,g0(x)+.25+caso()*1.4,16.93,[caso()*6,-.9])}}
 /* ---------- in fondo, dal lato opposto al portale (giro 166): il passaggio sfondato, le due finestrelle, la porta murata, il pluviale. Punti presi dalla foto:
@@ -175,8 +184,8 @@ posa(p,S)}
  e.forEach(x=>{const o=via(M.metti(S,x,m,false));allOra(h=>{const on=Math.max(0,Math.min(1,h-18),Math.min(1,7-h));[].concat(o.material).forEach(q=>{q.emissiveIntensity=.05+4*on})})})}
 
 /* ---------- verde: edera sul pluviale e sul muro, siepe che ricade dal ciglio, arbusto accanto al palco, fico ---------- */
-{const L=[],V=[[.27,.27,.19],[.33,.33,.22],[.22,.23,.16],[.40,.38,.24]],met=(x,y,z,w,h,d,c)=>L.push([x,y,z,w,h,d,c||V[Math.floor(caso()*4)]]);
-for(let i=0;i<17;i++){const y=2.3+i*.47,w=(i<4?.5:i<12?.75:.95)*(.8+caso()*.5);met(-9.8+(caso()-.5)*(i<4?.2:.5),y,ZR+.05,w,.75,.3)}
+{const L=[],V=[[.27,.30,.17],[.33,.36,.19],[.22,.26,.14],[.40,.42,.20]],ED=[[.36,.58,.24],[.46,.70,.28],[.28,.48,.20]],met=(x,y,z,w,h,d,c)=>L.push([x,y,z,w,h,d,c||V[Math.floor(caso()*4)]]);
+for(let i=0;i<30;i++){const y=2.25+i*.27,w=(i<6?.55:i<20?.85:1.1)*(.8+caso()*.4);met(-9.8+(caso()-.5)*(i<6?.2:.5),y,ZR+.07,w,.8,.34,ED[i%3])}
 for(let i=0;i<20;i++){const x=-17+i*.42+caso()*.3;met(x,3.4+caso()*1.4,16.75+caso()*.2,1.1,1.2+caso()*.6,.55);if(i%2)met(x,4.6+caso()*.5,17.2,1.3,1.1,1.0)}
 [[-12.6,1.9,16.1,1.3,2.0,1.0],[-12.4,3.0,16.1,1.7,2.1,1.3],[-12.9,4.2,16.2,1.5,1.8,1.2],[-13.4,2.9,16.4,1.2,1.7,.8]].forEach(a=>met(...a,[.27,.27,.20]));
 [[8.5,6.4,11.3],[7.9,6.1,12.0],[9.0,7.0,11.0],[9.8,7.2,11.2],[9.4,5.9,10.7],[8.3,7.1,11.6]].forEach(a=>met(...a,1.5,1.15,1.4,[.66,.60,.30]));

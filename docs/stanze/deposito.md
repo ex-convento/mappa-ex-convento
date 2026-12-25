@@ -64,3 +64,4 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 | 4 ceramiche (sud) | 4 da 0,92 m, x da −1,43 a 2,23 | cima 1,48; in mezzo 1,03 nei due centrali, 0,85 e 1,17 nei due di testa |
 | 6 stampi | 1 da 1,02 m, obliquo | 0,77 · 1,42 · 2,03 · 2,64 |
 | 8 vuoto (nord-est) | 1 da 0,92 m | 0,78 · 1,20 · 1,57 · 1,97 · 2,40 |
+- **Giro 167:** luce ricalcolata con la finestrella di nuovo aperta nel calcolo: via le macchie di giorno su pavimento e muri.

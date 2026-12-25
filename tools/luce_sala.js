@@ -20,6 +20,7 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
   let gs;S.traverse(o=>{if(!gs&&o.userData.amb===SALA)gs=o});const INV=gs.matrixWorld.clone().invert(),mw=INV.clone(),mi=INV.clone();
   S.traverse(m=>{if(m.isDirectionalLight&&m.castShadow&&!sole)sole=m.position.clone().sub(m.target.position).transformDirection(INV).toArray();
    if(!m.isMesh||m.name==='faretti'||m.userData.cielo||m.userData.contesto||m.userData.k==='door')return;
+   for(let q=m;q;q=q.parent)if(q.userData.soloFuori)return;   /* gli infissi del vicolo visti da fuori: il loro vetro scuro tappava la finestrella del Deposito (giro 167) */
    const s=amb(m);if(!s||(s==='zona-forni'&&SALA!=='zona-forni'))return;const M=[].concat(m.material),g=m.geometry,P=g.attributes.position,ix=g.index,n=ix?ix.count:P.count,v=new V,ti=g.attributes.tinta;
    const I=M.map(k=>{if(k.visible===false||(k.transparent&&(k.userData.op0??k.opacity)<.5))return null;const h=k.color?.getHex(),a=NOTI[k.name]&&s==='laboratorio'?NOTI[k.name]:(([x,y,z])=>[x*k.color.r,y*k.color.g,z*k.color.b])(media(k.map));
      const ri=k.userData.riflette;   /* colore medio detto dalla stanza, per i materiali che si dipingono con i nodi */
