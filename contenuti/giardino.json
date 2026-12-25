@@ -1,0 +1,74 @@
+{
+  "_leggimi": "Testi della mappa del Giardino. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md. Descrizioni scritte guardando le foto di aprile: da correggere dove serve.",
+  "stanza": {
+    "nome": "Giardino",
+    "descrizione": "Giardino dietro il convento · all'aperto, tra il muro del Deposito e un muro a secco sotto i pini",
+    "numeri": [
+      {
+        "valore": "260",
+        "unita": "m²",
+        "etichetta": "Superficie, circa"
+      },
+      {
+        "valore": "32",
+        "unita": "m",
+        "etichetta": "Lunghezza"
+      },
+      {
+        "valore": "7,5",
+        "unita": "m",
+        "etichetta": "Larghezza"
+      }
+    ],
+    "caratteristiche": [
+      {
+        "voce": "Ingressi",
+        "valore": "dalla scala del Deposito (P5) e dal portale ad arco sul vicolo (P7)"
+      },
+      {
+        "voce": "Palco",
+        "valore": "in legno, circa 4,3 × 4,3 m, alto 1 m"
+      },
+      {
+        "voce": "Bar",
+        "valore": "gazebo di 3 × 3 m con il bancone di bancali"
+      },
+      {
+        "voce": "Scale",
+        "valore": "2 in muratura, verso le porte del primo piano"
+      }
+    ]
+  },
+  "porte": {
+    "P5": {
+      "collegaA": "Deposito",
+      "note": "Porta di legno scuro: di là c'è la scala che scende nella sala"
+    },
+    "P7": {
+      "collegaA": "Vicolo",
+      "note": "Portale ad arco in cima al vialetto, con il ventaglio di legno"
+    }
+  },
+  "zone": [
+    {
+      "numero": "1",
+      "nome": "Bar",
+      "descrizione": "Gazebo con le tende e un bancone fatto di bancali, decorato con pezzi di ceramica a onde e la scritta BAR.",
+      "cosaSiFaQui": "servire da bere durante le serate."
+    },
+    {
+      "numero": "2",
+      "nome": "Palco",
+      "descrizione": "Palco di legno con la balaustra su tre lati e la scaletta davanti.",
+      "cosaSiFaQui": "concerti, spettacoli e incontri all'aperto."
+    },
+    {
+      "numero": "3",
+      "nome": "Salottini",
+      "descrizione": "Sedute di bancali con i cuscini bianchi lungo il muro e accanto alla scala, con tavolini di blocchi di cemento.",
+      "cosaSiFaQui": "sedersi e stare insieme."
+    }
+  ],
+  "scaffali": {},
+  "elementi": {}
+}

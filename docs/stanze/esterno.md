@@ -60,6 +60,7 @@ Tutti i muri rosa dell'esterno (chiesa, ala, Istituti, muretto, muri del vicolo,
 - Giro 98: le fasce ai lati della facciata sul patio sfumano come la facciata stessa (`'muro'`, copre il Laboratorio) e dal lato del Laboratorio le toglie lo spaccato del patio (`M.lato(G,'patio:facciata')`).
 
 ## Mappa nuova: retro, giardino, Istituti e tetti (giro 114)
+**Retro, giardino, portale e quota del vicolo al portale: misure superate dal giro 165**, vedi `giardino.md`.
 Misure prese dai due video dal drone di Francesco (non nel progetto), calcolando la posizione della camera di alcuni fotogrammi sugli spigoli già noti; quote e posizioni con circa 10-20 cm di incertezza, il portale di più (circa mezzo metro).
 | Pezzo | Dove | Note |
 |---|---|---|
