@@ -567,7 +567,7 @@ Francesco, dopo il giro 159, con due foto: «Molto meglio, ma si vede ancora un 
 - Per controllare: `?ao=vedi` mostra solo l'ombreggiatura, `?ao=0` la spegne. Vale per tutta la mappa; stessi programmi.
 
 ## Giro 161 — Laboratorio rifatto da vicino (25/12/2026)
-Francesco: «Ok, continua col laboratorio», poi 16 foto da vicino. Stesso metodo dello Studio: ogni foto affiancata alla stessa inquadratura della mappa. **La disposizione resta quella del 24/12** (giro 144): in alcune foto nuove i tavoli e la spianatrice sono nei posti di prima, quindi le foto valgono per le forme e i materiali, non per i posti (chiesto a Francesco).
+Francesco: «Ok, continua col laboratorio», poi 16 foto da vicino. Stesso metodo dello Studio: ogni foto affiancata alla stessa inquadratura della mappa. **La disposizione resta quella del 24/12** (giro 144): in alcune foto nuove i tavoli e la spianatrice sono nei posti di prima, quindi le foto valgono per le forme e i materiali, non per i posti (Francesco, lo stesso giorno: «Tieni quella del 24»).
 - **Pietre** (`tools/pietre_lab.py`, ora si può rifarne una sola: `… prova/texture marmo`): Carrara con la rete di vene sottili (bordi di cellule allungate, `rete`), granito nero, granito mista e crema a grana molto più fine.
 - **Riflessi:** `prova/stanze/specchio.js`, la formula dello Studio resa generale (muri, pavimento, volta, porte e finestre, fari a muro). La usano marmi e tutti gli oggetti. Nessuna immagine in più.
 - **Volta** oliva più scura la sera, color sabbia di giorno; **intonaco caduto** a strati col bordo netto (rasante grigio, malta di sabbia); legno meno giallo; gessi sporchi invece che bianchi, legati con la gomma annodata.
@@ -577,3 +577,12 @@ Francesco: «Ok, continua col laboratorio», poi 16 foto da vicino. Stesso metod
 - **Non riportati:** marchi, scritte e nomi delle foto; ventilconvettore (già escluso, vedi la scheda), quadro con la figura (resta a macchie), nastro a terra.
 - **Peso:** Laboratorio da 152 000 a 227 000 triangoli, 97 programmi in tutta la mappa (erano 94), al massimo 10 texture. Con il processore rallentato 4 volte l'apertura non cambia (4,8 s contro 5,1; completa 23,2 contro 22,3). Da misurare sul telefono.
 - **Luce calcolata non rifatta:** i mobili grandi non si sono mossi; il bidone giallo sì (−1,86; −1,62), e a terra resta l'ombra morbida di prima.
+
+## Giro 162 — scaffale, spianatrice e tornio alto (25/12/2026)
+Francesco: «Tieni quella del 24 e rifai scaffale, spianatrice e tornio».
+- **Finiture disegnate:** `lab_dettagli.webp` (1024 px, 75 KB), fatta da `tools/dettagli_lab.py`: acciaio con le passate d'argilla, piatto del tornio, lamiera blu schizzata, montanti forati, travi zincate, ripiani di truciolato impolverato, etichette, tela. Pronta prima, così all'apertura non si disegna niente. Le etichette hanno righe finte: nessun marchio, scritta o nome.
+- `prova/stanze/laboratorio_dettagli.js`: un materiale solo per tutte; `foglio` e `curva` mettono una cella su un piano o attorno a un barattolo. Le celle (`DET`) vanno tenute uguali a quelle dello strumento.
+- **Scaffale:** struttura e contenuto dei cinque ripiani rifatti dalla foto, con posti e misure presi da lì; ogni ripiano si tocca e si accende come prima.
+- **Spianatrice:** la tela copre tutto il piano davanti, sfilacciata, con l'angolo che pende; il fianco del volantone è crema con la feritoia (prima era verde: il coperchio verde sta solo sul lato opposto); rullo zigrinato, quadrante, gancio, teli piegati dietro.
+- **Tornio alto:** piano, bordi e alzatina con le finiture nuove, piatto a cerchi, lampada con molle, campana bombata e bulbo, cavo e multipresa.
+- **Peso:** Laboratorio 253 000 triangoli (era 227 000), mappa 1 206 000, 96 programmi, al massimo 10 texture. Prova col processore rallentato: completa 22,7 s contro 22,0. Da misurare sul telefono.
