@@ -7,9 +7,8 @@
 /* parete est obliqua: da (4,37; −2,5) a (6,02; 2,5); normale verso l'esterno e distanza dall'origine */
 const EST=(()=>{const dx=1.65,dz=5,l=Math.hypot(dx,dz),n=[dz/l,0,-dx/l];return{n,d:n[0]*4.37+n[2]*-2.5,x:z=>4.37+(z+2.5)/5*1.65}})();
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-const LUCE=await import('./laboratorio_luce.js'+new URL(import.meta.url).search);   /* dove stanno muri, pavimento e tavoli nella mappa di luce */
-const {uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);
-const arredi=(await import('./laboratorio_arredi.js'+new URL(import.meta.url).search)).default;   /* le cose di lavoro; stessa versione (?v=) di questo file */
+/* laboratorio_luce.js: dove stanno muri, pavimento e tavoli nella mappa di luce; arredi: le cose di lavoro; specchio: il riflesso della sala. Tutti insieme e con la stessa versione (?v=) di questo file */
+const [LUCE,{uvLuce},{default:arredi},{default:specchio}]=await Promise.all(['laboratorio_luce','carte_luce','laboratorio_arredi','specchio'].map(f=>import(`./${f}.js`+new URL(import.meta.url).search)));
 export default {
   id:'laboratorio',soloLuci:['sole'],titolo:'Laboratorio',
   nota:'Prova dello stile realistico: Laboratorio, base di lavoro. Materiali e luce veri sono nella mappa nuova.',
@@ -49,7 +48,7 @@ const VERNICI={metal:{usura:.5,buccia:0},steel:{usura:.35,polvere:.4,buccia:0},c
   plaster:{usura:.35,polvere:.2,buccia:4},sponge:{usura:.3,polvere:0,buccia:8},bag:{usura:.5,polvere:.5,buccia:5},card:{usura:.4,polvere:.5,buccia:2}},
   VERNICE={usura:.3,polvere:.5,buccia:.5};
 /* i legni: quanto si vede la venatura (1 = pino al naturale; meno per il legno dipinto e il multistrato) */
-const LEGNI={pine:1,wwood:.3,ply:.55,plyb:.6,frame:.5,wood:.5};
+const LEGNI={pine:.7,wwood:.3,ply:.55,plyb:.6,frame:.5,wood:.5};
 
 function vestiLaboratorio(M){
 const {S,TSL:T,luceFaretti,piastrelle,verniciato,polvere,pietra,texture,allOra,sporca}=M;
@@ -62,20 +61,22 @@ const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;
    morsetti e P1, che lascia vedere tufo e malta grigia, quello sopra P2 e nell'angolo della spianatrice; l'umidità a chiazze in fondo alla parete
    sud e sopra gli scaffali. [x, y, mezza larghezza, mezza altezza] in metri */
 const CADUTO_N=[[-1.80,1.80,.33,.50],[-2.42,1.04,.52,.60],[-1.50,.68,.44,.20],[3.22,3.07,.42,.09],[5.62,1.75,.22,.52],[5.25,1.18,.36,.22]],UMIDO_S=[[3.45,1.30,.95,.80],[3.95,2.55,.40,.45]],UMIDO_E=[[-.3,2.35,1.5,.42]];
-const muroC=(()=>{const n=N(P.mul(.7)).add(N(P.mul(2.3)).mul(.45)).toVar(),n2=N(P.mul(5)).mul(.75).add(N(P.mul(16)).mul(.45)).add(n.mul(.3)).toVar(),
+const muroC=(()=>{const n=N(P.mul(.7)).add(N(P.mul(2.3)).mul(.45)).toVar(),n2=N(P.mul(5)).mul(.75).add(N(P.mul(16)).mul(.45)).add(N(P.mul(47)).mul(.22)).add(n.mul(.3)).toVar(),
     macchie=(q,L)=>L.map(([x,y,a,b])=>q.sub(T.vec2(x,y)).div(T.vec2(a,b)).length()).reduce((a,b)=>T.min(a,b)),
     /* solo sulla faccia interna della parete giusta */
     nord=T.step(2.2,P.z),sud=T.step(P.z,-2.2),est=T.step(4.2,P.x).mul(nord.oneMinus()).mul(sud.oneMinus()),
-    k=T.float(1).sub(macchie(P.xy,CADUTO_N)).add(n2.mul(.7)).toVar(),caduto=T.smoothstep(0,.03,k).mul(nord),orlo=T.smoothstep(.07,.02,k).mul(caduto),
+    k=T.float(1).sub(macchie(P.xy,CADUTO_N)).add(n2.mul(.7)).toVar(),caduto=T.smoothstep(0,.012,k).mul(nord),orlo=T.smoothstep(.05,.01,k).mul(caduto),
     umido=T.smoothstep(1.15,.2,macchie(P.xy,UMIDO_S).sub(n2.mul(.5))).mul(sud).add(T.smoothstep(1.15,.2,macchie(P.zy,UMIDO_E).sub(n2.mul(.5))).mul(est)),
     piede=T.smoothstep(.55,0,P.y.add(n.mul(.12))),
     bianco=C0.rgb.mul(T.mix(T.vec3(1.03,1.015,.99),T.vec3(.95,.95,.95),T.smoothstep(-.5,.6,n))).mul(T.mix(T.vec3(1),T.vec3(.86,.83,.78),piede)).mul(T.mix(T.vec3(1),T.vec3(.66,.63,.57),umido.mul(T.smoothstep(-.35,.45,n2)))),
-    sotto=T.mix(T.vec3(.52,.44,.33),T.vec3(.47,.455,.43),T.smoothstep(-.12,.12,N(P.mul(2.1).add(7)).add(n2.mul(.3)))).mul(n2.mul(.18).add(1));
+    /* sotto l'intonaco (foto da vicino, giro 161): rasante grigio chiaro e grigio verde in alto, malta di sabbia dove è caduto di più; ogni strato finisce con un bordo netto */
+    strato=N(P.mul(1.9).add(7)).add(n2.mul(.34)).add(k.mul(.35)).toVar(),grana=N(P.mul(210)).mul(.09).add(1),
+    sotto=T.mix(T.mix(T.vec3(.50,.49,.455),T.vec3(.40,.385,.32),T.smoothstep(-.02,.0,strato)),T.vec3(.56,.455,.30),T.smoothstep(.2,.215,strato)).mul(T.smoothstep(.0,.03,strato.sub(.2).abs()).mul(.2).add(.8)).mul(grana);
   /* da vicino (giro 135, foto): crepe sottili come capelli e schizzi d'argilla, fitti dietro ai torni e radi altrove */
   const cr=N(P.mul(.75).add(n2.mul(.05))),crepa=T.smoothstep(T.fwidth(cr).mul(1.1).add(.0016),0,cr.abs()).mul(T.smoothstep(.15,.5,N(P.mul(.5).add(31)))).mul(.30),
     q=T.vec2(T.mix(P.x,P.z,T.step(.7,T.normalWorld.x.abs())),P.y),torni=T.smoothstep(-3.6,-4.6,P.x).mul(T.smoothstep(1.9,.9,P.y)),
     macchia=(f,sm,r,v)=>{const g=q.mul(f).add(sm),c=g.floor(),h=T.hash(c.x.add(c.y.mul(157)).add(3000+sm)).toVar(),o=T.vec2(h.mul(91.7).fract(),h.mul(37.3).fract()).mul(.6).add(.2),d=g.fract().sub(o).length().div(f);return T.smoothstep(r,r*.55,d.add(n2.mul(r*.25))).mul(T.step(h.mul(13.1).fract(),v))},
-    schizzi=macchia(8,0,.0065,T.mix(T.float(.05),.55,torni)).max(macchia(21,40,.0026,T.mix(T.float(.05),.6,torni))),colore=T.mix(bianco.mul(T.vec3(1).sub(T.vec3(.55,.6,.68).mul(crepa))),T.vec3(.23,.175,.12),schizzi.mul(.62));
+    schizzi=macchia(8,0,.0065,T.mix(T.float(.05),.55,torni)).max(macchia(21,40,.0026,T.mix(T.float(.05),.6,torni))).max(macchia(3.1,80,.017,torni.mul(.55))),colore=T.mix(bianco.mul(T.vec3(1).sub(T.vec3(.55,.6,.68).mul(crepa))),T.vec3(.23,.175,.12),schizzi.mul(.62));
   return T.vec4(T.mix(colore,sotto.mul(orlo.mul(-.28).add(1)),caduto),C0.a)})();
 const intonaco=texture('lab_intonaco_nor.webp',{metri:1.6,srgb:false});
 /* lo stesso rilievo letto due volte: il rullo e, tre volte più fitto, la grana che si vede da vicino */
@@ -83,8 +84,8 @@ const rilievoMuro=T.normalMap(T.texture(intonaco,T.uv().div(1.6)).rgb.mul(.62).a
 const muro=m=>{Object.assign(m,{normalNode:rilievoMuro,colorNode:muroC})};
 /* volta in tufo: la stessa pietra (Poly Haven) di patio e zona forni, nel grigio-oliva misurato sulle foto, con le chiazze chiare di vecchia calce */
 const tufo=pietra('tufo',0xffffff);
-const voltaC=(()=>{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(.4)).toVar();return T.vec4(C0.rgb.mul(T.mix(T.vec3(.86,.84,.80),T.vec3(1.10,1.10,1.14),T.smoothstep(-.5,.7,n))),C0.a)})();
-const volta=m=>{Object.assign(m,{map:tufo.map,normalMap:tufo.normalMap,roughnessMap:tufo.roughnessMap,colorNode:voltaC});m.color.setRGB(.97,.90,.69);m.normalScale.set(1.2,1.2)};
+const voltaC=(()=>{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(.4)).toVar();return T.vec4(C0.rgb.mul(T.mix(T.vec3(.90,.89,.86),T.vec3(1.07,1.07,1.10),T.smoothstep(-.5,.7,n))).mul(T.mix(T.vec3(1),T.vec3(1.62,1.52,1.36),CHIARO)),C0.a)})();   /* di giorno la luce la schiarisce e la scalda (foto, giro 161) */
+const volta=m=>{Object.assign(m,{map:tufo.map,normalMap:tufo.normalMap,roughnessMap:tufo.roughnessMap,colorNode:voltaC});m.color.setRGB(.60,.52,.34);m.normalScale.set(1.2,1.2)};
 /* pavimento: piastrelle diritte dall'ingresso fino a dopo P3, in diagonale nel resto della sala (foto) */
 const pav=piastrelle(T.step(P.x,-2.36));
 /* argilla e gesso calpestati: velature chiare a terra attorno ai torni e alla zona gesso, polvere rada altrove (foto) */
@@ -105,6 +106,11 @@ const legnoR=T.bumpMap(venaL,T.float(.0035));
 const legno=(m,k)=>{m.userData.vena=k;m.map=null;m.colorNode=legnoC;m.normalNode=legnoR;polvere(m)};
 
 binario(M);
+/* le cose lucide riflettono la sala (giro 161): muri, pavimento e volta, P3 sul patio, P4 sullo Studio, la finestra est, i tre fari a LED */
+const SPECCHIO=specchio(M,{volta:[.13,.12,.075],fari:FARI,aperture:[['z',-2.5,0,2.07,-3.8,-2.74,1,.12],['x',-5.95,0,2.31,-1.42,-.13,.35,.8],['x',5.02,3.08,4.61,-.79,.26,1.5,.1]]}),lucente=m=>SPECCHIO.lucida(illumina(m));
+/* i fari a LED la sera: schiariscono di bianco freddo il muro e la volta attorno (nessuna luce in più: un conto nei soli muri) */
+const CHIARORE=T.Fn(()=>{const s=T.float(0).toVar();for(const f of FARI){const l=T.vec3(...f).sub(M.posStanza).toVar(),d2=l.dot(l).toVar();s.addAssign(T.normalWorldGeometry.dot(l.div(d2.sqrt())).max(0).mul(.5).add(.12).div(d2.mul(2.2).add(.035)).mul(.24))}
+  return T.diffuseColor.rgb.mul(T.vec3(.86,.96,1.1)).mul(s.min(3)).mul(SPECCHIO.GIORNO.oneMinus())})();
 const visti=new Set();
 S.traverse(o=>{if(!o.isMesh)return;
   const L=[].concat(o.material);if(L.some(m=>LEGNI[m.name]))uvLegno(o);
@@ -112,12 +118,12 @@ S.traverse(o=>{if(!o.isMesh)return;
   L.forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial)return;visti.add(m);const k=m.name;
     if(k==='wall')muro(m);else if(k==='vault')volta(m);else if(k==='floor')Object.assign(m,pav);
     else if(k==='marble')marmo(m,'lab_marmo.webp',1.3);else if(k==='marbleG')marmo(m,o.userData.id==='table_other_rect_2'?'lab_granito_scuro.webp':'lab_granito.webp',1.15);
-    else if(LEGNI[k]){if(k==='pine')m.color.set(0xc7a47c);if(k==='wwood')m.color.set(0xf1ede4);legno(m,LEGNI[k])}
+    else if(LEGNI[k]){if(k==='pine')m.color.set(0xb7946a);if(k==='wwood')m.color.set(0xd9ceb8);legno(m,LEGNI[k])}
     else if(!m.map&&!m.transparent)verniciato(m,VERNICI[k]||VERNICE);
-    illumina(m)})});
+    /^(wall|vault|floor|marble|marbleG)$/.test(k)?illumina(m):lucente(m)})});
 
-arredi(M,illumina);
-for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(nome,m=>{m.traverse(o=>{if(o.isMesh)illumina(o.material)});m.position.set(x,0,z);m.rotation.y=ry}));
+const LED=arredi(M,lucente);
+for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(nome,m=>{m.traverse(o=>{if(o.isMesh)lucente(o.material)});m.position.set(x,0,z);m.rotation.y=ry}));
 
 /* i due muri di testa: lo scan aveva preso l'arco con sei lati, dritto in cima (Francesco, giro 121). Stesso muro, stessi vani, con la curva della volta
    (stanze/laboratorio.js). t = direzione lungo z, dal punto (x, z = 0) della faccia interna; il muro cresce di 10 cm verso fuori */
@@ -136,16 +142,18 @@ for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(n
 
 /* mappa di luce (giro 134): muri, volta, pavimento e piani di marmo leggono la loro, punto per punto. Dopo arredi() e testa(): servono le forme finali */
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map((a,i)=>({...a,c:[[.62,.50,.36],[1.75,1.95,2.2],[1.1,1.2,1.3]][i]}))),fatti=new Set(),inv=new M.THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();const GRANDI=/^(wall|vault|floor|marble|marbleG)$/;
-  S.traverse(o=>{if(!o.isMesh)return;const L=[].concat(o.material);if(!L.some(m=>GRANDI.test(m.name)))return;uvLuce(LUCE,o,M.THREE,inv);L.forEach(m=>{if(GRANDI.test(m.name)&&!fatti.has(m)){fatti.add(m);(/^(wall|vault)$/.test(m.name)?su:lucido)(m)}})})}
+  S.traverse(o=>{if(!o.isMesh)return;const L=[].concat(o.material);if(!L.some(m=>GRANDI.test(m.name)))return;uvLuce(LUCE,o,M.THREE,inv);L.forEach(m=>{if(GRANDI.test(m.name)&&!fatti.has(m)){fatti.add(m);(/^(wall|vault)$/.test(m.name)?su:lucido)(m);if(/^marble/.test(m.name))SPECCHIO.lucida(m,true);if(m.name==='wall'||m.name==='vault')m.emissiveNode=m.emissiveNode.add(CHIARORE)}})})}
 
 /* accensione con lo slider dell'ora, come le applique della zona forni: dalle 18 alle 7. Le lenti dei faretti si accendono, i vetri si spengono */
 const lenti=new Set(),vetri=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{const h=m.color?.getHex();if(h===0xfff3c4)lenti.add(m);if(h===0x33414c||h===0xd9c58a)vetri.add(m)})});
 /* la finestra est dà sul vicolo: di giorno il vetro è chiaro come quello del Deposito. Con il blu scuro della mappa disegnata sembrava murata (giro 121) */
 const est=[...vetri].filter(m=>m.color.getHex()===0x33414c);est.forEach(m=>{m.emissive.setHex(0xc9dcee);vetri.delete(m)});
-allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:LAMPADE*.6;lenti.forEach(m=>{m.emissiveIntensity=on?9:6});   /* accesi anche di giorno, come nello Studio: ombre e lampi sul pavimento vengono da qui (giro 150) */
+allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:LAMPADE*.6;lenti.forEach(m=>{m.emissiveIntensity=on?9:6});LED.emissiveIntensity=on?6:0;   /* accesi anche di giorno, come nello Studio: ombre e lampi sul pavimento vengono da qui (giro 150) */
   /* i vetri disegnati hanno un chiarore loro (il cielo dietro): segue la luce di fuori */
-  const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));est.forEach(m=>{m.emissiveIntensity=.02+1.1*g});CHIARO.value=g;vetri.forEach(m=>{m.emissiveIntensity=.04+.96*g});sporca()});
+  const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));est.forEach(m=>{m.emissiveIntensity=.02+1.1*g});CHIARO.value=g;SPECCHIO.ora(on?0:g);vetri.forEach(m=>{m.emissiveIntensity=.04+.96*g});sporca()});
 }
+/* i fari a LED a muro (laboratorio_muri.js): dove sta la lente */
+const FARI=[[-1.39,2.10,2.34],[.03,2.40,2.34],[-.86,2.49,-2.34]];
 const LAMPADE=2.3;
 /* binario bianco a C con la fessura scura sotto, appeso alla volta con un cavetto ogni 91 cm; faretti con braccetto curvo, portalampada a bicchiere, lampada
    a campana grigia con la ghiera bianca, filo ad anello. Una mesh per materiale (sospesi: spariscono guardando dall'alto). Il nome li tiene fuori dal

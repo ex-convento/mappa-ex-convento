@@ -565,3 +565,15 @@ Francesco, dopo il giro 159, con due foto: «Molto meglio, ma si vede ancora un 
 - **Bordi neri** sul rotolo di carta e sui gambi dei fiori: le superfici viste di taglio davano ombra piena. Corretto.
 - **Provato e scartato:** la grana dell'umido del giro 158 in quei punti non c'entrava.
 - Per controllare: `?ao=vedi` mostra solo l'ombreggiatura, `?ao=0` la spegne. Vale per tutta la mappa; stessi programmi.
+
+## Giro 161 — Laboratorio rifatto da vicino (25/12/2026)
+Francesco: «Ok, continua col laboratorio», poi 16 foto da vicino. Stesso metodo dello Studio: ogni foto affiancata alla stessa inquadratura della mappa. **La disposizione resta quella del 24/12** (giro 144): in alcune foto nuove i tavoli e la spianatrice sono nei posti di prima, quindi le foto valgono per le forme e i materiali, non per i posti (chiesto a Francesco).
+- **Pietre** (`tools/pietre_lab.py`, ora si può rifarne una sola: `… prova/texture marmo`): Carrara con la rete di vene sottili (bordi di cellule allungate, `rete`), granito nero, granito mista e crema a grana molto più fine.
+- **Riflessi:** `prova/stanze/specchio.js`, la formula dello Studio resa generale (muri, pavimento, volta, porte e finestre, fari a muro). La usano marmi e tutti gli oggetti. Nessuna immagine in più.
+- **Volta** oliva più scura la sera, color sabbia di giorno; **intonaco caduto** a strati col bordo netto (rasante grigio, malta di sabbia); legno meno giallo; gessi sporchi invece che bianchi, legati con la gomma annodata.
+- **Fari a LED a muro** accesi la sera, con il chiarore freddo attorno: un conto nel materiale dei muri (`CHIARORE`), nessuna luce in più.
+- **Oggetti nuovi o rifatti** (`prova/stanze/laboratorio_oggetti.js`): rastrelliera blu dei nastri, pistola termica, bottiglie, vaschette, secchi degli scarti, scopa e paletta, tavolo degli attrezzi, torretta con dentro i barattoli, sedie rosse a guscio, sgabelli di vimini intrecciati, cornici e dischi sotto il tavolo, pannello di truciolato. I morsetti sono sette, a barra. I «palanchini» erano **seghetti da potatura**.
+- **Plastica trasparente:** `velo`, un materiale solo per bottiglie, sacchi e cassetti: di taglio diventa coprente, così la forma si legge.
+- **Non riportati:** marchi, scritte e nomi delle foto; ventilconvettore (già escluso, vedi la scheda), quadro con la figura (resta a macchie), nastro a terra.
+- **Peso:** Laboratorio da 152 000 a 227 000 triangoli, 97 programmi in tutta la mappa (erano 94), al massimo 10 texture. Con il processore rallentato 4 volte l'apertura non cambia (4,8 s contro 5,1; completa 23,2 contro 22,3). Da misurare sul telefono.
+- **Luce calcolata non rifatta:** i mobili grandi non si sono mossi; il bidone giallo sì (−1,86; −1,62), e a terra resta l'ombra morbida di prima.
