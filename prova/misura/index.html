@@ -6,8 +6,8 @@
    I numeri con la virgola cambiano a ogni apertura, così il telefono non li trova in memoria */
 const o=document.getElementById('o'),scrivi=t=>{o.textContent+=t+'\n'},pausa=(ms=30)=>new Promise(r=>setTimeout(r,ms));
 try{
-const P=await (await fetch('programmi.json?v=1')).json(),gl=document.createElement('canvas').getContext('webgl2',{antialias:false}),KHR=gl.getExtension('KHR_parallel_shader_compile');gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_color_buffer_half_float');
-const cambia=t=>{const k=1+(1+Math.random()*9)*1e-5;return t.replace(/\b\d+\.\d*[1-9]\d*\b(?![\w.])/g,n=>(+n*k).toFixed(12))};
+const P=await (await fetch('programmi.json?v=3')).json(),gl=document.createElement('canvas').getContext('webgl2',{antialias:false}),KHR=gl.getExtension('KHR_parallel_shader_compile');gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_color_buffer_half_float');
+const cambia=t=>{const k=1+(1+Math.random()*9)*1e-5;return t.replace(/(?<![\w.])\d*\.\d*[1-9]\d*(?![\w.])/g,n=>(+n*k).toFixed(12))};
 const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);const W=64;[0,1].forEach(i=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,W,W);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0)});
 gl.bindTexture(gl.TEXTURE_2D,null);const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,W);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.viewport(0,0,W,W);
 const buf=gl.createBuffer();gl.bindBuffer(gl.UNIFORM_BUFFER,buf);gl.bufferData(gl.UNIFORM_BUFFER,65536,gl.STATIC_DRAW);
@@ -17,44 +17,22 @@ const disegna=p=>{gl.useProgram(p);for(let i=0,n=gl.getProgramParameter(p,gl.ACT
   let u=0;for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);if([gl.SAMPLER_2D,gl.SAMPLER_3D,gl.SAMPLER_CUBE,gl.SAMPLER_2D_SHADOW,gl.SAMPLER_2D_ARRAY,gl.SAMPLER_2D_ARRAY_SHADOW,gl.SAMPLER_CUBE_SHADOW].includes(a.type))gl.uniform1i(gl.getUniformLocation(p,a.name),u++)}
   gl.drawArrays(gl.TRIANGLES,0,3);{const e=gl.getError();if(e)errori.add('disegno '+e)}gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,new Float32Array(4));const e=gl.getError();if(e)errori.add(e)};
 const errori=new Set(),V='#version 300 es\nvoid main(){gl_Position=vec4(float(gl_VertexID)-1.,1.,0.,1.);}',F=()=>`#version 300 es\nprecision highp float;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){a=vec4(${Math.random()});b=vec4(${Math.random()});}`;
-const mediana=l=>l.sort((a,b)=>a-b)[l.length>>1],T='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp samplerCube;precision highp sampler2DShadow;\n';
-async function prova(nome,coppia,volte=3){const c=[],w=[];for(let i=0;i<volte;i++){const x=coppia().map(cambia);await pausa(15);let t=performance.now();const p=parti(x);fatto(p);c.push(performance.now()-t);t=performance.now();disegna(p);w.push(performance.now()-t)}
+const mediana=l=>l.sort((a,b)=>a-b)[l.length>>1];
+async function prova(nome,coppia,volte=3){const c=[],w=[];for(let i=0;i<volte;i++){const x=coppia.map(cambia);await pausa(15);let t=performance.now();const p=parti(x);fatto(p);c.push(performance.now()-t);t=performance.now();disegna(p);w.push(performance.now()-t)}
   scrivi(`${nome}: ${Math.round(mediana(c))} + ${Math.round(mediana(w))}`)}
-const V0=T+'layout(location=0) in vec3 a;out vec3 v;void main(){v=a*.731;gl_Position=vec4(a,1.);}';
-const F0=(dich,riga)=>()=>[T+dich+'\nlayout(location=0) out vec4 m0;layout(location=1) out vec4 m1;in vec3 v;void main(){vec4 c=vec4(v*.317,1.);'+riga+'m0=c;m1=vec4(normalize(v+.13),1.);}',V0];
-/* trasformazioni di un programma vero */
-const globali=s=>{const m=s.match(/\/\/ vars\n([\s\S]*?)\/\/ codes/);return s.replace(m[1],'\n').replace('void main() {','void main() {\n'+m[1])},
-  sciolti=s=>s.replace(/layout\( std140 \) uniform \w+ \{([\s\S]*?)\};/g,(_,c)=>c.replace(/^\s*(\w+ \w+(\[[^\]]*\])?;)/gm,'uniform $1')),
-  senza=re=>s=>s.replace(re,(_,n)=>n+' = vec4( 0.5317 );'),cubo=senza(/(\w+) = textureLod\([^;]*;/g),tex=senza(/(\w+) = texture\([^;]*;/g).toString&&(s=>s.replace(/= texture\([^;]*;/g,'= vec2( 0.5317, 0.217 );')),
-  deriv=s=>s.replace(/dFd[xy]\(([^()]*)\)/g,'($1)'),nopow=s=>s.replace(/pow\(/g,'max(').replace(/exp2\(/g,'abs('),
-  vMin=v=>v.replace(/void main\(\) \{[\s\S]*$/,'void main() {gl_Position=vec4(position*.731,1.);v_normalViewGeometry=normal*.31;v_positionViewDirection=position*.71;}');
-const [f,v]=P.corti[0],[fl,vl]=P.lunghi[0],L=(...g)=>()=>[g.reduce((s,h)=>h(s),f),g.includes(sciolti)?sciolti(v):v];
-const t0=performance.now();scrivi('preparazione + primo disegno, in ms');
-scrivi('— si aggiunge');
-await prova('niente',F0('',''));
-await prova('blocco vec4',F0('layout(std140) uniform B{vec4 q;vec4 r;};','c+=q*.1+r*.317;'));
-await prova('blocco mat3',F0('layout(std140) uniform B{mat3 q;vec3 z;float r;};','c.xyz+=q*v*.317+z*r;'));
-await prova('blocco mat4',F0('layout(std140) uniform B{mat4 q;vec4 r;};','c+=q*c*.317+r;'));
-await prova('blocco misto',F0('layout(std140) uniform B{vec3 z;float r;mat3 q;uint u;mat4 k;vec3 g;};','c+=k*c*.317;c.xyz+=q*v*r+z+g;if(bool(u))c*=.713;'));
-await prova('foto',F0('uniform sampler2D t;','c+=texture(t,v.xy*.317);'));
-await prova('cubo',F0('uniform samplerCube t;','c+=textureLod(t,v,c.x*.317);'));
-await prova('volume',F0('uniform sampler3D t;','c+=texture(t,v*.317);'));
-await prova('ombra',F0('uniform sampler2DShadow t;','c+=texture(t,v*.317);'));
-await prova('derivate',F0('','c.xyz+=dFdx(v)*.317+dFdy(v);'));
-await prova('variabili fuori',F0('vec4 g1;vec3 g2;float g3;vec3 g4;','g1=c*.317;g2=g1.xyz+v;g3=g2.x*.71;g4=g2*g3;c+=g1+vec4(g4,g3);'));
-scrivi('— si toglie (programma corto)');
-await prova('intero',L());
-await prova('senza cubo',L(cubo));
-await prova('senza foto',L(tex));
-await prova('senza derivate',L(deriv));
-await prova('senza potenze',L(nopow));
-await prova('variabili dentro',L(globali));
-await prova('blocchi sciolti',L(sciolti));
-await prova('vertici minimi',()=>[f,vMin(v)]);
-await prova('solo vertici',()=>[T+'layout(location=0) out vec4 m0;layout(location=1) out vec4 m1;in vec3 v_normalViewGeometry;in vec3 v_positionViewDirection;void main(){m0=vec4(v_normalViewGeometry*.317,1.);m1=vec4(v_positionViewDirection,1.);}',v]);
-await prova('tutto insieme',L(cubo,tex,deriv,globali,sciolti));
-scrivi('— programma lungo');
-await prova('intero',()=>[fl,vl],2);
+async function insieme(nome,L){const X=L.map(s=>s.map(cambia));await pausa();let t=performance.now();const Q=X.map(parti);if(KHR)while(!Q.every(p=>gl.getProgramParameter(p,KHR.COMPLETION_STATUS_KHR)))await pausa(5);Q.forEach(fatto);const c=performance.now()-t;t=performance.now();Q.forEach(disegna);
+  scrivi(`${nome}: ${Math.round(c)} + ${Math.round(performance.now()-t)} in tutto`)}
+/* ombre lette come immagini normali, o tolte */
+const ombre2D=([f,v])=>[f.replace(/uniform sampler2DShadow (\w+);/g,'uniform sampler2D $1;').replace(/texture\( (\w+), vec3\( ([^;]*?) \) \);/g,(t,n,a)=>f.includes('sampler2DShadow '+n+';')?`dot(texture( ${n}, vec3( ${a} ).xy ),vec4(.317));`:t),v],
+  senzaOmbre=([f,v])=>[f.replace(/texture\( (\w+), vec3\( ([^;]*?) \) \);/g,(t,n,a)=>f.includes('sampler2DShadow '+n+';')?`vec3( ${a} ).z;`:t).replace(/uniform sampler2DShadow (\w+);/g,''),v];
+const t0=performance.now(),L=P.lunghi[6];scrivi('preparazione + primo disegno, in ms');
+await prova('corto',P.corto);
+await prova('lungo di prima',P.vecchio);
+await prova('lungo nuovo',L);
+await prova('lungo nuovo, ombre come foto',ombre2D(L));
+await prova('lungo nuovo, senza ombre',senzaOmbre(L));
+await insieme('12 nuovi insieme',P.lunghi);
+await insieme('12 nuovi insieme, ombre come foto',P.lunghi.map(ombre2D));
 scrivi('totale '+((performance.now()-t0)/1000).toFixed(1)+' s'+(errori.size?' · errori '+[...errori].join():''));
 document.getElementById('s').innerHTML='<b>Finito.</b> Manda lo screenshot di questa pagina.';window.finito=true;
 }catch(e){scrivi('errore: '+e.message);document.getElementById('s').textContent='Qualcosa non va: manda lo stesso lo screenshot.';window.finito=true}

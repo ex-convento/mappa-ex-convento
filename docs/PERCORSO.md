@@ -461,3 +461,12 @@ Misura sull'iPhone di Francesco con WebGL2 (`prova/misura/`): un programma vuoto
 
 - **Gruppi di almeno 10** con WebGL2 (prima si scendeva a 2, buono per WebGPU che ne fa uno alla volta).
 - **Corti e lunghi costano quasi uguale:** il costo sta in qualcosa di comune a tutti. La pagina di misura ora toglie e aggiunge gli ingredienti uno per volta, per trovarlo.
+
+### Giro 152 — via il cubo e il volume: metà dei tipi di immagine (25 dicembre 2026)
+
+Misure sull'iPhone: con i gruppi (giro 151) la prima apertura passa da 73,6 a 62,7 s. Togliendo gli ingredienti uno alla volta da un programma corto: intero 456 ms, senza cubo 271, senza foto 283, senza tutti e due (e altre cose) 64. **Costa il tipo di immagine letta, non quante volte o quanto è lungo il programma.** La parte «si aggiunge» di quella misura non vale: il telefono riconosceva i programmi.
+
+- **Luce d'ambiente con una formula** (`ambienteFormula` in `prova/attrezzi.js`) al posto del cubo sfocato, che era in tutti i programmi e all'apertura ne chiedeva altri 8. `?cubo=1` lo rimette per confrontare.
+- **Volume della luce delle sale** in un'immagine piana con le fette affiancate, invece che in una texture 3D.
+- **Risultato:** ogni programma legge al massimo 2 tipi di immagine invece di 4 (foto e ombre), e 8 texture invece di 10. Immagini di tutte le stanze e dell'esterno, giorno e sera: uguali a occhio.
+- **Prossimo passo da decidere con la misura:** leggere anche le ombre come immagini normali.
