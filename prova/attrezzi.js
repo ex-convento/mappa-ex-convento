@@ -543,6 +543,10 @@ export const NASCOSTO=1;
    pixel(): densità dei pixel, al massimo 2 sul telefono e 1,5 sul computer */
 export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
   const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
+  /* ?primavolta=1 (giro 148): come su un telefono che non ha mai aperto la mappa. Il telefono tiene in memoria i programmi grafici già fatti e li riconosce dal testo: qui
+     i numeri con la virgola cambiano di pochissimo (meno di un decimillesimo, mai uguali tra due aperture), e i programmi risultano tutti nuovi */
+  const D=R.backend.device;if(Q.get('primavolta')&&D?.createShaderModule){const k=1+(1+Math.random()*9)*1e-5,crea=D.createShaderModule.bind(D);
+    D.createShaderModule=d=>crea({label:d.label,code:d.code.replace(/\b\d+\.\d*[1-9]\d*\b(?![\w.])/g,n=>(+n*k).toFixed(12))})}
   if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed')window.guasto?.(info)});
   /* giro 96: sul telefono 1,5 (prima 2): quasi metà dei pixel da calcolare a ogni fotogramma; ?px=2 per confrontare */
   const pixel=()=>Math.min(devicePixelRatio,+(Q.get('px')||1.5));R.setPixelRatio(pixel());
