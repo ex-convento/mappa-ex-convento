@@ -470,3 +470,12 @@ Misure sull'iPhone: con i gruppi (giro 151) la prima apertura passa da 73,6 a 62
 - **Volume della luce delle sale** in un'immagine piana con le fette affiancate, invece che in una texture 3D.
 - **Risultato:** ogni programma legge al massimo 2 tipi di immagine invece di 4 (foto e ombre), e 8 texture invece di 10. Immagini di tutte le stanze e dell'esterno, giorno e sera: uguali a occhio.
 - **Prossimo passo da decidere con la misura:** leggere anche le ombre come immagini normali.
+
+### Giro 153 — via i programmi quasi doppi (25 dicembre 2026)
+
+Misura sull'iPhone dopo il giro 152: prima apertura **aperta in 4,2 s, completa in 42,6** (109 programmi). Dodici programmi insieme: 2,5 s di preparazione più 1,4 di primo disegno. Leggere le ombre come foto farebbe risparmiare circa 75 ms per programma (8 s in tutto), ma servirebbero quattro letture al posto di una per tenerle morbide: rimandato, si perderebbe in fluidità.
+
+- **Pieno e trasparente, un programma solo:** se un materiale scrive la sua normale lo dice un numero (`OPACO`), non più il programma. Le foglie ritagliate restano come prima, altrimenti si scuriscono.
+- **Stessi ingredienti per tutti** (`stessiIngredienti` in `prova/attrezzi.js`): a chi non ha foto, ruvidezza, metallo o rilievo si dà una mappa neutra di un punto. `?pari=0` lo spegne.
+- **Risultato:** 79 programmi diversi invece di 103. Stanze ed esterno, giorno e sera, e gioco della gatta: come prima.
+- **Guardato e lasciato:** il lavoro del processore all'apertura è sparso tra tante funzioni, nessuna pesa più del 5%. Nell'esterno restano una quarantina di materiali che cambiano solo nel colore calcolato: si potrebbero unire, ma vanno riscritti.
