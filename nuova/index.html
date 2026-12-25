@@ -10,7 +10,7 @@
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script>
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261228e';
+const V='20261229a';
 /* ciò che serve all'avvio si chiede subito, tutto insieme (giro 121): prima ogni file aspettava il precedente. PRESTO: i dati già in viaggio, che motore.js
    ritira con leggi(); i moduli, le stanze disegnate e, se si parte da fuori, le foto della facciata */
 const PRESTO={};
@@ -116,7 +116,8 @@ aside{display:flex;flex-direction:column;gap:14px}
 .rows{margin:0;padding:0;list-style:none;font-size:15px}
 .rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .rows li:last-child{border:0}
-.rows b{font-weight:600;text-align:end}
+.rows b{font-weight:600;text-align:end;min-width:0}
+.rows li>span{flex:none}
 #sel{border-color:var(--acc)}
 #sel .k{font-size:13px;color:var(--acc);font-weight:600}
 #sel h3{margin:2px 0 4px;font:700 22px "Familjen Grotesk",sans-serif}

@@ -791,18 +791,25 @@ try{
   Object.values(AMB).forEach(a=>{a.grp.visible=a.id===PRIMA});
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
   prepara=rp?.prepara||(o=>{const v=o.visible;o.visible=true;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);o.visible=v;return p});
-  size();AMB[PRIMA].pronta=true;await prepara(S).catch(e=>console.warn('compileAsync',e));
+  size();AMB[PRIMA].pronta=true;
+  /* la mappa si mostra quando è pronto quasi tutto ciò che riempie lo schermo; i pezzi minori arrivano uno dopo l'altro (giro 147) */
+  let resto=null;
+  if(rp?.preparaAPezzi&&!GIOCO)await new Promise(ok=>{resto=rp.preparaAPezzi(S,q=>{if(window.tempoVisibile)ombre();if(q>=.55)ok()}).then(ok,ok)});
+  else await prepara(S).catch(e=>console.warn('compileAsync',e));
   AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>{$('motore').textContent='Motore grafico: '+window.motore+' · aperta in '+sec(window.tempoVisibile)+x};riga('');   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
+  await resto;tappa(PRIMA,'pronta');
   for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();
     const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},a=manca.reduce((m,x)=>lontana(x)<lontana(m)?x:m),id=a.id;
     await costruisciStanza(id,pausa);
     if(ATTESA.children.length){await prepara(ATTESA).catch(e=>console.warn('compileAsync',e));[...ATTESA.children].forEach(o=>INTERO.attach(o));sporco=true}
-    a.pronta=true;await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true;tutteLeOmbre();tappa(id,'pronta')}
+    a.pronta=true;
+    if(rp?.preparaAPezzi&&!GIOCO)await rp.preparaAPezzi(a.grp,ombre,()=>{a.grp.visible=true});else{await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true}
+    tutteLeOmbre();tappa(id,'pronta')}
   await attendiCaricamenti();tappa('scaricamenti','finiti');
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
-  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+')');
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+' · '+(R._pipelines?.caches.size||0)+' programmi)');
     /* a mappa completa, in sottofondo, i programmi di ciò che finora era fuori dall'inquadratura: così girando la vista non ci si ferma (giro 146) */
     if(rp?.prepara)(async()=>{for(const g of [AMB[ID].grp,INTERO,...Object.values(AMB).map(a=>a.grp)]){await rp.prepara(g,true);await pausa()}window.preparato=performance.now()|0})().catch(e=>console.warn('compileAsync',e))}))})
 }catch(e){window.guasto(e)}
