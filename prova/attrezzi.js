@@ -186,11 +186,12 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{
   /* luce radente (giro 160): vicino alle lampade a muro i granelli dell'intonaco passavano di netto da luce a buio, a puntini. Il rilievo conta sempre meno quanto più la luce sfiora
      la superficie, e la luce media resta quella della forma */
   const diretta=T.Fn(()=>{const radente=d=>{const g=d.dot(nf).toVar();return max(max(g,0).add(d.dot(nv).sub(g).mul(T.saturate(g.mul(2.5)))),0)};const e=T.vec2(0).toVar(),oc=VISTA.toVar(),nv=NS.toVar(),nf=NF.toVar(),
+      /* mai zero alla zero (giro 164): con la ruvidezza a 1 l'esponente è 0, e dove la luce arriva da dietro anche la base; l'iPhone risponde con un numero non valido, cioè nero */
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
     /* un ciclo su due elenchi (giro 144): prima il conto era ripetuto per esteso per ogni faretto in ogni materiale, e i programmi erano lunghi il doppio */
     T.Loop(faretti.length,({i})=>{const D=DIREZIONI.element(i),L4=LENTI.element(i),l=L4.xyz.sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
         f=smoothstep(FASCIO[0],FASCIO[1],d.dot(D.xyz).negate()).mul(radente(d)).div(r.mul(r).add(1)).mul(L4.w).toVar();
-      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))});
+      e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),.0001).pow(lucido)).mul(lucido.add(2)).mul(.005)))});
     return e})().toVar();
   /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */
   const opaco=metallo?T.diffuseColor.rgb.mul(T.metalness.mul(metallo).oneMinus()):T.diffuseColor.rgb;
@@ -738,15 +739,19 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   /* mette in bozza i materiali nuovi di un gruppo e prepara ciò che serve per mostrarlo; restituisce i materiali da preparare davvero, con i loro pezzi */
   rp.abbozza=async(...gruppi)=>{const L=new Map();gruppi.forEach(o=>o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.visible||x.isMeshBasicMaterial||VISTI.has(x)&&!L.has(x))return;VISTI.add(x);NON.add(x);if(!L.has(x))L.set(x,[]);L.get(x).push(m)})}));
     for(const o of gruppi)await rp.prepara(o,true).catch(e=>console.warn('compileAsync',e));return L};
-  /* prepara davvero n materiali di L, i più grandi sullo schermo, e li toglie da L; restituisce quelli pronti, da mostrare con rp.svela, e la parte dello schermo che resta in bozza (0–1) */
+  /* materiali con lo stesso programma (giro 164): sono più di 400 per un centinaio di programmi, e a pesare è il primo disegno di ogni programma, non di ogni materiale */
+  const GIA=new Set(),chiave=x=>{let k='';try{k=x.customProgramCacheKey()}catch{}return[x.type,k,x.side,x.transparent,x.alphaTest>0,!!x.map,!!x.normalMap,!!x.roughnessMap,!!x.vertexColors,!!x.flatShading,x.fog,x.toneMapped].join()};
+  /* prepara davvero n programmi di L, dai materiali più grandi sullo schermo, con tutti i materiali che li usano, e li toglie da L; restituisce i gruppi pronti, da mostrare con rp.svela
+     (per primo quello dei programmi già visti), e la parte dello schermo che resta in bozza (0–1) */
   rp.completa=async(L,n)=>{cam.updateMatrixWorld();vista.setFromProjectionMatrix(mv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     const P=[...L].map(([x,ms])=>[x,ms.reduce((t,m)=>{const g=m.isInstancedMesh?m:m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sfera.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
       const r=sfera.radius,d=Math.max(sfera.center.distanceTo(cam.position),r,.1);
       /* prima gli edifici e i pavimenti, poi i dintorni: prati e colline (enormi) e alberi (copie) contano meno */
       return t+(vista.intersectsSphere(sfera)&&cam.layers.test(m.layers)?Math.min(1,(r/d)**2)*(m.isInstancedMesh?.15:r>35?.25:m.name.startsWith('pavimento')?4:1):0)},0)]).sort((a,b)=>b[1]-a[1]);
-    const q=P.slice(0,n).map(p=>p[0]);q.forEach(x=>L.delete(x));await rp.prepara(S,true,new Set(q)).catch(e=>console.warn('compileAsync',e));
-    return[q,P.slice(n).reduce((t,p)=>t+p[1],0)/(rp.tutto=Math.max(rp.tutto||0,P.reduce((t,p)=>t+p[1],0))||1)]};
-  rp.svela=x=>{NON.delete(x);BOZZE.get(x)?.m.dispose();BOZZE.delete(x)};
+    const G=new Map(),pronti=[];let resto=0;for(const [x,a] of P){const k=chiave(x);if(GIA.has(k))pronti.push(x);else if(G.has(k))G.get(k).push(x);else if(G.size<n)G.set(k,[x]);else{resto+=a;continue}L.delete(x)}
+    const q=[...(pronti.length?[pronti]:[]),...G.values()];for(const k of G.keys())GIA.add(k);await rp.prepara(S,true,new Set(q.flat())).catch(e=>console.warn('compileAsync',e));
+    return[q,resto/(rp.tutto=Math.max(rp.tutto||0,P.reduce((t,p)=>t+p[1],0))||1)]};
+  rp.svela=g=>g.forEach(x=>{NON.delete(x);BOZZE.get(x)?.m.dispose();BOZZE.delete(x)});
   return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------

@@ -18,6 +18,7 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 - Gli scan dell'app (`data/captures-in/`) e le foto e i video di Francesco contengono persone: mai su GitHub.
 - Luci con ombre: al massimo 8 in tutta la mappa (sole compreso; con 8 il programma più pesante usa 14 texture). Dal giro 137 sono 4 (8 texture dal giro 152), perché dentro le sale la luce è calcolata prima (`tools/luce_sala.js`, da rifare se si spostano mobili grandi; per Laboratorio, Deposito e Studio poi `tools/cuci_porte.py`). Ognuna aggiunge una texture a ogni materiale e i telefoni ne reggono 16 per programma: oltre, la mappa non parte (giro 85). Gli script di screenshot lo segnalano come errore.
 - **Prima apertura (giri 146–152):** sull'iPhone ogni programma nuovo costa mezzo secondo, e ogni *tipo* di immagine che legge circa 180 ms. Nei materiali solo immagini normali (e le ombre): niente cubi, texture 3D o array. Per provare la prima apertura `?primavolta=1`, per misurare il telefono `prova/misura/`.
+- **`pow` negli shader:** mai con la base che può valere 0 se l'esponente è variabile: sull'iPhone zero alla zero è nero (giro 164).
 - A ogni modifica cambia `const V` in `nuova/index.html` e in `gatta/index.html` (Safari altrimenti tiene i file vecchi).
 
 ## Verifica (solo telefono)

@@ -598,3 +598,11 @@ Francesco: «Sì, comincia il Deposito qui partendo dallo scan». Stesso metodo 
 - **Non riportati:** marchi, scritte, nomi, il telefono, la gatta (ha la sua pagina). **Pavimento non toccato** (approvato).
 - **Due faretti a est** girati verso la parete del vicolo: nello scan le due macchie di luce sono lì (z 4,35 e 6,3, a 2,15 m da terra), nella mappa puntavano al corridoio.
 - **Peso:** Deposito da 109 000 a circa 315 000 triangoli, mappa circa 1 410 000, 100 programmi (erano 96), al massimo 10 texture. Processore rallentato 4 volte: entrando dai forni la prima immagine arriva come prima (3,6 s contro 4,0), completa 26,9 contro 23,7; entrando proprio dal Deposito 4,8 s contro 2,7. Da misurare sul telefono: se pesa, il primo posto dove tagliare è il montaggio degli arredi del Deposito.
+
+## Giro 164 — bordi neri sull'iPhone, barre storte, attesa mentre si tocca (25/12/2026)
+Francesco, con sette schermate: strisce nere che si muovono sui bordi di molti oggetti di Deposito e Laboratorio; barre al contrario sulla struttura di metallo appoggiata al muro; «completa in 79,2 s» (95 programmi).
+- **Bordi neri:** nel lampo dei faretti (`diretta` in `luceFaretti`) una potenza zero alla zero: con la ruvidezza a 1 (gessi, terrecotte, stoffe impolverate, e i bordi curvi, dove three.js la alza) l'esponente è 0, e dove la luce arriva da dietro anche la base. Le schede dei computer rispondono 1, l'iPhone un numero non valido, che diventa nero. Ora la base non scende sotto 0,0001.
+- **Come si prova senza iPhone:** negli script si sostituisce `pow` negli shader con una versione che dà NaN con base e esponente zero. Così sono comparse le stesse macchie, e dopo la correzione sono sparite in tutte le stanze. **Regola: mai `pow` con la base che può essere 0 se l'esponente non è un numero fisso.**
+- **Struttura di metallo:** le finiture dei quattro montanti erano inclinate al contrario del telaio.
+- **79 secondi:** i materiali sono più di 400 per 95 programmi, e mentre si tocca la mappa si mostravano uno alla volta, con una pausa fino a 0,7 s per ciascuno (e fino a 3 s tra un pezzo di stanza e l'altro). Ora si mostrano a gruppi con lo stesso programma, e la pausa c'è solo se l'ultimo ha fermato la mappa (0,4 s; 0,8 tra le stanze). Con il dito sempre sullo schermo: da oltre 100 s a 24 nella prova; senza toccare è uguale.
+
