@@ -554,3 +554,14 @@ Francesco: «c'è una strana **grana grigia**, specialmente sulle ombre, che sem
 - Vale per tutta la mappa, telefono e computer. Un programma piccolo in più; apertura uguale nelle prove qui. WebGPU qui non si riesce a disegnare (il browser di prova va in crash, anche con la versione di prima): il codice è stato controllato con il compilatore di Chrome, senza errori.
 - Usa campi interni di `GTAONode`: **cambiando versione di three.js va ricontrollato**.
 - **Misurato da Francesco (25 dicembre, 14:39, giro 158, `?stanza=studio&primavolta=1`):** aperta in 4,2 s, completa in 23,7, 73 programmi. Gli oggetti nuovi dello Studio non l'hanno rallentata.
+
+### Giro 160 — la grana rimasta negli angoli (25 dicembre 2026)
+
+Francesco, dopo il giro 159, con due foto: «Molto meglio, ma si vede ancora un po', specialmente negli **angoli**». Rifatta la sua inquadratura e spento un ingrediente alla volta (ombra, rilievo, umido, luce calcolata):
+
+- **Nuvolette grigie:** l'ombreggiatura degli angoli arrivava a 60 cm, quindi i fiori a 30 cm dal muro lo sporcavano, e la macchia cambiava muovendosi. Ora arriva a **32 cm**: l'ombra larga è già nella luce calcolata delle sale.
+- **Puntini:** vicino alle lampade a muro la luce sfiora l'intonaco e ogni granello passava di netto da luce a buio. Ora il rilievo conta meno quanto più la luce è radente (`radente` in `luceFaretti`); la luce media non cambia.
+- **Forma, non rilievo:** ombreggiatura e volume di luce usano la normale della forma (`normalViewGeometry`, `normalWorldGeometry`), non quella con i granelli delle foto.
+- **Bordi neri** sul rotolo di carta e sui gambi dei fiori: le superfici viste di taglio davano ombra piena. Corretto.
+- **Provato e scartato:** la grana dell'umido del giro 158 in quei punti non c'entrava.
+- Per controllare: `?ao=vedi` mostra solo l'ombreggiatura, `?ao=0` la spegne. Vale per tutta la mappa; stessi programmi.

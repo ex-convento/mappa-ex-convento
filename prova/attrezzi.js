@@ -169,10 +169,12 @@ const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/luce_
 function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
   /* nella mappa la zona forni è girata di 90°: normali e direzioni si riportano nella sala, come le posizioni (PS) */
-  const qui=v=>ruotata?U_INV.mul(vec4(v,0)).xyz:v,NS=qui(TSL.normalWorld),VISTA=qui(TSL.cameraPosition.sub(positionWorld)).normalize();
+  const qui=v=>ruotata?U_INV.mul(vec4(v,0)).xyz:v,NS=qui(TSL.normalWorld),
+    /* la normale della forma, senza il rilievo delle foto (giro 160) */
+    NF=qui(TSL.normalWorldGeometry.mul(TSL.faceDirection)),VISTA=qui(TSL.cameraPosition.sub(positionWorld)).normalize();
   const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),
     /* si legge un passo (12 cm, o meno se il volume è fitto) davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
-    V=leggiVolume(PS.add(NS.mul(passo))),
+    V=leggiVolume(PS.add(NF.mul(passo))),
     /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
        accanto alle porte non si brucia */
     luceG=v=>v.mul(ga).div(v.add(gb)).add(gc),luceS=g=>g.mul(sa).div(g.add(sb)),GIORNO=luceG(V.r),
@@ -181,11 +183,13 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{
   const VERSI=faretti.map(([,,ax,az])=>new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize()),
     DIREZIONI=T.uniformArray(VERSI.map(a=>new THREE.Vector4(a.x,a.y,a.z,0)),'vec4'),LENTI=T.uniformArray(faretti.map(([x,z,,,forza=1],i)=>new THREE.Vector4(x+VERSI[i].x*.1,quota+VERSI[i].y*.1,z+VERSI[i].z*.1,forza)),'vec4');
   /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
-  const diretta=T.Fn(()=>{const e=T.vec2(0).toVar(),oc=VISTA.toVar(),nv=NS.toVar(),
+  /* luce radente (giro 160): vicino alle lampade a muro i granelli dell'intonaco passavano di netto da luce a buio, a puntini. Il rilievo conta sempre meno quanto più la luce sfiora
+     la superficie, e la luce media resta quella della forma */
+  const diretta=T.Fn(()=>{const radente=d=>{const g=d.dot(nf).toVar();return max(max(g,0).add(d.dot(nv).sub(g).mul(T.saturate(g.mul(2.5)))),0)};const e=T.vec2(0).toVar(),oc=VISTA.toVar(),nv=NS.toVar(),nf=NF.toVar(),
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
     /* un ciclo su due elenchi (giro 144): prima il conto era ripetuto per esteso per ogni faretto in ogni materiale, e i programmi erano lunghi il doppio */
     T.Loop(faretti.length,({i})=>{const D=DIREZIONI.element(i),L4=LENTI.element(i),l=L4.xyz.sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(D.xyz).negate()).mul(max(d.dot(nv),0)).div(r.mul(r).add(1)).mul(L4.w).toVar();
+        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(D.xyz).negate()).mul(radente(d)).div(r.mul(r).add(1)).mul(L4.w).toVar();
       e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),0).pow(lucido)).mul(lucido.add(2)).mul(.005)))});
     return e})().toVar();
   /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */
@@ -626,12 +630,14 @@ function angoliLisci(ap){const T=TSL,{vec2,int}=T,PI=Math.PI,depth=ap.depthNode,
     dove=(u,d)=>T.getViewPosition(u,d,ap._cameraProjectionMatrixInverse),
     /* i 16 spostamenti: rotazione regolare, passo in ordine inverso dei bit, sparsi nel quadrato (Bayer) */
     BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],inv=i=>((i&1)<<3|(i&2)<<1|(i&4)>>1|(i&8)>>3)/16,SPOSTA=T.uniformArray(BAYER.map(i=>new THREE.Vector4((i+.5)/16,inv(i)+1/32,0,0)),'vec4');
+  /* mai oltre il taglio: sui bordi le normali smussate guardano un po' indietro e il conto dava nero (orlo del rotolo, gambi dei fiori) */
+  const versoChiGuarda=(n,V)=>n.add(V.mul(max(0,float(.15).sub(T.dot(n,V))))).normalize();
   ap.setup=function(builder){
     this._ao=Fn(()=>{const dim=vec2(T.textureSize(depth,0)).toConst(),u=T.uv().toVar(),d=depth.sample(u).x.toVar();
       /* a metà risoluzione il centro cade tra quattro punti dello schermo: si tiene il più vicino a chi guarda */
       T.If(this._resolutionScale.lessThan(.99),()=>{const c=T.uv().toConst();d.assign(2);for(const [x,y] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){const q=c.add(vec2(x,y).div(dim)).toConst(),e=depth.sample(q).x.toConst();T.If(e.lessThan(d),()=>{d.assign(e);u.assign(q)})}});
       T.isBackgroundDepth(d).discard();
-      const P=dove(u,d).toConst(),N=normale.sample(u).rgb.normalize().toConst(),V=P.negate().normalize().toConst(),clip=this._cameraProjectionMatrix.mul(vec4(P,1)).toConst(),mio=u.mul(dim).floor().toConst(),
+      const P=dove(u,d).toConst(),V=P.negate().normalize().toConst(),N=versoChiGuarda(normale.sample(u).rgb.normalize(),V).toConst(),clip=this._cameraProjectionMatrix.mul(vec4(P,1)).toConst(),mio=u.mul(dim).floor().toConst(),
         px=T.ivec2(T.screenCoordinate.xy).toConst(),sp=SPOSTA.element(px.y.bitAnd(int(3)).mul(4).add(px.x.bitAnd(int(3)))).toConst(),DIREZIONI=3,PASSI=Math.ceil(this.samples.value/DIREZIONI),somma=float(0).toVar();
       T.Loop({start:int(0),end:int(DIREZIONI),type:'int',condition:'<'},({i})=>{
         const a=float(i).add(sp.x).div(DIREZIONI).mul(PI).toConst(),D=vec3(T.cos(a),T.sin(a),0).toConst(),raggio=this._cameraProjectionMatrix.mul(vec4(D,0)).mul(this.radius).toConst(),
@@ -652,13 +658,13 @@ function angoliLisci(ap){const T=TSL,{vec2,int}=T,PI=Math.PI,depth=ap.depthNode,
   const media=luce=>Fn(()=>{const u=T.uv(),d=depth.sample(u).x.toVar(),vero=float(1).toVar();
     T.If(T.isBackgroundDepth(d).not(),()=>{const P=dove(u,d).toConst(),N=normale.sample(u).rgb.normalize().toConst(),tol=P.z.abs().mul(.012).add(.006).toConst(),s=float(0).toVar(),w=float(0).toVar();
       T.Loop({start:int(0),end:int(16),type:'int',condition:'<'},({i})=>{const o=vec2(float(i.mod(4)).sub(1.5),float(i.div(4)).sub(1.5)),q=u.add(o.div(ap._resolution)).toConst(),
-          k=float(1).sub(T.abs(T.dot(dove(q,depth.sample(q).x).sub(P),N)).div(tol)).saturate().add(.0005).toConst();s.addAssign(luce.sample(q).r.mul(k));w.addAssign(k)});
+          k=float(1).sub(T.abs(T.dot(dove(q,depth.sample(q).x).sub(P),N)).div(tol)).saturate().add(.015).toConst();s.addAssign(luce.sample(q).r.mul(k));w.addAssign(k)});
       vero.assign(s.div(w))});
     return vero})();
   const prima=T.rtt(vec4(vec3(media(ap.getTextureNode())),1),null,null,{type:THREE.UnsignedByteType,depthBuffer:false});prima.setResolutionScale?.(ap.resolutionScale);
   return media(prima)}
 
-/* post-produzione "da motore di gioco" in TSL: ombreggiatura negli angoli (GTAO, ?ao=0 la spegne), alone sulle alte luci (bloom, solo computer),
+/* post-produzione "da motore di gioco" in TSL: ombreggiatura negli angoli (GTAO, ?ao=0 la spegne, ?ao=vedi mostra solo quella), alone sulle alte luci (bloom, solo computer),
    tono filmico, poi grading caldo (ombre verso il bruno, luci verso l'ambra, saturazione e contrasto leggeri), vignettatura e FXAA.
    ?pp=0 la spegne (restituisce null: si disegna con R.render). aoForza: uniform 0–1 per attenuare il GTAO (sul telefono da lontano) */
 export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
@@ -667,10 +673,13 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
      una riga che porta l'opacità a 1, inutile perché i pieni non si mescolano con ciò che hanno dietro */
   const OPACO=uniform(1).onObjectUpdate(({material})=>material.transparent?0:1);const pieno=THREE.NodeBuilder.prototype.isOpaque;
   THREE.NodeBuilder.prototype.isOpaque=function(){return this.material.alphaTest>0&&pieno.call(this)};   /* alle foglie ritagliate serve: la loro foto ha bordi mezzi trasparenti, e si scurivano */
-  const sp=pass(S,cam);sp.setMRT(mrt({output,normal:vec4(normalView,OPACO)}));
+  /* la normale che serve all'ombreggiatura è quella della forma, senza il rilievo delle foto (giro 160): con i granelli dell'intonaco l'ombra negli angoli cambiava punto per punto e sfarfallava */
+  const sp=pass(S,cam);sp.setMRT(mrt({output,normal:vec4(TSL.normalViewGeometry.mul(TSL.faceDirection),OPACO)}));
   const col=sp.getTextureNode('output');let lit=col;
-  if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.6;ap.distanceExponent.value=1.5;ap.thickness.value=1;ap.scale.value=1.2;
+  if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.32;ap.distanceExponent.value=1.5;ap.thickness.value=.3;   /* corto (giro 160): l'ombra larga è già nella luce calcolata delle sale; a 60 cm i fiori sporcavano il muro dietro */
+    ap.scale.value=1.2;
     if(telefono){ap.resolutionScale=.5;ap.samples.value=8}/* sul telefono a metà risoluzione: si vede uguale, costa un quarto */
+    if(Q.get('ao')==='vedi')lit=vec4(vec3(angoliLisci(ap)),1);else   /* ?ao=vedi: solo l'ombreggiatura, per controllarla */
     lit=col.mul(mix(float(1),angoliLisci(ap),aoForza?aoForza.mul(.9):.9))}
   if(!telefono)lit=lit.add(bloom(lit,+(Q.get('bloom')||.18),.7,.88));
   const sat=uniform(+(Q.get('sat')||.95)),caldo=uniform(+(Q.get('caldo')||.5)),vig=uniform(vignetta);
