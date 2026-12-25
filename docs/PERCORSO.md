@@ -627,3 +627,13 @@ Francesco: «va assolutamente migliorata la qualità dei dettagli delle texture�
 - **In fondo:** varco dal contorno irregolare (`VARCO`) con le pietre rotte nello spessore del muro, buio dentro con due pali, architrave a pezzi, calcinacci; finestrelle con cornici consumate e grata fitta, porta murata a blocchi, pluviale in due pezzi. `M.parete` accetta ora un foro dal contorno qualsiasi (`punti`).
 - **Texture intere anche sul telefono** (1024 punti) per le cinque nuove: si guardano da vicino, circa 1 MB in più da scaricare.
 - **Peso:** 1 573 000 triangoli (erano 1 491 000), 108 programmi (erano 107), al massimo 10 texture. Apertura dal giardino con il processore rallentato 4 volte: 1,9 s, completa 24,9. Con l'imitazione dell'iPhone nessun punto nero, di giorno e di sera. Da misurare sul telefono.
+
+## Giro 167 — revisione del giardino e macchie di luce nel Deposito (25/12/2026)
+Francesco: palco, gazebo e sedute «ci sono sempre, fai un ultimo giro di review e miglioramento»; «le luci della zona deposito hanno queste macchie strane di giorno che sembrano scomparire di notte»; la rete tra i pali di corten quasi non si vede; la rete «arriva giù fino alle barre in orizzontale», si addossa al muro ma non lo attraversa.
+- **Macchie del Deposito:** nel calcolo della luce (`tools/luce_sala.js`) la finestrella era tappata dal vetro scuro degli infissi del vicolo visti da fuori (gruppo in `esterno.js`). Entrava quasi zero luce del giorno, e `luce_sala.py`, che porta il valore di mezzo a un livello fisso, ingrandiva di mille volte la grana. Ora quei vetri non entrano nel calcolo (`userData.soloFuori`), luce rifatta con 400 raggi e ricucita sulle porte. **Regola:** dopo ogni calcolo controllare il «giorno, valore di mezzo» che lo script stampa: era 0,00015 con la finestra tappata, ora è 0,0012; sotto 0,0005 qualcosa chiude le aperture.
+- **Rete:** elettrosaldata, fili da 1,6 cm, maglia di circa 25 cm, dal corrente orizzontale fino in cima ai pali; anche tra i due tubi verso il gazebo. Pali e rete addossati al muro: la distanza minima dalle pietre, misurata su tutta la faccia, è 5 cm.
+- **Muri:** retro beige rosato in basso e grigio in alto, corpi in fondo di calce chiara con le colature nere; intonaco meno ruvido (da vicino sembrava moquette).
+- **Verde:** edera folta, erba sul ciglio del muro (prima in cima la pietra era stirata), piante vere nei vasi, cycas più verdi.
+- **Pini:** tronchi tondi e rastremati con i rami, al posto dei pali squadrati.
+- **Scheda del bar** corretta: assi di legno sagomate, non ceramica.
+- **Peso:** 1 592 000 triangoli (erano 1 573 000), 107 programmi, al massimo 10 texture. Nessun punto nero con l'imitazione dell'iPhone. Da misurare sul telefono.

@@ -538,17 +538,19 @@ function retroGrigio(){const pl=intonaco2.r.mul(2),so=intonaco2.g.mul(2),g=giunt
      cade=nM.mul(.75).add(nL.mul(.7)).add(T.smoothstep(7,3.2,p.y).mul(.42)).add(fondo.mul(.12)).sub(intonaco2.b.sub(.5).mul(1.5)),
      via=T.smoothstep(.56,.72,cade),orlo=T.smoothstep(.42,.57,cade).mul(via.oneMinus()),
      cola=T.smoothstep(.15,.6,T.mx_noise_float(T.vec3(lungo.mul(1.7),p.y.mul(.16),5.3)).add(alto.mul(.25)).add(nM.mul(.45)));
-  let c=T.mix(T.vec3(.445,.42,.395).mul(pl.sub(1).mul(1.35).add(1)),T.vec3(.42,.365,.295).mul(so.sub(1).mul(.9).add(1)),via);
-  c=c.mul(g.mul(T.smoothstep(-.35,.4,nM)).mul(via.mul(.30).add(.05)).oneMinus()).mul(orlo.mul(-.16).add(1)).mul(scuro.mul(-.2).add(1)).mul(alto.mul(-.2).add(1)).mul(cola.mul(-.26).add(1));
+  /* il retro è beige rosato in basso e grigio in alto; in fondo la calce è chiara, con le colature nere (foto) */
+  const base=T.mix(T.mix(T.vec3(.50,.44,.375),T.vec3(.445,.425,.405),T.smoothstep(4.5,9.5,p.y.add(nM.mul(2.2)))),T.vec3(.62,.59,.535),fondo.mul(T.smoothstep(4.8,6.2,p.y)));
+  let c=T.mix(base.mul(pl.sub(1).mul(.95).add(1)),T.vec3(.42,.365,.295).mul(so.sub(1).mul(.9).add(1)),via);
+  c=c.mul(g.mul(T.smoothstep(-.35,.4,nM)).mul(via.mul(.30).add(.10)).oneMinus()).mul(orlo.mul(-.16).add(1)).mul(scuro.mul(-.2).add(1)).mul(alto.mul(-.2).add(1)).mul(cola.mul(fondo.mul(-.22).sub(.24)).add(1));
   c=T.mix(c,c.mul(T.vec3(.72,.78,.58)),T.smoothstep(.1,.6,nM.add(nL.mul(.5))).mul(fondo).mul(.75));
-  return {colore:c,rilievo:T.mix(pl.mul(.3).add(1),so.mul(.42).sub(g.mul(.4)),via)}}
+  return {colore:c,rilievo:T.mix(pl.mul(.13).add(1),so.mul(.42).sub(g.mul(.4)),via)}}
 /* cortile: terra battuta, ghiaia e ciuffi (Poly Haven, grass_path_2); sul terreno alto e sulle scarpate erba (leafy_grass). CC0.
    Dalle uv dei teli: u = opacità, v = quanta erba */
 function cortile(){const t=tess('cortile_diff.webp'),e=tess('erba_diff.webp'),tt=tess('giardino_terra.webp'),q=T.vec2(p.x,p.z),
      /* giro 166: polvere chiara e sassolini dove si cammina, il prato rado di prima verso i bordi; davanti al bar la ghiaia bianca fine */
      terra1=T.mix(T.texture(tt,q.div(2.5)).rgb,T.texture(tt,T.vec2(p.z.negate(),p.x).div(3.4).add(.37)).rgb,T.smoothstep(-.15,.15,nL)),
      rado=T.smoothstep(-.25,.35,nM.add(nL.mul(.6)).add(T.smoothstep(2.2,3.6,T.abs(p.z.sub(13.2))).mul(.35)).add(T.smoothstep(-6,-12,p.x).mul(.3)).sub(.08)),
-     a0=T.mix(terra1.mul(T.vec3(1.02,1,.98)),T.texture(t,T.vec2(p.z.negate(),p.x).div(2.6).add(.2)).rgb.mul(T.vec3(1.75,1.55,1.4)),rado.mul(.8)),
+     a0=T.mix(terra1.mul(T.vec3(1.02,1,.98)).mul(T.smoothstep(-.1,.5,nL.sub(nM.mul(.3))).mul(.28).add(1)),T.texture(t,T.vec2(p.z.negate(),p.x).div(2.6).add(.2)).rgb.mul(T.vec3(1.75,1.55,1.4)),rado.mul(.8)),
      bianca=T.smoothstep(1.15,.6,T.vec2(p.x.sub(3.85).div(1.6),p.z.sub(16.5).div(.5)).length().add(nM.mul(.45))),
      a=T.mix(a0,T.vec3(T.dot(T.texture(tt,q.div(.95)).rgb,T.vec3(.3,.5,.2)).mul(1.55)).mul(T.vec3(1.12,1,.82)),bianca.mul(.8)),
     b=T.texture(e,q.div(1.7)).rgb,verde=T.smoothstep(.0,.5,nM.add(nL)).mul(.35),su=T.uv().y,
@@ -616,12 +618,14 @@ pt(M.parete({da:[4.6,ZG+.2],a:[12.7,ZG+.2],h:cimaF,base:3,sp:.5,mat:secco,padre:
  {da:[XG+.225,ZM-.05],a:[XG+.225,ZG],fuori:[1,0],h:cimaL,base:()=>terra(XG)-.1,terra:()=>terra(XG),u0:.63},
  {da:[4.6,ZG-.05],a:[12.6,ZG-.05],fuori:[0,-1],h:cimaF,base:()=>5.2,terra:m=>terra(m+4.6),u0:.2,sporge:.1}].forEach(o=>M.metti(R,GIA.muroPietre(M,o),secco));
 M.metti(R,GIA.sassi(M,mergeGeometries),secco);
+/* il ciglio: terra ed erba arrivano fino alla faccia del muro, sopra le pietre (giro 167) */
+telo(M,Array.from({length:48},(_,i)=>-17.6+i*.4),[ZM-.0,ZM+.13,ZM+.32],(x,z)=>[x,z>ZM+.2?colle(x,z)[1]+.01:cimaS(x+17.6)+(z>ZM+.05?.05:-.01),1,1],suolo,R);
 /* muro dallo spigolo al portale e portale: arco, tettuccio, due ante scure con il ventaglio */
 const chiaro=nodo(muroPortale);
 function muroPortale(){const pl=intonaco2.r.mul(2),so=intonaco2.g.mul(2),g=giunti(.27,.52,.016).mul(T.smoothstep(-.45,.15,nM)),sporco=T.smoothstep(6.4,4.9,p.y.add(nM.mul(.8))),
     bianco=T.smoothstep(.1,.35,nM.add(nL.mul(.5)).add(intonaco2.b.sub(.5))).mul(T.step(17.5,p.z)).mul(T.step(p.y,6.6));   /* dietro il gazebo restano pezzi di intonaco bianco */
-  const c=T.mix(T.vec3(.60,.50,.39).mul(so.sub(1).mul(.9).add(1)),T.vec3(.62,.60,.56).mul(pl.sub(1).mul(1.2).add(1)),bianco.mul(.75));
-  return {colore:c.mul(g.mul(bianco.oneMinus()).mul(-.22).add(1)).mul(nM.mul(.14).add(1)).mul(sporco.mul(-.3).add(1)),rilievo:so.mul(.45).sub(g.mul(.4))}}
+  const c=T.mix(T.vec3(.60,.50,.39).mul(so.sub(1).mul(.55).add(1)),T.vec3(.62,.60,.56).mul(pl.sub(1).mul(1.2).add(1)),bianco.mul(.75));
+  return {colore:c.mul(g.mul(bianco.oneMinus()).mul(-.22).add(1)).mul(nM.mul(.14).add(1)).mul(sporco.mul(-.3).add(1)),rilievo:so.mul(.3).sub(g.mul(.4))}}
 const PO=new THREE.Group();M.S.add(PO);   /* per conto suo: sta di lato al retro, e deve togliersi quando la vista passa di lì */
 M.parete({da:[8.62,ZR-.1],a:[10.4,11.3],h:7.75,base:2.5,sp:.4,mat:chiaro,padre:PO});
 M.parete({da:[4.6,ZG-.03],a:[12.5,ZG-.03],h:u=>5.35+.05*u,base:3,sp:.12,mat:chiaro,padre:R});M.parete({da:[XG,ZG+.18],a:[4.7,ZG+.18],h:u=>7.75+(u>1.4?.12:0),base:3,sp:.55,mat:chiaro,padre:R});
@@ -688,7 +692,7 @@ function muretto(){return {colore:T.mix(T.vec3(.80,.72,.63),T.vec3(.88,.82,.74),
 /* infissi delle finestre sul vicolo (vani in stanze/esterno.js); il vetro non fa ombra: dal Deposito il sole deve entrare.
    Il muro accanto al Deposito è spesso 10 cm: lì l'infisso va a filo, o si vede la spalletta bianca della sala */
 const acceso=new THREE.MeshStandardNodeMaterial({color:0x1c242b,roughness:.3,emissive:0xffd9a3,emissiveIntensity:0});
-Object.entries(FV).forEach(([st,L])=>{const z0=L[0][0],V=new THREE.Group();M.S.add(V);V.position.set(LO(z0),0,z0);V.rotation.y=Math.atan2(1,-.3295);
+Object.entries(FV).forEach(([st,L])=>{const z0=L[0][0],V=new THREE.Group();M.S.add(V);V.userData.soloFuori=true;V.position.set(LO(z0),0,z0);V.rotation.y=Math.atan2(1,-.3295);
   /* la prima finestra è quella della sala: di sera da fuori si vede accesa, con gli orari dei faretti (giro 120) */
   const Q=L.map(([z,...r])=>[-(z-z0)*KV,...r]),n0=st==='deposito'?.07:0,v=finestre(M,V,Q.slice(0,1),[legno,acceso,pietraL],n0);v.userData.senzaOmbra=true;
   if(Q[1])finestre(M,V,Q.slice(1),[legno,scuro,pietraL],n0).userData.senzaOmbra=true;
