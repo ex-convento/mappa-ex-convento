@@ -479,3 +479,4 @@ Misura sull'iPhone dopo il giro 152: prima apertura **aperta in 4,2 s, completa 
 - **Stessi ingredienti per tutti** (`stessiIngredienti` in `prova/attrezzi.js`): a chi non ha foto, ruvidezza, metallo o rilievo si dà una mappa neutra di un punto. `?pari=0` lo spegne.
 - **Risultato:** 79 programmi diversi invece di 103. Stanze ed esterno, giorno e sera, e gioco della gatta: come prima.
 - **Guardato e lasciato:** il lavoro del processore all'apertura è sparso tra tante funzioni, nessuna pesa più del 5%. Nell'esterno restano una quarantina di materiali che cambiano solo nel colore calcolato: si potrebbero unire, ma vanno riscritti.
+- **Misurato da Francesco (25 dicembre, 11:50):** prima apertura aperta in 4,9 s, completa in 33,7, 88 programmi. Al giro 148, con WebGPU, nella stessa prova erano 18 e 140–150.
