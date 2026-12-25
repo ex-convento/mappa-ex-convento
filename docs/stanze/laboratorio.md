@@ -160,3 +160,6 @@ Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratori
 - Oggetti piccoli in `prova/stanze/laboratorio_oggetti.js` (attrezzi e pezzi: `nastri`, `pistola`, `scarti`, `scopa`, `veli`…), posati da `laboratorio_arredi.js` e `laboratorio_muri.js`. Riflessi in `specchio.js`; posizioni dei tre fari a LED in `FARI` (`laboratorio.js`): se se ne sposta uno, vanno cambiate insieme a `faroMuro`.
 - A muro verso il Deposito: cinque morsetti lunghi e due corti, due seghetti da potatura (prima segnati come palanchini).
 - Accanto alla P3: bidone blu, due secchi di scarti d'argilla, scopa e paletta; bidone giallo davanti al tavolo di marmo (−1,86; −1,62).
+
+## Giro 162
+- Scaffale (8), spianatrice (9) e tornio alto (12) usano `lab_dettagli.webp` (`python3 tools/dettagli_lab.py prova/texture`) tramite `prova/stanze/laboratorio_dettagli.js`. Ogni ripiano è fatto di due mesh, oggetti ed etichette, tutte e due in `sl.meshes`.

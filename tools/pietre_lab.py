@@ -3,7 +3,7 @@ Uso: python3 tools/pietre_lab.py prova/texture [marmo granito …]     → lab_m
 Tutte si ripetono senza giunte: il rumore nasce nelle frequenze (FFT) e le deformazioni girano attorno ai bordi."""
 import sys, numpy as np
 from PIL import Image
-OUT = sys.argv[1]
+OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
 def rumore(N, seme, lam, esp=1.7, sx=1., sy=1., lmin=0):
     """rumore periodico: lunghezze d'onda attorno e sotto lam (frazione del lato); sx, sy allungano le forme"""
     r = np.random.default_rng(seme); f = np.fft.fftfreq(N) * N; fx, fy = np.meshgrid(f * sx, f * sy); k = np.hypot(fx, fy); k0 = 1 / lam
@@ -79,4 +79,5 @@ def giallina(N=512):
     im = mix(im, [.88, .81, .63], sm(.6, .75, g) * .6); im = mix(im, [.70, .57, .34], sm(.6, 2.0, l(404, .03)) * .7); im = mix(im, [.62, .47, .27], sm(1.6, 2.6, l(405, .016)) * .85)
     im = mix(im, [.46, .44, .40], (h > .993 - .03 * sm(.5, 2., l(406, .15))) * .7); im = mix(im, [.70, .55, .45], (h < .02) * .7); salva(im, 'lab_giallina', 74)
 TUTTE = dict(marmo=marmo, granito=granito, granito_scuro=granito_scuro, granito_fine=granito_fine, giallina=giallina)
-for k in sys.argv[2:] or TUTTE: TUTTE[k]()
+if __name__ == '__main__':
+    for k in sys.argv[2:] or TUTTE: TUTTE[k]()
