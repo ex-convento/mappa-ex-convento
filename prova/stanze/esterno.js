@@ -10,6 +10,7 @@
    le altezze: è stirata del 13% per arrivare agli 8,27 m, confermati dalla porticina misurata (circa 2 m, giro 78). */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const dintorni=(await import('./dintorni.js'+new URL(import.meta.url).search)).default;   /* stessa versione (?v=) di questo file */
+const GIA=await import('./giardino_muri.js'+new URL(import.meta.url).search);
 const ZE=-19.45,X0=-.3,LARGO=9.92,ALTO=8.27;
 const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1.55};
 /* porticina e finestrella del portone aperte (giro 68): si vede dentro e fuori; le stesse aperture sono nella testata dei forni */
@@ -434,7 +435,8 @@ const {THREE,TSL:T}=M,ZT=-3.73;
 /* Velocità (giro 96): ogni tipo di materiale ha un solo grafo di nodi, condiviso da tutti i pezzi (un solo programma da compilare
    per tipo, invece di uno per pezzo); l'opacità della tela di ogni pezzo arriva da materialColor (colore × mappa del materiale).
    Pochi rumori per pixel: sono i calcoli più cari sul telefono. Texture a 512 px sul telefono (-tel.webp) */
-const tess=(f,wt=THREE.RepeatWrapping)=>{const t=M.foto(f);t.wrapS=THREE.RepeatWrapping;t.wrapT=wt;return t};
+const tess=(f,wt=THREE.RepeatWrapping)=>{const t=f.startsWith("giardino_")?M.texture(f):M.foto(f);   /* quelle del giardino intere anche sul telefono: si guardano da vicino */
+  t.wrapS=THREE.RepeatWrapping;t.wrapT=wt;return t};
 const p=T.positionWorld,N=T.normalWorld,lungo=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
   /* due rumori a bassa frequenza, condivisi dai muri: chiazze larghe e chiazze medie */
   nL=T.mx_noise_float(p.mul(T.vec3(.16,.12,.16)).add(3.1)),nM=T.mx_noise_float(p.mul(T.vec3(.8,.5,.8))),
@@ -480,7 +482,7 @@ function asfaltato(){const t=tess('intonaco_diff.webp'),q=T.vec2(p.x,p.z),a=T.te
   return {colore:T.vec3(.172,.169,.163).mul(a.sub(1).mul(.55).add(1)).mul(b.sub(1).mul(.4).add(1)).mul(n.mul(.28).add(1)),rilievo:b}}
 /* un grafo per tipo; cambia il materiale di un pezzo disegnato tenendo l'opacità della sua tela (sfumature, dissolvenza con lo zoom) */
 const GRAFI={};
-function grafo(f,forza){return GRAFI[f.name]??=(r=>({colore:T.vec4(r.colore,r.alfa?r.alfa.mul(T.materialColor.a):T.materialColor.a),normale:T.bumpMap(r.rilievo,T.float(forza))}))(f())}
+function grafo(f,forza){return GRAFI[f.name]??=(r=>({colore:T.vec4(r.colore,r.alfa?r.alfa.mul(T.materialColor.a):T.materialColor.a),normale:r.normale||T.bumpMap(r.rilievo,T.float(forza))}))(f())}
 const nodo=(f,ruvido=.95,forza=.012)=>{const g=grafo(f,forza),m=new THREE.MeshStandardNodeMaterial({roughness:ruvido});m.colorNode=g.colore;m.normalNode=g.normale;return m};
 function veste(o,f,ruvido=.95,forza=.012){const g=grafo(f,forza);[].concat(o.material).forEach(m=>{if(!m.isNodeMaterial)return;
   m.colorNode=g.colore;m.normalNode=g.normale;m.roughness=ruvido;m.color?.set(0xffffff);m.needsUpdate=true})}
@@ -526,26 +528,39 @@ M.esterno?.(G,['laboratorio','patio'],'muro');M.lato?.(G,'patio:facciata');
    Ciò che sta nel giardino (palco, gazebo, salottini, piante) è una stanza per conto suo: prova/stanze/giardino.js. */
 {const {LO,VX,VY,XS,BM,FV,ZR,KV,segue,E}=M.comune,XA=-10.97,Y0=2.6,CIMA=LAB_H;
 const terra=x=>Math.max(1.8,Y0+.096*(x+5.5)),ripa=x=>Math.max(4.9,5.4+.15*(x+4.4)),ZM=17.05,ZG=20.4,XF=-21.3,XG=1.2;   /* quote del giardino e del muro a secco lungo x; ZM filo del muro a secco, ZG fondo della rientranza del gazebo (da XG al portale), XF corpo basso in fondo */
-/* intonaco grigio con i conci che affiorano, chiazze scure e colature */
-function retroGrigio(){const d=consumato,
-    corsi=T.smoothstep(.06,.0,T.abs(T.fract(p.y.div(.31)).sub(.5))).mul(T.smoothstep(-.25,.35,nL.add(nM.mul(.4)))),
-    scuro=T.smoothstep(.1,.9,nM.mul(.6).add(nL)),alto=T.smoothstep(9,13.8,p.y.add(nM.mul(1.5)));
-  /* pietra beige che riaffiora a chiazze, più in basso; colature scure dall'alto (foto da vicino, giro 165) */
-  const caldo=T.smoothstep(-.25,.5,nM.sub(nL.mul(.5)).add(T.smoothstep(8,3,p.y).mul(.45))),cola=T.smoothstep(.15,.6,T.mx_noise_float(T.vec3(lungo.mul(1.7),p.y.mul(.16),5.3)).add(alto.mul(.25)).add(nM.mul(.45)));
-  let c=T.mix(T.vec3(.40,.385,.36),T.vec3(.58,.50,.40),caldo.mul(.75)).mul(d.sub(1).mul(.95).add(1));
-  c=c.mul(corsi.mul(-.16).add(1)).mul(scuro.mul(-.22).add(1)).mul(alto.mul(-.2).add(1)).mul(cola.mul(-.24).add(1));
-  return {colore:c,rilievo:d.sub(corsi.mul(.5))}}
+/* intonaco grigio consumato (giro 166): giardino_intonaco.webp a due scale: rosso l'intonaco con le sue crepe, verde la pietra sotto, blu dove l'intonaco resiste.
+   In basso e a chiazze è caduto e si vede il tufo bruno a filari; colature scure dall'alto, muffa sul corpo in fondo */
+const intonaco2=(()=>{const t=M.texture('giardino_intonaco.webp',{srgb:false,metri:1});return T.mix(T.texture(t,T.vec2(lungo,p.y).div(2.5)).rgb,T.texture(t,T.vec2(lungo.negate(),p.y).div(3.7).add(.41)).rgb,T.smoothstep(-.12,.12,nL))})();
+/* conci: filari alti a, lunghi l, sfalsati; 1 sul giunto */
+const giunti=(a,l,s=.02)=>{const f=p.y.div(a),k=f.floor(),x=lungo.div(l).add(k.mul(.5)).add(T.sin(k.mul(12.9)).mul(.21));return T.smoothstep(s/a,0,T.abs(T.fract(f).sub(.5)).sub(.5).abs()).max(T.smoothstep(s/l,0,T.abs(T.fract(x).sub(.5)).sub(.5).abs()))};
+function retroGrigio(){const pl=intonaco2.r.mul(2),so=intonaco2.g.mul(2),g=giunti(.31,.62),fondo=T.step(p.x,-17),
+     scuro=T.smoothstep(.1,.9,nM.mul(.6).add(nL)),alto=T.smoothstep(9,13.8,p.y.add(nM.mul(1.5))),
+     cade=nM.mul(.75).add(nL.mul(.7)).add(T.smoothstep(7,3.2,p.y).mul(.42)).add(fondo.mul(.12)).sub(intonaco2.b.sub(.5).mul(1.5)),
+     via=T.smoothstep(.56,.72,cade),orlo=T.smoothstep(.42,.57,cade).mul(via.oneMinus()),
+     cola=T.smoothstep(.15,.6,T.mx_noise_float(T.vec3(lungo.mul(1.7),p.y.mul(.16),5.3)).add(alto.mul(.25)).add(nM.mul(.45)));
+  let c=T.mix(T.vec3(.445,.42,.395).mul(pl.sub(1).mul(1.35).add(1)),T.vec3(.42,.365,.295).mul(so.sub(1).mul(.9).add(1)),via);
+  c=c.mul(g.mul(T.smoothstep(-.35,.4,nM)).mul(via.mul(.30).add(.05)).oneMinus()).mul(orlo.mul(-.16).add(1)).mul(scuro.mul(-.2).add(1)).mul(alto.mul(-.2).add(1)).mul(cola.mul(-.26).add(1));
+  c=T.mix(c,c.mul(T.vec3(.72,.78,.58)),T.smoothstep(.1,.6,nM.add(nL.mul(.5))).mul(fondo).mul(.75));
+  return {colore:c,rilievo:T.mix(pl.mul(.3).add(1),so.mul(.42).sub(g.mul(.4)),via)}}
 /* cortile: terra battuta, ghiaia e ciuffi (Poly Haven, grass_path_2); sul terreno alto e sulle scarpate erba (leafy_grass). CC0.
    Dalle uv dei teli: u = opacità, v = quanta erba */
-function cortile(){const t=tess('cortile_diff.webp'),e=tess('erba_diff.webp'),q=T.vec2(p.x,p.z),
-    a=T.mix(T.texture(t,q.div(2.2)).rgb,T.texture(t,T.vec2(p.z.negate(),p.x).div(3).add(.37)).rgb,T.smoothstep(-.15,.15,nL)),
+function cortile(){const t=tess('cortile_diff.webp'),e=tess('erba_diff.webp'),tt=tess('giardino_terra.webp'),q=T.vec2(p.x,p.z),
+     /* giro 166: polvere chiara e sassolini dove si cammina, il prato rado di prima verso i bordi; davanti al bar la ghiaia bianca fine */
+     terra1=T.mix(T.texture(tt,q.div(2.5)).rgb,T.texture(tt,T.vec2(p.z.negate(),p.x).div(3.4).add(.37)).rgb,T.smoothstep(-.15,.15,nL)),
+     rado=T.smoothstep(-.25,.35,nM.add(nL.mul(.6)).add(T.smoothstep(2.2,3.6,T.abs(p.z.sub(13.2))).mul(.35)).add(T.smoothstep(-6,-12,p.x).mul(.3)).sub(.08)),
+     a0=T.mix(terra1.mul(T.vec3(1.02,1,.98)),T.texture(t,T.vec2(p.z.negate(),p.x).div(2.6).add(.2)).rgb.mul(T.vec3(1.75,1.55,1.4)),rado.mul(.8)),
+     bianca=T.smoothstep(1.15,.6,T.vec2(p.x.sub(3.85).div(1.6),p.z.sub(16.5).div(.5)).length().add(nM.mul(.45))),
+     a=T.mix(a0,T.vec3(T.dot(T.texture(tt,q.div(.95)).rgb,T.vec3(.3,.5,.2)).mul(1.55)).mul(T.vec3(1.12,1,.82)),bianca.mul(.8)),
     b=T.texture(e,q.div(1.7)).rgb,verde=T.smoothstep(.0,.5,nM.add(nL)).mul(.35),su=T.uv().y,
-    pr=T.vec3(.058,.075,.032).mul(T.dot(b,T.vec3(.3,.5,.2)).mul(5).add(.25)),c=T.mix(T.mix(a.mul(T.vec3(1.75,1.55,1.4)),pr,verde),pr.mul(nM.mul(.2).add(nL.mul(.3)).add(1)),su);
+    pr=T.vec3(.058,.075,.032).mul(T.dot(b,T.vec3(.3,.5,.2)).mul(5).add(.25)),c=T.mix(T.mix(a,pr,verde.mul(rado).mul(bianca.oneMinus())),pr.mul(nM.mul(.2).add(nL.mul(.3)).add(1)),su);
   return {colore:c,rilievo:T.dot(c,T.vec3(.3,.5,.2)),alfa:T.uv().x}}
-/* pietre grigie, appena calde (foto, giro 165). Muro a secco (Poly Haven, broken_wall, CC0, tessera 3 m), con il verde che scende dall'alto */
-function muroSecco(){const a=T.texture(tess('muro_secco_diff.webp'),T.vec2(lungo,T.mix(p.y,p.z,T.step(.7,N.y))).div(3)).rgb,l=T.dot(a,T.vec3(.3,.5,.2)),
-    q=p.y.sub(p.x.add(4.4).mul(.15).add(5.4).max(4.9)),verde=T.smoothstep(-.9,.1,q.add(nM.mul(.9))).mul(T.step(p.z,18.5));
-  return {colore:T.mix(T.mix(a,T.vec3(l).mul(T.vec3(1.08,1,.88)),.62).mul(.95),T.vec3(.07,.10,.035).mul(l.mul(2.2).add(.3)),verde.mul(.75)),rilievo:l}}
+/* muro a secco (giro 166): pietre calcaree grigie con i giunti neri, sotto la roccia scavata; immagine e rilievo da tools/muri_giardino.py, uv in giri di 4 m da terra.
+   Chiazze più calde e più scure larghe metri, perché la ripetizione non si veda; il verde scende dall'alto */
+function muroSecco(){const a=T.texture(tess('giardino_muro.webp'),T.uv()).rgb,n=T.texture(M.texture('giardino_muro_nor.webp',{srgb:false,metri:1}),T.uv()).rgb,l=T.dot(a,T.vec3(.3,.5,.2)),
+     q=p.y.sub(p.x.add(4.4).mul(.15).add(5.4).max(4.9)),verde=T.smoothstep(-.7,.1,q.add(nM.mul(.9))).mul(T.step(p.z,18.5)).mul(T.step(-17.8,p.x)),tono=nL.mul(.35).add(nM.mul(.22)).add(1);
+  let c=a.mul(1.5).mul(tono).mul(T.mix(T.vec3(1),T.vec3(1.07,1,.88),T.smoothstep(.0,.6,nM.sub(nL.mul(.6)))));
+  c=T.mix(c,c.mul(T.vec3(.62,.66,.5)),T.smoothstep(.2,.7,nM.mul(-1).add(nL.mul(.4))).mul(.6));
+  return {colore:T.mix(c,T.vec3(.07,.10,.035).mul(l.mul(4).add(.3)),verde.mul(.7)),rilievo:l,normale:T.normalMap(n,T.vec2(1.1))}}
 const x1=LO(ZR-.3)-.02;
 const R=new THREE.Group();M.S.add(R);
 /* finestre e porte: [x, larghezza, quota, altezza, tipo]; 'buco' = feritoia senza infisso */
@@ -592,14 +607,21 @@ telo(M,[-174,-60,-38,-30,-24,-21,-19.6,-18.4,-9,0,6,20,60,166],[-181,-60,...RIGH
 {const g=new THREE.Group();M.S.add(g);E.slice(1).forEach((b,i)=>{const a=E[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     M.parete({da:a,a:b,h:b[0]<-5.5?.32:.05,base:u=>VY(a[1]+(b[1]-a[1])*u/l)-.1,sp:b[0]<-5.5?.34:.26,mat:M.comune.conci,padre:g})});fondi(M,g)}
 /* muro a secco lungo il giardino; al gazebo rientra e in fondo diventa più alto: base intonacata, sopra pietre a secco verso il portale e conci di tufo dall'altra parte (foto) */
-const secco=nodo(muroSecco,1,.05);
-M.parete({da:[-17.6,ZM+.2],a:[XG+.2,ZM+.2],h:u=>ripa(u-17.6)+.06*Math.sin(u*2.3)+.05*Math.sin(u*5.1),base:1.2,sp:.5,mat:secco,padre:R});
-M.parete({da:[XG,ZM],a:[XG,ZG+.2],h:u=>ripa(XG)+.5*u/3.5,base:2.4,sp:.45,mat:secco,padre:R});
-M.parete({da:[4.6,ZG+.2],a:[12.7,ZG+.2],h:u=>7.25+.12*Math.sin(u*1.9)+.07*Math.sin(u*4.7),base:3,sp:.5,mat:secco,padre:R});
+const secco=nodo(muroSecco,1,.05),cimaS=u=>ripa(u-17.6)+.06*Math.sin(u*2.3)+.05*Math.sin(u*5.1),cimaL=u=>ripa(XG)+.5*u/3.5,cimaF=u=>7.25+.12*Math.sin(u*1.9)+.07*Math.sin(u*4.7),pt=o=>GIA.uvPietre(o,terra);
+pt(M.parete({da:[-17.6,ZM+.2],a:[XG+.2,ZM+.2],h:cimaS,base:1.2,sp:.5,mat:secco,padre:R}));
+pt(M.parete({da:[XG,ZM],a:[XG,ZG+.2],h:cimaL,base:2.4,sp:.45,mat:secco,padre:R}));
+pt(M.parete({da:[4.6,ZG+.2],a:[12.7,ZG+.2],h:cimaF,base:3,sp:.5,mat:secco,padre:R}));
+/* la faccia con le pietre che sporgono (giro 166) */
+[{da:[-17.6,ZM-.05],a:[XG+.225,ZM-.05],fuori:[0,-1],h:cimaS,base:m=>terra(m-17.6)-.1,terra:m=>terra(m-17.6)},
+ {da:[XG+.225,ZM-.05],a:[XG+.225,ZG],fuori:[1,0],h:cimaL,base:()=>terra(XG)-.1,terra:()=>terra(XG),u0:.63},
+ {da:[4.6,ZG-.05],a:[12.6,ZG-.05],fuori:[0,-1],h:cimaF,base:()=>5.2,terra:m=>terra(m+4.6),u0:.2,sporge:.1}].forEach(o=>M.metti(R,GIA.muroPietre(M,o),secco));
+M.metti(R,GIA.sassi(M,mergeGeometries),secco);
 /* muro dallo spigolo al portale e portale: arco, tettuccio, due ante scure con il ventaglio */
 const chiaro=nodo(muroPortale);
-function muroPortale(){const d=T.texture(tess('intonaco_diff.webp'),T.vec2(lungo,p.y).div(2.4)).r.div(.6),sporco=T.smoothstep(6.4,4.9,p.y.add(nM.mul(.8)));
-  return {colore:T.vec3(.60,.50,.40).mul(d.sub(1).mul(.8).add(1)).mul(nM.mul(.12).add(1)).mul(sporco.mul(-.3).add(1)),rilievo:d}}
+function muroPortale(){const pl=intonaco2.r.mul(2),so=intonaco2.g.mul(2),g=giunti(.27,.52,.016).mul(T.smoothstep(-.45,.15,nM)),sporco=T.smoothstep(6.4,4.9,p.y.add(nM.mul(.8))),
+    bianco=T.smoothstep(.1,.35,nM.add(nL.mul(.5)).add(intonaco2.b.sub(.5))).mul(T.step(17.5,p.z)).mul(T.step(p.y,6.6));   /* dietro il gazebo restano pezzi di intonaco bianco */
+  const c=T.mix(T.vec3(.60,.50,.39).mul(so.sub(1).mul(.9).add(1)),T.vec3(.62,.60,.56).mul(pl.sub(1).mul(1.2).add(1)),bianco.mul(.75));
+  return {colore:c.mul(g.mul(bianco.oneMinus()).mul(-.22).add(1)).mul(nM.mul(.14).add(1)).mul(sporco.mul(-.3).add(1)),rilievo:so.mul(.45).sub(g.mul(.4))}}
 const PO=new THREE.Group();M.S.add(PO);   /* per conto suo: sta di lato al retro, e deve togliersi quando la vista passa di lì */
 M.parete({da:[8.62,ZR-.1],a:[10.4,11.3],h:7.75,base:2.5,sp:.4,mat:chiaro,padre:PO});
 M.parete({da:[4.6,ZG-.03],a:[12.5,ZG-.03],h:u=>5.35+.05*u,base:3,sp:.12,mat:chiaro,padre:R});M.parete({da:[XG,ZG+.18],a:[4.7,ZG+.18],h:u=>7.75+(u>1.4?.12:0),base:3,sp:.55,mat:chiaro,padre:R});
@@ -624,11 +646,11 @@ M.parete({da:A0,a:A1,h:cp-.75,base:2.5,sp:1.9,mat:chiaro,padre:PO,fori:[{u:uc,w:
   scala(O,grigio,-11.3,-1,17,.173,.27,1.1,-17.6);PI2.push([.85,.06,.42,-13.6,7.25,ZR+.2]);
   /* corpo basso in fondo: due finestrelle con la grata, il passaggio buio, una porta murata; sopra la terrazza */
   const WF=[[14.58,.78,3.8,.7],[11.82,.74,3.8,.7]],PF=[14.8,1.55,1.5,1.95],ZS=16.55;
-  M.parete({da:[XF,ZR],a:[XF,ZS],h:u=>5.55+.03*Math.sin(u*3),base:1,sp:.5,mat:grigio,padre:O,fori:[...WF,PF].map(([z,w,y0,h])=>({u:z-ZR,w,h,y0}))});
-  BU.push([.05,2.1,1.9,XF-1.4,1.5,PF[0]]);VE.push([1.4,.05,1.9,XF-.7,3.5,PF[0]]);
-  const FE=[[.1,3.6,.1,XF+.3,1.7,13.05]];WF.forEach(([z,w,y,h])=>{BU.push([.05,h,w,XF-.2,y,z]);[-1,0,1].forEach(k=>FE.push([.03,h,.03,XF+.18,y,z+k*w*.27]));[.3,.7].forEach(k=>FE.push([.03,.03,w,XF+.18,y+h*k,z]));
-    [[.16,h+.3,w/2+.08],[.16,h+.3,-w/2-.08]].forEach(([d,H,o])=>PI2.push([.1,H,d,XF+.27,y-.15,z+o]));PI2.push([.1,.15,w,XF+.27,y+h,z],[.12,.15,w,XF+.28,y-.15,z])});
-  [[.14,2.05,12.5],[.14,2.05,11.35]].forEach(([d,h,z])=>PI2.push([.06,h,d,XF+.26,1.6,z]));PI2.push([.06,.16,1.3,XF+.26,3.55,11.93]);PI2.push([.62,.1,ZS-ZR,XF,5.55,(ZR+ZS)/2]);
+  M.parete({da:[XF,ZR],a:[XF,ZS],h:u=>5.55+.03*Math.sin(u*3),base:1,sp:.5,mat:grigio,padre:O,fori:[...WF.map(([z,w,y0,h])=>({u:z-ZR,w,h,y0})),{punti:GIA.VARCO.map(([a,b])=>[PF[0]-ZR+PF[1]/2-a*PF[1],PF[2]+b*PF[3]])}]});
+  /* dentro, un vano buio chiuso da tutti i lati */
+  blocchi(M,[[.05,2.4,2.6,XF-2.2,1.2,PF[0]],[2,.05,2.6,XF-1.25,3.55,PF[0]],[2,2.4,.05,XF-1.25,1.2,PF[0]-1.25],[2,2.4,.05,XF-1.25,1.2,PF[0]+1.25],[2,.05,2.6,XF-1.25,1.7,PF[0]]],new THREE.MeshStandardNodeMaterial({color:0x0d0b0a,roughness:1}),O);
+  const FE=[];WF.forEach(([z,w,y,h])=>{BU.push([.05,h,w,XF-.2,y,z]);[-2,-1,0,1,2].forEach(k=>FE.push([.012,h,.012,XF+.16,y,z+k*w*.19]));[.17,.34,.5,.67,.84].forEach(k=>FE.push([.012,.012,w,XF+.16,y+h*k,z]))});
+  PI2.push([.62,.1,ZS-ZR,XF,5.55,(ZR+ZS)/2]);   /* cornici sbeccate, architrave, pluviale e porta murata: in giardino.js (giro 166) */
   const lastrico=nodo(terrazza,.97,.02);blocchi(M,[[5.8,.1,ZS-ZR,XF-3.1,4.8,(ZR+ZS)/2]],lastrico,O);
   /* facciata alta in fondo: spalla più alta verso il retro, nicchia a punta, canna di camino tagliata, arco a rilievo con la finestra rossa */
   const XT=-27.26,FT=[[13.65,.7,8.4,1.2],[14.2,1.0,5.0,1.45],[12.0,.26,5.0,1.0]];
@@ -645,9 +667,7 @@ M.parete({da:A0,a:A1,h:cp-.75,base:2.5,sp:1.9,mat:chiaro,padre:PO,fori:[{u:uc,w:
   blocchi(M,LE,legno,O);blocchi(M,VE,scuro,O);blocchi(M,PI2,pietraL,O);blocchi(M,[[.11,9,.11,-22.5,4.3,ZR+.08]],ferro,O);fondi(M,O);aFianco(M,O,'deposito',['laboratorio'],[2,14])}
 scala(R,chiaro,4.45,1,8,.181,.236,1.5,8.35);
 /* di sera le due lampade sul muro (foto): una calda e il faretto freddo. Un conto nel muro e nel terreno, nessuna luce in più */
-{const acc=T.uniform(0),E=[[-6.24,5.75,[1,.62,.25],1],[-1.3,5.75,[.86,.95,1],1.5]].reduce((e,[x,y,c,f])=>{const d=T.vec3(x,y,ZR+.32).sub(p),q=d.length().add(.05),u=d.div(q);
-    return e.add(T.vec3(...c).mul(T.normalWorldGeometry.dot(u).max(0).mul(T.smoothstep(-.1,.55,u.y)).div(q.mul(q).add(.35)).mul(f)))},T.vec3(0));
-  [grigio,suolo].forEach(m=>{m.emissiveNode=T.diffuseColor.rgb.mul(E).mul(acc).mul(T.step(ZR-.4,p.z))});M.allOra(h=>{acc.value=5*sera(h)});M.comune.lampade=acc}
+{const acc=T.uniform(0),E=GIA.luce(T,acc,ZR);[grigio,suolo,secco,chiaro].forEach(m=>{m.emissiveNode=T.diffuseColor.rgb.mul(E)});M.allOra(h=>{acc.value=GIA.quantoSera(h)})}
 /* pluviale all'angolo della facciata alta, sopra la terrazza dietro la scala */
 blocchi(M,[[.11,6.6,.11,3.75,6.65,ZT-.17],[.24,.22,.2,3.75,13.2,ZT-.18]],ferro,G);
 /* il terreno non fa ombra, ed è disegnato prima dell'asfalto, che in fondo al vicolo sfuma e deve lasciarlo vedere */

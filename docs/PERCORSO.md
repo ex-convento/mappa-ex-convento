@@ -616,3 +616,14 @@ Francesco, con 16 immagini dal drone e da terra: «Inizia ad aggiungere il giard
 - **Pini** spostati dove sono; dal giardino le chiome non spariscono più quando ci si cammina sotto.
 - **Palco, sedute e gazebo** erano esclusi al giro 114: Francesco li ha richiesti.
 - **Peso:** giardino 66 000 triangoli, mappa 1 491 000, 107 programmi (erano 100), al massimo 10 texture. Processore rallentato 4 volte, partendo da fuori: aperta 4,9 s contro 4,5, completa 24,8 contro 24,2. Con l'imitazione dell'iPhone (giro 164) nessun punto nero. Da misurare sul telefono.
+
+## Giro 166 — il giardino da vicino (25/12/2026)
+Francesco: «va assolutamente migliorata la qualità dei dettagli delle texture», le barre di corten attraversavano il muro a secco, le onde del bancone e la scritta BAR sono assi e OSB sagomati e dipinti, manca il lampadario nero a cupola del bar, la porta in fondo è un muro sfondato.
+- **Muro a secco:** pietre in vero rilievo (fino a 13 cm) sopra la fascia di roccia scavata, come nella foto; immagine, rilievo fine e forma escono dallo stesso script (`tools/muri_giardino.py`), quindi combaciano. Con la stessa pietra: massi del bar, sassi sparsi, bordi del varco, cornici delle finestrelle (`sassi` in `prova/stanze/giardino_muri.js`).
+- **Barre di corten:** piede staccato dal muro e testa appoggiata al ciglio, su una retta sola (`zp`); corrente dietro, con i morsetti. Non entrano più nelle pietre.
+- **Intonaco e terreno nuovi:** intonaco con crepe, colature e chiazze cadute dove si vede il tufo a filari; terra battuta con sassolini, erba rada, ciuffi veri, ghiaia bianca davanti al bar.
+- **Bancone:** ogni asse e ogni lettera ricalcata punto per punto sulla foto (`tools/sagome_bar.py`), spessa 1,8 cm, con le sue sfumature, lo sporco e il taglio di compensato o di OSB a vista. Assi dei bancali, piano, bottiglie, secchiello, stracci, scatola, massi e corde ai posti della foto.
+- **Lampadario** nero a cupola al centro del gazebo. La luce della sera è un conto nei materiali come per le due lampade sul muro (ora in un posto solo, `luce` in `giardino_muri.js`): nessuna luce in più, il bancone fa ombra davanti a sé.
+- **In fondo:** varco dal contorno irregolare (`VARCO`) con le pietre rotte nello spessore del muro, buio dentro con due pali, architrave a pezzi, calcinacci; finestrelle con cornici consumate e grata fitta, porta murata a blocchi, pluviale in due pezzi. `M.parete` accetta ora un foro dal contorno qualsiasi (`punti`).
+- **Texture intere anche sul telefono** (1024 punti) per le cinque nuove: si guardano da vicino, circa 1 MB in più da scaricare.
+- **Peso:** 1 573 000 triangoli (erano 1 491 000), 108 programmi (erano 107), al massimo 10 texture. Apertura dal giardino con il processore rallentato 4 volte: 1,9 s, completa 24,9. Con l'imitazione dell'iPhone nessun punto nero, di giorno e di sera. Da misurare sul telefono.

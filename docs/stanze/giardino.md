@@ -22,12 +22,22 @@ Calcolo unico delle camere di nove immagini (stessi punti visti da più posizion
 | Corpo alto a sud | `x` da -34 a -17,6, `z` da 16,55, 11,15 m |
 | Pini | posti dalla ripresa dall'alto, in `prova/stanze/dintorni.js` |
 
+| Barre di corten | `x` 0,95 … -8,6; a `h` metri da terra `z = 16,42 + 0,118·h`; corrente a 1,32 m |
+| Bancone del bar | faccia a `z = 16,7`, largo 2,4 m, piano a 1,15 m; sagome in `giardino_sagome.js` (millimetri, dalla foto) |
+| Lampadario | centro del gazebo, bordo della cupola a 2,0 m da terra |
+| Varco sfondato in fondo | `x = -21,3`, `z` 14,0–15,6, alto 1,95 m; contorno `VARCO` in `giardino_muri.js` |
+
+## Come si rifà (giro 166)
+- `python3 tools/sagome_bar.py`: assi sagomate e scritta BAR (contorni e immagine).
+- `python3 tools/muri_giardino.py <cartella>`: muro a secco, intonaco, terreno, partendo dai file di Poly Haven elencati in `FONTI.md`.
+
 ## Come si comporta
 - Guardando il Deposito dal retro, giardino, terreno e muro spariscono insieme (`via` in `giardino.js`, `segue` in `esterno.js`). `appeso: true` lascia toccabili le cose del giardino.
 - Camminando con lo zoom l'altezza segue il terreno (`suolo` nella descrizione della stanza).
-- Di sera le due lampade sul muro (una calda, un faretto freddo) sono un conto nei materiali di muro, terreno e oggetti: nessuna luce in più.
+- Di sera le due lampade sul muro (una calda, un faretto freddo) e la cupola del bar sono un conto nei materiali di muro, terreno e oggetti: nessuna luce in più.
 
 ## Scelte e cose da confermare
 - Prima palco, sdraio e gazebo erano esclusi perché temporanei (giro 114); Francesco li ha chiesti con le foto del giro 165.
 - Non riportati: persone, cartelli, scritte (tranne l'insegna BAR, fatta a mano), casse e attrezzi di passaggio.
+- Il lampadario del bar nelle foto non si distingue: forma e misura (44 cm) dalla descrizione di Francesco.
 - **Da confermare con Francesco:** se palco e gazebo ci sono sempre; nome della porta del portale (P7); dove portano le due porte in cima alle scale; superficie (stimata).

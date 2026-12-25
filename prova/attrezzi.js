@@ -460,7 +460,7 @@ function foro(c,w,y0,h,arco){const p=new THREE.Path(),x0=c-w/2,x1=c+w/2;p.moveTo
 function parete({da,a:fine,h,sp=.2,fori=[],mat,base=0,padre=S}){
   const dx=fine[0]-da[0],dz=fine[1]-da[1],L=Math.hypot(dx,dz),sh=new THREE.Shape(),alt=typeof h==='function'?h:()=>h,b=typeof base==='function'?base:()=>base;
   sh.moveTo(0,b(0));for(let i=1;i<=24;i++)sh.lineTo(L*i/24,b(L*i/24));for(let i=24;i>=0;i--)sh.lineTo(L*i/24,alt(L*i/24));sh.lineTo(0,b(0));
-  fori.forEach(f=>sh.holes.push(foro(f.u,f.w,f.y0||0,f.h,f.arco)));
+  fori.forEach(f=>sh.holes.push(f.punti?new THREE.Path(f.punti.map(q=>new THREE.Vector2(...q))):foro(f.u,f.w,f.y0||0,f.h,f.arco)));   /* punti: un varco dal contorno qualsiasi */
   const g=new THREE.ExtrudeGeometry(sh,{depth:sp,bevelEnabled:false,curveSegments:24});g.translate(0,0,-sp/2);
   g.rotateY(Math.atan2(-dz,dx));g.translate(da[0],0,da[1]);
   return metti(padre,uvMetri(g),mat)}
