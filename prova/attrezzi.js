@@ -654,7 +654,9 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
      passo di coda: il telefono ridisegna e sente le dita lo stesso, tra un pezzo e l'altro. Si riconosce dalla funzione senza argomenti (il ciclo dei fotogrammi ne
      ha due); un'attesa vera ogni 12 pezzi, per sicurezza (giro 146: da solo guadagna poco, il grosso erano i programmi rifatti) */
   let inCorso=0,pezzi=0;const RAF=self.requestAnimationFrame.bind(self),coda=new MessageChannel(),attesa=[];coda.port1.onmessage=()=>attesa.shift()?.(performance.now());
-  self.requestAnimationFrame=f=>{if(inCorso&&!f.length&&++pezzi%12){attesa.push(f);coda.port2.postMessage(0);return 0}return RAF(f)};
+  /* mentre si tocca lo schermo (rp.inUso) l'attesa torna vera: un pezzo di 8 ms per fotogramma, e la mappa si muove fluida (giro 154) */
+  rp.inUso=()=>false;
+  self.requestAnimationFrame=f=>{if(inCorso&&!f.length&&!rp.inUso()&&++pezzi%12){attesa.push(f);coda.port2.postMessage(0);return 0}return RAF(f)};
   /* si prepara ciò che la camera vede (tutto = true: anche il resto) e al livello di disegno (_callDepth) della passata vera (la terza: schermo, FXAA, scena): altrimenti al primo fotogramma three.js rifà il lavoro, e la mappa si blocca (giro 146) */
   let fila=Promise.resolve();/* una preparazione alla volta: three.js non ne regge due insieme */
   const subito=(o,tutto,mats)=>{inCorso++;const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget,v=o.visible;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
@@ -685,15 +687,15 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   /* mette in bozza i materiali nuovi di un gruppo e prepara ciò che serve per mostrarlo; restituisce i materiali da preparare davvero, con i loro pezzi */
   rp.abbozza=async(...gruppi)=>{const L=new Map();gruppi.forEach(o=>o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.visible||x.isMeshBasicMaterial||VISTI.has(x)&&!L.has(x))return;VISTI.add(x);NON.add(x);if(!L.has(x))L.set(x,[]);L.get(x).push(m)})}));
     for(const o of gruppi)await rp.prepara(o,true).catch(e=>console.warn('compileAsync',e));return L};
-  /* prepara davvero n materiali di L, i più grandi sullo schermo; restituisce la parte dello schermo che resta in bozza (0–1) */
+  /* prepara davvero n materiali di L, i più grandi sullo schermo, e li toglie da L; restituisce quelli pronti, da mostrare con rp.svela, e la parte dello schermo che resta in bozza (0–1) */
   rp.completa=async(L,n)=>{cam.updateMatrixWorld();vista.setFromProjectionMatrix(mv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     const P=[...L].map(([x,ms])=>[x,ms.reduce((t,m)=>{const g=m.isInstancedMesh?m:m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sfera.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
       const r=sfera.radius,d=Math.max(sfera.center.distanceTo(cam.position),r,.1);
       /* prima gli edifici e i pavimenti, poi i dintorni: prati e colline (enormi) e alberi (copie) contano meno */
       return t+(vista.intersectsSphere(sfera)&&cam.layers.test(m.layers)?Math.min(1,(r/d)**2)*(m.isInstancedMesh?.15:r>35?.25:m.name.startsWith('pavimento')?4:1):0)},0)]).sort((a,b)=>b[1]-a[1]);
-    const q=P.slice(0,n).map(p=>p[0]);await rp.prepara(S,true,new Set(q)).catch(e=>console.warn('compileAsync',e));
-    q.forEach(x=>{L.delete(x);NON.delete(x);BOZZE.get(x)?.m.dispose();BOZZE.delete(x)});
-    return P.slice(n).reduce((t,p)=>t+p[1],0)/(rp.tutto=Math.max(rp.tutto||0,P.reduce((t,p)=>t+p[1],0))||1)};
+    const q=P.slice(0,n).map(p=>p[0]);q.forEach(x=>L.delete(x));await rp.prepara(S,true,new Set(q)).catch(e=>console.warn('compileAsync',e));
+    return[q,P.slice(n).reduce((t,p)=>t+p[1],0)/(rp.tutto=Math.max(rp.tutto||0,P.reduce((t,p)=>t+p[1],0))||1)]};
+  rp.svela=x=>{NON.delete(x);BOZZE.get(x)?.m.dispose();BOZZE.delete(x)};
   return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------

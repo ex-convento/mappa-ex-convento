@@ -50,3 +50,5 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 - Vista «Dentro» spostata nel corridoio libero; `portali` per il disegno con l'edificio chiuso.
 
 - **Giro 150:** pavimento con lo stesso tono dello Studio, non più scurito; meno polvere sulle pedane.
+
+- **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.

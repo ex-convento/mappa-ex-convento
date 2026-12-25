@@ -83,8 +83,8 @@ const soff=z=>4.34+(z-TAGLIO)*.17,ZF=8.95;
 /* parapetto della scala: resta sempre (nessuno: non segue lo spaccato) */
 lato(parete({da:[-4.85,5.5],a:[-4.85,7.79],h:u=>1.7+u*.73,sp:.2,mat:MURO}),'nessuno');
 
-/* ---------- pavimento, pedane e scala ---------- */
-{const g=new THREE.PlaneGeometry(9.8,4.24);g.rotateX(-Math.PI/2);g.translate(.72,.001,4.6);metti(S,uvMetri(g),PAV,false).name='pavimento_deposito'}
+/* ---------- pavimento, pedane e scala ---------- comincia dove finisce quello del Laboratorio (z 2,498): sovrapposti di 2 cm lasciavano una riga tratteggiata sulle porte (giro 154) */
+{const g=new THREE.PlaneGeometry(9.8,4.222);g.rotateX(-Math.PI/2);g.translate(.72,.001,4.609);metti(S,uvMetri(g),PAV,false).name='pavimento_deposito'}
 /* pedana: pianta [[x, z], ...] alta PED; sopra le piastrelle, davanti l'intonaco ocra */
 function pedana(pts,h=PED,fronte=OCRA){const sh=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);g.translate(0,h,0);metti(S,uvMetri(g),PAV).castShadow=false;
   const f=new THREE.ExtrudeGeometry(sh,{depth:h-.002,bevelEnabled:false});f.rotateX(-Math.PI/2);metti(S,uvMetri(f),fronte)}

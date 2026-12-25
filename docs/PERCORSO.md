@@ -480,3 +480,17 @@ Misura sull'iPhone dopo il giro 152: prima apertura **aperta in 4,2 s, completa 
 - **Risultato:** 79 programmi diversi invece di 103. Stanze ed esterno, giorno e sera, e gioco della gatta: come prima.
 - **Guardato e lasciato:** il lavoro del processore all'apertura è sparso tra tante funzioni, nessuna pesa più del 5%. Nell'esterno restano una quarantina di materiali che cambiano solo nel colore calcolato: si potrebbero unire, ma vanno riscritti.
 - **Misurato da Francesco (25 dicembre, 11:50):** prima apertura aperta in 4,9 s, completa in 33,7, 88 programmi. Al giro 148, con WebGPU, nella stessa prova erano 18 e 140–150.
+
+### Giro 154 — la luce passa dalle porte, meno scatti mentre si carica (25 dicembre 2026)
+
+Francesco: a mappa caricata si muove «molto fluida», prima va a scatti; il pavimento va bene, ma ci sono «strane linee di ombra tra una sala e l'altra».
+
+- **Le linee:** la luce di ogni sala era calcolata da sola, quindi i faretti del Laboratorio si fermavano sul filo del muro e la soglia, che fa parte del pavimento accanto, era più di due volte più scura (0,27 contro 0,72). Ora:
+  - `tools/luce_sala.js` dà a ogni sala anche i **faretti delle sale vicine**, che entrano dalle porte vere;
+  - `tools/cuci_porte.py` **cuce i pavimenti** attorno alle porte: misura i due lati e spalma la differenza in uno o due metri. Va lanciato ogni volta che si ricalcola una delle tre sale, con le tre cartelle.
+  - Luce di Laboratorio, Deposito e Studio ricalcolata con i mobili di adesso.
+- **Riga tratteggiata sulle porte del Deposito:** i due pavimenti erano sovrapposti di 2 cm alla stessa quota. Ora quello del Deposito comincia dove finisce quello del Laboratorio.
+- **Scatti durante il caricamento:**
+  - i materiali pronti si mostrano pochi per volta (prima dieci insieme: circa un secondo fermo sull'iPhone), uno solo se si sta toccando lo schermo;
+  - mentre si trascina, le stanze nuove e i gruppi di programmi aspettano che le dita si fermino, al massimo 3 secondi (`quieto` in `nuova/motore.js`).
+  - Resta un fermo breve quando nasce una stanza intera.
