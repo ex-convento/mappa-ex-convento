@@ -32,7 +32,12 @@ Esterno, giro 114 (Poly Haven, CC0, solo la mappa colore; tinte in pagina guarda
 - `tetto_diff.webp`: [rustic_stone_wall_02](https://polyhaven.com/a/rustic_stone_wall_02) di Amal Kumar (tessera 1,5 m). Tutti i tetti e le terrazze (al posto di precast_stone_paving, tolta).
 - `cortile_diff.webp`: [grass_path_2](https://polyhaven.com/a/grass_path_2) di Rob Tuytel. Giardino dietro il convento.
 - `erba_diff.webp`: [leafy_grass](https://polyhaven.com/a/leafy_grass) di Charlotte Baglioni (512 px, 256 sul telefono). Terreno sopra il muro a secco.
-- `muro_secco_diff.webp`: [broken_wall](https://polyhaven.com/a/broken_wall) di Rob Tuytel (tessera 3 m). Muro a secco del giardino.
+
+Giardino, giro 166 (Poly Haven, CC0, 2K, ricomposte con `tools/muri_giardino.py`):
+- `giardino_muro.webp`, `giardino_muro_nor.webp` e `prova/stanze/giardino_rilievo.js`: [stone_wall](https://polyhaven.com/a/stone_wall), [rock_face_03](https://polyhaven.com/a/rock_face_03), [worn_rock_natural_01](https://polyhaven.com/a/worn_rock_natural_01), resi grigi. Muro a secco, massi, cornici in fondo.
+- `giardino_intonaco.webp`: [plastered_stone_wall](https://polyhaven.com/a/plastered_stone_wall) (rosso e blu) e worn_rock_natural_01 (verde). Retro del convento, corpi in fondo, portale.
+- `giardino_terra.webp`: [rocky_trail](https://polyhaven.com/a/rocky_trail) con sassolini e paglia disegnati. Terreno.
+- `bar_sagome.webp` (non scaricata): assi sagomate e scritta del bar, disegnate con `tools/sagome_bar.py`; dalla foto vengono solo i contorni.
 
 Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misurata nelle foto della stanza, che non sono nel progetto):
 - `lab_marmo.webp`, `lab_granito.webp`, `lab_granito_scuro.webp`, `lab_granito_fine.webp`, `lab_giallina.webp` (non scaricate): pietre dei tavoli, disegnate con `tools/pietre_lab.py` (giri 135 e 161).
