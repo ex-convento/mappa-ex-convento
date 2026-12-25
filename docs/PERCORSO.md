@@ -518,3 +518,16 @@ Francesco, dopo la prova con Blender: «**Lascia com'è** e comincia dalla vetri
 - **Costo:** un programma grafico in più, circa 95 000 triangoli in più (la mappa passa da 918 000 a un milione), un decimo di secondo di costruzione su computer; nella prova con processore rallentato 4 volte lo Studio si apre 0,2–0,6 s dopo. Non ancora misurato sull'iPhone.
 - **Porta buia di ponente (P6):** tolta la striscia di luce sbagliata a terra. Il pavimento usciva dalla sua carta di luce e prendeva una luce a caso: ora si ferma lì.
 - **`?blender=1` non vale più:** la vetrina ha vertici diversi, la pagina se ne accorge e usa la luce normale. Per rivedere la prova va rifatto il calcolo.
+
+### Giro 157 — il resto dello Studio come la vetrina (25 dicembre 2026)
+
+Francesco, vista la vetrina: «Vai». Stesso metodo su bancone, frigo e nicchia.
+
+- **Attrezzi comuni** (`prova/stanze/studio_smalto.js`, prima dentro la vetrina): tornio, tela delle decorazioni, materiale lucido, vetri, formula dei riflessi. Gli oggetti nuovi sono in `prova/stanze/studio_oggetti.js`, li posa `studio_arredi.js`.
+- **Riflessi per tutta la sala:** la formula della vetrina ora vale per tutti gli oggetti fatti con `pezzi()` nello Studio (`lucida` in `studio_smalto.js`): cromo, casco, schermi, plastica. Nessun programma grafico in più.
+- **Bancone:** truciolato a scaglie larghe come nella foto, rosoni con la vernice che manca nelle fessure, alzata di ceramica coi fiorellini di vetro, bicchieri di plastica, tablet acceso, bauletto.
+- **Sgabelli neri** disegnati qui al posto del modello scaricato. Francesco: «li hai fatti col **poggiapiedi al contrario**». Dalla foto: poggiapiedi a D, barra dritta contro i due tubi e arco **verso il bancone**; zeta dritta col gomito quasi a terra.
+- **Frigo e bottiglie:** plastica trasparente, etichette inventate senza marchi, porta di vetro con maniglia, riga di luce.
+- **Nicchia e scrivania:** sedie rosse a guscio unico con le cuciture, chitarra sfumata con tasti e corde, vasetti smaltati, computer acceso, sgabello bianco con lo schienale curvo.
+- **Il truciolato è un'immagine già pronta** (`prova/texture/studio_truciolato.webp`, 200 KB) disegnata da `tools/truciolato.js`: disegnarlo all'apertura costava 2 secondi con il processore rallentato 4 volte.
+- **Costo misurato qui** (processore rallentato 4 volte): apertura da 2,6 a 3,1 secondi rispetto a prima della vetrina, completa uguale; stessi programmi; da 918 000 a 1 060 000 triangoli. Sull'iPhone da misurare.

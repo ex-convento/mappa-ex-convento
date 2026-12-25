@@ -272,6 +272,8 @@ function pezzi(){
         q.setXYZ(i,p(X)*w/2*e,Math.max(0,(p(Y)*e+1)*h/2),p(Z)*d/2*e)}
       g.computeVertexNormals();return metriTondi(g,w/2,h)}),s,x,y0,z,[ry]),
     tubo:(punti,r,s,seg)=>agg(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(a=>new THREE.Vector3(...a)),false,'catmullrom',.05),seg||punti.length*4,r,6,false),s,0,0,0),
+    /* dove finisce un punto, nelle coordinate della stanza (per posare lì qualcosa fatto con altri attrezzi) */
+    punto:(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(base).toArray(),
     con(x,y,z,ry,f){const prima=base;base=prima.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z));f(P);base=prima;return P},
     mesh(p=S){const g=new THREE.BufferGeometry(),a=(k,A,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,n)),u=(k,A)=>g.setAttribute(k,new THREE.BufferAttribute(new Uint8Array(A),4,true));
       a('position',V,3);a('normal',N,3);a('uv',U,2);u('tinta',TI);u('dati',DA);u('grana',GR);
