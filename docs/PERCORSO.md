@@ -506,3 +506,15 @@ Francesco: «Prova la luce con Blender sullo Studio». È una **prova a parte**,
 - **Attenzione a non farsi ingannare:** nelle prime prove le ceramiche sembravano avere molto più volume, ma era un errore (31 000 vertici misurati dentro lo spessore dei pezzi, quindi al buio). Corretto con `SOLO=buio`.
 - **Giudizio:** non vale la pena rifarlo per le altre sale solo per questo. Per un salto vero conviene lavorare sulle forme (oggetti più dettagliati), sui materiali visti da vicino e sui riflessi.
 - **Costo:** circa 0,75 MB in più da scaricare e un'immagine di 1280 × 3840 punti in memoria (oggi 768 × 1344). Nessun programma con tipi di immagine nuovi.
+
+### Giro 156 — la vetrina delle ceramiche, pezzo per pezzo (25 dicembre 2026)
+
+Francesco, dopo la prova con Blender: «**Lascia com'è** e comincia dalla vetrina delle ceramiche». Lo Studio resta con la luce di prima; si prova la strada consigliata al giro 155 (forme, materiali da vicino, riflessi) su un oggetto solo.
+
+- **Prima:** sette forme uguali ripetute a caso, opache come gesso, con gli spigoli in vista. **Adesso** (`prova/stanze/studio_vetrina.js`): circa ottanta pezzi scelti dalle foto e posati uno a uno, ripiano per ripiano. Brocche col beccuccio, ciotole smerlate impilate, vaso a fisarmonica, pumi, tazze nere coi fili gialli, piatti schizzati, orecchini. Misure stimate a occhio.
+- **Come sono fatti:** ogni pezzo ha lo spessore vero, il labbro, il piede senza smalto e piccole irregolarità; i segni del tornio piegano la luce e da lontano spariscono. Le decorazioni sono disegnate dal codice su una tela di 1024 punti: nessuna foto nel progetto.
+- **Riflessi:** smalto e vetri riflettono applique, porta del Laboratorio e finestrella con una **formula** (`stanza` nel file): niente immagini dell'ambiente, che sull'iPhone costano (giro 152). Il fondo a specchio è fatto con una copia capovolta dei pezzi dentro la base.
+- **Non riportati:** la scritta sul vetro e i prezzi (i cartellini gialli sono vuoti).
+- **Costo:** un programma grafico in più, circa 95 000 triangoli in più (la mappa passa da 918 000 a un milione), un decimo di secondo di costruzione su computer; nella prova con processore rallentato 4 volte lo Studio si apre 0,2–0,6 s dopo. Non ancora misurato sull'iPhone.
+- **Porta buia di ponente (P6):** tolta la striscia di luce sbagliata a terra. Il pavimento usciva dalla sua carta di luce e prendeva una luce a caso: ora si ferma lì.
+- **`?blender=1` non vale più:** la vetrina ha vertici diversi, la pagina se ne accorge e usa la luce normale. Per rivedere la prova va rifatto il calcolo.
