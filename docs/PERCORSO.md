@@ -586,3 +586,15 @@ Francesco: «Tieni quella del 24 e rifai scaffale, spianatrice e tornio».
 - **Spianatrice:** la tela copre tutto il piano davanti, sfilacciata, con l'angolo che pende; il fianco del volantone è crema con la feritoia (prima era verde: il coperchio verde sta solo sul lato opposto); rullo zigrinato, quadrante, gancio, teli piegati dietro.
 - **Tornio alto:** piano, bordi e alzatina con le finiture nuove, piatto a cerchi, lampada con molle, campana bombata e bulbo, cavo e multipresa.
 - **Peso:** Laboratorio 253 000 triangoli (era 227 000), mappa 1 206 000, 96 programmi, al massimo 10 texture. Prova col processore rallentato: completa 22,7 s contro 22,0. Da misurare sul telefono.
+
+## Giro 163 — Deposito rifatto da vicino (25/12/2026)
+Francesco: «Sì, comincia il Deposito qui partendo dallo scan». Stesso metodo di Studio e Laboratorio, con in più le misure.
+- **Posti e grandezze dalla nuvola di punti:** le 1684 mappe di profondità dello scan messe insieme danno una pianta e dei prospetti colorati; affiancati agli stessi della mappa hanno mostrato errori che a occhio non si vedevano: scaffale blu 90 cm troppo a ovest, scaffali delle ceramiche con tre moduli invece di quattro e piani tutti uguali, molti oggetti grandi quasi il doppio, tavolo della batteria più basso di 15 cm e con i pezzi scambiati di posto. Tutto corretto; le misure sono nella scheda della stanza.
+- **Arredi nuovi** in `prova/stanze/deposito_arredi.js` (in `stanze/deposito.js` restano zone e viste): scaffali con montanti forati e travi zincate, blu con i fori, cartoni con il nastro, casse di polistirolo macchiate, cassette a listelli, gessi legati con la gomma, batteria con cerchi e tiranti, djembe con le corde, ceramiche in vista, testa di argilla, imballaggi.
+- **Sacchi e buste** (`borsa`): una forma sola a pieghe, con tre finali (annodata, afflosciata, sacco di carta chiuso), anche per la plastica trasparente.
+- **Riflessi** della sala su tutto quello che è lucido (`specchio.js`, come nelle altre due sale); metalli scuri dove non riflettono, non più bianchi.
+- **Muri:** intonaco caduto a strati col bordo netto; il parapetto della scala è bianco con una sola macchia, come nelle foto; scaglie più minute sul muro del vicolo; fronte delle pedane rosato, con gore chiare.
+- **Luce ricalcolata** con i mobili ai posti nuovi e ricucita sulle porte.
+- **Non riportati:** marchi, scritte, nomi, il telefono, la gatta (ha la sua pagina). **Pavimento non toccato** (approvato).
+- **Due faretti a est** girati verso la parete del vicolo: nello scan le due macchie di luce sono lì (z 4,35 e 6,3, a 2,15 m da terra), nella mappa puntavano al corridoio.
+- **Peso:** Deposito da 109 000 a circa 315 000 triangoli, mappa circa 1 410 000, 100 programmi (erano 96), al massimo 10 texture. Processore rallentato 4 volte: entrando dai forni la prima immagine arriva come prima (3,6 s contro 4,0), completa 26,9 contro 23,7; entrando proprio dal Deposito 4,8 s contro 2,7. Da misurare sul telefono: se pesa, il primo posto dove tagliare è il montaggio degli arredi del Deposito.

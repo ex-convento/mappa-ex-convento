@@ -1,5 +1,5 @@
 """Finiture da vicino del Laboratorio (giro 162): un'immagine sola, tutta disegnata qui guardando le foto di Francesco (nessun punto viene dalle foto; marchi, scritte e nomi
-non si riportano). Le celle sono le stesse di DET in prova/stanze/laboratorio_dettagli.js.   Uso: python3 tools/dettagli_lab.py prova/texture     → lab_dettagli.webp"""
+non si riportano). Le celle sono le stesse di DET in prova/stanze/laboratorio_dettagli.js (e di prova/stanze/deposito_arredi.js).   Uso: python3 tools/dettagli_lab.py prova/texture     → lab_dettagli.webp"""
 import sys, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -107,4 +107,46 @@ def quad(d):
     for i in range(14): a = 2.0 + i * .17; d.line(s(20 + np.cos(a) * -40 + 0, 32 + np.sin(a - 1.57) * 26, 20 + np.cos(a) * -46, 32 + np.sin(a - 1.57) * 30), fill='#3a3c40', width=2)
     d.arc(s(12, 4, 60, 60), -80, 80, fill='#3a3c40', width=3)
 g = Image.new('RGB', (128 * K, 64 * K), '#a9abaa'); quad(ImageDraw.Draw(g)); met(896, 704, np.asarray(g.resize((128, 64), Image.LANCZOS)) / 255.)
+# ---------- Deposito (giro 163): cartoni, polistirolo, cuscini, truciolato, sacchi, piano del tavolo, pelle di tamburo, vaso decorato ----------
+def quadro(x, y, w, h, f, fondo, grana=.02, seme=70):
+    g = Image.new('RGB', (w * K, h * K), fondo); f(ImageDraw.Draw(g)); im = np.asarray(g.resize((w, h), Image.LANCZOS)) / 255.; n = max(w, h); met(x, y, im * (1 + (rumore(n, seme, .3, 1.6)[:h, :w, None] * 2 + rumore(n, seme + 1, .02, 1.2)[:h, :w, None]) * grana))
+def frecce(d, x, y, l, c):
+    for k in (.3, .7): d.line(s(x + l * k, y + l * .75, x + l * k, y + l * .25), fill=c, width=int(1.6 * K)); d.polygon(s(x + l * k - 3, y + l * .35, x + l * k + 3, y + l * .35, x + l * k, y + l * .12), fill=c)
+    d.line(s(x + l * .15, y + l * .85, x + l * .85, y + l * .85), fill=c, width=int(1.4 * K)); d.rectangle(s(x, y, x + l, y + l), outline=c, width=K)
+def codice(d, x, y, w, h):
+    d.rectangle(s(x, y, x + w, y + h), fill='#e9e7e0'); a = x + 3
+    while a < x + w - 4: l = .6 + R.random() * 1.6; d.rectangle(s(a, y + 3, a + l, y + h * .6), fill='#26262a'); a += l + .8 + R.random() * 1.4
+    finto(d, x + 3, y + h * .68, w - 6, 2, '#55565c', passo=4, sp=1.4)
+def cartone(d):
+    for i in range(9): y = R.random() * 128; d.line(s(0, y, 128, y + R.normal(0, 1)), fill='#a47c52', width=K)
+    d.rectangle(s(56, 0, 72, 26), fill='#b99a72'); d.rectangle(s(56, 104, 72, 128), fill='#b99a72'); [frecce(d, 104, 14 + i * 24, 17, '#4a3322') for i in range(2)]; d.ellipse(s(105, 63, 120, 78), outline='#4a3322', width=int(1.5 * K)); finto(d, 12, 60, 60, 1, '#5a4028', sp=9); finto(d, 12, 76, 44, 2, '#6a4e34', passo=5); codice(d, 12, 92, 34, 24)
+quadro(512, 768, 128, 128, cartone, '#ab8459')
+def cartone2(d):
+    d.polygon(s(16, 8, 58, 18, 54, 38, 12, 28), fill='#e9e7e0'); finto(d, 22, 20, 26, 2, '#3a3a3e', passo=5)
+    for b in (56, 84):
+        d.line(s(24, b + 20, 104, b + 20), fill='#5f4630', width=K)
+        for i in range(5): d.rectangle(s(28 + i * 16, b, 36 + i * 16, b + 20), outline='#5f4630', width=K)
+    finto(d, 74, 112, 40, 2, '#6a4e34', passo=5)
+quadro(640, 768, 128, 128, cartone2, '#a27b50', seme=72)
+quadro(768, 768, 128, 64, lambda d: (d.rectangle(s(0, 26, 128, 38), fill='#c4a67c'), d.line(s(0, 32, 128, 32), fill='#7f5f3d', width=K), codice(d, 84, 6, 26, 16), [d.line(s(0, y, 128, y), fill='#a47c52', width=1) for y in (8, 18, 48, 57)]), '#b08a5f', seme=74)
+quadro(768, 832, 128, 64, lambda d: (d.rectangle(s(4, 5, 124, 14), fill='#d3d0c6'), d.line(s(0, 17, 128, 17), fill='#a9a69c', width=K), [d.rounded_rectangle(s(x, 30, x + 22, 40), 4 * K, fill='#cdcabf', outline='#b5b2a7') for x in (18, 88)], [d.ellipse(s(x, y, x + 2, y + 2), fill='#b9b3a2') for x, y in R.random((40, 2)) * [126, 62]]), '#e2dfd6', .03, 76)
+def righe_c(d):
+    x = 0
+    for w, c in ((9, '#2f5560'), (3, '#e2d6b4'), (12, '#c98a5c'), (2, '#2a2422'), (9, '#d9b98a'), (2, '#2a2422'), (12, '#c98a5c'), (3, '#e2d6b4'), (9, '#2f5560')): d.rectangle(s(0, x, 128, x + w), fill=c); x += w
+quadro(896, 768, 128, 64, righe_c, '#2f5560', .04, 78)
+def damasco(d):
+    for _ in range(70): x, y = R.random(2) * [128, 64]; r = 3 + R.random() * 7; a = R.random() * 360; d.arc(s(x - r, y - r, x + r, y + r), a, a + 210, fill=['#5d6a62', '#c9c5b2', '#7f8c84'][int(R.random() * 3)], width=int((.8 + R.random() * 1.4) * K))
+quadro(896, 832, 128, 64, damasco, '#9aa096', .04, 80)
+def osb(d):
+    for _ in range(620):
+        p = R.random(2) * 128; a = R.normal(0, 1); l, w = 6 + R.random() * 13, 2 + R.random() * 4; u = np.array([np.cos(a), np.sin(a)]); v = np.array([-u[1], u[0]]) * w / 2; b = R.normal(0, 22); d.polygon(s(*(p - v), *(p + u * l - v * .5), *(p + u * l + v * .5), *(p + v)), fill=tuple(int(np.clip(c + b, 0, 255)) for c in (182, 132, 76)), outline='#8a5f33' if R.random() < .3 else None)
+quadro(512, 896, 128, 128, osb, '#a8743e', seme=82)
+def sacco(d): d.rectangle(s(20, 30, 108, 52), fill='#2c3c4c'); finto(d, 26, 34, 70, 1, '#e4e2da', sp=13); d.ellipse(s(76, 62, 104, 90), outline='#5a86a8', width=3 * K); finto(d, 20, 64, 44, 4, '#54606a', passo=7, sp=3); d.rectangle(s(20, 100, 72, 112), fill='#5a86a8')
+quadro(640, 896, 128, 128, sacco, '#e2dfd6', .04, 84)
+im = np.ones((128, 128, 3)) * [.17, .115, .115]; im = mix(im, [.25, .19, .19], sm(-.4, 1.6, rumore(128, 86, .3)) * .6); im = mix(im, [.80, .79, .77], macchie(128, 128, 110, .3, 3.2) * .85); im = mix(im, [.55, .52, .52], tratti(128, 128, lambda d: [d.line(s(*p, *(p + R.normal(0, 9, 2))), fill=int(80 + R.random() * 150), width=K) for p in R.random((60, 2)) * 128]) * .5); met(768, 896, im)
+y, x = np.mgrid[0:128, 0:128].astype(float); r = np.hypot(x - 63.5, y - 63.5); im = np.ones((128, 128, 3)) * [.80, .79, .775]; im = mix(im, [.60, .59, .58], sm(.2, 1.8, rumore(128, 88, .14)) * sm(50, 10, r) * .8); im = mix(im, [.68, .67, .655], np.exp(-((r - 55) / 1.) ** 2) * .8); im = mix(im, [.45, .44, .43], macchie(128, 128, 30, .3, 1.6) * .6); met(896, 896, im)
+def vaso(d):
+    d.rectangle(s(0, 0, 128, 14), fill='#17120f'); d.rectangle(s(0, 74, 128, 82), fill='#17120f'); d.rectangle(s(0, 92, 128, 95), fill='#17120f')
+    for i in range(8): x = i * 16; d.polygon(s(x, 20, x + 8, 44, x + 16, 20, x + 16, 28, x + 8, 54, x, 28), fill='#17120f'); d.polygon(s(x + 8, 56, x + 12, 63, x + 8, 71, x + 4, 63), fill='#17120f'); d.ellipse(s(x + 6, 24, x + 10, 30), fill='#17120f')
+quadro(288, 816, 128, 104, vaso, '#b4784e', .03, 90)
 Image.fromarray((A * 255).round().astype(np.uint8)).save(sys.argv[1] + '/lab_dettagli.webp', quality=80, method=6)
