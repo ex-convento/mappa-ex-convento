@@ -11,10 +11,11 @@ Guida per Francesco e per i soci. **Non serve saper programmare**: tutti i testi
 | Esterno (facciata, piazzetta, vicolo) | `contenuti/esterno.json` (solo da vedere: niente porte né zone, contano solo nome, descrizione, numeri e caratteristiche) |
 
 Nel file trovi:
-- **stanza**: nome, descrizione, numeri e caratteristiche nel pannello laterale;
+- **stanza**: il nome è quello del pulsante sotto la mappa; la descrizione apre la scheda della stanza (scrivi a cosa serve, in una o due frasi); numeri e caratteristiche stanno in fondo, sotto «Misure e dettagli»;
 - **porte**: dove porta ogni porta (nel Laboratorio P1–P4; nella zona forni Ingresso, Arco, Porta; nel patio Bagno, Scala) ed eventuali note;
 - **zone**: nome, descrizione e "Cosa si fa qui" di ogni zona numerata;
 - **forno** (solo nelle zone dei forni): quale forno del gestionale è, `ROSSO`, `BLU`, `GRANDE` o `BIANCO`. Fa comparire nella scheda i posti liberi e il pulsante per prenotare: non cambiarlo;
+- **ricerca**: la casella in alto cerca nei nomi e nelle descrizioni di stanze, zone, ripiani e oggetti. Se un socio non trova una cosa, aggiungi la parola nella descrizione giusta;
 - **scaffali**: cosa c'è su ogni ripiano. Nel Laboratorio è rimasto un solo scaffale: i suoi testi sono sotto `"sinistro"` (`centrale` e `destro` servono solo alla mappa vecchia);
 - **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore e finestre.
 
@@ -55,7 +56,7 @@ Correggere il "Cosa si fa qui" di una zona:
 
 ## Se qualcosa va storto
 
-Se il file ha un errore (di solito una virgola o una virgoletta mancante), la mappa continua a funzionare ma mostra un **avviso rosso sotto la mappa** e non mostra i testi.
+Se il file ha un errore (di solito una virgola o una virgoletta mancante), la mappa continua a funzionare ma mostra un **avviso rosso nella scheda della stanza** e non mostra i testi.
 Per trovare l'errore incolla il contenuto del file in un validatore JSON (cerca "JSON validator") oppure torna alla versione precedente dalla cronologia del file su GitHub (**History**).
 
 ## Cosa NON si modifica qui

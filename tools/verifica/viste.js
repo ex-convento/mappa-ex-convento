@@ -4,7 +4,7 @@ const {apri,pronto,errori,BASE,soloStanze,file}=require('./comune.js');
 (async()=>{const [nome,stanza,st,ora,...viste]=process.argv.slice(2);const {b,p,err}=await apri(false,[300,400]);
  if(st!=='-')await soloStanze(p,st==='-'?null:st.split(','));
  await p.goto(BASE+'nuova/?riflessi=0&stanza='+stanza);await pronto(p,err,100000);await p.evaluate(h=>window.ora(h),+ora);
- await p.addStyleTag({content:'header,.views,.ora,#hint,#ov{display:none!important}#stage{position:fixed!important;left:0;top:0;width:300px!important;height:400px!important;min-height:0!important;z-index:99}'});
+ await p.addStyleTag({content:'.ui{display:none!important}#stage{position:fixed!important;left:0;top:0;width:300px!important;height:400px!important;min-height:0!important;z-index:99}'});
  const s=p.locator('#stage');let k=0;
  for(const v of viste){if(v[0]==='!'){console.log(JSON.stringify(await p.evaluate(v.slice(1))));continue}
   if(v[0]==='[')await p.evaluate(a=>window.posa(...JSON.parse(a)),v);else await p.evaluate(q=>window.vista(q),v);

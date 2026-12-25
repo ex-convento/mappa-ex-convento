@@ -2,7 +2,7 @@
   "_leggimi": "Testi della mappa dello Studio. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md.",
   "stanza": {
     "nome": "Studio",
-    "descrizione": "Studio accanto al Laboratorio · volta a padiglione, bancone, vetrina delle ceramiche e scrivania",
+    "descrizione": "Una sala raccolta accanto al laboratorio, con il bancone, la vetrina delle ceramiche e la scrivania.",
     "numeri": [
       {
         "valore": "24",

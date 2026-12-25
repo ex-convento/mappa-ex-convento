@@ -3,7 +3,7 @@
 
   "stanza": {
     "nome": "Esterno",
-    "descrizione": "Facciata del convento, piazzetta e vicolo · solo da vedere",
+    "descrizione": "La facciata, la piazzetta e il vicolo. Si entra dal portone, che dà subito sulla zona forni.",
     "numeri": [
       { "valore": "2,4 × 3,5", "unita": "m", "etichetta": "Portone" }
     ],

@@ -3,7 +3,7 @@
 
   "stanza": {
     "nome": "Laboratorio",
-    "descrizione": "Laboratorio di ceramica · sala con volta a botte",
+    "descrizione": "Dove si lavora l'argilla: tornio alto e basso, spianatrice, stampi, gessi e tavoli. Qui c'è anche la torretta con i kit personali.",
     "numeri": [
       { "valore": "56", "unita": "m²", "etichetta": "Superficie" },
       { "valore": "4,8", "unita": "m", "etichetta": "Altezza in chiave" },

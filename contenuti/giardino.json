@@ -2,7 +2,7 @@
   "_leggimi": "Testi della mappa del Giardino. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md. Descrizioni scritte guardando le foto di aprile: da correggere dove serve.",
   "stanza": {
     "nome": "Giardino",
-    "descrizione": "Giardino dietro il convento · all'aperto, tra il muro del Deposito e un muro a secco sotto i pini",
+    "descrizione": "All'aperto, dietro il convento, sotto i pini: il bar, il palco e i salottini. È dove si fanno gli eventi.",
     "numeri": [
       {
         "valore": "260",
