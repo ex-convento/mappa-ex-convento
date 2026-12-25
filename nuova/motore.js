@@ -792,21 +792,28 @@ try{
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
   prepara=rp?.prepara||(o=>{const v=o.visible;o.visible=true;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);o.visible=v;return p});
   size();AMB[PRIMA].pronta=true;
-  /* la mappa si mostra quando è pronto quasi tutto ciò che riempie lo schermo; i pezzi minori arrivano uno dopo l'altro (giro 147) */
-  let resto=null;
-  if(rp?.preparaAPezzi&&!GIOCO)await new Promise(ok=>{resto=rp.preparaAPezzi(S,q=>{if(window.tempoVisibile)ombre();if(q>=.55)ok()}).then(ok,ok)});
+  /* apertura con la bozza (giro 149): tutto l'edificio in tinta unita, poi i materiali veri. Se il telefono ha già i programmi in memoria sono pronti in un attimo e la
+     bozza non si vede: per questo si aspetta fino a 1,5 s prima di mostrarla */
+  const A_BOZZA=!GIOCO&&rp?.abbozza&&Q.get('bozza')!=='0',DA_FARE=new Map();let n=4,resta=1;
+  const passo=async L=>{const t=performance.now();resta=await rp.completa(L,n);const dt=performance.now()-t;n=dt<400?Math.min(n*2,32):Math.max(2,n>>1);sporco=true;return dt};
+  if(A_BOZZA){rp.luciBozza(lights([EMISFERO,sun]));const L=await rp.abbozza(S);DA_FARE.set(PRIMA,L);
+    for(const t=performance.now();L.size&&resta>.1&&performance.now()-t<1500;)await passo(L)}
   else await prepara(S).catch(e=>console.warn('compileAsync',e));
   AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>{$('motore').textContent='Motore grafico: '+window.motore+' · aperta in '+sec(window.tempoVisibile)+x};riga('');   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
-  await resto;tappa(PRIMA,'pronta');
+  const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},vicina=l=>l.reduce((m,x)=>lontana(x)<lontana(m)?x:m);
+  const finita=id=>{if(!DA_FARE.get(id)?.size){DA_FARE.delete(id);tappa(id,'pronta')}};
+  /* se i programmi sono in memoria si finisce prima la stanza che si guarda; altrimenti prima tutte le stanze in bozza, poi una alla volta quelle vere */
+  if(A_BOZZA){for(const L=DA_FARE.get(PRIMA);L.size&&await passo(L)<400;);finita(PRIMA)}else tappa(PRIMA,'pronta');
   for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();
-    const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},a=manca.reduce((m,x)=>lontana(x)<lontana(m)?x:m),id=a.id;
+    const a=vicina(manca),id=a.id;
     await costruisciStanza(id,pausa);
-    if(ATTESA.children.length){await prepara(ATTESA).catch(e=>console.warn('compileAsync',e));[...ATTESA.children].forEach(o=>INTERO.attach(o));sporco=true}
-    a.pronta=true;
-    if(rp?.preparaAPezzi&&!GIOCO)await rp.preparaAPezzi(a.grp,ombre,()=>{a.grp.visible=true});else{await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e));a.grp.visible=true}
-    tutteLeOmbre();tappa(id,'pronta')}
+    if(A_BOZZA)DA_FARE.set(id,await rp.abbozza(ATTESA,a.grp));else{await prepara(ATTESA).catch(()=>{});await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e))}
+    [...ATTESA.children].forEach(o=>INTERO.attach(o));a.pronta=a.grp.visible=true;tutteLeOmbre();
+    if(A_BOZZA)finita(id);else tappa(id,'pronta')}
+  if(A_BOZZA)tappa('bozza','pronta');
+  while(DA_FARE.size){const id=DA_FARE.has(ID)?ID:vicina([...DA_FARE.keys()].map(k=>AMB[k])).id;await passo(DA_FARE.get(id));finita(id)}
   await attendiCaricamenti();tappa('scaricamenti','finiti');
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
   ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+' · '+(R._pipelines?.caches.size||0)+' programmi'+(Q.get('primavolta')?', come la prima volta':'')+')');

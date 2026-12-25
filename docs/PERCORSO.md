@@ -428,3 +428,19 @@ Misura di Francesco con il giro 146, aprendo dall'esterno: aperta in 2,1 s (era 
 ### Giro 148 — link di prova per la prima apertura (25 dicembre 2026)
 
 Francesco: come sapere dal proprio telefono quanto aspetta chi non ha mai aperto la mappa? L'iPhone tiene in memoria i programmi grafici già fatti, a quanto pare anche in navigazione privata. Con `?primavolta=1` i numeri nei programmi cambiano di pochissimo a ogni apertura (meno di un decimillesimo: non si vede), così per il telefono sono tutti nuovi. In navigazione privata anche i file si scaricano da capo. La mappa normale non cambia.
+
+### Giro 149 — l'edificio intero da subito, e WebGL2 sugli iPhone (25 dicembre 2026)
+
+Misure di Francesco sul suo iPhone, aprendo dall'esterno:
+
+| Motore | Prima volta: aperta / completa | Volte dopo: aperta / completa |
+|---|---|---|
+| WebGPU | 18 s / 140–150 s (`?primavolta=1`) | 1,8 s / 6,3 s |
+| WebGL2 | 6,3 s / 63 s | 1,4 s / 10,3 s |
+
+- **iPhone e iPad con WebGL2** (`creaRenderer` in `prova/attrezzi.js`): stesso three.js, stessi materiali, stessa resa. Gli altri dispositivi restano su WebGPU, perché non li abbiamo misurati. `?gl=0` rimette WebGPU, `?gl=1` WebGL2.
+- **La bozza:** i materiali non ancora pronti si disegnano in tinta unita, con la media dei colori della loro foto e un programma uguale per tutti. All'apertura l'edificio c'è già tutto; i materiali veri prendono il posto della bozza pochi alla volta, prima quelli che occupano più schermo (`rp.abbozza` e `rp.completa`). Se i programmi sono già in memoria la bozza quasi non si vede.
+- **Ordine:** tutte le stanze in bozza, poi quelle vere, a partire dalla stanza scelta con i pulsanti.
+- **Senza bozza:** foglie ritagliate, vetri e muri che stanno svanendo. Il gioco della gatta non la usa.
+- **`?bozza=0`** la spegne, `?primavolta=1` ora vale anche per WebGL2.
+- **Provato:** a mappa completa le immagini sono uguali a quelle del giro 145. Sul telefono i tempi nuovi sono da misurare.

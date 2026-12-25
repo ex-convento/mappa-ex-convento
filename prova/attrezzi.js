@@ -542,11 +542,14 @@ export const NASCOSTO=1;
    Se la scheda grafica perde il dispositivo WebGPU, la pagina si riapre sul ripiego WebGL2 (una volta sola).
    pixel(): densità dei pixel, al massimo 2 sul telefono e 1,5 sul computer */
 export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
-  const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:Q.get('gl')==='1'});await R.init();
+  /* iPhone e iPad con WebGL2 (giro 149, misure di Francesco): la prima apertura è completa in 63 s invece di 140, le altre in 10 invece di 6. ?gl=0 per WebGPU */
+  const WEBGL=Q.has('gl')?Q.get('gl')==='1':/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+  const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:WEBGL});await R.init();
   /* ?primavolta=1 (giro 148): come su un telefono che non ha mai aperto la mappa. Il telefono tiene in memoria i programmi grafici già fatti e li riconosce dal testo: qui
      i numeri con la virgola cambiano di pochissimo (meno di un decimillesimo, mai uguali tra due aperture), e i programmi risultano tutti nuovi */
-  const D=R.backend.device;if(Q.get('primavolta')&&D?.createShaderModule){const k=1+(1+Math.random()*9)*1e-5,crea=D.createShaderModule.bind(D);
-    D.createShaderModule=d=>crea({label:d.label,code:d.code.replace(/\b\d+\.\d*[1-9]\d*\b(?![\w.])/g,n=>(+n*k).toFixed(12))})}
+  if(Q.get('primavolta')){const k=1+(1+Math.random()*9)*1e-5,cambia=t=>t.replace(/\b\d+\.\d*[1-9]\d*\b(?![\w.])/g,n=>(+n*k).toFixed(12)),D=R.backend.device,W=R.backend.gl;
+    if(D?.createShaderModule){const crea=D.createShaderModule.bind(D);D.createShaderModule=d=>crea({label:d.label,code:cambia(d.code)})}
+    if(W){const testo=W.shaderSource.bind(W);W.shaderSource=(x,t)=>testo(x,cambia(t))}}
   if(R.backend.isWebGPUBackend&&R.backend.device)R.backend.device.lost.then(info=>{if(info.reason!=='destroyed')window.guasto?.(info)});
   /* giro 96: sul telefono 1,5 (prima 2): quasi metà dei pixel da calcolare a ogni fotogramma; ?px=2 per confrontare */
   const pixel=()=>Math.min(devicePixelRatio,+(Q.get('px')||1.5));R.setPixelRatio(pixel());
@@ -615,6 +618,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   /* la preparazione va avanti a pezzi, tra un fotogramma e l'altro, e alla fine di ogni pezzo three.js rimette la destinazione che c'era alla
      chiamata (la passata a due uscite): i fotogrammi in mezzo disegnavano lì. Ogni pezzo rimette invece quella di prima della preparazione */
   let prima=null;/* il primo pezzo parte già dentro la chiamata, a destinazione cambiata */
+  let solo=null;/* solo questi materiali (completa) */
   const inizio=R._beginPreCompile;R._beginPreCompile=function(st){if(st.item){st.outputRenderTarget=prima?prima[0]:this._renderTarget;st.outputMRT=prima?prima[1]:this._mrt}return inizio.call(this,st)};
   /* three.js prepara i materiali a pezzi di 8 ms e dopo ogni pezzo aspetta un fotogramma intero (CompileScheduler). Finché si prepara, quell'attesa diventa un
      passo di coda: il telefono ridisegna e sente le dita lo stesso, tra un pezzo e l'altro. Si riconosce dalla funzione senza argomenti (il ciclo dei fotogrammi ne
@@ -623,29 +627,43 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   self.requestAnimationFrame=f=>{if(inCorso&&!f.length&&++pezzi%12){attesa.push(f);coda.port2.postMessage(0);return 0}return RAF(f)};
   /* si prepara ciò che la camera vede (tutto = true: anche il resto) e al livello di disegno (_callDepth) della passata vera (la terza: schermo, FXAA, scena): altrimenti al primo fotogramma three.js rifà il lavoro, e la mappa si blocca (giro 146) */
   let fila=Promise.resolve();/* una preparazione alla volta: three.js non ne regge due insieme */
-  const subito=(o,tutto,mats)=>{inCorso++;mats?.forEach(m=>{m.visible=true});const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget,v=o.visible;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
+  const subito=(o,tutto,mats)=>{inCorso++;const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget,v=o.visible;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
     /* gli oggetti si raccolgono subito, dentro la chiamata: basta accendere il gruppo per un istante */
     o.visible=true;const fuori=[];if(tutto)o.traverseVisible(m=>{if(m.frustumCulled){m.frustumCulled=false;fuori.push(m)}});
-    prima=[rt,mr];R.setRenderTarget(b);R.setMRT(sp.getMRT());R._callDepth+=2;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);R._callDepth-=2;R.setRenderTarget(rt);R.setMRT(mr);prima=null;
-    fuori.forEach(m=>{m.frustumCulled=true});o.visible=v;mats?.forEach(m=>{m.visible=false});
-    return p.finally(()=>{inCorso--;mats?.forEach(m=>{m.visible=true})})};
+    prima=[rt,mr];R.setRenderTarget(b);R.setMRT(sp.getMRT());R._callDepth+=2;solo=mats||null;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);R._callDepth-=2;solo=null;R.setRenderTarget(rt);R.setMRT(mr);prima=null;
+    fuori.forEach(m=>{m.frustumCulled=true});o.visible=v;
+    return p.finally(()=>{inCorso--})};
   rp.prepara=(o,tutto,mats)=>{const p=fila.then(()=>subito(o,tutto,mats));fila=p.catch(()=>{});return p};
-  /* a pezzi (giro 147): un telefono che non ha mai visto la mappa impiega circa un secondo per programma. I materiali di un gruppo restano spenti e si accendono pochi
-     alla volta, da quelli che occupano più schermo, appena sono pronti. pezzo(q): dopo ogni gruppetto, q = parte dello schermo già pronta (0–1).
-     Se il telefono i programmi li ha già in memoria i gruppetti raddoppiano, e non si perde tempo */
-  const FATTI=new WeakSet(),sfera=new THREE.Sphere(),vista=new THREE.Frustum(),mv=new THREE.Matrix4();
-  rp.preparaAPezzi=async(o,pezzo=()=>{},mostra)=>{cam.updateMatrixWorld();vista.setFromProjectionMatrix(mv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-    const peso=new Map(),v=o.visible;o.visible=true;o.updateMatrixWorld(true);
-    o.traverseVisible(m=>{if(!m.isMesh||!cam.layers.test(m.layers))return;const g=m.isInstancedMesh?m:m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sfera.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
-      const d=Math.max(sfera.center.distanceTo(cam.position),sfera.radius,.1),r=sfera.radius,
-        /* prima gli edifici e i pavimenti, poi i dintorni: prati e colline (enormi) e alberi (copie) contano meno */
-        q=vista.intersectsSphere(sfera)?Math.min(1,(r/d)**2)*(m.isInstancedMesh?.15:r>35?.25:m.name.startsWith('pavimento')?4:1):0;
-      [].concat(m.material).forEach(x=>{if(x.visible&&!FATTI.has(x))peso.set(x,(peso.get(x)||0)+q)})});o.visible=v;
-    const L=[...peso].sort((a,b)=>b[1]-a[1]),tot=L.reduce((t,l)=>t+l[1],0)||1;L.forEach(([x])=>{x.visible=false;FATTI.add(x)});
-    /* prima i materiali già usati da altre stanze, poi il gruppo si può mostrare (mostra) e si riempie */
-    if(mostra){await rp.prepara(o).catch(e=>console.warn('compileAsync',e));mostra()}
-    let i=0,n=4,fatto=0;while(i<L.length){const q=L.slice(i,i+n),t=performance.now();await rp.prepara(o,false,q.map(l=>l[0])).catch(e=>console.warn('compileAsync',e));q.forEach(l=>{l[0].visible=true;fatto+=l[1]});i+=n;
-      const dt=performance.now()-t;n=dt<400?n*2:Math.max(2,n>>1);pezzo(fatto/tot)}pezzo(1)};
+  /* prima la bozza, poi i materiali veri (giro 149; a pezzi dal giro 147). Un telefono che non ha mai visto la mappa impiega da mezzo secondo a un secondo per programma, e
+     sono più di cento. I materiali non ancora pronti (NON) si disegnano con la bozza: tinta unita, un programma uguale per tutti. Poi si preparano pochi alla volta, da quelli
+     che occupano più schermo, e prendono il suo posto. La mappa così si vede quasi subito, tutta */
+  const NON=new Set(),VISTI=new WeakSet(),BOZZE=new Map(),MEDIE=new WeakMap();let luciBozza=null;
+  const tela=document.createElement('canvas').getContext('2d',{willReadFrequently:true});tela.canvas.width=tela.canvas.height=4;
+  /* tinta media di un'immagine; null finché non è arrivata */
+  const media=im=>{if(!im||!(im.width>0)||im.complete===false||im.data)return null;if(MEDIE.has(im))return MEDIE.get(im);let c=null;
+    try{tela.clearRect(0,0,4,4);tela.drawImage(im,0,0,4,4);const d=tela.getImageData(0,0,4,4).data,t=[0,0,0,0];for(let i=0;i<64;i+=4){const a=d[i+3];t[3]+=a;for(let k=0;k<3;k++)t[k]+=d[i+k]*a}
+      if(t[3]>0)c=new THREE.Color().setRGB(t[0]/t[3]/255,t[1]/t[3]/255,t[2]/t[3]/255,THREE.SRGBColorSpace)}catch{}
+    MEDIE.set(im,c);return c};
+  function bozza(x){let b=BOZZE.get(x);if(!b){const T=[];if(x.map)T.push(x.map);x.colorNode?.traverse?.(n=>{if(n.isTextureNode&&n.value?.colorSpace===THREE.SRGBColorSpace)T.push(n.value)});
+      const m=new THREE.MeshLambertNodeMaterial({side:THREE.DoubleSide});m.name='bozza';if(luciBozza)m.lightsNode=luciBozza;BOZZE.set(x,b={m,T,nodo:!!x.colorNode,fatta:false})}
+    if(!b.fatta){let c=null;const buio=c=>c.r+c.g+c.b<.03;for(const t of b.T){c=media(t.image);if(c&&!buio(c))break;c=null}b.fatta=!!c||!b.T.length;b.m.color.copy(x.color||b.m.color);if(c)b.m.color.multiply(c);if(b.nodo&&(!c||buio(b.m.color)))b.m.color.setHex(0xb3a48c);b.m.emissive.copy(b.m.color).multiplyScalar(.3)}   /* un po' di luce propria: alla bozza mancano i riflessi del cielo, e le facce in ombra erano nere */
+    /* foglie ritagliate, vetri e muri che stanno svanendo: senza bozza */
+    return x.alphaTest>0||x.alphaTestNode||x.opacityNode||x.opacity<.5?null:b.m}
+  const vero=R.renderObject;R.renderObject=function(o,sc,c,g,x,...r){if(NON.size&&sc===S&&!S.overrideMaterial){if(solo){if(!solo.has(x))return}else if(NON.has(x)&&!(x=bozza(x)))return}return vero.call(this,o,sc,c,g,x,...r)};
+  const sfera=new THREE.Sphere(),vista=new THREE.Frustum(),mv=new THREE.Matrix4();
+  rp.luciBozza=n=>{luciBozza=n};
+  /* mette in bozza i materiali nuovi di un gruppo e prepara ciò che serve per mostrarlo; restituisce i materiali da preparare davvero, con i loro pezzi */
+  rp.abbozza=async(...gruppi)=>{const L=new Map();gruppi.forEach(o=>o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.visible||x.isMeshBasicMaterial||VISTI.has(x)&&!L.has(x))return;VISTI.add(x);NON.add(x);if(!L.has(x))L.set(x,[]);L.get(x).push(m)})}));
+    for(const o of gruppi)await rp.prepara(o,true).catch(e=>console.warn('compileAsync',e));return L};
+  /* prepara davvero n materiali di L, i più grandi sullo schermo; restituisce la parte dello schermo che resta in bozza (0–1) */
+  rp.completa=async(L,n)=>{cam.updateMatrixWorld();vista.setFromProjectionMatrix(mv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    const P=[...L].map(([x,ms])=>[x,ms.reduce((t,m)=>{const g=m.isInstancedMesh?m:m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sfera.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
+      const r=sfera.radius,d=Math.max(sfera.center.distanceTo(cam.position),r,.1);
+      /* prima gli edifici e i pavimenti, poi i dintorni: prati e colline (enormi) e alberi (copie) contano meno */
+      return t+(vista.intersectsSphere(sfera)&&cam.layers.test(m.layers)?Math.min(1,(r/d)**2)*(m.isInstancedMesh?.15:r>35?.25:m.name.startsWith('pavimento')?4:1):0)},0)]).sort((a,b)=>b[1]-a[1]);
+    const q=P.slice(0,n).map(p=>p[0]);await rp.prepara(S,true,new Set(q)).catch(e=>console.warn('compileAsync',e));
+    q.forEach(x=>{L.delete(x);NON.delete(x);BOZZE.get(x)?.m.dispose();BOZZE.delete(x)});
+    return P.slice(n).reduce((t,p)=>t+p[1],0)/(rp.tutto=Math.max(rp.tutto||0,P.reduce((t,p)=>t+p[1],0))||1)};
   return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
