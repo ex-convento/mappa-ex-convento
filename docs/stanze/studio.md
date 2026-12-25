@@ -58,3 +58,5 @@ Dalle foto di Francesco; lo scan era della mattina.
 - Dove porta la P6 e come si chiama quella sala.
 
 - **Giro 150:** Francesco ha approvato ombre e riflessi di questo pavimento: è il modello per le altre sale.
+
+- **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.

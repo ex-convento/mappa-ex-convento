@@ -153,3 +153,5 @@ Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratori
 - Non riportati: computer portatile (Francesco: ignorarlo), zaini, mascherina, stoffa sulla P4, nastro rosso a terra. I torni non si vedono bene nelle foto: restano dove erano.
 
 - **Giro 150:** pavimento con lo stesso tono dello Studio; faretti accesi anche di giorno (al 60% della sera), per le ombre e i lampi sulle piastrelle.
+
+- **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.

@@ -2,13 +2,14 @@
    immagini (tools/luce_sala.py). Uso, col server su 8123 e MAPPA_CDN187 come per gli screenshot: node tools/luce_sala.js cartella [raggi=256] [laboratorio|deposito|zona-forni|studio]
    (serve Embree: apt-get install libembree-dev)
    → prova/texture/lab_luce.webp o dep_luce.webp (superfici grandi) e *_luce_volume.webp (oggetti). Va rifatto se si spostano mobili grandi, muri o faretti.
+   Per Laboratorio, Deposito e Studio, dopo: python3 tools/cuci_porte.py cartella_laboratorio cartella_deposito cartella_studio (giro 154), o sulle soglie torna un gradino di luce.
    Con SOLO=1 non ricalcola: rifà solo le immagini da cartella/uscita.bin */
 const {apri,pronto,BASE}=require('./schermate_comune.js'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laboratorio',NOME=SALA==='zona-forni'?'forni':SALA,qui=f=>path.join(__dirname,f),STANZE=qui('../prova/stanze/');
 (async()=>{fs.mkdirSync(D,{recursive:true});fs.writeFileSync(D+'/package.json','{"type":"module"}');[NOME+'_luce.js','carte_luce.js'].forEach(f=>fs.copyFileSync(STANZE+f,D+'/'+f));
  const L=await import(path.resolve(D,NOME+'_luce.js')),{punto}=await import(path.resolve(D,'carte_luce.js')),C=L.CALCOLO,G=C.volume;
  if(!process.env.SOLO){
- const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0');await pronto(p,err,200000);await p.waitForTimeout(3000);
+ const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0&pari=0');await pronto(p,err,200000);await p.waitForTimeout(3000);
  const r=await p.evaluate(SALA=>{window.ora&&window.ora(11);const S=window.scena;S.updateMatrixWorld(true);const V=S.position.constructor,out=[],cache=new Map();let sole=null;
   const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
   const media=t=>{if(!t?.image)return[1,1,1];if(!cache.has(t.uuid)){let m=[.5,.5,.5];try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.image,0,0,32,32);const d=g.getImageData(0,0,32,32).data;m=[0,0,0];for(let i=0;i<4096;i+=4)for(let k=0;k<3;k++)m[k]+=lin(d[i+k])/1024}catch{}cache.set(t.uuid,m)}return cache.get(t.uuid)};
@@ -36,8 +37,15 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
    pt.push(...q.map((v,k)=>v+n[k]*e),...n)}}
  const vo=[];for(let j=0;j<G.n[1];j++)for(let k=0;k<G.n[2];k++)for(let i=0;i<G.n[0];i++)vo.push(G.o[0]+i*G.p,G.o[1]+j*G.p,G.o[2]+k*G.p);
  const g=C.griglia,gr=[];for(let j=0;j<g.n[1];j++)for(let k=0;k<g.n[2];k++)for(let i=0;i<g.n[0];i++)gr.push([g.o[0]+i*.2,g.o[1]+j*.2,g.o[2]+k*.2]);
+ /* i faretti delle sale accanto entrano dalle porte (giro 154): senza, la luce si fermava di colpo sul filo del muro. x, z, gira: dove sta la sala nella mappa; forza: quanto valgono di sera (SERA) */
+ const SALE={laboratorio:{forza:2.3},deposito:{forza:2.6},studio:{x:-9.2,z:-.52,gira:true,forza:2.3}},VICINE={laboratorio:['deposito','studio'],deposito:['laboratorio'],studio:['laboratorio']},
+  leggiFari=file=>{const t=fs.readFileSync(qui('../prova/stanze/'+file+'.js'),'utf8');return[+/(?:QUOTA=|quota:)([\d.]+)/.exec(t)[1],eval(/FARETTI=(\[\[[\s\S]*?\]\]);/.exec(t)[1])]},
+  /* dalla sala alla mappa e viceversa è lo stesso conto: mezzo giro attorno a un punto. p: posizione (non direzione) */
+  gira=(s,[x,y,z],p)=>s.gira?[(p?s.x:0)-x,y,(p?s.z:0)-z]:[x,y,z],
+  vicini=(VICINE[SALA]||[]).map(k=>{const [Q,L]=leggiFari(k);return L.flatMap(([x,z,ax,az,f=1])=>{const d=[-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],l=Math.hypot(...d),a=d.map(v=>v/l);
+   return[...gira(SALE[SALA],gira(SALE[k],[x+a[0]*.1,Q+a[1]*.1,z+a[2]*.1],true),true),...gira(SALE[SALA],gira(SALE[k],a,false),false),f*SALE[k].forza/SALE[SALA].forza,2]})});
  const sorg=fs.readFileSync(qui('../prova/stanze/'+C.file+'.js'),'utf8'),Q=+/(?:QUOTA=|quota:)([\d.]+)/.exec(sorg)[1],FA=eval(/FARETTI=(\[\[[\s\S]*?\]\]);/.exec(sorg)[1]);
- const fa=FA.flatMap(([x,z,ax,az,f=1])=>{const d=[-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],l=Math.hypot(...d),a=d.map(v=>v/l);return[x+a[0]*.1,Q+a[1]*.1,z+a[2]*.1,...a,f,0]}).concat((C.solo||[]).flatMap(s=>[...s,1]));
+ const fa=FA.flatMap(([x,z,ax,az,f=1])=>{const d=[-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],l=Math.hypot(...d),a=d.map(v=>v/l);return[x+a[0]*.1,Q+a[1]*.1,z+a[2]*.1,...a,f,0]}).concat((C.solo||[]).flatMap(s=>[...s,1]),vicini.flat());
  const F=a=>Buffer.from(Float32Array.from(a).buffer);
  fs.writeFileSync(D+'/entra.bin',Buffer.concat([Buffer.from(Int32Array.from([r.n,pt.length/6,vo.length/3,fa.length/8,L.APERTURE.length,...C.griglia.n]).buffer),Buffer.from(r.t,'base64'),F(pt),F(vo),F(fa),F(L.APERTURE.flatMap(a=>[...a.o,...a.u,...a.v])),F(r.sole),
   F([...C.griglia.o,...C.accanto.flat(),...(C.lungo||[0,0,0])]),F(gr.map(p=>+L.dentro(p,.02))),F(Array.from({length:pt.length/6},(_,i)=>+L.dentro([0,1,2].map(k=>pt[i*6+k]+pt[i*6+3+k]*.02),.008))),F(Array.from({length:vo.length/3},(_,i)=>+L.dentro(vo.slice(i*3,i*3+3),.01)))]));
