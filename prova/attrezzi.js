@@ -249,9 +249,11 @@ function pezzi(){
     if(typeof s==='number')s={c:s};mx.compose(v.set(x,y,z),mq.setFromEuler(me.set(rot[1]||0,rot[0]||0,rot[2]||0,'YXZ')),uno).premultiply(base);mn.getNormalMatrix(mx);
     const q=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,k=V.length/3;col.set(s.c);
     const ti=[b8(Math.sqrt(col.r)),b8(Math.sqrt(col.g)),b8(Math.sqrt(col.b)),255],da=[b8(s.r??.65),b8(s.m??0),b8(s.u??.4),b8(s.p??.6)],gr=[...(s.g||[0,0,0]).map(b8),0];
-    for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(mx);V.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(mn).normalize();if(!(v.lengthSq()>.5))v.set(0,1,0);N.push(v.x,v.y,v.z);
-      U.push(uv.getX(i)+k*.137%1,uv.getY(i)+k*.071%1);TI.push(...ti);DA.push(...da);GR.push(...gr)}
-    if(g.index)for(let i=0;i<g.index.count;i++)I.push(k+g.index.getX(i));else for(let i=0;i<q.count;i++)I.push(k+i);
+    /* conti scritti per esteso (giro 158): è il ciclo più battuto all'apertura, con gli oggetti di three.js costava il doppio */
+    const m=mx.elements,w=mn.elements,P3=q.array,N3=n.array,U2=uv.array,ku=k*.137%1,kv=k*.071%1,[t0,t1,t2,t3]=ti,[d0,d1,d2,d3]=da,[g0,g1,g2,g3]=gr;
+    for(let i=0,j=0,u=0;i<q.count;i++,j+=3,u+=2){const X=P3[j],Y=P3[j+1],Z=P3[j+2],A=N3[j],B=N3[j+1],C=N3[j+2];V.push(m[0]*X+m[4]*Y+m[8]*Z+m[12],m[1]*X+m[5]*Y+m[9]*Z+m[13],m[2]*X+m[6]*Y+m[10]*Z+m[14]);
+      let a=w[0]*A+w[3]*B+w[6]*C,b=w[1]*A+w[4]*B+w[7]*C,c=w[2]*A+w[5]*B+w[8]*C;const l=Math.sqrt(a*a+b*b+c*c);if(l>0){a/=l;b/=l;c/=l}else{a=0;b=1;c=0}N.push(a,b,c);U.push(U2[u]+ku,U2[u+1]+kv);TI.push(t0,t1,t2,t3);DA.push(d0,d1,d2,d3);GR.push(g0,g1,g2,g3)}
+    if(g.index){const J=g.index.array;for(let i=0;i<J.length;i++)I.push(k+J[i])}else for(let i=0;i<q.count;i++)I.push(k+i);
     return P}
   /* scatola con UV in metri; smusso: raggio degli spigoli (cuscini, polistirolo) */
   const scatola=(w,h,d,smusso)=>geo(`pz${w},${h},${d},${smusso||0}`,()=>{const g=smusso?new RoundedBoxGeometry(w,h,d,1,Math.min(smusso,w/2.01,h/2.01,d/2.01)):new THREE.BoxGeometry(w,h,d),
@@ -273,13 +275,13 @@ function pezzi(){
       g.computeVertexNormals();return metriTondi(g,w/2,h)}),s,x,y0,z,[ry]),
     tubo:(punti,r,s,seg)=>agg(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(a=>new THREE.Vector3(...a)),false,'catmullrom',.05),seg||punti.length*4,r,6,false),s,0,0,0),
     /* dove finisce un punto, nelle coordinate della stanza (per posare lì qualcosa fatto con altri attrezzi) */
+    verso:ry=>ry+Math.atan2(base.elements[8],base.elements[0]),   /* il giro nella stanza di un pezzo che qui è girato di ry */
     punto:(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(base).toArray(),
     con(x,y,z,ry,f){const prima=base;base=prima.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z));f(P);base=prima;return P},
     mesh(p=S){const g=new THREE.BufferGeometry(),a=(k,A,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,n)),u=(k,A)=>g.setAttribute(k,new THREE.BufferAttribute(new Uint8Array(A),4,true));
       a('position',V,3);a('normal',N,3);a('uv',U,2);u('tinta',TI);u('dati',DA);u('grana',GR);
       /* via i triangoli schiacciati (punte dei torniti, fondi piatti dei sacchi) */
-      const J=[],e=new THREE.Vector3(),f=new THREE.Vector3();for(let i=0;i<I.length;i+=3){const [a,b,c]=[I[i]*3,I[i+1]*3,I[i+2]*3];
-        e.set(V[b]-V[a],V[b+1]-V[a+1],V[b+2]-V[a+2]).cross(f.set(V[c]-V[a],V[c+1]-V[a+1],V[c+2]-V[a+2]));if(e.lengthSq()>1e-18)J.push(I[i],I[i+1],I[i+2])}
+      const J=[];for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-18)J.push(I[i],I[i+1],I[i+2])}
       g.setIndex(J);
       const o=metti(p,g,MAT_PEZZI??=materialePezzi());[V,N,U,TI,DA,GR,I].forEach(l=>{l.length=0});return o}};
   return P}

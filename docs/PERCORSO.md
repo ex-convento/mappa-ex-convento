@@ -531,3 +531,15 @@ Francesco, vista la vetrina: «Vai». Stesso metodo su bancone, frigo e nicchia.
 - **Nicchia e scrivania:** sedie rosse a guscio unico con le cuciture, chitarra sfumata con tasti e corde, vasetti smaltati, computer acceso, sgabello bianco con lo schienale curvo.
 - **Il truciolato è un'immagine già pronta** (`prova/texture/studio_truciolato.webp`, 200 KB) disegnata da `tools/truciolato.js`: disegnarlo all'apertura costava 2 secondi con il processore rallentato 4 volte.
 - **Costo misurato qui** (processore rallentato 4 volte): apertura da 2,6 a 3,1 secondi rispetto a prima della vetrina, completa uguale; stessi programmi; da 918 000 a 1 060 000 triangoli. Sull'iPhone da misurare.
+
+### Giro 158 — Studio finito: vestiti, stampante, scrivania, muri (25 dicembre 2026)
+
+Francesco: «Finisci lo Studio». Tutto dalle sue foto, in `prova/stanze/studio_angoli.js`.
+
+- **Appendiabiti:** giacche e felpe con pieghe e maniche (tigrata, blu, bianca, a quadri), grembiuli neri coi lacci, borse di tela molli. I vestiti appesi per il collo cadono **a goccia**: stretti in alto, larghi in basso.
+- **Stampante 3D** con colonne scanalate, vetro, testina appesa alle aste e cavi; la cassettiera ha il cassetto di mezzo mancante, come nella foto. **Valigia** con spigoli d'alluminio e chiusure.
+- **Scrivania:** tastiera coi tasti, forbici, matite, fogli, scatole; ripiani pieni. **Tavolo coi cassetti** macchiato di colore, stufetta, telefono. **Congelatore** con gli adesivi, fiori secchi, bauletto (aveva il coperchio girato male). Nella nicchietta il **vaso dei cavallini**.
+- **Muri:** umido e intonaco caduto erano macchie dai bordi netti; ora sono una grana morbida, come nelle foto.
+- **Non riportati:** la scritta e il volto del quadro, i marchi, le scritte sulle borse e sugli adesivi. Al loro posto disegni inventati.
+- **`pezzi()` riscritto per esteso** in `prova/attrezzi.js` (vale per tutte le sale): stesse forme, controllate vertice per vertice su Studio e Deposito. I file dello Studio ora si scaricano insieme.
+- **Costo:** stessi programmi grafici (94); 1 105 000 triangoli in tutta la mappa. Con il processore rallentato 4 volte lo Studio si apre circa un secondo dopo rispetto a prima della vetrina (giro 155). Sull'iPhone da misurare.

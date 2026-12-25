@@ -73,4 +73,6 @@ const alzata=(X,y,Z)=>{posto({X,Z,y,fine:1.15});vaso({p:[[.44,0],[.46,.08],[.34,
   [[-.045,-.02],[.03,.03],[-.01,.055]].forEach(([a,b],i)=>{posto({X:X+a,Z:Z+b,y:y+.108,giro:i,fine:1});vaso({p:[[1,0],[.9,.1],[.55,.3],[.6,1]],R:.013,H:.034,f:sm1('tinta',0xe9e7dc,0,{ru:.12}),chiuso:true,n:5,seg:14});posto({X:X+a,Z:Z+b,y:y+.14,giro:i,fine:1});vaso({p:[[.25,0],[.4,.1],[.8,.6],[1,1]],R:.026,H:.018,f:sm1('tinta',[0xe8b93a,0xf0d060,0xdca52c][i],0xf6e6a0,{ru:.1}),sp:.002,onda:[6,.003,.004,.3],n:5,seg:30})})};
 /* schermo acceso: una cella della tela su un riquadro già orientato [centro, larghezza, altezza, giro y, piega x] */
 const schermo=(k,[X,y,Z],w,h,ry,rx,luce=.8)=>{posto({X,Z,y,giro:ry});geo(new THREE.PlaneGeometry(w,h).rotateX(rx),sm1(k,0xffffff,0,{ru:.2,ri:.7,ac:luce}),{uv:k})};
-return{OSB,morbido,tavola,sgabello,bottiglia,TIPI,bicchieri,lastra,sedia,chitarra,vasetti,alzata,schermo,fine:()=>G.chiudi('vetri_bottiglie')}}
+/* scatola di cartone aperta, coi lembi */
+const scatola=(p,x,y,z,w,h,d,ry=0)=>p.con(x,y,z,ry,p=>{const C={c:0xb58a56,r:.92,u:.3,p:.3,g:[0,1,0]};p.b(w,.005,d,C,0,0,0);[-1,1].forEach(k=>{p.b(.005,h,d,C,k*w/2,0,0);p.b(w,h,.005,C,0,0,k*(d/2-.001));p.b(.004,d*.3,d*.95,C,k*w/2,h,0,[0,0,-k*2.3])})});
+return{scatola,OSB,morbido,tavola,sgabello,bottiglia,TIPI,bicchieri,lastra,sedia,chitarra,vasetti,alzata,schermo,fine:()=>G.chiudi('vetri_bottiglie')}}
