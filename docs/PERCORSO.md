@@ -424,3 +424,7 @@ Misura di Francesco con il giro 146, aprendo dall'esterno: aperta in 2,1 s (era 
 - **Risultato con la scheda finta**, che ora li fa uno alla volta come l'iPhone: dalla pagina iniziale si apre dopo 21 programmi invece di circa 50. Il tempo per completare tutto non cambia.
 - **Riga in fondo alla pagina:** anche il numero dei programmi.
 - **Scheda della stanza:** nelle caratteristiche il nome non finisce più sotto il testo lungo (visto nella foto di Francesco).
+
+### Giro 148 — link di prova per la prima apertura (25 dicembre 2026)
+
+Francesco: come sapere dal proprio telefono quanto aspetta chi non ha mai aperto la mappa? L'iPhone tiene in memoria i programmi grafici già fatti, a quanto pare anche in navigazione privata. Con `?primavolta=1` i numeri nei programmi cambiano di pochissimo a ogni apertura (meno di un decimillesimo: non si vede), così per il telefono sono tutti nuovi. In navigazione privata anche i file si scaricano da capo. La mappa normale non cambia.

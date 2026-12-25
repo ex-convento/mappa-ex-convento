@@ -809,7 +809,7 @@ try{
     tutteLeOmbre();tappa(id,'pronta')}
   await attendiCaricamenti();tappa('scaricamenti','finiti');
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
-  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+' · '+(R._pipelines?.caches.size||0)+' programmi)');
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+' · '+(R._pipelines?.caches.size||0)+' programmi'+(Q.get('primavolta')?', come la prima volta':'')+')');
     /* a mappa completa, in sottofondo, i programmi di ciò che finora era fuori dall'inquadratura: così girando la vista non ci si ferma (giro 146) */
     if(rp?.prepara)(async()=>{for(const g of [AMB[ID].grp,INTERO,...Object.values(AMB).map(a=>a.grp)]){await rp.prepara(g,true);await pausa()}window.preparato=performance.now()|0})().catch(e=>console.warn('compileAsync',e))}))})
 }catch(e){window.guasto(e)}
