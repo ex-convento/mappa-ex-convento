@@ -26,13 +26,13 @@ Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){re
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
 const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js',
   /* geometria e oggetti restano quelli disegnati, il modulo cambia materiali e luce (giro 111) */
-  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js',studio:'../prova/stanze/studio.js'};
+  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js',studio:'../prova/stanze/studio.js',giardino:'../prova/stanze/giardino.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
-const AMBIENTI=['laboratorio','patio','zona-forni','deposito','studio','esterno'];
+const AMBIENTI=['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
 const CONTENUTI=id=>`../contenuti/${id}.json`;
@@ -315,13 +315,14 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    (altro.es = estremi di un muro: finestre, porte e terreno addossati spariscono e tornano con lui, giro 114. altro.davanti = altre stanze
    che copre; con questo il muro resta pieno anche da vicino e si apre solo davanti alla stanza che si sta guardando. Il muro davanti alla stanza attiva si apre già alla distanza della sua vista d'insieme: kMio);
    se copre due stanze è il confine tra loro e segue confini() (giro 109); nella vista "Dentro" resta pieno.
+   altro.appeso = non è un muro ma una cosa che sparisce con lui: si tocca, e non copre ciò che ha dietro (giardino, giro 165).
    userData.senzaOmbra = il pezzo non fa ombra (terreno, vetri) */
 function esterno(a,obj,copre=[],tetto=false,altro={}){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=!o.userData.senzaOmbra;
-  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto,es:altro.es,davanti:altro.davanti})})}
+  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto,es:altro.es,davanti:altro.davanti,appeso:altro.appeso})})}
 /* quanta mappa entra nello schermo (metri, sul lato corto, al punto che la camera guarda): così telefono e computer
    si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
    Tetti e terrazze sfumano un po' prima dei muri (tetti: metri in più), tranne quando è attivo l'esterno */
-const LIMITI=[-18,10,-34,12];   /* x min, x max, z min, z max del centro della vista: spostandola non si perde la mappa */
+const LIMITI=[-20,12,-34,19];   /* x min, x max, z min, z max del centro della vista: spostandola non si perde la mappa */
 const SFUMA={lontano:21,vicino:15.5,tetti:4,mio:[19,23]};   /* mio: prima 23-28, che sul telefono lo zoom non raggiungeva: il retro restava velato (giro 117) */
 /* la camera è dentro la stanza id (il suo riquadro "dentro")? allora i muri esterni in modo 'muro' restano pieni */
 const vD=new THREE.Vector3(),dentroDi=id=>{const r=AMB[id];return!!(r&&r.def.dentro&&r.def.dentro(r.grp.worldToLocal(vD.copy(cam.position))))};
@@ -523,7 +524,7 @@ function cammina(rPrima){const r=cam.position.distanceTo(ctl.target),dr=rPrima-r
   const st=Object.values(AMB).find(a=>a.id!=='esterno'&&a.def.dentro?.(a.grp.worldToLocal(pN.set(t.x,1,t.z))));
   if(st)m[0]+=(centro(st).x-t.x)*Math.min(1,p*.15);
   guarda();   /* il nome e i testi seguono la stanza in cui si entra */
-  const dy=(1.2-t.y)*Math.min(1,p*.3);
+  const dy=((st?.def.suolo?.(t.x,t.z)||0)+1.2-t.y)*Math.min(1,p*.3);   /* nel giardino il terreno non è a zero (giro 165) */
   /* la distanza tolta dallo zoom si restituisce per la parte camminata: la camera avanza insieme al punto guardato */
   t.x+=m[0];t.y+=dy;t.z+=m[1];cam.position.copy(t).addScaledVector(pD,-(r+dr*w));sporco=true}
 function frame(t){

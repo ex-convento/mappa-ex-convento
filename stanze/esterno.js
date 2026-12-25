@@ -33,12 +33,12 @@ registraStanza({
     /* mappa nuova: ZR = faccia esterna del retro, dietro il Deposito; VX = filo del vicolo (giro 114). VY = quota della strada, rifatta al
        giro 116 sulla foto del fronte: sale subito dallo spigolo della facciata, allo spigolo del Laboratorio è già a 2,4 m (le sue finestre
        stanno 70 cm sopra la strada), poi quasi in piano fino al Deposito e di nuovo in salita fino al portale; davanti al sagrato scende */
-    const QV=[[-40,-.7],[-30.8,-.68],[-26,-.045],[-19.6,-.04],[-18.25,0],[-16,.6],[-12,1.3],[-8,1.95],[-4,2.42],[0,2.6],[5,2.82],[8,3.4],[11.5,4.4],[15,5],[60,5]],
+    const QV=[[-40,-.7],[-30.8,-.68],[-26,-.045],[-19.6,-.04],[-18.25,0],[-16,.6],[-12,1.3],[-8,1.95],[-4,2.42],[0,2.6],[5,2.82],[8,3.3],[11.5,3.95],[15,4.25],[60,4.25]],
       quota=z=>{const i=Math.max(1,Math.min(QV.length-1,QV.findIndex(q=>q[0]>z))),[a,p]=QV[i-1],[b,q]=QV[i];return p+(q-p)*Math.max(0,Math.min(1,(z-a)/(b-a)))},
       VY=z=>[-1.2,-.6,0,.6,1.2].reduce((s,d)=>s+quota(z+d)/5,0);   /* media su 2,4 m: senza spigoli */
     const ZR=9.35,VX=z=>(z=Math.min(z,15),LO(z)+(z<7?0:z<11?.11*(z-7)**2:1.76+.88*(z-11))),
       /* bordo del vicolo verso l'edificio: dal retro in poi si allarga fino al muro e al portale */
-      XS=z=>z<ZR?VX(z):z<11.15?8.5+(z-ZR)*1.17:Math.min(11.3,10.6+(z-11.15)*.127);
+      XS=z=>z<ZR?VX(z):z<11.4?8.5+(z-ZR)*1.0:Math.min(12.95,10.55+(z-11.4)*.185);
     /* pezzo addossato al muro sul vicolo (finestre, vicolo in salita): sparisce e torna con quel tratto di muro.
        es, davanti: vedi esterno() nel motore */
     const TRATTO={'zona-forni':[-19.45,-11.95],patio:[-11.95,-3.73],laboratorio:[-3.73,2.7],deposito:[2.7,ZR]},VICINO={'zona-forni':'patio',patio:'zona-forni',laboratorio:'deposito',deposito:'laboratorio'},

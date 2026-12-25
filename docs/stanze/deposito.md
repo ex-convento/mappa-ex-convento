@@ -16,7 +16,7 @@ Quelle del Laboratorio (posizione 0): metri, y in alto, pavimento a 0. Lo scan c
 | Pedane | alte 0,58 m lungo le pareti; corridoio z 4,15–6,68 |
 | Scala | larga 1,05 m, 12 gradini da 0,58 a 2,62 m, lungo la parete ovest; parapetto a x = -4,85 |
 | P1, P2 | vani del Laboratorio; dal lato del Deposito 0,97 × 2,40 e 1,24 × 2,08 m |
-| P5 | porta scura in cima alla scala, 0,98 × 1,90 m. Dà sul giardino dietro il convento (Francesco, giro 114) |
+| P5 | porta scura in cima alla scala, 0,98 × 1,90 m. Dà sul giardino dietro il convento (Francesco, giro 114), dal giro 165 una stanza della mappa: `giardino.md` |
 | Finestra est | nicchia a z = 5,17, vetro da 3,72 a 4,48 m; dà sul vialetto |
 | Binario | bianco, a 3,63 m, cinque faretti accesi (`FARETTI`) |
 

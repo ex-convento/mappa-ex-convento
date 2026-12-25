@@ -606,3 +606,13 @@ Francesco, con sette schermate: strisce nere che si muovono sui bordi di molti o
 - **Struttura di metallo:** le finiture dei quattro montanti erano inclinate al contrario del telaio.
 - **79 secondi:** i materiali sono più di 400 per 95 programmi, e mentre si tocca la mappa si mostravano uno alla volta, con una pausa fino a 0,7 s per ciascuno (e fino a 3 s tra un pezzo di stanza e l'altro). Ora si mostrano a gruppi con lo stesso programma, e la pausa c'è solo se l'ultimo ha fermato la mappa (0,4 s; 0,8 tra le stanze). Con il dito sempre sullo schermo: da oltre 100 s a 24 nella prova; senza toccare è uguale.
 
+
+## Giro 165 — il giardino sul retro (25/12/2026)
+Francesco, con 16 immagini dal drone e da terra: «Inizia ad aggiungere il giardino sul retro, connesso al deposito - correggi dimensioni e dettagli».
+- **Misure rifatte tutte insieme:** le camere di nove immagini calcolate in una volta sola sugli stessi punti (finestre, spigoli del tetto, palco, gazebo, sedute), ancorate a P5 e al tetto. Errori trovati nel giro 114: il giardino al portale è a 4,2 m e non a 5; il portale è più a est e l'arco largo 2,7 m invece di 2,2; la scala lunga ha 17 alzate e non 9; in fondo non c'era niente e invece il cortile è chiuso da tre corpi.
+- **In muratura** (`prova/stanze/esterno.js`): due scale con il parapetto, corpo basso con finestrelle e passaggio, facciata alta con arco, canna di camino e nicchia a punta, corpo a sud, rientranza dietro il gazebo, portale con la vasca sopra e il ventaglio di legno, muro lungo la strada. Il vicolo arriva al portale alla quota giusta.
+- **Stanza nuova «Giardino»** (`prova/stanze/giardino.js`, indirizzo `?stanza=giardino`): palco, gazebo con il bancone del bar, sedute di bancali, tavolini di blocchi, bidoni, ceppi, pali di ferro con la rete, edera, siepe, fico, cycas, fichi d'India. Tre zone da toccare, porte P5 e P7.
+- **Collegamento con il Deposito:** P5 ha l'anta di fuori aperta e quelle della sala dietro; camminando con lo zoom si passa dal Deposito al giardino, e l'altezza segue il terreno.
+- **Pini** spostati dove sono; dal giardino le chiome non spariscono più quando ci si cammina sotto.
+- **Palco, sedute e gazebo** erano esclusi al giro 114: Francesco li ha richiesti.
+- **Peso:** giardino 66 000 triangoli, mappa 1 491 000, 107 programmi (erano 100), al massimo 10 texture. Processore rallentato 4 volte, partendo da fuori: aperta 4,9 s contro 4,5, completa 24,8 contro 24,2. Con l'imitazione dell'iPhone (giro 164) nessun punto nero. Da misurare sul telefono.

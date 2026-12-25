@@ -36,7 +36,7 @@ const mira=M.mira&&T.uniform(new THREE.Vector3()).setGroup(T.renderGroup).onRend
 function abbassa(m,via=8){if(!mira)return m;const F=T.attribute('piede','vec4'),A=T.cameraPosition,ab=mira.xz.sub(A.xz),r=F.xz.sub(A.xz),
     t=T.dot(r,ab).div(T.max(T.dot(ab,ab),1)),lato=T.length(r.sub(ab.mul(t))),vista=T.mix(A.y,mira.y,t.clamp(0,1)),
     mezzo=T.smoothstep(-.3,-.12,t).mul(T.smoothstep(1.08,.95,t)).mul(T.smoothstep(9,0,lato.sub(t.clamp(0,1).mul(12).add(6)))).mul(T.smoothstep(-2.5,1,F.w.sub(vista))),
-    presso=T.smoothstep(via*1.7,via,T.length(r)).mul(T.smoothstep(-3,0,F.w.sub(A.y))),k=T.max(mezzo,presso).oneMinus();
+    presso=T.smoothstep(via*1.7,via,T.length(r)).mul(T.smoothstep(-3,0,F.w.sub(A.y))).mul(T.smoothstep(-1,.6,A.y.sub(F.y)))   /* dal giardino, sotto i pini, le chiome restano (giro 165) */,k=T.max(mezzo,presso).oneMinus();
   m.positionNode=T.mix(F.xyz,T.positionLocal,k);m.castShadowPositionNode=T.positionLocal;return m}
 const piedi=(g,L)=>g.setAttribute('piede',new THREE.InstancedBufferAttribute(new Float32Array(L.flat()),4));
 const fuori=o=>{o.userData.contesto=true;o.raycast=()=>{};o.castShadow=false;return o};
@@ -66,9 +66,9 @@ const VERDI=[[.50,.36,.55],[.40,.30,.50],[.62,.46,.62],[.34,.27,.46]],vicini=[],
 const cespo=(x,z,h,y=quota(x,z)-.15,t=VERDI[caso()*4|0],l=1)=>vicini.push([x,y,z,h,l,t]);
 /* fico sullo spigolo dell'ala, che ricade sul muretto (foto dalla strada) */
 const FICO=[.34,.30,.36];[[-19.4,-26.3,3.1,2.2],[-20.3,-27.4,2.6,2.0],[-19.0,-27.6,2.0,1.7],[-21.6,-26.5,2.6,1.6]].forEach(([x,z,h,y])=>cespo(x,z,h,y,FICO));const FICHI=vicini.length;
-/* pineta dietro il giardino: tronco e quattro o cinque ciuffi */
+/* pineta dietro il giardino (posti dalle foto dall'alto, giro 165): tronco e quattro o cinque ciuffi */
 const pino=(x,z,h)=>{const y=quota(x,z);blocco(x,z,.38,h*.7,.38,caso(),0x5d4a3a,y-.5,y+h);for(let i=0;i<5;i++){const a=i*1.26+caso(),r=i<4?h*.2:0;cespo(x+Math.cos(a)*r,z+Math.sin(a)*r,h*tra(.42,.52),y+h*(i<4?tra(.36,.5):.62),[.36,.30,.46],1.15)}};
-[[-22,21,9],[-16.5,24,11],[-11,20.5,10],[-6,25,12],[-1,21,10],[4,24.5,11],[-27,28,9],[-13,31,11],[0,32,10],[8,31,8]].forEach(a=>pino(...a));
+[[-4.6,19.8,11.5],[-5.2,27,12],[4.4,23.6,11],[9.6,24.2,11.5],[-12.8,22,8.5],[-12,29,11],[1,31.5,10],[8.5,31.5,9],[-20,29,10],[-28,29,9]].forEach(a=>pino(...a));
 /* macchia fitta a destra della piazzetta e lungo gli Istituti; siepi del giardino della casa; ulivi lungo i muretti bianchi */
 for(let i=0;i<26;i++)cespo(tra(-38,-21.5),tra(-47,-28),tra(2.4,4.6));
 for(let i=0;i<34;i++)cespo(tra(-66,-45),tra(-48,12),tra(3,5.6));
