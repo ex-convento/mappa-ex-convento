@@ -40,6 +40,16 @@ export function riservaLuci(nomi,telefono){return Object.entries(nomi).map(([n,o
   return l})}
 /* la sagoma di una luce (il colore calcolato punto per punto) si dà prima del primo disegno: messa dopo, fa rifare i programmi di tutta la mappa (giro 146) */
 export const sagomaLuce=(nome,f)=>{const l=RISERVATE[nome];if(l)l.colorNode=TSL.Fn(()=>f(TSL))};
+/* stessi ingredienti per tutti (giro 153): un materiale con la foto ma senza la mappa di ruvidezza, o il contrario, è un programma in più, e sull'iPhone alla prima
+   apertura ognuno costa circa un terzo di secondo. A chi non ha una mappa se ne dà una neutra di un punto (bianca, o piatta per il rilievo): stesso aspetto, stesso programma.
+   Solo se la geometria ha le coordinate uv e il materiale non calcola quella proprietà da sé */
+const punto=(c,srgb)=>{const t=new THREE.DataTexture(new Uint8Array(c),1,1);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};
+const BIANCA=punto([255,255,255,255],true),NEUTRA=punto([255,255,255,255]),NEUTRA_M=punto([255,255,255,255]),PIATTA=punto([128,128,255,255]);
+export function stessiIngredienti(o){const senza=new Set(),M=new Set();o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.isMeshStandardNodeMaterial||x.isMeshPhysicalNodeMaterial)return;M.add(x);if(!m.geometry.attributes.uv)senza.add(x)})});
+  M.forEach(x=>{if(senza.has(x)||x.userData.pari||x.name==='foglie'||x.positionNode)return;   /* chiome e tendoni: hanno normali finte, a palla; una mappa di rilievo le scurisce */
+    x.userData.pari=true;
+    if(!x.map&&(!x.colorNode||x.userData.polvere))x.map=BIANCA;if(!x.roughnessMap&&!x.roughnessNode)x.roughnessMap=NEUTRA;if(!x.metalnessMap&&!x.metalnessNode)x.metalnessMap=NEUTRA_M;
+    if(!x.normalMap&&!x.bumpMap&&!x.normalNode)x.normalMap=PIATTA;x.needsUpdate=true})}
 export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},dopoModelli=()=>{},smusso=true}){
 const GESTORE=THREE.DefaultLoadingManager;
 const IL=new THREE.ImageLoader(),GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -68,7 +78,7 @@ const POLVERE=vec3(.56,.51,.44);
    all'apertura sul telefono. Si riusano quando il colore di partenza è lo stesso nodo (materialColor, o il colore di vernice()) */
 const NODI=new Map(),nodo=(k,f)=>{if(!NODI.has(k))NODI.set(k,f());return NODI.get(k)},idNodo=new WeakMap();let nNodi=0;
 const chiave=n=>{if(!idNodo.has(n))idNodo.set(n,++nNodi);return idNodo.get(n)};
-function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor;
+function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor;if(c===materialColor)m.userData.polvere=true;
   m.colorNode=nodo(`polvere ${chiave(c)} ${h} ${forza}`,()=>{const k=float(1).sub(smoothstep(float(0),float(h),positionWorld.y)).mul(forza);return vec4(mix(c.rgb,POLVERE,k),c.a)});
   m.aoNode=m.aoNode?nodo(`ao ${chiave(m.aoNode)}`,()=>m.aoNode.mul(CIELO_VOL)):CIELO_VOL;return m}
 /* luce del cielo per gli oggetti (volume cotto con Blender, tools/cuoci_volume.py; PERCORSO.md giro 42): una texture 3D con, per ogni
@@ -126,7 +136,7 @@ function riprendi(){let sc=S;while(sc.parent)sc=sc.parent;
   /* via dalla fotografia i vetri (non riflettono se stessi) e i materiali con uscite proprie (mrtNode, nella mappa unica i muri
      che si dissolvono): scrivono solo le normali, e nella texture del riflesso, che ha un'uscita sola, non si disegnano
      (errori WebGL a centinaia; con WebGPU rischiano di far saltare tutta la fotografia) */
-  const vetri=[];sc.traverse(o=>{if(o.material&&o.visible&&(MAT_RIFLESSO.has(o.material)||[].concat(o.material).some(m=>m.mrtNode))){vetri.push(o);o.visible=false}});
+  const vetri=[];sc.traverse(o=>{if(o.material&&o.visible&&(MAT_RIFLESSO.has(o.material)||[].concat(o.material).some(m=>m.mrtNode||m.userData.velato))){vetri.push(o);o.visible=false}});
   RIFLESSI.forEach(r=>r.cam.update(R,sc));vetri.forEach(o=>o.visible=true);sporca()}
 let primaRipresa=true;
 /* ?riflessi=0: niente riprese (le usano gli script di screenshot per i controlli veloci: senza scheda grafica sono 36 disegni di tutta la mappa) */
@@ -609,7 +619,11 @@ export function creaSole({S,Q,telefono,colore,intensita,az,alt}){
    ?pp=0 la spegne (restituisce null: si disegna con R.render). aoForza: uniform 0–1 per attenuare il GTAO (sul telefono da lontano) */
 export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   if(Q.get('pp')==='0')return null;
-  const sp=pass(S,cam);sp.setMRT(mrt({output,normal:normalView}));
+  /* pieno o che sfuma: stesso programma (giro 153). OPACO: 1 se il materiale scrive la sua normale, 0 se è trasparente; three.js di suo aggiunge ai pieni
+     una riga che porta l'opacità a 1, inutile perché i pieni non si mescolano con ciò che hanno dietro */
+  const OPACO=uniform(1).onObjectUpdate(({material})=>material.transparent?0:1);const pieno=THREE.NodeBuilder.prototype.isOpaque;
+  THREE.NodeBuilder.prototype.isOpaque=function(){return this.material.alphaTest>0&&pieno.call(this)};   /* alle foglie ritagliate serve: la loro foto ha bordi mezzi trasparenti, e si scurivano */
+  const sp=pass(S,cam);sp.setMRT(mrt({output,normal:vec4(normalView,OPACO)}));
   const col=sp.getTextureNode('output');let lit=col;
   if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.6;ap.distanceExponent.value=1.5;ap.thickness.value=1;ap.scale.value=1.2;
     if(telefono){ap.resolutionScale=.5;ap.samples.value=8}/* sul telefono a metà risoluzione: si vede uguale, costa un quarto */
@@ -660,7 +674,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
     try{tela.clearRect(0,0,4,4);tela.drawImage(im,0,0,4,4);const d=tela.getImageData(0,0,4,4).data,t=[0,0,0,0];for(let i=0;i<64;i+=4){const a=d[i+3];t[3]+=a;for(let k=0;k<3;k++)t[k]+=d[i+k]*a}
       if(t[3]>0)c=new THREE.Color().setRGB(t[0]/t[3]/255,t[1]/t[3]/255,t[2]/t[3]/255,THREE.SRGBColorSpace)}catch{}
     MEDIE.set(im,c);return c};
-  function bozza(x){let b=BOZZE.get(x);if(!b){const T=[];if(x.map)T.push(x.map);x.colorNode?.traverse?.(n=>{if(n.isTextureNode&&n.value?.colorSpace===THREE.SRGBColorSpace)T.push(n.value)});
+  function bozza(x){let b=BOZZE.get(x);if(!b){const T=[];if(x.map&&x.map!==BIANCA)T.push(x.map);x.colorNode?.traverse?.(n=>{if(n.isTextureNode&&n.value?.colorSpace===THREE.SRGBColorSpace)T.push(n.value)});
       const m=new THREE.MeshLambertNodeMaterial({side:THREE.DoubleSide});m.name='bozza';if(luciBozza)m.lightsNode=luciBozza;BOZZE.set(x,b={m,T,nodo:!!x.colorNode,fatta:false})}
     if(!b.fatta){let c=null;const buio=c=>c.r+c.g+c.b<.03;for(const t of b.T){c=media(t.image);if(c&&!buio(c))break;c=null}b.fatta=!!c||!b.T.length;b.m.color.copy(x.color||b.m.color);if(c)b.m.color.multiply(c);if(b.nodo&&(!c||buio(b.m.color)))b.m.color.setHex(0xb3a48c);b.m.emissive.copy(b.m.color).multiplyScalar(.3)}   /* un po' di luce propria: alla bozza mancano i riflessi del cielo, e le facce in ombra erano nere */
     /* foglie ritagliate, vetri e muri che stanno svanendo: senza bozza */

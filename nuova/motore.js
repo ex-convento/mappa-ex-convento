@@ -163,9 +163,8 @@ const GM=(()=>{const t=new THREE.DataTexture(new Uint8Array([118,104,96,255,192,
 const std=(o)=>velato(new THREE.MeshStandardNodeMaterial(Object.assign({roughness:.85},o)));
 /* un materiale trasparente (muri che si dissolvono) non scrive la sua normale per il GTAO: lascia quella di ciò che sta dietro,
    come fa con la profondità; altrimenti normali e profondità non combaciano e il GTAO riempie il muro di puntini */
-/* un solo nodo per tutti (giro 83: un nodo nuovo per materiale vuol dire una traduzione in programma in più all'apertura) */
-let MRT_VELATO=null;
-function velato(m){if(m.transparent&&m.isNodeMaterial){m.mrtNode=MRT_VELATO??=mrt({normal:vec4(normalView,0)});m.needsUpdate=true;
+/* se la scrive lo dice un numero, non il programma (OPACO in prova/attrezzi.js, giro 153): così un materiale pieno e lo stesso materiale che sfuma sono un programma solo */
+function velato(m){if(m.transparent&&m.isNodeMaterial){m.userData.velato=true;m.needsUpdate=true;
   /* dei materiali trasparenti a due facce three.js disegna prima il retro e poi il davanti: due programmi e due disegni per ogni muro. Uno basta (giro 111) */
   m.forceSinglePass=true}return m}
 const MK={
@@ -699,7 +698,7 @@ function soloLuci(a,o){const L=a.soloLuci;if(!L)return;const n=GRUPPILUCI[L.join
   o.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{if(!x.isMeshBasicMaterial)x.lightsNode=n})})}
 /* un modello che arriva quando la sua stanza è già preparata si vede solo a programmi pronti: altrimenti il telefono si ferma a farli (giro 146) */
 let prepara=null;const preparaTardi=m=>{if(!prepara||!m.visible)return;m.visible=false;return prepara(m).catch(e=>console.warn('compileAsync',e)).then(()=>{m.visible=true;sporco=true})};
-const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);soloLuci(a,m);sporca();return a.pronta&&preparaTardi(m)},dopoModelli:ombre}));
+const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);AT.stessiIngredienti(m);soloLuci(a,m);sporca();return a.pronta&&preparaTardi(m)},dopoModelli:ombre}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
   a.LATI=AT.preparaLati(st.lati);
   const A=attrezziDi(a);a.catturaRiflessi=A.catturaRiflessi;
@@ -776,7 +775,7 @@ try{
     /* pezzi che stanno sul lato di un'altra stanza (M.lato(o,'patio:facciata'), giro 98): lo spaccato di quella stanza li toglie insieme al suo muro */
     Object.values(AMB).forEach(b=>b.grp.traverse(o=>(o.userData.lati||[]).forEach(k=>{const [r,l]=k.split(':'),lt=l&&AMB[r]?.LATI?.find(x=>x.id===l);
       if(lt)o.traverse(m=>{if(m.isMesh&&!lt.objs.includes(m))lt.objs.push(m)})})));
-    soloLuci(a,a.grp);a.grp.visible=true;if(Q.get('unisci')!=='0'){const [p,d]=unisciFermi(a);window.uniti=(window.uniti||'')+id+' '+p+'→'+d+' '}a.grp.visible=false;a.grp.updateMatrixWorld(true);
+    if(Q.get('pari')!=='0')AT.stessiIngredienti(a.grp);soloLuci(a,a.grp);a.grp.visible=true;if(Q.get('unisci')!=='0'){const [p,d]=unisciFermi(a);window.uniti=(window.uniti||'')+id+' '+p+'→'+d+' '}a.grp.visible=false;a.grp.updateMatrixWorld(true);
     /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito (giro 114) */
     if(id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){(window.tempoVisibile?ATTESA:INTERO).attach(w.me);w.me.userData.amb=a.id}});
     /* ciò che il motore si era segnato sui muri di confine e sulle porte si rifà con la stanza nuova; i muri già aperti restano aperti */
