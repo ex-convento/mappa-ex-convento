@@ -11,6 +11,7 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 ## Regole
 - Testi visibili agli utenti nei `contenuti/*.json` (struttura: stanza, porte, zone, scaffali, elementi; i soci li modificano seguendo `COME_MODIFICARE.md`). Se cambi la struttura, aggiorna `COME_MODIFICARE.md` e `tools/controlla_contenuti.py`.
 - Nel motore solo ciò che vale per tutte le stanze; ciò che è di una stanza va nel suo file.
+- **Modello di riferimento per i pavimenti:** lo Studio (Francesco, 25 dicembre 2026: ombre degli oggetti e riflessi «perfetti», «spettacolari»). Laboratorio e Deposito hanno lo stesso pavimento e devono avere la stessa resa; le sale nuove partono da lì (`prova/stanze/studio.js`, `studio_luce.js`).
 - `C()` e `B()` creano cilindri e box: non usare questi nomi per altro.
 - Oggetti a muro qualche centimetro dentro la sala.
 - Immagini trovate online solo come riferimento, mai nel progetto. Texture e modelli: CC0 (Poly Haven, ambientCG) o Sketchfab CC0/CC-BY/CC-BY-SA, con i crediti in `prova/texture/FONTI.md`. Texture dei modelli al massimo 512 px (memoria del telefono).

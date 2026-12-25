@@ -1,0 +1,36 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Misura del telefono</title>
+<style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;margin:24px;background:#1b1a17;color:#eee}pre{white-space:pre-wrap;font:15px/1.6 ui-monospace,monospace;background:#26241f;padding:14px;border-radius:12px}b{color:#f0803c}</style>
+<h1>Misura del telefono</h1><p id="s">Aspetta, ci vuole meno di un minuto…</p><pre id="o"></pre>
+<script type="module">
+/* quanto impiega questo telefono a preparare i programmi grafici della mappa (giro 150): uno alla volta e tutti insieme, corti e lunghi, collegamento e primo disegno.
+   I numeri con la virgola cambiano a ogni apertura, così il telefono non li trova in memoria */
+const o=document.getElementById('o'),scrivi=t=>{o.textContent+=t+'\n'},pausa=(ms=30)=>new Promise(r=>setTimeout(r,ms));
+try{
+const P=await (await fetch('programmi.json?v=1')).json(),gl=document.createElement('canvas').getContext('webgl2',{antialias:false}),KHR=gl.getExtension('KHR_parallel_shader_compile');gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_color_buffer_half_float');
+const cambia=t=>{const k=1+(1+Math.random()*9)*1e-5;return t.replace(/\b\d+\.\d*[1-9]\d*\b(?![\w.])/g,n=>(+n*k).toFixed(12))};
+const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);const W=64;[0,1].forEach(i=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,W,W);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0)});
+gl.bindTexture(gl.TEXTURE_2D,null);const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,W);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);gl.viewport(0,0,W,W);
+const buf=gl.createBuffer();gl.bindBuffer(gl.UNIFORM_BUFFER,buf);gl.bufferData(gl.UNIFORM_BUFFER,65536,gl.STATIC_DRAW);
+const parti=([f,v])=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(p,x)}gl.linkProgram(p);return p};
+const fatto=p=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('collegamento: '+(gl.getProgramInfoLog(p)||'?').slice(0,200))};
+const disegna=p=>{gl.useProgram(p);for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORM_BLOCKS);i<n;i++){gl.uniformBlockBinding(p,i,i);gl.bindBufferBase(gl.UNIFORM_BUFFER,i,buf)}
+  let u=0;for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);if([gl.SAMPLER_2D,gl.SAMPLER_3D,gl.SAMPLER_CUBE,gl.SAMPLER_2D_SHADOW,gl.SAMPLER_2D_ARRAY,gl.SAMPLER_2D_ARRAY_SHADOW,gl.SAMPLER_CUBE_SHADOW].includes(a.type))gl.uniform1i(gl.getUniformLocation(p,a.name),u++)}
+  gl.drawArrays(gl.TRIANGLES,0,3);{const e=gl.getError();if(e)errori.add('disegno '+e)}gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,new Float32Array(4));const e=gl.getError();if(e)errori.add(e)};
+const errori=new Set(),V='#version 300 es\nvoid main(){gl_Position=vec4(float(gl_VertexID)-1.,1.,0.,1.);}',F=()=>`#version 300 es\nprecision highp float;layout(location=0) out vec4 a;layout(location=1) out vec4 b;void main(){a=vec4(${Math.random()});b=vec4(${Math.random()});}`;
+const media=l=>Math.round(l.reduce((a,b)=>a+b,0)/l.length);
+async function unoAllaVolta(nome,L){const c=[],w=[];for(const s of L){const x=s.map(cambia);await pausa();let t=performance.now();const p=parti(x);fatto(p);c.push(performance.now()-t);t=performance.now();disegna(p);w.push(performance.now()-t)}
+  scrivi(`${nome} (${L.length}): prepara ${media(c)} ms · primo disegno ${media(w)} ms l'uno`)}
+async function insieme(nome,L){const X=L.map(s=>s.map(cambia));await pausa();let t=performance.now();const Q=X.map(parti),ch=performance.now()-t;
+  if(KHR)while(!Q.every(p=>gl.getProgramParameter(p,KHR.COMPLETION_STATUS_KHR)))await pausa(5);Q.forEach(fatto);const c=performance.now()-t;t=performance.now();Q.forEach(disegna);const w=performance.now()-t;
+  scrivi(`${nome} (${L.length}): chiesti in ${Math.round(ch)} ms · pronti in ${Math.round(c)} ms · primi disegni ${Math.round(w)} ms in tutto`)}
+scrivi('preparazione in parallelo: '+(KHR?'sì':'no')+' · processori '+(navigator.hardwareConcurrency||'?'));
+const t0=performance.now();
+await unoAllaVolta('A minimi',Array.from({length:4},()=>[F(),V]));
+await unoAllaVolta('B corti',P.corti);
+await unoAllaVolta('C lunghi',P.lunghi.slice(0,5));
+await insieme('D lunghi insieme',P.lunghi.slice(5,15));
+await insieme('E lunghi insieme, bis',P.lunghi.slice(5,15));
+scrivi('totale '+((performance.now()-t0)/1000).toFixed(1)+' s'+(errori.size?' · errori '+[...errori].join():''));
+document.getElementById('s').innerHTML='<b>Finito.</b> Manda lo screenshot di questa pagina.';window.finito=true;
+}catch(e){scrivi('errore: '+e.message);document.getElementById('s').textContent='Qualcosa non va: manda lo stesso lo screenshot.';window.finito=true}
+</script></html>
