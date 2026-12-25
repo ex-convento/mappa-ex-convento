@@ -44,7 +44,7 @@ export function masso({THREE},w,h,d,seme=1,{fine=3,v0=.04,u0:uf,tagli=15,sporge=
 export function sassi(M,unisci){const L=[],m4=new M.THREE.Matrix4(),e=new M.THREE.Euler(),c=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(77),
     su=(w,h,d,x,y,z,ry,o,s=Math.floor(c()*999),rz=0)=>L.push(masso(M,w,h,d,s,o).applyMatrix4(m4.makeRotationFromEuler(e.set(0,ry,rz)).setPosition(x,y,z)));
   const y=g0(BAR.x),a=px=>BAR.x-(px-795)/510;
-  su(.33,.5,.32,a(131),y-.03,BAR.z-1.44,.1,{fine:5,sporge:.035,tagli:10},12);su(.27,.52,.25,a(1450),y-.03,BAR.z-1.44,.5,{fine:5,sporge:.06},31,.08);su(.32,.17,.26,a(1520),g0(a(1520))-.03,BAR.z-1.64,.35,{fine:4,sporge:.03,tagli:9,u0:.36,v0:.78},5);
+  su(.33,.56,.32,a(131),y-.08,BAR.z-1.44,.1,{fine:5,sporge:.035,tagli:10},12);su(.29,.72,.27,a(1450),y-.2,BAR.z-1.44,.5,{fine:5,sporge:.06},31,.08);su(.32,.17,.26,a(1520),g0(a(1520))-.03,BAR.z-1.64,.35,{fine:4,sporge:.03,tagli:9,u0:.36,v0:.78},5);
   /* varco: pietre rotte lungo gli stipiti, nello spessore del muro; in alto resta sano, sotto l'architrave */
   const zv=A=>14.8+.775-A*1.55,yv=B=>1.5+B*1.95;let giro=0;
   VARCO.forEach(([A1,B1],i)=>{if(i<4||i>28)return;const [A0,B0]=VARCO[i-1];if(B0>.99&&B1>.99)return;const n=Math.max(1,Math.round(Math.hypot((A1-A0)*1.55,(B1-B0)*1.95)/.15));
