@@ -1,6 +1,6 @@
 /* Attrezzi dello Studio per le cose lucide (giri 156 e 157): ceramiche, bottiglie, schermi, legno dipinto.
    - il tornio: vaso() e compagni riempiono un mucchio di triangoli; chiudi(nome, materiale) ne fa una mesh sola.
-   - la tela: le decorazioni disegnate dal codice, 1024 × 1024 punti in tutto. Nessuna foto.
+   - la tela: le decorazioni disegnate dal codice, 1024 × 1536 punti in tutto. Nessuna foto.
    - stanza(ruvidezza): cosa riflette un punto, con una formula (applique, porta del Laboratorio, finestrella). Niente immagini dell'ambiente (giro 152).
    - lucido(tela): il materiale; con un'altra tela il programma grafico è lo stesso. vetri(): bottiglie, bicchieri, lastre.
    Posto di un pezzo: posto({X, Z, y, giro}) nelle coordinate della stanza, con giro come in pezzi().con; oppure u e d sui ripiani della vetrina (studio_vetrina.js). */
@@ -9,7 +9,7 @@ const {S,THREE,metti,TSL:T}=M,PI=Math.PI;
 let sm=156;const Q=()=>((sm=(sm*16807)%2147483647)/2147483647),mix=(a,b,t)=>a+(b-a)*t,sfuma=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 
 /* ---------- decorazioni ---------- */
-const tela=document.createElement('canvas');tela.width=tela.height=1024;const g=tela.getContext('2d');
+const tela=document.createElement('canvas');tela.width=1024;tela.height=1536;const g=tela.getContext('2d');
 /* celle: quelle larghe si avvolgono attorno al pezzo (il bordo destro continua a sinistra), quelle quadrate si vedono dall'alto */
 const CEL={};{let i=0;['bianco','cotto','schizzi','fili','strisce','rosso','macchie','rosa','fiori','marmo','ocra','verde','blu','bruno','meta','graffi','spicchi','grezzo','tinta','fili2'].forEach(k=>{CEL[k]=[i%4*256,(i>>2)*128,256,128];i++});i=0;['pblu','pschizzi','plinee','psole','orec1','orec2','orec3','ventaglio'].forEach(k=>{CEL[k]=[i%8*128,896,128,128];i++})}
 const cella=(k,fondo,f)=>{const [x,y,w,h]=CEL[k];g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);g.fillStyle=fondo;g.fillRect(0,0,w,h);f?.(w,h);g.restore()},
@@ -58,6 +58,32 @@ cella('schermo','#0d0f16',(w,h)=>{const l=g.createLinearGradient(0,20,0,h-22);[[
   g.fillStyle='#1b1e29';g.fillRect(0,0,w,11);g.fillRect(0,h-13,w,13);for(let i=0;i<9;i++){g.fillStyle=['#596079','#3f7fd0','#c9543f'][i%3];g.fillRect(184,22+i*10,8,7);g.fillStyle='#4a5066';g.fillRect(196,24+i*10,28+Q()*26,3)}for(let i=0;i<7;i++){g.fillStyle=['#4f8fe0','#e0b040','#5ab07a','#c95a4a'][i%4];g.fillRect(84+i*13,h-10,7,7)}g.fillStyle='#d8dbe6';g.fillRect(34,h-26,46,3);g.fillStyle='#d5463c';g.fillRect(34,h-31,90,2)});
 cella('tablet','#10151f',(w,h)=>{g.fillStyle='#1b2433';g.fillRect(0,0,w,12);for(let i=0;i<14;i++){const x=8+i%5*32,y=20+(i/5|0)*26;g.fillStyle='#202b3d';g.fillRect(x,y,28,20);g.fillStyle=['#d9b13a','#5fa8c9','#c9563f','#7cb46a'][i%4];g.fillRect(x+3,y+4,16,3);g.fillStyle='#8fa0b8';g.fillRect(x+3,y+11,10,3)}g.fillStyle='#18202d';g.fillRect(172,16,80,h-20);for(let i=0;i<5;i++){g.fillStyle='#5b6a82';g.fillRect(178,24+i*9,34+Q()*24,3)}g.fillStyle='#2f9e6e';g.fillRect(178,h-24,32,13);g.fillStyle='#3a74d8';g.fillRect(214,h-24,32,13)});
 [['#f1f0ea','#3f8f4a','#d8667a'],['#7d2026','#d9a93a','#f1e7cf'],['#f3efe6','#2458ac','#7fb6e0'],['#f0b52c','#d8541f','#f7f1dc']].forEach(([a,b,c],k)=>cella('et'+k,a,(w,h)=>{[0,128].forEach(o=>{g.fillStyle=b;g.beginPath();g.moveTo(o,h*.62);g.bezierCurveTo(o+40,h*.2,o+80,h*.95,o+128,h*.5);g.lineTo(o+128,h);g.lineTo(o,h);g.fill();goccia(o+64,h*.38,17,13,0,c);goccia(o+64,h*.38,11,8,0,a);linea([[o+22,h*.2],[o+36,h*.2]],b,3);linea([[o+92,h*.2],[o+110,h*.2]],b,3)});g.fillStyle=c;g.fillRect(0,0,w,3);g.fillRect(0,h-3,w,3)}));
+/* stoffe, adesivi, tastiera, scatole (giro 158) */
+Object.assign(CEL,{tigre:[0,1024,256,256],scozzese:[256,1024,256,256],borse:[512,1024,256,256],adesivi:[768,1024,256,256],tasti:[0,1280,256,96],risma:[0,1376,256,64],libri:[0,1440,256,96],pacco:[256,1280,128,128],pacco2:[384,1280,128,128],rose:[256,1408,256,128],banco:[512,1280,256,256],onda:[768,1280,256,128],foglio:[768,1408,128,128],placca:[896,1408,128,128]});
+cella('tigre','#6b5140',(w,h)=>{fasce(w,h,30,['#7a5f4b','#5a4233'],.4);for(let r=0;r<17;r++)for(let i=0;i<7;i++){const x=(i+(r%2)*.5+Q()*.35)*w/7,y=(r+.3+Q()*.5)*h/17,l=16+Q()*22,b=5+Q()*8,z=(Q()<.5?-1:1)*(4+Q()*6);giro(w,()=>{g.fillStyle='#14100e';g.beginPath();g.moveTo(x-l,y+z);g.quadraticCurveTo(x-l*.3,y-b*.6,x+l,y-z*.6);g.quadraticCurveTo(x,y+b*.55,x-l,y+z);g.fill()})}});
+cella('scozzese','#13201f',(w,h)=>{[[0,22,'#1d3431'],[64,30,'#0b1212'],[118,14,'#24403a'],[160,34,'#0c1515'],[214,16,'#1a2c3c']].forEach(([a,l,c])=>{g.globalAlpha=.75;g.fillStyle=c;g.fillRect(a,0,l,h);g.fillRect(0,a,w,l)});g.globalAlpha=.5;[40,140,236].forEach(a=>{g.fillStyle='#3b5a55';g.fillRect(a,0,2,h);g.fillRect(0,a,w,2)});g.globalAlpha=1});
+/* quattro borse di tela: stampe inventate */
+cella('borse','#e3cda6',(w,h)=>{for(let i=0;i<900;i++){g.globalAlpha=.09;g.fillStyle=Q()<.5?'#a98b5c':'#fff4da';g.fillRect(Q()*w,Q()*h,Q()<.5?18:1.4,Q()<.5?1.2:16)}g.globalAlpha=1;
+  g.fillStyle='#e2683a';[[26,52,70,9],[26,66,54,9],[26,82,62,5]].forEach(q=>g.fillRect(...q));goccia(64,34,11,11,0,'#e2683a');goccia(64,34,6,6,0,'#e3cda6');
+  g.save();g.translate(128,0);g.fillStyle='#a8449a';g.fillRect(0,82,128,46);linea([[42,100],[42,46],[52,56],[62,46],[72,56],[82,46],[82,100],[42,100]],'#1d1a20',3);[56,66,76].forEach(y=>linea([[42,y+10],[82,y+10]],'#1d1a20',1.4));g.fillStyle='#a8449a';g.fillRect(22,16,84,13);g.restore();
+  g.save();g.translate(0,128);g.strokeStyle='#3a86b8';g.lineWidth=5;for(let i=0;i<4;i++){g.beginPath();g.arc(64,58,12+i*9,.3+i,4.6+i);g.stroke()}g.restore();
+  g.save();g.translate(128,128);linea([[64,92],[64,40]],'#3c5b34',3);for(let i=0;i<5;i++)[-1,1].forEach(k=>goccia(64+k*13,48+i*10,12,4.4,k*-.6,'#4c7440'));g.restore()});
+cella('adesivi','#e9e7e0',(w,h)=>{const T=(x,y,a,f)=>{g.save();g.translate(x,y);g.rotate(a);f();g.restore()},scritta=(l,c,n=2)=>{g.fillStyle=c;for(let r=0;r<n;r++){let x=-l/2;while(x<l/2-3){const q=3+Q()*7;g.fillRect(x,-n*4.4+r*9,q,6);x+=q+2}}};
+  T(38,44,.03,()=>{g.fillStyle='#17171a';g.fillRect(-27,-33,54,66);scritta(44,'#e9e7e0',4)});T(100,34,-.1,()=>{for(let i=0;i<5;i++)linea([[-26+i*12,-14],[-18+i*11,12],[-10+i*12,-8]],'#26262a',3)});T(98,82,.06,()=>{g.fillStyle='#e0913a';g.fillRect(-24,-17,48,34);scritta(38,'#26201a',2)});
+  T(168,42,.05,()=>{for(let i=0;i<9;i++)linea([[-34+i*8,-16+Q()*8],[-28+i*8,16-Q()*8]],'#3a3a40',3.4)});T(225,30,-.05,()=>{g.fillStyle='#17171a';g.fillRect(-24,-11,48,22);scritta(40,'#f1efe8',1)});
+  [[170,96,20,'#17171a','#c9a25c'],[214,92,21,'#f4f2ea','#2a2a30'],[52,118,18,'#c2463a','#f4e9d0'],[232,140,20,'#2e6f8e','#f1efe8'],[120,140,19,'#17171a','#7aa65a'],[180,150,22,'#5d9ab0','#f1efe8']].forEach(([x,y,r,a,b],i)=>{goccia(x,y,r,r,0,a);g.strokeStyle=b;g.lineWidth=2;g.beginPath();g.arc(x,y,r*.8,0,7);g.stroke();for(let k=0;k<6;k++){const f=k*PI/3+i;linea([[x+Math.cos(f)*r*.2,y+Math.sin(f)*r*.2],[x+Math.cos(f+.5)*r*.6,y+Math.sin(f+.5)*r*.6]],b,2.4)}});
+  T(60,180,.08,()=>{g.fillStyle='#3d79b5';g.fillRect(-20,-14,40,28);scritta(32,'#fff',2)});T(130,196,-.12,()=>{g.fillStyle='#d8c42c';g.fillRect(-16,-20,32,40);goccia(0,-3,9,9,0,'#17171a')});T(206,204,.05,()=>{g.fillStyle='#f6f4ee';g.fillRect(-28,-16,56,32);scritta(46,'#3a3a40',3)})});
+cella('tasti','#141416',(w,h)=>{const L=[1,14,14,14,13,8];for(let r=0;r<6;r++){const n=r===5?8:15,y=5+r*15;let x=4;for(let i=0;i<n;i++){const q=r===5?(i===3?70:12.4):10.6;g.fillStyle='#2c2d31';g.fillRect(x,y,q,12);g.fillStyle='#38393e';g.fillRect(x+1,y,q-2,8);g.fillStyle='rgba(225,228,235,.75)';if(!(r===5&&i===3))g.fillRect(x+3,y+3,2.6,2.6);x+=q+1.6}for(let i=0;i<4;i++){g.fillStyle='#303136';g.fillRect(196+i*14,y,12,12);g.fillStyle='rgba(225,228,235,.7)';g.fillRect(200+i*14,y+3,2.6,2.6)}}});
+cella('risma','#f3f2ee',(w,h)=>{g.fillStyle='#7a3f8c';g.fillRect(0,0,92,h);g.fillStyle='#f3f2ee';[[12,16,58,7],[12,30,66,7],[12,46,40,4]].forEach(q=>g.fillRect(...q));g.fillStyle='#e0693a';g.beginPath();g.moveTo(112,46);g.lineTo(136,14);g.lineTo(140,34);g.lineTo(160,30);g.lineTo(126,52);g.fill();for(let i=0;i<26;i++){g.fillStyle='#1a1a1c';g.fillRect(200+i*1.8,14,Q()<.5?.7:1.3,34)}});
+cella('libri','#2a2620',(w,h)=>{let x=0;while(x<w){const q=8+Q()*16,c=['#a8342e','#2f5fa0','#d8b23a','#e8e4d8','#3f7a4c','#c9653a','#23252c'][Q()*7|0];g.fillStyle=c;g.fillRect(x,Q()*14,q-1,h);g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x+q*.3,24+Q()*10,q*.35,30);x+=q}});
+const barre=(x,y,l,h)=>{g.fillStyle='#17171a';for(let i=0;i<l;i+=2)if(Q()<.62)g.fillRect(x+i,y,1.3,h)};
+cella('pacco','#19191b',(w,h)=>{g.fillStyle='#b3282c';g.fillRect(0,h*.62,w,h*.38);g.save();g.translate(w*.52,h*.42);g.rotate(.12);g.fillStyle='#f1f0eb';g.fillRect(-44,-34,88,62);barre(-36,-26,50,16);[0,1,2,3].forEach(i=>{g.fillStyle='#3a3a40';g.fillRect(-36,-4+i*7,30+Q()*20,2.4)});for(let i=0;i<49;i++)if(Q()<.5){g.fillStyle='#17171a';g.fillRect(20+i%7*3,-24+(i/7|0)*3,3,3)}g.restore()});
+cella('pacco2','#c9a274',(w,h)=>{fasce(w,h,20,['#d6b184','#b98f60'],.4);g.fillStyle='rgba(40,38,40,.88)';g.fillRect(0,h*.4,w,16);g.fillStyle='#e9e6dc';g.fillRect(12,14,40,24);barre(16,18,30,9)});
+cella('rose','#efe9d8',(w,h)=>{for(let i=0;i<13;i++){const x=(i*37+Q()*16)%w,y=16+Q()*(h-32),r=9+Q()*7;giro(w,()=>{[-1,1].forEach(k=>goccia(x+k*r*1.2,y+r*.5,r*.8,r*.3,k*.5,'#4e6f3a'));goccia(x,y,r,r*.9,0,i%3?'#b8262c':'#d98a92');for(let k=0;k<3;k++){g.strokeStyle=i%3?'#7d141c':'#b8565f';g.lineWidth=1.3;g.beginPath();g.arc(x,y,r*(.25+k*.22),k,k+4);g.stroke()}})}});
+cella('banco','#a87c49',(w,h)=>{for(let i=0;i<120;i++){const x=Q()*w;g.globalAlpha=.18;linea([[x,0],[x+(Q()-.5)*10,h*.5],[x+(Q()-.5)*8,h]],Q()<.5?'#6f4a24':'#c99a63',.8+Q()*2)}g.globalAlpha=1;for(let i=0;i<150;i++){g.globalAlpha=.75;const r=.6+Q()**3*5;goccia(Q()*w,Q()*h,r,r*(.5+Q()*.5),Q()*3,['#2f4a7a','#8a2a2a','#e8e2d0','#2a2a28','#c9a02c','#3f6b45','#5a3a22'][Q()*7|0])}for(let i=0;i<26;i++){g.globalAlpha=.4;const x=Q()*w,y=Q()*h,a=Q()*7;linea([[x,y],[x+Math.cos(a)*24,y+Math.sin(a)*24]],'#4a2f18',1)}g.globalAlpha=1});
+cella('onda','#cfe0e2',(w,h)=>{for(let i=0;i<34;i++){g.globalAlpha=.5;const y=Q()*h;linea([[0,y],[w*.5,y+2],[w,y]],Q()<.5?'#8fb4c4':'#eef4f2',1+Q()*1.6)}g.globalAlpha=1;for(let i=0;i<240;i++){const t=Q(),x=30+t*190,y=h*.86-Math.sin(t*2.5)*h*.62+(Q()-.5)*(14+t*34),l=6+Q()*9;linea([[x,y],[x+l*.6,y-3],[x+l,y+(Q()-.5)*7]],['#4f7fb8','#7da6d0','#355f98','#a9c6de'][i%4],2+Q()*2.4)}for(let i=0;i<22;i++)goccia(70+Q()*160,h*(.62+Q()*.3),2+Q()*2.6,1.8+Q()*2,0,'#101418')});
+cella('foglio','#f4f2ec',(w,h)=>{for(let i=0;i<15;i++){g.fillStyle='rgba(60,60,66,.55)';g.fillRect(16,16+i*6.6,40+Q()*52,1.6)}});
+cella('placca','#1a1715',(w,h)=>{g.fillStyle='#a8261f';[[0,0],[w,0],[0,h],[w,h]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y);g.lineTo(x+(x?-26:26),y);g.lineTo(x,y+(y?-26:26));g.fill()});for(let i=0;i<9;i++){const f=i*.7;goccia(64+Math.cos(f)*20,64+Math.sin(f)*28,11,6,f,i%2?'#b9b4a8':'#8b867c')}goccia(64,64,11,15,0,'#d3cec2')});
 sm=smV;
 const MAPPA=new THREE.CanvasTexture(tela);MAPPA.colorSpace=THREE.SRGBColorSpace;MAPPA.anisotropy=4;
 
@@ -65,14 +91,13 @@ const MAPPA=new THREE.CanvasTexture(tela);MAPPA.colorSpace=THREE.SRGBColorSpace;
 const V=[],N=[],U=[],TI=[],DA=[],I=[],col=new THREE.Color(),r8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
 /* posto del pezzo che si sta facendo: centro sul ripiano, quota, giro, luce che ci arriva; specchio: copia capovolta sotto il fondo */
 const VX=2.35,VZ=-.885,PO={},posto=o=>{Object.assign(PO,{u:0,d:0,y:0,ry:0,l:1,X:VX,Z:VZ,fine:0},o);if(o.giro!==undefined)PO.ry=1.5*PI-o.giro;return PO};posto({});
-const TINTE=new Map(),vert=(x,y,z,nx,ny,nz,uv,c,om,ru,ri,to,ac=0)=>{const s=Math.sin(PO.ry),k=Math.cos(PO.ry),X=x*k-z*s+PO.u,Z=x*s+z*k+PO.d;V.push(PO.X-Z,PO.y+y,PO.Z+X);const a=nx*k-nz*s,b=nx*s+nz*k;N.push(-b,ny,a);U.push(uv[0],uv[1]);
+let gRy=NaN,gS=0,gC=1;const TINTE=new Map(),vert=(x,y,z,nx,ny,nz,uv,c,om,ru,ri,to,ac=0)=>{if(PO.ry!==gRy){gRy=PO.ry;gS=Math.sin(gRy);gC=Math.cos(gRy)}const s=gS,k=gC,X=x*k-z*s+PO.u,Z=x*s+z*k+PO.d;V.push(PO.X-Z,PO.y+y,PO.Z+X);const a=nx*k-nz*s,b=nx*s+nz*k;N.push(-b,ny,a);U.push(uv[0],uv[1]);
   let q=TINTE.get(c);if(!q){col.set(c);TINTE.set(c,q=[r8(Math.sqrt(col.r)),r8(Math.sqrt(col.g)),r8(Math.sqrt(col.b))])}TI.push(q[0],q[1],q[2],r8(om*PO.l));DA.push(r8(ru),r8(ri),r8(to),r8(ac))};
-const uvDi=(k,u,v)=>{const [x,y,w,h]=CEL[k];return[(x+2+u*(w-4))/1024,1-(y+2+(1-v)*(h-4))/1024]};
+const uvDi=(k,u,v)=>{const [x,y,w,h]=CEL[k];return[(x+2+u*(w-4))/1024,1-(y+2+(1-v)*(h-4))/1536]};
 /* striscia di anelli [r, h, …]: griglia chiusa in tondo; le normali vengono dai vicini, dopo le deformazioni */
-const rete=(P,seg,righe,info)=>{const k0=V.length/3,at=(i,j)=>P[j][(i+seg)%seg];
-  for(let j=0;j<righe;j++)for(let i=0;i<=seg;i++){const p=at(i,j),a=at(i-1,j),b=at(i+1,j),c=P[Math.max(0,j-1)][i%seg],d=P[Math.min(righe-1,j+1)][i%seg],
-      e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-c[0],d[1]-c[1],d[2]-c[2]];let n=[f[1]*e[2]-f[2]*e[1],f[2]*e[0]-f[0]*e[2],f[0]*e[1]-f[1]*e[0]],l=Math.hypot(...n);
-    if(l<1e-12){n=[0,info(j,i/seg,p).su??1,0];l=1}const q=info(j,i/seg,p);vert(p[0],p[1],p[2],n[0]/l,n[1]/l,n[2]/l,q.uv,q.c,q.om,q.ru,q.ri,q.to)}
+const rete=(P,seg,righe,info)=>{const k0=V.length/3;
+  for(let j=0;j<righe;j++){const R=P[j],S=P[j?j-1:0],G=P[j<righe-1?j+1:j];for(let i=0;i<=seg;i++){const k=i===seg?0:i,p=R[k],a=R[k?k-1:seg-1],b=R[k===seg-1?0:k+1],c=S[k],d=G[k],ex=b[0]-a[0],ey=b[1]-a[1],ez=b[2]-a[2],fx=d[0]-c[0],fy=d[1]-c[1],fz=d[2]-c[2];
+      let x=fy*ez-fz*ey,y=fz*ex-fx*ez,z=fx*ey-fy*ex,l=Math.sqrt(x*x+y*y+z*z);const q=info(j,i/seg,p);if(l<1e-12){x=0;y=q.su??1;z=0;l=1}vert(p[0],p[1],p[2],x/l,y/l,z/l,q.uv,q.c,q.om,q.ru,q.ri,q.to)}}
   for(let j=0;j<righe-1;j++)for(let i=0;i<seg;i++){const a=k0+j*(seg+1)+i,b=a+seg+1;I.push(a,b,a+1,a+1,b,b+1)}};
 /* smalti: cella, tinta, colore dove lo smalto è sottile (labbro), ruvidezza, riflesso, segni del tornio */
 const sm1=(k,c=0xffffff,l=c,o={})=>({k,c,l,ru:.2,ri:1,to:.5,...o}),
@@ -121,7 +146,7 @@ const v=(k,R,H,o={})=>vaso({p:PR[k],R,H,...o}),SMER=(n=11,a=.005,b=.005)=>[n,a,b
 
 /* chiude il mucchio in una mesh (via i triangoli schiacciati) e ricomincia */
 const chiudi=(nome,m=SMALTO,padre=S)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(V,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setAttribute('tinta',new THREE.BufferAttribute(new Uint8Array(TI),4,true));q.setAttribute('dati',new THREE.BufferAttribute(new Uint8Array(DA),4,true));
-  const J=[],p=i=>[V[i*3],V[i*3+1],V[i*3+2]];for(let i=0;i<I.length;i+=3){const [a,b,c]=[p(I[i]),p(I[i+1]),p(I[i+2])],e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];if(Math.hypot(e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0])>1e-10)J.push(I[i],I[i+1],I[i+2])}q.setIndex(J);[V,N,U,TI,DA,I].forEach(l=>{l.length=0});const o=metti(padre,q,m);o.name=nome;o.castShadow=o.receiveShadow=true;return o};
+  const J=[];for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-20)J.push(I[i],I[i+1],I[i+2])}q.setIndex(J);[V,N,U,TI,DA,I].forEach(l=>{l.length=0});const o=metti(padre,q,m);o.name=nome;o.castShadow=o.receiveShadow=true;return o};
 
 /* ---------- la stanza riflessa: una formula (coordinate della stanza) ---------- */
 const {vec3,float,smoothstep,saturate}=T,W=T.positionWorld,PST=vec3(W.x.add(9.2).negate(),W.y,W.z.add(.52).negate()),GIORNO=T.uniform(1),

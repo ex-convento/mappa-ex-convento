@@ -29,8 +29,8 @@ const L3=T.vec3(W.x.add(9.2).negate(),W.y,W.z.add(.52).negate());
 const muroC=(()=>{const n=N(W.mul(.7)).add(N(W.mul(2.3)).mul(.45)).toVar(),n2=N(W.mul(5.5)).mul(.7).add(N(W.mul(17)).mul(.5)).toVar(),
     nicchia=T.step(L3.z,ZN-.03),sud=T.step(ZS-.02,L3.z),basso=T.smoothstep(1.5,.2,L3.y),
     fitto=n2.add(n.mul(.5)).sub(.86).add(nicchia.mul(T.smoothstep(2.6,1.0,L3.y)).mul(.33)).add(sud.mul(basso).mul(.42)),
-    caduto=T.smoothstep(0,.05,fitto),orlo=T.smoothstep(.1,.02,fitto).mul(caduto),umido=T.smoothstep(.0,.8,n.add(basso.mul(.35)).add(nicchia.mul(.35))),
-    bianco=C0.rgb.mul(T.mix(T.vec3(1.02,1.01,.99),T.vec3(.86,.83,.75),umido)),sotto=T.vec3(.50,.46,.38).mul(n2.mul(.2).add(1));
+    grana=N(W.mul(58)).add(N(W.mul(140)).mul(.7)).toVar(),caduto=T.smoothstep(-.02,.42,fitto.add(grana.mul(.24))).toVar(),orlo=T.smoothstep(.45,.05,fitto).mul(caduto),umido=T.smoothstep(.0,.8,n.add(basso.mul(.35)).add(nicchia.mul(.35))),
+    bianco=C0.rgb.mul(T.mix(T.vec3(1.02,1.01,.99),T.vec3(.86,.83,.75),umido)),sotto=T.vec3(.52,.49,.42).mul(n2.mul(.22).add(grana.mul(.12)).add(1));
     /* la lunetta sopra la cornice è annerita come la volta, con qualche scaglia di calce */
     const nero=T.step(3.62,L3.y).mul(T.step(L3.x,-2.2)).mul(T.step(-2.32,L3.x)).mul(T.smoothstep(.5,.42,n2.add(n.mul(.4)))),muro=T.mix(bianco,sotto.mul(orlo.mul(-.2).add(1)),caduto.mul(.85));
   return T.vec4(T.mix(muro,T.vec3(.13,.115,.092).mul(n2.mul(.25).add(1)),nero),1)})();

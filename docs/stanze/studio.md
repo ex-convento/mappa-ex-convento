@@ -3,7 +3,7 @@
 Annessa al Laboratorio, oltre la P4. Fatta al giro 143, nella mappa di tutti dal giro 144.
 
 - Scan: app 3D Model Anything, 24/12/2026 (264 foto con la posizione, mesh LiDAR). Solo riferimento, mai su GitHub.
-- File: `stanze/studio.js` (descrizione), `prova/stanze/studio.js` (muri, volta, lampade, luce), `prova/stanze/studio_arredi.js` (arredi), `prova/stanze/studio_vetrina.js` (vetrina delle ceramiche), `prova/stanze/studio_oggetti.js` (oggetti rifatti da vicino), `prova/stanze/studio_smalto.js` (tornio, decorazioni, riflessi), `prova/stanze/studio_luce.js` (misure, forma della volta e carte di luce), `contenuti/studio.json` (testi).
+- File: `stanze/studio.js` (descrizione), `prova/stanze/studio.js` (muri, volta, lampade, luce), `prova/stanze/studio_arredi.js` (arredi), `prova/stanze/studio_vetrina.js` (vetrina delle ceramiche), `prova/stanze/studio_oggetti.js` e `prova/stanze/studio_angoli.js` (oggetti rifatti da vicino), `prova/stanze/studio_smalto.js` (tornio, decorazioni, riflessi), `prova/stanze/studio_luce.js` (misure, forma della volta e carte di luce), `contenuti/studio.json` (testi).
 
 ## Coordinate
 
@@ -64,3 +64,4 @@ Dalle foto di Francesco; lo scan era della mattina.
 - **Giro 155, prova:** luce di tutta la stanza calcolata con Blender, con `?blender=1` (`tools/luce_blender.js` e `.py`). Francesco: «Lascia com'è». Dal giro 156 il calcolo non corrisponde più alla stanza (vetrina nuova) e la pagina usa la luce normale.
 - **Giro 156:** vetrina delle ceramiche rifatta; via la striscia di luce sbagliata a terra nella P6.
 - **Giro 157:** bancone, sgabelli, frigo, sedie, chitarra, schermi e vasetti rifatti dalle foto; riflessi su tutti gli oggetti. Gli sgabelli neri hanno il poggiapiedi a D **verso il bancone** (corretto da Francesco).
+- **Giro 158:** finiti appendiabiti, stampante, valigia, scrivania, tavolo coi cassetti, congelatore, fiori, vaso dei cavallini; umido dei muri a grana. Volto e scritta del quadro, marchi e stampe vere non riportati.
