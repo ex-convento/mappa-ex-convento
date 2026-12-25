@@ -637,3 +637,18 @@ Francesco: palco, gazebo e sedute «ci sono sempre, fai un ultimo giro di review
 - **Pini:** tronchi tondi e rastremati con i rami, al posto dei pali squadrati.
 - **Scheda del bar** corretta: assi di legno sagomate, non ceramica.
 - **Peso:** 1 592 000 triangoli (erano 1 573 000), 107 programmi, al massimo 10 texture. Nessun punto nero con l'imitazione dell'iPhone. Da misurare sul telefono.
+
+## Giro 168 — interfaccia nuova (25/12/2026)
+Francesco: «le schede al di sotto, il titolo, sono migliorabili: non danno nessuna informazione, nessun valore aggiunto, nessun controllo». Proposta approvata: «Sì, costruiscila così, con la barra delle stanze».
+- **A cosa serve la pagina a un socio:** trovare una cosa, orientarsi, prenotare un posto nel forno. Titolo, misure e note tecniche occupavano lo spazio di queste tre.
+- **Mappa a tutto schermo.** Sotto resta una striscia di scheda; la mappa finisce dove comincia (sovrapposte, Chrome senza scheda grafica lasciava una striscia vuota in cima).
+- **Ricerca** su stanze, zone, ripiani e oggetti con un nome, dai testi dei `contenuti/`. Ignora accenti e singolare/plurale; la vista vola sul posto, un segnaposto blu lo indica e il ripiano si accende.
+- **Barra delle stanze: torna** (tolta al giro 84 perché pesava sull'apertura, quando ogni stanza si caricava dal selettore; ora si caricano comunque tutte). Sono le linguette di un raccoglitore: quella aperta è dello stesso foglio della scheda. Nell'ordine in cui le stanze si incontrano entrando.
+- **Scheda** (`foglio`): chiusa mostra le zone da toccare, e nella zona forni i posti liberi in due parole; aperta, a cosa serve la stanza, le zone con cosa si fa, le stanze accanto e in fondo «Misure e dettagli» con i tempi di apertura. Si tira con il dito; toccando la mappa si chiude (decisione vecchia, resta). Aperta, il centro della vista sale in ciò che resta scoperto (`cam.setViewOffset`).
+- **Scaffali:** la scheda di una zona elenca i suoi ripiani.
+- **Luce e vista** in due pulsanti a lato.
+- **Colori:** calce, inchiostro e blu smalto, che si stacca dai toni caldi della mappa; un carattere solo (Familjen Grotesk), uno in meno da scaricare. Chiaro e scuro seguono il telefono.
+- **Computer:** stessa cosa in una colonna a sinistra. **Incorporata** (`?embed=1`): solo la mappa e i pulsanti; la scheda compare quando si sceglie qualcosa.
+- **Codice:** l'interfaccia è in `nuova/pannello.js`, fuori dal motore; il gioco della gatta usa il motore senza.
+- **Descrizioni delle sette stanze** riscritte: dicono a cosa servono, non com'è fatta la volta.
+- **Tempi** (processore rallentato 4 volte, da fuori): aperta 6,4 s contro 6,1, completa 34,9 contro 34,0, nell'incertezza della misura. Sul telefono la mappa disegna circa un terzo di punti in più: da provare se resta fluida.

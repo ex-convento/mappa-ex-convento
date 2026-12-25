@@ -2,21 +2,22 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mappa Ex Convento · nuova</title>
-<meta name="claude:search" content="Nuova versione realistica della mappa 3D navigabile di un laboratorio di ceramica in un ex convento, ricostruita da scan LiDAR. Si ruota e si ingrandisce il modello, si passa alla vista dall'alto o dall'interno e si toccano zone, scaffali e attrezzature per leggerne la scheda. Stile disegnato a inchiostro su carta, con volta in tufo e muri a calce.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6fa8dc">
+<title>Ex Convento, mappa 3D</title>
+<meta name="claude:search" content="Mappa 3D dell'Ex Convento per i soci: laboratorio di ceramica, zona forni, patio, deposito, studio e giardino. Si cerca un attrezzo o un materiale e la mappa ci porta sopra; si vedono i posti liberi nei forni.">
 <!-- three.js ridotto da jsDelivr (metà dei byte, giro 121); al loro interno i file chiedono ancora quelli interi: le prime tre voci li mandano ai ridotti 
      Sta prima di tutto: i moduli chiesti in anticipo qui sotto ne hanno già bisogno (giro 145) -->
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script>
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261231q';
+const V='20261231r';
 /* ciò che serve all'avvio si chiede subito, tutto insieme (giro 121): prima ogni file aspettava il precedente. PRESTO: i dati già in viaggio, che motore.js
    ritira con leggi(); i moduli, le stanze disegnate e, se si parte da fuori, le foto della facciata */
 const PRESTO={};
 {const chiedi=(u,o)=>{PRESTO[u]=fetch(u,o).then(r=>r.json());PRESTO[u].catch(()=>{})},
   link=(href,o)=>document.head.appendChild(Object.assign(document.createElement('link'),{href,...o})),Q=new URLSearchParams(location.search);
-  ['./motore.js','./gestionale.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/dintorni.js','../prova/stanze/laboratorio.js','../prova/stanze/laboratorio_arredi.js','../prova/stanze/laboratorio_luce.js','../prova/stanze/carte_luce.js','../prova/stanze/deposito_luce.js','../prova/stanze/forni_luce.js','../prova/stanze/laboratorio_muri.js','../prova/stanze/deposito.js','../prova/stanze/forni_arredi.js','../prova/stanze/forni_scaffali.js','../prova/stanze/studio.js','../prova/stanze/studio_arredi.js','../prova/stanze/studio_luce.js','../prova/stanze/giardino.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));
+  ['./pannello.js','./motore.js','./gestionale.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/dintorni.js','../prova/stanze/laboratorio.js','../prova/stanze/laboratorio_arredi.js','../prova/stanze/laboratorio_luce.js','../prova/stanze/carte_luce.js','../prova/stanze/deposito_luce.js','../prova/stanze/forni_luce.js','../prova/stanze/laboratorio_muri.js','../prova/stanze/deposito.js','../prova/stanze/forni_arredi.js','../prova/stanze/forni_scaffali.js','../prova/stanze/studio.js','../prova/stanze/studio_arredi.js','../prova/stanze/studio_luce.js','../prova/stanze/giardino.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));
   ['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'].forEach(id=>{link(`../stanze/${id}.js?v=${V}`,{rel:'preload',as:'script'});chiedi(`../contenuti/${id}.json`,{cache:'no-store'})});
   ['lab','forni','patio'].forEach(f=>chiedi(`../${f}.json`));
   if(!Q.get('stanza')||Q.get('stanza')==='esterno'){const tel=matchMedia('(pointer:coarse)').matches||innerWidth<700?'-tel':'';
@@ -25,124 +26,148 @@ const PRESTO={};
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- i caratteri non fermano la pagina: finché non arrivano si usano quelli del telefono -->
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ?embed=1: versione da incorporare in un'altra pagina (iframe): solo la mappa, a tutta cornice */
 const EMBED=new URLSearchParams(location.search).has('embed');if(EMBED)document.documentElement.classList.add('embed');
 </script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#1c1a17);--ink:light-dark(#1d1b18,#f1ece4);--mut:light-dark(#6b6459,#a79f92);--card:light-dark(#fff,#262320);--line:light-dark(#e2dbd0,#3a3630);--acc:#d8642e;--tufo:#c9a46a}
+/* calce, inchiostro, smalto blu: i colori di muri e forni. Il blu si stacca dai toni caldi della mappa */
+:root{color-scheme:light dark;--calce:light-dark(#f3f5f4,#21272b);--inchiostro:light-dark(#1b2327,#edf1f0);--grigio:light-dark(#56636a,#a9b5ba);--linea:light-dark(#d6dcdc,#3a444a);
+  --smalto:light-dark(#1f4fa0,#3a6fcf);--smalto-testo:light-dark(#1f4fa0,#9dc0ff);--tinta:light-dark(#e2e9f3,#2c3742);--vetro:rgba(20,27,31,.78);--errore:light-dark(#a32a1e,#ff9d8f);
+  --sotto:env(safe-area-inset-bottom,0px);--sopra:env(safe-area-inset-top,0px);--testa:74px;--barra:46px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#6fa8dc;color:var(--inchiostro);font:400 16px/1.45 "Familjen Grotesk",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:3px solid var(--smalto-testo);outline-offset:2px}
+.solo-voce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* mappa: finisce dove comincia la scheda chiusa. Sovrapposte, Chrome senza scheda grafica lasciava in cima una striscia vuota */
+#stage{position:fixed;inset:0;bottom:calc(var(--testa) + var(--sotto));overflow:hidden;background:#6fa8dc}
+#c{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#12222e;font-weight:500;background:#6fa8dc}
+#load button{min-height:44px;margin-top:12px;padding:0 18px;border-radius:10px;background:#12222e;color:#fff;font-weight:600}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:12px;background:#1b2327;color:#fff;border-radius:99px;padding:4px 8px;white-space:nowrap}.tag.z,.tag.s{pointer-events:auto}
+/* segnaposto di ciò che si è scelto */
+#segno{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+#segno::before{content:"";position:absolute;left:-11px;bottom:4px;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1f4fa0;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#segno::after{content:"";position:absolute;left:-4px;bottom:11px;width:8px;height:8px;border-radius:50%;background:#fff}
+
+/* ricerca */
+#cerca{position:fixed;z-index:4;left:12px;right:12px;top:calc(12px + var(--sopra));background:var(--calce);border-radius:14px;box-shadow:0 2px 14px rgba(10,20,28,.28)}
+#cerca label{display:flex;align-items:center;gap:10px;height:50px;padding-left:14px}#cerca label svg{color:var(--grigio)}
+#q{flex:1;height:100%;border:0;background:none;font-size:17px;outline:none;appearance:none}#q::placeholder{color:var(--grigio);opacity:1}#q::-webkit-search-cancel-button{display:none}
+#cerca:focus-within{outline:3px solid var(--smalto-testo)}
+#svuota{width:50px;height:50px;display:grid;place-items:center;color:var(--grigio)}
+#esiti{max-height:calc(var(--vedo,100dvh) - 86px - var(--sopra));overflow:auto;overscroll-behavior:contain;padding:4px 16px 14px;border-top:1px solid var(--linea)}
+#esiti>p{padding:12px 0;color:var(--grigio)}
+
+/* luce e vista */
+#comandi{position:fixed;z-index:3;right:12px;top:calc(74px + var(--sopra));display:grid;gap:10px;justify-items:end}
+.tondo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--vetro);color:#fff}
+.tondo[aria-expanded=true]{background:var(--smalto)}
+.riga{display:flex;align-items:center;gap:10px;position:relative}
+.menu{position:absolute;right:56px;top:0;background:var(--calce);border-radius:14px;box-shadow:0 2px 14px rgba(10,20,28,.28)}
+#mluce{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;width:min(300px,calc(100vw - 92px))}
+#ora{flex:1;height:44px;margin:0;accent-color:var(--smalto)}#oratesto{font-weight:600;font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
+#mvista{padding:6px;width:190px}
+#mvista button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:9px;font-weight:500;text-align:start}
+#mvista button[aria-pressed=true]{background:var(--smalto);color:#fff}
+#hint{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(var(--testa) + var(--barra) + var(--sotto) + 14px);margin:0 auto;width:fit-content;max-width:340px;padding:9px 14px;border-radius:12px;background:var(--vetro);color:#fff;font-size:15px;line-height:1.35;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+.pronta #hint.su{opacity:1}
+
+/* scheda in basso: le stanze sono le linguette di un raccoglitore, quella aperta è dello stesso foglio */
+#pannello{position:fixed;z-index:3;left:0;right:0;bottom:0;pointer-events:none}#pannello>*{pointer-events:auto}
+#stanze{display:flex;gap:4px;align-items:flex-end;height:var(--barra);padding:0 12px;overflow-x:auto;scrollbar-width:none;position:absolute;left:0;right:0;bottom:calc(var(--testa) + var(--sotto));overscroll-behavior-x:contain}
+#stanze::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+#stanze button{flex:none;height:44px;padding:0 15px;border-radius:12px 12px 0 0;background:var(--vetro);color:#fff;font-weight:500}
+#stanze [aria-current]{background:var(--calce);color:var(--inchiostro);font-weight:700}
+#foglio{--visto:74;position:absolute;left:0;right:0;bottom:0;max-height:min(66dvh,640px);display:flex;flex-direction:column;background:var(--calce);transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.3,1);padding-bottom:var(--sotto)}
+#foglio.trascina{transition:none}
+.foglio-su #stanze{opacity:0;visibility:hidden}.foglio-su #foglio{border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgba(10,20,28,.3)}
+#maniglia{flex:none;height:18px;width:100%;display:grid;place-items:center;touch-action:none}#maniglia::before{content:"";width:40px;height:4px;border-radius:2px;background:var(--grigio);opacity:.55}
+#testa{flex:none;height:56px;touch-action:pan-x;position:relative}#testa:not(.scelta) h2{position:absolute;left:18px;top:8px;opacity:0;transition:opacity .2s}.foglio-su #testa h2{opacity:1!important}
+.foglio-su .chips{opacity:0;visibility:hidden}.chips{transition:opacity .2s;display:flex;gap:8px;align-items:flex-start;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;height:46px;padding:0 14px;border-radius:10px;background:var(--tinta);font-weight:600;text-align:start;line-height:1.15}
+.chips small{display:block;font-size:13px;font-weight:500;color:var(--smalto-testo)}
+.scelta{display:flex;align-items:center;gap:4px;padding:0 16px 0 6px}
+.scelta button{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.scelta h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.01em}h3{font-size:17px;font-weight:700;margin:22px 0 2px}
+#corpo{overflow:auto;overscroll-behavior:contain;padding:4px 18px 26px}
+#corpo p{margin:4px 0 8px;max-width:62ch}#corpo .dove{color:var(--grigio);margin-top:0}
+.voci li+li{border-top:1px solid var(--linea)}
+.voci button{display:block;width:100%;min-height:48px;padding:11px 0;text-align:start}
+.voci b{display:block;font-weight:600;font-size:17px;line-height:1.25}.voci span{display:block;color:var(--grigio);font-size:15px;line-height:1.4}.voci span span b,.stato b{display:inline;font-size:inherit;color:var(--inchiostro)}
+.prenota,.vai{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:48px;margin:10px 0 12px;padding:0 22px;border-radius:12px;background:var(--smalto);color:#fff;font-weight:600;text-decoration:none}
+.vicine{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}.vicine button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--tinta);font-weight:600}
+#esiti .vicine{padding:0 0 6px}
+details{margin-top:24px;border-top:1px solid var(--linea);color:var(--grigio);font-size:15px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:500;list-style-position:inside}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-bottom:12px}dd{color:var(--inchiostro)}
+.errore{color:var(--errore);font-weight:500}
+
+/* computer: la scheda è una colonna a sinistra, sempre aperta */
+@media(min-width:900px){
+  #stage{left:392px;bottom:0}
+  #cerca{left:16px;right:auto;width:360px;top:16px}#esiti{max-height:calc(100dvh - 100px)}
+  #comandi{top:16px;right:16px}#hint{left:404px;bottom:20px;max-width:none}
+  #pannello{top:0;right:auto;width:392px;background:var(--calce);padding-top:82px;display:flex;flex-direction:column;pointer-events:auto;overflow:hidden}
+  #stanze{position:static;flex-wrap:wrap;height:auto;padding:0 16px 14px;gap:6px;overflow:visible;border-bottom:1px solid var(--linea)}
+  #stanze button{height:40px;border-radius:10px;background:var(--tinta);color:var(--inchiostro)}#stanze [aria-current]{background:var(--smalto);color:#fff}
+  #foglio{position:static;flex:1;max-height:none;transform:none!important;overflow:hidden}
+  #maniglia,.chips{display:none}#testa{height:auto;padding:16px 20px 0}#testa:not(.scelta) h2{position:static;opacity:1}#testa.scelta{padding-left:8px}.scelta h2{white-space:normal}#corpo{padding:16px 20px 30px}
+  .voci button:hover b,.vicine button:hover{color:var(--smalto-testo)}
+}
+/* versione da incorporare in un'altra pagina: solo la mappa; la scheda compare quando si tocca qualcosa */
+.embed #stage{left:0;bottom:0}.embed #cerca,.embed #stanze,.embed #foglio.vuoto{display:none}.embed #comandi{top:12px}.embed #hint{left:12px;bottom:14px}
+.embed #foglio{max-height:60%;border-radius:18px 18px 0 0}.embed #pannello{height:100%}
+@media(min-width:900px){.embed #pannello{padding:0;background:none;top:auto;height:auto;left:12px;bottom:12px}.embed #foglio{border-radius:14px;max-height:70vh}}
+html:not(.embed) #bintera{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 20px;padding:16px 20px 12px;max-width:1400px;margin:0 auto}
-header h1{font-size:clamp(28px,5vw,44px);font-weight:700}
-header p{margin:0;color:var(--mut);font-size:14px}
-</style>
-<header>
-  <div><h1>Ex Convento</h1><p>Mappa 3D degli ambienti · nuova versione realistica, in lavorazione</p></div>
-</header>
-
-<style>
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 20px 24px;max-width:1400px;margin:0 auto}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 12px 20px}}
-.stage{position:relative;height:min(74vh,720px);min-height:380px;border-radius:16px;overflow:hidden;background:#6fa8dc}
-#c{display:block;width:100%;height:100%;touch-action:none}
-.views{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
-.views button{background:rgba(20,18,15,.78);color:#f1ece4;border-color:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
-.views button.on{background:var(--acc);border-color:var(--acc)}
-.tag.z,.tag.s{pointer-events:auto;cursor:pointer;min-height:0;font-family:Inter,sans-serif;line-height:1.2}
-.tag.z{min-width:28px;min-height:28px}
-.tag.s{border:0;background:#fff;color:#1c1a17;font-weight:600;font-size:11px;padding:3px 8px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
-.tag.z{background:#1c1a17;border:1.5px solid #f1ece4;font-size:11px;padding:3px 7px}
-.tag{position:absolute;transform:translate(-50%,-50%);font:700 12px Inter,sans-serif;background:var(--acc);color:#fff;border-radius:99px;padding:4px 8px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;background:#6fa8dc}
-#ov{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:rgba(28,26,23,.93);color:#f1ece4;border-radius:14px;padding:14px 48px 14px 16px;max-height:48%;overflow:auto;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-#ov.show{display:block}.stage.ov .views,.stage.ov .ora{display:none}
-/* ora del giorno: slider della luce del sole, sopra i pulsanti delle viste */
-.ora{position:absolute;left:12px;bottom:66px;display:flex;align-items:center;gap:8px;width:min(340px,calc(100% - 24px));padding:6px 12px;border-radius:10px;
-  background:rgba(20,18,15,.78);color:#f1ece4;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);font:600 13px Inter,sans-serif}
-.ora input{flex:1;height:32px;accent-color:var(--acc);margin:0}
-.ora output{min-width:40px;text-align:end;font-variant-numeric:tabular-nums}
-#ov .k{font-size:12px;color:#f0a070;font-weight:600}#ov h3{margin:2px 0 6px;font:700 22px "Familjen Grotesk",sans-serif}#ov p{margin:0 0 6px;font-size:14px;color:#ddd5c8}#ov p b{color:#fff}
-#ov .x{position:absolute;top:6px;right:6px;min-height:40px;width:40px;padding:0;background:transparent;border:0;color:#f1ece4;font-size:22px}
-#hint{position:absolute;top:12px;right:12px;max-width:calc(100% - 24px);font-size:12px;color:#d9d1c3;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;pointer-events:none}
-/* versione incorporata: niente intestazione né colonna, la mappa riempie la cornice; stanze in alto a sinistra sopra la mappa */
-html.embed,html.embed body{height:100%;overflow:hidden}
-html.embed header,html.embed aside{display:none}
-html.embed main{display:block;padding:0;max-width:none;height:100%}
-html.embed .stage{height:100%;min-height:0;border-radius:0}
-html.embed #hint{top:56px;right:10px}
-html.embed #ov{max-height:60%}
-#vfull{display:none;font-size:18px;padding:0 12px}html.embed #vfull{display:block}
-</style>
-<main>
-<section class="stage" id="stage">
-  <canvas id="c" aria-label="Modello 3D del laboratorio"></canvas>
-  <div id="tags"></div>
-  <div id="load">Caricamento del modello…</div>
-  <div id="ov" role="dialog" aria-live="polite"></div>
-  <div id="hint">Trascina per ruotare · pizzica per avvicinarti</div>
-  <label class="ora" title="Ora del giorno: la luce del sole dall'alba alla notte"><span aria-hidden="true">☀</span>
-    <input id="ora" type="range" min="6" max="22" step="0.25" value="11" aria-label="Ora del giorno (luce del sole)"><output id="oratesto" for="ora">11:00</output><span aria-hidden="true">☾</span></label>
-  <div class="views">
-    <button id="v3d" class="on">3D</button>
-    <button id="vtop">Dall'alto</button>
-    <button id="vin">Dentro</button>
-    <button id="vfull" aria-label="Apri la mappa a tutta pagina" title="Apri la mappa a tutta pagina">⤢</button>
-  </div>
-</section>
-
-<style>
-aside{display:flex;flex-direction:column;gap:14px}
-.prenota{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 18px;border-radius:99px;background:var(--acc);color:#1c1a17;font-weight:700;text-decoration:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card h2{font-size:30px;font-weight:700}
-.card .uso{color:var(--mut);margin:4px 0 14px;font-size:15px}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
-.kpi>div{border-top:2px solid var(--line);padding-top:6px}
-.kpi .num{font-size:28px;font-weight:700}
-.kpi .num small{font-size:15px;font-weight:500;color:var(--mut)}
-.kpi .l{font-size:13px;color:var(--mut)}
-.rows{margin:0;padding:0;list-style:none;font-size:15px}
-.rows li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.rows li:last-child{border:0}
-.rows b{font-weight:600;text-align:end;min-width:0}
-.rows li>span{flex:none}
-#sel{border-color:var(--acc)}
-#sel .k{font-size:13px;color:var(--acc);font-weight:600}
-#sel h3{margin:2px 0 4px;font:700 22px "Familjen Grotesk",sans-serif}
-#sel p{margin:0;color:var(--mut);font-size:14px}
-.zh{margin:0 0 8px;font:700 20px "Familjen Grotesk",sans-serif}
-.zl{display:flex;flex-direction:column;gap:2px}
-.zl button{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:start;border:0;background:none;padding:0 6px;font-weight:500}
-.zl button:hover,.zl button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}
-.zl b{flex:none;min-width:34px;height:26px;display:grid;place-items:center;border-radius:99px;background:#1c1a17;color:#f1ece4;font-size:12px}
-.note{font-size:13px;color:var(--mut);margin:0}
-</style>
-<aside>
-  <div class="card">
-    <h2 id="rname">Laboratorio</h2>
-    <p class="uso" id="ruso">Laboratorio di ceramica · sala con volta a botte</p>
-    <div class="kpi" id="kpi"></div>
-  </div>
-  <div class="card" id="sel" hidden></div>
-  <div class="card"><h3 class="zh">Zone e attrezzature</h3><div class="zl" id="zl"></div></div>
-  <div class="card"><ul class="rows" id="rows"></ul></div>
-  <p class="note" id="cerr" hidden style="color:#c0392b"><b>Il file dei contenuti (<span id="cpath">contenuti/laboratorio.json</span>) non si legge: probabilmente c'è un errore di virgole o virgolette. La mappa funziona, ma senza testi.</b></p>
-  <p class="note">Versione in lavorazione: patio, zona forni ed esterno hanno i muri ripresi dalle foto; il Laboratorio ha materiali e luce realistici, con le forme della mappa disegnata. Forme e misure dagli scan LiDAR (indicative, non un rilievo tecnico).</p>
-  <p class="note" id="motore"></p>
-</aside>
+<svg hidden><defs>
+<symbol id="i-lente" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+<symbol id="i-chiudi" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-indietro" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+<symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
+<symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.8 14.3A8.2 8.2 0 0 1 9.7 4.2a8.2 8.2 0 1 0 10.1 10.1Z"/></symbol>
+<symbol id="i-vista" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-intera" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
+</defs></svg>
+<h1 class="solo-voce">Ex Convento, mappa 3D</h1>
+<main id="stage">
+  <canvas id="c" aria-label="Modello 3D dell'Ex Convento"></canvas>
+  <div id="tags"></div><div id="segno" hidden></div>
+  <div id="load">Apro la mappa…</div>
 </main>
+
+<form class="ui" id="cerca" role="search" autocomplete="off">
+  <label><svg aria-hidden="true"><use href="#i-lente"/></svg><span class="solo-voce">Cerca nell'Ex Convento</span>
+    <input id="q" type="search" enterkeyhint="search" placeholder="Cerca nell'Ex Convento" autocapitalize="off" autocorrect="off" spellcheck="false" aria-controls="esiti">
+    <button type="button" id="svuota" aria-label="Cancella" hidden><svg aria-hidden="true"><use href="#i-chiudi"/></svg></button></label>
+  <div id="esiti" aria-live="polite" hidden></div>
+</form>
+
+<div class="ui" id="comandi">
+  <div class="riga"><button type="button" class="tondo" id="bluce" aria-label="Luce" aria-expanded="false" aria-controls="mluce"><svg aria-hidden="true"><use href="#i-sole"/></svg></button>
+    <div class="menu" id="mluce" hidden><input id="ora" type="range" min="6" max="22" step="0.25" value="11" aria-label="Ora del giorno"><output id="oratesto" for="ora">11:00</output></div></div>
+  <div class="riga"><button type="button" class="tondo" id="bvista" aria-label="Vista" aria-expanded="false" aria-controls="mvista"><svg aria-hidden="true"><use href="#i-vista"/></svg></button>
+    <div class="menu" id="mvista" hidden><button type="button" data-vista="insieme" aria-pressed="true">Tutta la stanza</button><button type="button" data-vista="alto" aria-pressed="false">Dall'alto</button><button type="button" data-vista="occhio" aria-pressed="false">Da dentro</button></div></div>
+  <button type="button" class="tondo" id="bintera" aria-label="Apri la mappa a tutta pagina"><svg aria-hidden="true"><use href="#i-intera"/></svg></button>
+</div>
+<p class="ui" id="hint" role="status"></p>
+
+<div class="ui" id="pannello">
+  <nav id="stanze" aria-label="Stanze"></nav>
+  <section id="foglio" class="vuoto" aria-label="Scheda"><button type="button" id="maniglia" aria-label="Apri la scheda" aria-expanded="false" aria-controls="corpo"></button><div id="testa"></div><div id="corpo"></div></section>
+</div>
 
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js">
@@ -152,8 +177,9 @@ aside{display:flex;flex-direction:column;gap:14px}
    la prima volta riprova da sola con WebGL2 (?gl=1), poi offre il pulsante Riprova */
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
-  const l=document.getElementById('load');if(l)l.innerHTML='<div style="text-align:center">La mappa non si è caricata.<br><button type="button" onclick="location.reload()" style="margin-top:10px">Riprova</button></div>'};
-import('./motore.js?v='+V).catch(guasto);
+  const l=document.getElementById('load');if(l)l.innerHTML='<div>La mappa non si è caricata.<br><button type="button" onclick="location.reload()">Riprova</button></div>'};
+/* prima l'interfaccia (window.UI), poi il motore che la usa */
+import('./pannello.js?v='+V).then(()=>import('./motore.js?v='+V)).catch(guasto);
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
   "_leggimi": "Testi della mappa del Deposito. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md. Descrizioni scritte guardando le foto dello scan (dicembre 2026): da correggere dove serve.",
   "stanza": {
     "nome": "Deposito",
-    "descrizione": "Deposito accanto al Laboratorio · sala con volta a botte e pedane",
+    "descrizione": "Dove si ripongono pezzi, stampi, materiali e strumenti. Dalla scala in fondo si esce in giardino.",
     "numeri": [
       {
         "valore": "64",

@@ -3,7 +3,7 @@
 
   "stanza": {
     "nome": "Zona forni",
-    "descrizione": "Sala d'ingresso del convento · forni, smaltatura e infornate",
+    "descrizione": "Dove si smalta e si cuoce: tre forni elettrici, la cabina a spruzzo, gli smalti e gli scaffali per i pezzi da cuocere e cotti.",
     "numeri": [
       { "valore": "29", "unita": "m²", "etichetta": "Superficie" },
       { "valore": "5,2", "unita": "m", "etichetta": "Altezza in chiave" },

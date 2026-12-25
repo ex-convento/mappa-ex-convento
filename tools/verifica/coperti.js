@@ -9,7 +9,7 @@ const VISTE=[['partenza',[11.1,16.8,-55.3],[-3.5,4.5,-20]],['portone',[-3.2,2,-4
 (async()=>{const {b,p,err}=await apri(false,[240,320]);const [ora=11,scelte]=process.argv.slice(2);
  await soloStanze(p,null,[["if(!copertiPronti||","if(window.__intero||!copertiPronti||"],['window.scena=S;','window.scena=S;window.__att=attiva;']]);
  await p.goto(BASE+'nuova/?riflessi=0');await pronto(p,err,110000);
- await p.addStyleTag({content:'header,.views,.ora,#hint,#ov{display:none!important}#stage{position:fixed!important;left:0;top:0;width:240px!important;height:320px!important;min-height:0!important;z-index:99}'});
+ await p.addStyleTag({content:'.ui{display:none!important}#stage{position:fixed!important;left:0;top:0;width:240px!important;height:320px!important;min-height:0!important;z-index:99}'});
  await p.evaluate(h=>{window.ora(h);renderer.info.autoReset=false},+ora);
  const scatta=(P,intero)=>p.evaluate(async([c,t,intero])=>{window.__intero=intero;const f=n=>new Promise(r=>{let k=0;const g=()=>++k>n?r():requestAnimationFrame(g);g()});posa(c,t);await f(intero?6:50);
    posa(c,t);await f(1);renderer.info.reset();posa(c,t);await f(2);return renderer.info.render.drawCalls},[P[1],P[2],intero]);

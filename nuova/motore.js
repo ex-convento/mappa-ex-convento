@@ -13,12 +13,14 @@ const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 /* attrezzi delle stanze realistiche e parti comuni del motore (renderer, luce, sole, post-produzione, spaccato, scan, caricamenti) */
 const AT=await import('../prova/attrezzi.js?v='+V);
 const {NASCOSTO}=AT;
-const GEST=await import('./gestionale.js?v='+V);   /* stato dei forni dal gestionale */
 const Q=new URLSearchParams(location.search);
 /* un gioco che usa la mappa (es. gatta/, giro 100): la pagina mette window.GIOCO prima di caricare il motore. Il motore costruisce
    le stesse stanze, ma niente OrbitControls, clic sugli oggetti, limiti della vista, sfumature e spaccato: camera e muri li guida il gioco.
    GIOCO.avvia(api) prima della preparazione dei programmi, GIOCO.passo(t) a ogni fotogramma, GIOCO.fov(w,h) per l'apertura della camera */
 const GIOCO=window.GIOCO||null;
+/* l'interfaccia (giro 168) sta in nuova/pannello.js: la pagina la mette in window.UI prima di caricare il motore, che le dice cosa succede (stanza, scelta, vista, luce).
+   Il motore dà in cambio window.MAPPA, i comandi. Senza UI (il gioco) la mappa funziona lo stesso */
+const UI=window.UI||null;
 /* i file delle stanze disegnate sono script classici scritti per three.js 0.147: usano THREE come variabile globale
    e t.encoding = THREE.sRGBEncoding per le texture a colori (oggi colorSpace) */
 const THREE={...T,sRGBEncoding:3001};window.THREE=THREE;
@@ -47,23 +49,8 @@ const el=(k,f)=>((CT.elementi||{})[k]||{})[f]||'';
 
 
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>n.toFixed(2).replace('.',',');
 const nomeDa=(id,st)=>(st&&st.nome)||id[0].toUpperCase()+id.slice(1);
-function renderTexts(){const st=CT.stanza||{};
-  $('cerr').hidden=!cur.cerr;$('cpath').textContent=CONTENUTI(cur.id);$('zl').parentElement.hidden=!ZONES.length;
-  $('rname').textContent=nomeDa(cur.id,st);cv.setAttribute('aria-label','Modello 3D: '+nomeDa(cur.id,st));$('ruso').textContent=st.descrizione||'';
-  $('kpi').innerHTML=(st.numeri||[]).map(k=>`<div><div class="num">${esc(k.valore)} <small>${esc(k.unita)}</small></div><div class="l">${esc(k.etichetta)}</div></div>`).join('');
-  $('rows').innerHTML=(st.caratteristiche||[]).map(r=>`<li><span>${esc(r.voce)}</span><b>${esc(r.valore)}</b></li>`).join('');
-  $('zl').innerHTML=ZONES.map(z=>`<button data-z="${esc(z.n)}"><b>${esc(z.n)}</b>${esc(z.name)}</button>`).join('');}
-/* selettore degli ambienti: un pulsante per stanza, il nome viene dal suo file contenuti; porta la vista sulla stanza */
-/* giro 84: il selettore è tolto (Francesco: pesa); la mappa si naviga spostando la vista e con i numeri delle zone */
-function renderSelettore(){const nav=$('rooms');if(!nav)return;const span=nav.querySelector('span');
-  nav.querySelectorAll('button').forEach(b=>b.remove());
-  AMBIENTI.filter(id=>AMB[id]).forEach(id=>{const b=document.createElement('button');b.type='button';b.dataset.room=id;b.classList.toggle('on',id===ID);
-    b.textContent=nomeDa(id,AMB[id].CT.stanza);if(id===ID)b.setAttribute('aria-current','page');
-    b.onclick=()=>{if(id!==ID)attiva(id,true)};nav.insertBefore(b,span)});
-  span.hidden=AMBIENTI.length>1;}
+function renderTexts(){cv.setAttribute('aria-label','Modello 3D: '+nomeDa(cur.id,CT.stanza));UI?.stanza(cur.id)}
 
 const cv=$('c'),stage=$('stage');
 const tagBox=$('tags'),TAGS=[];
@@ -299,7 +286,7 @@ function tavolo(p,x0,x1,z0,z1,h,piano,gambe=piano,s=.04){
   [[x0+s,z0+s],[x1-s,z0+s],[x0+s,z1-s],[x1-s,z1-s]].forEach(([x,z])=>B(p,s,h-.04,s,gambe,x,0,z))}
 /* ripiano cliccabile di uno scaffale: titolo e descrizione da contenuti → scaffali → modulo */
 function ripiano(zona,modulo,i){const r=((CT.scaffali||{})[modulo]||[])[i]||{};zoneData(zona).slots=true;
-  const sl={zona,modulo,i,title:r.titolo||('Ripiano '+(i+1)),desc:r.descrizione||'',meshes:[]};RIPIANI.push(sl);return sl}
+  const sl={amb:cur.id,vuoto:!r.titolo&&!r.descrizione,zona,modulo,i,title:r.titolo||('Ripiano '+(i+1)),desc:r.descrizione||'',meshes:[]};RIPIANI.push(sl);return sl}
 const RIPIANI=[];
 /* attrezzi a disposizione dei file delle stanze: S è il gruppo della stanza (coordinate della stanza) */
 function registraMuro(a,me){me.updateMatrix();me.geometry.computeBoundingBox();const c=new THREE.Vector3();me.geometry.boundingBox.getCenter(c);c.applyMatrix4(me.matrix);a.walls.push({me,c})}
@@ -376,25 +363,26 @@ function focusOn(n){
   const c=box3.getCenter(new THREE.Vector3()),sz=box3.getSize(new THREE.Vector3());
   const rc=centro(cur);let dir=new THREE.Vector3(rc.x-c.x,0,rc.z-c.z);if(dir.length()<0.8)dir.set(0.25,0,1).transformDirection(cur.grp.matrixWorld);dir.normalize();
   const dz=(room.direzioneZoom||{})[n];if(dz)dir.set(...dz).transformDirection(cur.grp.matrixWorld);
-  const span=Math.max(sz.x,sz.z,sz.y),dist=(span*0.95+1.6)*1.25;
+  const span=Math.max(sz.x,sz.z,sz.y);let dist=(span*0.95+1.6)*1.25;
+  /* sul telefono la mappa è stretta e la scheda ne copre un pezzo: ci si allontana, finché si resta nella stanza (giro 168) */
+  if(cam.aspect<.8&&room.dentro)for(let k=1.4;k>1;k-=.1)if(room.dentro(cur.grp.worldToLocal(tmp.set(c.x+dir.x*dist*k,1,c.z+dir.z*dist*k)))){dist*=k;break}
   setOn('');out();focus=n;
   fly([c.x+dir.x*dist,c.y+Math.max(.9,dist*.45),c.z+dir.z*dist],[c.x,c.y*0.8,c.z]);
 }
 function selectZone(n,noFly){
-  glow(selList,false);const z=ZBY[n];selList=[];
-  document.querySelectorAll('#zl button').forEach(b=>b.classList.toggle('on',b.dataset.z===n));
-  const box=$('sel');box.hidden=false;
-  box.innerHTML=`<div class="k">Zona ${esc(z.n)}</div><h3>${esc(z.name)}</h3>${GEST.scheda(z.forno)}<p>${esc(z.desc)}</p>`+(z.fare?`<p><b>Cosa si fa qui:</b> ${esc(z.fare)}</p>`:'')+(z.slots?'<p><b>Tocca un ripiano per vedere cosa contiene.</b></p>':'');mirror();if(z.forno)GEST.riempi(z.forno);
+  glow(selList,false);const z=ZBY[n];selList=[];segna(puntoZona(z));UI?.zona(z);
   if(!noFly&&!inside)focusOn(n);
 }
 function selectSlot(sl){
-  glow(selList,false);selList=sl.meshes;glow(selList,true,0x5a2006);
-  const box=$('sel');box.hidden=false;
-  box.innerHTML=`<div class="k">Scaffale${sl.modulo?' '+esc(sl.modulo):''} · ripiano ${sl.i+1} dal basso</div><h3>${esc(sl.title)}</h3><p>${esc(sl.desc)}</p>`;mirror();
+  glow(selList,false);selList=sl.meshes;glow(selList,true,0x5a2006);segna(puntoDi(sl.meshes));UI?.ripiano(sl,ZBY[sl.zona]);
 }
-function mirror(){const o=$('ov');o.innerHTML='<button class="x" aria-label="Chiudi">×</button>'+$('sel').innerHTML;o.classList.add('show');stage.classList.add('ov');o.querySelector('.x').onclick=closeOv}
-function closeOv(){$('ov').classList.remove('show');stage.classList.remove('ov')}
-function clearSel(){closeOv();glow(selList,false);selList=[];focus=null;$('sel').hidden=true;document.querySelectorAll('#zl button').forEach(b=>b.classList.remove('on'))}
+function clearSel(){glow(selList,false);selList=[];focus=null;segna(null);UI?.niente()}
+/* segnaposto sopra ciò che si è scelto (giro 168): un punto nel mondo, che la pagina disegna come un elemento sopra la mappa */
+let segno=null;const segnoEl=$('segno'),segna=v=>{segno=v;sporco=true;if(!v&&segnoEl)segnoEl.hidden=true};
+const puntoDi=L=>{const b=new THREE.Box3();L.forEach(o=>b.expandByObject(o));return b.isEmpty()?null:b.getCenter(new THREE.Vector3()).setY(b.max.y)};
+const puntoZona=z=>puntoDi(z.objs)||((z.tag||[])[0]?cur.grp.localToWorld(new THREE.Vector3(...z.tag[0])):null);
+function disegnaSegno(W,H){if(!segno||!segnoEl)return;tmp.copy(segno).project(cam);const fuori=tmp.z>=1||Math.abs(tmp.x)>1.05||Math.abs(tmp.y)>1.05;segnoEl.hidden=fuori;
+  if(!fuori)segnoEl.style.transform=`translate(${((tmp.x+1)/2*W).toFixed(1)}px,${((1-tmp.y)/2*H).toFixed(1)}px)`}
 const NAMES={table:'Tavolo',window:'Finestra',cassa:'Cassa audio',quadro:'Quadro elettrico',estintore:'Estintore',bacheca:'Bacheca'};
 function select(hit){
   if(!hit){clearSel();return}
@@ -402,19 +390,18 @@ function select(hit){
   if(hit.userData.slot){const sl=hit.userData.slot;if(focus===sl.zona)return selectSlot(sl);return selectZone(sl.zona)}
   let o=hit;while(o&&!o.userData.zone&&o.parent)o=o.parent;
   if(o&&o.userData.zone)return selectZone(o.userData.zone,focus===o.userData.zone);
-  const u=hit.userData;clearSel();const box=$('sel');box.hidden=false;
-  if(u.k==='door'){box.innerHTML=`<div class="k">Porta · parete ${esc(u.d.wall)}</div><h3>${esc(u.id)}</h3><p>Larghezza ${fmt(u.d.w)} m · altezza ${fmt(u.d.h)} m<br>Collega a: ${esc(((CT.porte||{})[u.id]||{}).collegaA||'da indicare')}${((CT.porte||{})[u.id]||{}).note?'<br>'+esc(CT.porte[u.id].note):''}</p>`;mirror();return}
-  selList=INSIEME.get(hit)||[hit];glow(selList,true);const s=u.sz;
-  const key=u.k==='window'?u.info:u.k;
-  const name=el(key,'nome')||NAMES[u.k]||'Elemento';
-  const txt=el(key,'descrizione')||(s?`Ingombro ${fmt(s[0])} × ${fmt(s[2])} m · altezza ${fmt(s[1])} m`:'');
-  box.innerHTML=`<div class="k">${esc(el(key,'categoria')||'Elemento')}</div><h3>${esc(name)}</h3><p>${esc(txt)}</p>`;mirror();
+  const u=hit.userData;clearSel();
+  if(u.k==='door'){const d=(CT.porte||{})[u.id]||{};segna(hit.getWorldPosition(new THREE.Vector3()));UI?.porta({id:u.id,verso:d.collegaA||'',note:d.note||'',w:u.d.w,h:u.d.h});return}
+  selList=INSIEME.get(hit)||[hit];glow(selList,true);segna(puntoDi(selList));const key=u.k==='window'?u.info:u.k;
+  UI?.cosa({nome:el(key,'nome')||NAMES[u.k]||'Elemento',categoria:el(key,'categoria'),testo:el(key,'descrizione'),misure:u.sz});
 }
-$('zl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selectZone(b.dataset.z);const r=stage.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'start'})});
+/* porta la vista su un oggetto scelto dalla ricerca */
+function vaiOggetto(o){const c=puntoDi(INSIEME.get(o)||[o]);if(!c)return;select(o);const rc=centro(cur),d=new THREE.Vector3(rc.x-c.x,0,rc.z-c.z);if(d.length()<.8)d.set(.25,0,1);d.normalize();
+  setOn('');out();fly([c.x+d.x*3.4,c.y+1.3,c.z+d.z*3.4],[c.x,c.y*.85,c.z])}
 
 /* tocco / click */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
-cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];closeOv()});
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];UI?.tocco()});
 cv.addEventListener('pointerup',e=>{if(GIOCO)return;
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
   const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -454,19 +441,21 @@ cv.addEventListener('pointerdown',e=>premute.add(e.pointerId),true);cv.addEventL
 const quieto=async max=>{for(const t=performance.now();inUso()&&performance.now()-t<max;)await new Promise(r=>setTimeout(r,60))};
 let sblocca=()=>{};   /* versione incorporata: toglie il blocco dell'inclinazione (vedi sotto) */
 function fly(pos,tgt){sblocca();anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...tgt),s:performance.now()}}
-function setOn(id){['v3d','vtop','vin'].forEach(b=>$(b).classList.toggle('on',b===id))}
+function setOn(k){UI?.vista(k)}
 function out(){inside=false;setTimeout(size);ctl.minDistance=1.2;ctl.maxPolarAngle=Math.PI*0.49;ctl.rotateSpeed=1;ctl.enableZoom=true}
-$('v3d').onclick=()=>{setOn('v3d');out();clearSel();fly(...vista(cur,'insieme'))};
-$('vtop').onclick=()=>{setOn('vtop');out();clearSel();fly(...vista(cur,'alto'))};
-$('vin').onclick=()=>{setOn('vin');clearSel();inside=true;size();ctl.minDistance=0.01;ctl.maxPolarAngle=Math.PI*0.95;ctl.rotateSpeed=-0.4;ctl.enableZoom=false;
+function vistaInsieme(k='insieme'){setOn(k);out();clearSel();fly(...vista(cur,k))}
+function vistaDentro(){setOn('occhio');clearSel();inside=true;size();ctl.minDistance=0.01;ctl.maxPolarAngle=Math.PI*0.95;ctl.rotateSpeed=-0.4;ctl.enableZoom=false;
   /* da dove e verso dove: viste.occhio del modulo realistico (giro 115); senza, da viste.occhio della stanza disegnata verso -x */
   const {p,t}=cur.occhio||{p:room.viste.occhio},mondo=v=>cur.grp.localToWorld(new THREE.Vector3(...v)),o=mondo(p),g=t?mondo(t).sub(o).setLength(.2):new THREE.Vector3(-.2,0,0);
-  fly(o.toArray(),o.clone().add(g).toArray())};
+  fly(o.toArray(),o.clone().add(g).toArray())}
 
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(pixel());R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
-  cam.fov=GIOCO?.fov?GIOCO.fov(w,h):inside?(w<560?62:50):(w<560?46:34);cam.updateProjectionMatrix()}
+  cam.fov=GIOCO?.fov?GIOCO.fov(w,h):inside?(w<560?62:50):(w<560?46:34);sposta()}
+/* la scheda aperta copre il basso della mappa: il centro della vista sale in ciò che resta scoperto (giro 168). coperto: punti, quello di adesso insegue quello voluto */
+let copertoV=0,coperto=0;
+function sposta(){const w=stage.clientWidth,h=stage.clientHeight;if(coperto>.5)cam.setViewOffset(w,h,0,coperto/2,w,h);else if(cam.view){cam.clearViewOffset()}cam.updateProjectionMatrix();sporco=true}
 
-const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),hintEl=$('hint');
+const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3();let detto='';const dici=x=>{if(x===detto)return;detto=x;if(UI)UI.suggerimento(x);else if($('hint'))$('hint').textContent=x};
 /* versione incorporata: la mappa non deve bloccare lo scorrimento della pagina che la contiene.
    Telefono: un dito in verticale scorre la pagina, di lato ruota; due dita per zoom e spostamento.
    Computer: la rotella scorre la pagina; Ctrl (⌘ su Mac) + rotella, o il pizzico sul trackpad, fa lo zoom. */
@@ -485,7 +474,7 @@ if(EMBED){cv.style.touchAction='pan-y';
     if(e.type==='pointercancel'){const d=ctl.enableDamping;ctl.enableDamping=false;ctl.update();ctl.enableDamping=d}
     if(!dita.size)tS=setTimeout(sblocca,1500)};
   cv.addEventListener('pointerup',via,true);cv.addEventListener('pointercancel',via,true);
-  $('vfull').onclick=()=>window.open(location.pathname+'?stanza='+encodeURIComponent(ID),'_blank','noopener')}
+}
 /* dissolvenza di un muro verso l'opacità o; finché si muove, la scena va ridisegnata */
 function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??1),d=(t-x.opacity)*0.15;if(Math.abs(d)>.0005){x.opacity+=d;sporco=true}x.depthWrite=x.opacity>0.9})}
 /* pezzo sfumato del tutto: non si disegna più, ma fa ancora ombra (giri 88 e 109: l'edificio è uno solo, il sole entra solo dalle aperture).
@@ -529,6 +518,7 @@ function cammina(rPrima){const r=cam.position.distanceTo(ctl.target),dr=rPrima-r
   t.x+=m[0];t.y+=dy;t.z+=m[1];cam.position.copy(t).addScaledVector(pD,-(r+dr*w));sporco=true}
 function frame(t){
   if(telefono){const d=cam.position.distanceTo(ctl.target),k=inside?1:Math.max(0,Math.min(1,(22-d)/8));if(Math.abs(k-aoForza.value)>.01)aoForza.value=k}
+  if(coperto!==copertoV){const d=copertoV-coperto;coperto=Math.abs(d)<1?copertoV:coperto+d*.22;sposta()}
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
   if(GIOCO){GIOCO.passo(t);inquadraOmbre();sporco=false;rp?rp.render():R.render(S,cam);return}
@@ -572,7 +562,7 @@ function frame(t){
   tagBox.style.visibility=inside?'hidden':'';
   if(!sporco){aggiornaSuggerimento();return}
   sporco=false;spaccato();infissi();const intero=toglieCoperti();rp?rp.render():R.render(S,cam);if(intero)sporco=true;
-  const W=stage.clientWidth,H=stage.clientHeight;
+  const W=stage.clientWidth,H=stage.clientHeight;disegnaSegno(W,H);
   let near=0;
   /* numeri delle zone e porte di tutte le stanze: compaiono avvicinandosi (pieni entro 15 m dalla camera, spariti oltre 18 m),
      qualunque sia la stanza attiva; i ripiani solo nella zona inquadrata */
@@ -585,18 +575,19 @@ function frame(t){
   aggiornaSuggerimento(near)}
 let nearUltimo=0;
 function aggiornaSuggerimento(near=nearUltimo){nearUltimo=near;if(!ETICHETTE)near=0;
-  const ht=Date.now()<avvisoFino?avviso:EMBED&&!inside&&!focus?(TOCCO?(near?'Tocca un numero per aprire la zona':'Trascina di lato per ruotare · due dita per zoom e spostamento'):(near?'Tocca un numero per aprire la zona':'Trascina per ruotare · Ctrl + rotella per lo zoom')):inside?'Trascina per guardarti intorno':focus?(ZBY[focus].slots?'Tocca un ripiano per vedere cosa contiene':'Trascina per girare intorno · 3D per tornare alla vista intera'):!ZONES.length||!ETICHETTE?(TOCCO?'Trascina per ruotare · pizzica o tocca due volte per avvicinarti':'Trascina per ruotare · rotella o doppio clic per avvicinarti'):near?'Tocca un numero per aprire la zona':'Avvicinati con lo zoom per vedere le zone, oppure scegline una dall\'elenco';
-  if(hintEl.textContent!==ht)hintEl.textContent=ht;
+  /* il gesto di base una volta sola (lo toglie la pagina al primo tocco); quello della vista da dentro e della mappa incorporata quando serve */
+  dici(Date.now()<avvisoFino?avviso:inside?'Trascina per guardarti intorno':EMBED?(TOCCO?'Trascina di lato per girare, due dita per avvicinarti':'Trascina per girare, Ctrl e rotella per avvicinarti')
+    :TOCCO?'Trascina per girare, pizzica per avvicinarti, tocca una cosa per sapere cos’è':'Trascina per girare, rotella per avvicinarti, clicca una cosa per sapere cos’è');
 }
 
 /* avvio: carica le descrizioni di tutte le stanze (stanze/<id>.js) e i loro testi, poi gli scan */
 const ro=new ResizeObserver(size);ro.observe(stage);
 /* rende attiva una stanza: testi, zone, etichette, sole; con vola=true la vista ci si sposta */
 function attiva(id,vola){const a=AMB[id];if(!a)return;clearSel();usa(a);ID=id;
-  renderTexts();renderSelettore();
-  if(vola){setOn('v3d');out();fly(...vista(a,'insieme'));history.replaceState(null,'','?'+(EMBED?'embed=1&':'')+'stanza='+encodeURIComponent(id))}}
+  renderTexts();
+  if(vola){setOn('insieme');out();fly(...vista(a,'insieme'));history.replaceState(null,'','?'+(EMBED?'embed=1&':'')+'stanza='+encodeURIComponent(id))}}
 /* spostando la vista a mano, la stanza su cui punta la camera diventa attiva (testi, zone, selettore): la mappa si naviga anche senza il selettore */
-function stanzaInVista(){if(anim||focus||inside)return;const t=ctl.target;
+function stanzaInVista(){if(anim||inside)return;const t=ctl.target;if(focus){if(!segno||t.distanceTo(segno)<4)return;clearSel()}
   const id=Object.keys(AMB).find(k=>{const a=AMB[k];if(!a.def.dentro)return false;const p=a.grp.worldToLocal(new THREE.Vector3(t.x,1,t.z));return a.def.dentro(p)});
   if(id&&id!==cur.id)attiva(id)}
 /* solo se il centro della vista si è spostato (trascinamento a due dita): un tocco su un oggetto non deve cambiare stanza */
@@ -734,18 +725,29 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
 const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:.2,aoForza});
 /* ora del giorno (giro 52): lo slider sopra i pulsanti delle viste porta la luce dall'alba alla notte; alle 11 è la luce di sempre.
    ?ora=h la sceglie dall'indirizzo. Quando lo slider si ferma, i vetri riprendono il riflesso con la luce nuova */
-{const ORA=AT.oraDelGiorno({R,S,sole:SOLE,cielo:CIELO,emisfero:EMISFERO,caldo:rp?.caldo}),sl=$('ora'),et=$('oratesto');let tR=0;
-  const metti=h=>{ORA.imposta(h);et.textContent=ORA.testo(h);sl.value=h;sl.setAttribute('aria-valuetext','ore '+ORA.testo(h));sporco=true};
-  window.ora=metti;et.textContent=ORA.testo(+sl.value);
-  sl.addEventListener('input',()=>{metti(+sl.value);clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.catturaRiflessi?.()),600)});
-  const q=parseFloat(Q.get('ora'));if(isFinite(q))metti(Math.max(+sl.min,Math.min(+sl.max,q)))}
+{const ORA=AT.oraDelGiorno({R,S,sole:SOLE,cielo:CIELO,emisfero:EMISFERO,caldo:rp?.caldo});let tR=0;
+  window.ora=h=>{ORA.imposta(h);sporco=true;UI?.ora(h,ORA.testo(h));clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.pronta&&a.catturaRiflessi?.()),600)};
+  const q=parseFloat(Q.get('ora'));if(isFinite(q))window.ora(Math.max(6,Math.min(22,q)));else UI?.ora(11,ORA.testo(11))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
 window.scena=S;window.renderer=R;/* per gli strumenti di diagnostica */
 window.stato=()=>[cam.position.toArray(),ctl.target.toArray()];
 window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();rVista=null;   /* non è uno zoom: niente cammina() (giro 113) */
   inquadraOmbre();sporco=true};
-window.vista=k=>{const b={insieme:'v3d',alto:'vtop',occhio:'vin'}[k];if(b)$(b).click()};
+window.vista=k=>k==='occhio'?vistaDentro():vistaInsieme(k);
+/* i comandi per la pagina (nuova/pannello.js) */
+const GIRO=['esterno','zona-forni','patio','laboratorio','deposito','studio','giardino'];   /* le stanze nell'ordine in cui si incontrano entrando */
+const conNome=o=>{const u=o.userData,k=u.k==='window'?u.info:u.k;let g=o;while(g&&!g.userData.amb)g=g.parent;const a=g&&AMB[g.userData.amb];return a&&k?{a,k,e:(a.CT.elementi||{})[k]}:null};
+window.MAPPA={
+  stanze:()=>GIRO.filter(id=>AMB[id]).map(id=>{const a=AMB[id];return{id,nome:nomeDa(id,a.CT.stanza),testi:a.CT,zone:a.ZONES,errore:a.cerr?CONTENUTI(id):''}}),
+  attiva:()=>ID,
+  vai(id){const dentro=inside;attiva(id,!dentro);if(dentro)vistaDentro()},   /* chi sta guardando da dentro resta dentro, nella stanza nuova */
+  vista:k=>window.vista(k),annulla:clearSel,copri(px){copertoV=px},
+  zona(id,n){if(ID!==id)attiva(id);if(!ZBY[n]?.objs.length&&!(room.visteZona||{})[n]){attiva(id,true);selectZone(n,true)}else{if(inside)out();selectZone(n)}},
+  ripiano(sl){window.MAPPA.zona(sl.amb,sl.zona);selectSlot(sl)},
+  oggetto(o){if(inside)out();vaiOggetto(o)},
+  ripiani:()=>RIPIANI.filter(sl=>!sl.vuoto),
+  oggetti(){const visti=new Map();pick.forEach(o=>{const c=conNome(o);if(c&&(c.e?.nome||NAMES[c.k])&&!visti.has(c.a.id+c.k))visti.set(c.a.id+c.k,{amb:c.a.id,o,nome:c.e?.nome||NAMES[c.k],testo:c.e?.descrizione||''})});return[...visti.values()]}};
 
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */
 try{
@@ -816,7 +818,7 @@ try{
     for(const t=performance.now();L.size&&resta>.1&&performance.now()-t<1500;)await passo(L)}
   else await prepara(S).catch(e=>console.warn('compileAsync',e));
   AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
-  window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>{$('motore').textContent='Motore grafico: '+window.motore+' · aperta in '+sec(window.tempoVisibile)+x};riga('');   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
+  window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>UI?.tempi('Motore grafico '+window.motore+', aperta in '+sec(window.tempoVisibile)+x);riga('');UI?.aperta();   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
   const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},vicina=l=>l.reduce((m,x)=>lontana(x)<lontana(m)?x:m);
   const finita=id=>{if(!DA_FARE.get(id)?.size){DA_FARE.delete(id);tappa(id,'pronta')}};
@@ -833,7 +835,7 @@ try{
   while(svelando)await svelando;
   await attendiCaricamenti();tappa('scaricamenti','finiti');
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
-  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(' · completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+' · '+(R._pipelines?.caches.size||0)+' programmi'+(Q.get('primavolta')?', come la prima volta':'')+')');
+  ombre();requestAnimationFrame(()=>{Object.values(AMB).forEach(a=>a.catturaRiflessi?.());requestAnimationFrame(()=>requestAnimationFrame(()=>{window.pronto=copertiPronti=true;sporco=true;riga(', completa in '+sec(performance.now())+' ('+tappe.filter(t=>t[1]!=='costruita').map(t=>t[0]+' '+sec(t[2])).join(', ')+', '+(R._pipelines?.caches.size||0)+' programmi'+(Q.get('primavolta')?', come la prima volta':'')+')');
     /* a mappa completa, in sottofondo, i programmi di ciò che finora era fuori dall'inquadratura: così girando la vista non ci si ferma (giro 146) */
     if(rp?.prepara)(async()=>{for(const g of [AMB[ID].grp,INTERO,...Object.values(AMB).map(a=>a.grp)]){await rp.prepara(g,true);await pausa()}window.preparato=performance.now()|0})().catch(e=>console.warn('compileAsync',e))}))})
 }catch(e){window.guasto(e)}
