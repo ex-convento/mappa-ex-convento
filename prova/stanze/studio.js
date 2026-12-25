@@ -46,7 +46,7 @@ const VOLTA=pietra('tufo',0xffffff);{const U=T.uv(),n=N(W.mul(1.1)).add(N(W.mul(
     fumo=T.mix(T.vec3(.105,.092,.072),T.vec3(.60,.52,.40),chiaro).mul(n2.mul(.26).add(1)).mul(giunto.mul(zona.mul(.35).add(.18)).oneMinus()),
     scaglie=T.smoothstep(.0,.05,n2.mul(.8).add(n.mul(.45)).add(zona.mul(.34)).sub(.78));
   VOLTA.colorNode=T.vec4(T.mix(fumo,T.vec3(.72,.67,.56).mul(n2.mul(.08).add(1)),scaglie),1);VOLTA.normalScale.set(1.2,1.2);VOLTA.side=THREE.DoubleSide}
-const PAV=new THREE.MeshStandardNodeMaterial();{const q=piastrelle(T.float(1));Object.assign(PAV,q);PAV.colorNode=T.vec4(q.colorNode.rgb.mul(T.vec3(1.06,.97,.84)),1)}
+const PAV=new THREE.MeshStandardNodeMaterial();Object.assign(PAV,piastrelle(T.float(1)));
 /* di che colore riflettono, per il calcolo della luce (tools/luce_sala.js) */
 MURO.userData.riflette=MUROV.userData.riflette=[.74,.69,.58];PIETRA.userData.riflette=[.52,.42,.24];VOLTA.userData.riflette=[.26,.23,.18];PAV.userData.riflette=[.42,.34,.23];
 

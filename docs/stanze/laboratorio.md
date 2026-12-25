@@ -151,3 +151,5 @@ Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratori
 - **Sedute:** due sedie rosse e due sgabelli di vimini ai tavoli da lavoro, i due verdi alla zona stampi; i neri sono nello Studio.
 - **Finestrella sopra la P4:** vano vero da 3,60 a 4,55 m, si vede la finestra dello Studio. Prima era dipinta, più bassa e più piccola.
 - Non riportati: computer portatile (Francesco: ignorarlo), zaini, mascherina, stoffa sulla P4, nastro rosso a terra. I torni non si vedono bene nelle foto: restano dove erano.
+
+- **Giro 150:** pavimento con lo stesso tono dello Studio; faretti accesi anche di giorno (al 60% della sera), per le ombre e i lampi sulle piastrelle.
