@@ -3,6 +3,10 @@
    accanto), z da −1,80 (nicchia grande) a 2,27 (nicchia del frigo). Nella mappa la stanza è girata di 180° (stanze/studio.js), quindi x cresce verso ovest e z verso sud.
    Colori e materiali dalle foto, solo come riferimento. Specifiche e stime: docs/stanze/studio.md */
 const LUCE=await import('./studio_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);
+/* ?blender=1 (giro 155, prova): luce di tutta la stanza, oggetti e volta compresi, calcolata con Blender (tools/luce_blender.js e .py). studio_blender.bin dice a ogni vertice dove leggere
+   la sua luce: numero di pezzi, vertici di ogni pezzo (uint32), poi tre uint16 per vertice; studio_blender.webp ha le solite tre fasce. ?blender=esporta: solo l'elenco dei pezzi per lo strumento */
+const BLENDER=new URLSearchParams(location.search).get('blender'),
+  PUNTI=BLENDER==='1'?await fetch(new URL('../texture/studio_blender.bin'+new URL(import.meta.url).search,import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null):null;
 const arredi=(await import('./studio_arredi.js'+new URL(import.meta.url).search)).default;
 const {XW,XE,ZN,ZS,IMP,quota,luna,distL,ZL}=LUCE;   /* misure e volta: le stesse del calcolo della luce */
 /* quattro applique a 2,88 m, accese nelle foto: ognuna getta luce in su e in giù. x, z, direzione, forza. Le legge da qui anche tools/luce_sala.js */
@@ -129,7 +133,11 @@ arredi(M);
 /* ---------- luce ---------- */
 const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'studio_luce_volume.webp',passo:.07,ruotata:true,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.5},griglia:{origine:LUCE.CALCOLO.volume.o,passo:.1,n:LUCE.CALCOLO.volume.n},faretti:FARETTI,quota:2.88});
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map(a=>({...a,c:[1.2,1.35,1.6]}))),G=new Set([MURO,PAV]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
-  S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});tutto(new Set([...G,VETRO,ACCESO,BUIO]));su(MURO);lucido(PAV)}
+  const L=[];S.traverse(o=>{if(o.isMesh&&o.userData.k!=='door'&&o.name!=='vetri_vetrina'&&![VETRO,ACCESO,BUIO].includes(o.material)&&o.material.isMeshStandardNodeMaterial)L.push(o)});if(BLENDER==='esporta')window.studioPezzi=L;
+  if(!(PUNTI&&conBlender(L))){L.forEach(o=>{if(G.has(o.material))uvLuce(LUCE,o,THREE,inv)});tutto(new Set([...G,VETRO,ACCESO,BUIO]));su(MURO);lucido(PAV)}}
+function conBlender(L){const H=new Uint32Array(PUNTI,0,1+L.length);if(H[0]!==L.length||L.some((o,i)=>H[i+1]!==o.geometry.attributes.position.count)){console.error('studio: la luce di Blender è di una versione precedente della stanza, va rifatta');return false}
+  let k=4*(1+L.length);L.forEach((o,i)=>{const n=H[i+1];if([...L.slice(0,i)].some(q=>q.geometry===o.geometry))o.geometry=o.geometry.clone();o.geometry.setAttribute('luce',new THREE.BufferAttribute(new Uint16Array(PUNTI,k,n*3),3,true));k+=n*6});
+  const [su,lucido]=cotta('studio_blender.webp',LUCE.APERTURE.map(a=>({...a,c:[1.2,1.35,1.6]})),true),M=new Set(L.map(o=>o.material));M.forEach(m=>(m===PAV?lucido:su)(m));tutto(new Set([...M,VETRO,ACCESO,BUIO]));return true}
 /* nelle foto le applique sono accese anche di giorno: la stanza prende luce solo dalla P4 e dalla finestrella */
 allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.3:2.4;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.03+.55*g;CHIARO.value=g;sporca()});
 }
