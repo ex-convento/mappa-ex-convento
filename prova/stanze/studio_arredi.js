@@ -1,6 +1,7 @@
 /* Studio, arredi (giro 143): posti e ingombri dallo scan, forme e colori dalle foto di Francesco (solo riferimento, non nel progetto).
    Marchi, scritte, nomi e ritratti non riportati: al loro posto righe, foglie e vasi disegnati qui. Ogni angolo è una mesh sola (pezzi).
    Nei gruppi «con» z viene verso chi guarda. Coordinate della stanza: vedi studio.js */
+const vetrina=(await import('./studio_vetrina.js'+new URL(import.meta.url).search)).default;
 export default function arredi(M){
   const {S,pezzi,THREE,metti,lato}=M,PI=Math.PI,Q=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(143),
     gruppo=(nome,f,l)=>{const p=pezzi();f(p);const o=p.mesh();o.castShadow=o.receiveShadow=true;if(l)lato(o,l);return o},so=(c,r=.5,u=.3,p=.2,a)=>({c,r,u,p,...a});
@@ -122,25 +123,9 @@ export default function arredi(M){
   gruppo('sgabello',p=>p.con(-1.62,0,.88,2.7,p=>{p.t([[0,.72],[.17,.72],[.178,.732],[.17,.75],[0,.752]],BIANCO,0,0,0,1,{seg:26});[-1,1].forEach(k=>{p.tubo([[k*.21,0,.2],[k*.16,.4,.15],[k*.13,.71,.1]],.011,BIANCO,14);p.tubo([[k*.21,0,-.2],[k*.17,.4,-.16],[k*.155,.72,-.14],[k*.16,.9,-.17]],.011,BIANCO,16)});p.tubo([[-.16,.9,-.17],[-.1,.96,-.2],[0,.975,-.21],[.1,.96,-.2],[.16,.9,-.17]],.011,BIANCO,18);
     const c=[];for(let i=0;i<=16;i++){const a=i*PI/8;c.push([Math.cos(a)*.185,.28,Math.sin(a)*.185])}p.tubo(c,.009,BIANCO,32)}));
 
-  /* ---------- 4. vetrina ovale delle ceramiche, tra la nicchietta e la porta (foto del 24/12/2026, giro 144): 1,0 × 0,44 m, alta 1,88 ---------- */
-  {const VX=2.35,VZ=-.885,LZ=.28,RR=.22,ova=(r,n=12)=>{const L=[];[[1,0],[-1,PI]].forEach(([k,a0])=>{for(let i=0;i<=n;i++){const a=a0+PI*i/n;L.push([Math.cos(a)*r,k*LZ+Math.sin(a)*r])}});return L},lam=(r,h)=>new THREE.ExtrudeGeometry(new THREE.Shape(ova(r).map(([a,b])=>new THREE.Vector2(a,-b))),{depth:h,bevelEnabled:false}).rotateX(-PI/2),
-      ORLO=so(0x3f6d5e,.2,.05,.05),PIANI_V=[.2,.50,.80,1.12,1.45];
-    gruppo('vetrina',p=>{p.agg(lam(RR+.012,.17),NEROF,VX,0,VZ);p.agg(lam(RR-.004,.005),so(0x8d9a95,.18,0,.1),VX,.172,VZ);p.agg(lam(RR+.016,.055),so(0x1a1a1b,.55,.1,0),VX,1.82,VZ);
-      PIANI_V.slice(1).forEach(y=>{const L=ova(RR-.012);L.push(L[0]);p.tubo(L.map(([a,b])=>[VX+a,y,VZ+b]),.0035,ORLO,60)});ova(RR-.002,2).forEach(([a,b])=>p.c(.004,1.65,CROMO,VX+a,.17,VZ+b,{seg:6}));p.b(.02,.03,.03,CROMO,VX-RR-.004,1.77,VZ-.16);
-      [-.3,.3].forEach(k=>p.t([[0,0],[.022,0],[.012,.03],[.005,.045]],CROMO,VX,1.7,VZ+k,1,{seg:10}));
-      const SM=so(0xece9e1,.18,.12,.05),SMB=so(0xdfe2e4,.18,.12,.05),CO=so(0xa9602f,.3,.15,.05),NE=so(0x1b1a1c,.2,.05,.05),RS=so(0xa81c1f,.2,.05,.05),TU=so(0x173f49,.2,.05,.05),VE=so(0x6d8f2c,.2,.05,.05),OC=so(0xc58a2c,.3,.1,.05),
-        F={vaso:[[0,0],[.045,0],[.062,.03],[.058,.07],[.036,.095],[.048,.12],[.043,.12],[.03,.095],[0,.09]],ciotola:[[0,0],[.035,0],[.06,.04],[.075,.065],[.07,.065],[.05,.035],[0,.012]],cilindro:[[0,0],[.045,0],[.047,.1],[.043,.1],[.04,.015],[0,.015]],anelli:[[0,0],[.04,0],[.054,.018],[.044,.036],[.056,.055],[.044,.074],[.05,.09],[.044,.09],[.036,.07],[0,.06]],piatto:[[0,0],[.05,0],[.095,.018],[.09,.02],[0,.008]],cupola:[[0,0],[.05,0],[.056,.03],[.04,.07],[.014,.095],[.018,.105],[0,.115]],bottiglia:[[0,0],[.045,0],[.055,.04],[.03,.1],[.013,.14],[.02,.165],[0,.16]]},
-        K=Object.keys(F),metti1=(f,s,x,y,z,k)=>p.t(F[f],s,x,y,z,k,{seg:14});
-      /* tre ripiani di bianchi e terrecotte, due di colorati; file sfalsate dentro l'ovale */
-      PIANI_V.forEach((y,l)=>{const chiari=l>1;[-.1,.03,.13].forEach((dx,r)=>{const n=l===4?6:7;for(let i=0;i<n;i++){const z=-.4+.8*i/(n-1)+(r%2?.04:0),lim=LZ+Math.sqrt(Math.max(0,.165**2-dx*dx));if(Math.abs(z)>lim-.03||Q()<.12)continue;const f=K[(i*3+r*2+l)%K.length],s=chiari?(Q()<.16?CO:Q()<.5?SM:SMB):[NE,RS,CO,TU,VE,OC,SM,NE][(i+r*3+l)%8];metti1(f,s,VX-dx-.02,y+.004,VZ+z,.78+Q()*.34)}});
-        /* cartellino del prezzo, senza scritta */
-        p.b(.004,.055,.055,so(0xe9dfb6,.7,.05,0),VX-RR+.03,y+.01,VZ+.12,[0,0,.12])});
-      /* telecamera bianca in cima */
-      p.t([[0,0],[.036,0],[.04,.02],[.024,.045],[0,.045]],BIANCO,VX-.02,1.875,VZ-.14,1,{seg:16});p.agg(new THREE.SphereGeometry(.042,18,12),BIANCO,VX-.02,1.955,VZ-.14);p.agg(new THREE.SphereGeometry(.026,14,10),NERO,VX-.043,1.958,VZ-.13)});
-    /* i vetri curvi: un velo che si schiarisce di taglio, disegnato una volta sola e senza ombra */
-    const T=M.TSL,g=new THREE.ExtrudeGeometry(new THREE.Shape(ova(RR).map(([a,b])=>new THREE.Vector2(a,-b))),{depth:1.65,bevelEnabled:false}).rotateX(-PI/2),[,lati]=g.groups,k=new THREE.BufferGeometry();for(const a in g.attributes){const A=g.attributes[a];k.setAttribute(a,new THREE.BufferAttribute(A.array.slice(lati.start*A.itemSize,(lati.start+lati.count)*A.itemSize),A.itemSize))}
-    const v=new THREE.MeshBasicNodeMaterial({color:0xcfe0da,transparent:true,depthWrite:false});v.opacityNode=T.normalView.dot(T.positionViewDirection).abs().oneMinus().pow(2.5).mul(.34).add(.05);v.mrtNode=T.mrt({normal:T.vec4(T.normalView,0)});v.name='vetro';v.opacity=.2;   /* il valore vero è opacityNode; questo dice al calcolo della luce che si passa */
-    const o=metti(S,k.translate(VX,.17,VZ),v,false);o.castShadow=o.receiveShadow=false;o.userData.senzaOmbra=true;o.name='vetri_vetrina'}
+  /* ---------- 4. vetrina ovale delle ceramiche, tra la nicchietta e la porta: in studio_vetrina.js (giro 156) ---------- */
+  const VETRINA=vetrina(M,{gruppo,so,NEROF,NERO,CROMO,BIANCO});
+  for(let i=0;i<224;i++)Q();   /* la vetrina di prima consumava 224 numeri casuali: così gli altri arredi restano dov'erano */
   gruppo('nicchietta',p=>{p.c(.075,.055,so(0x8fa3a0,.6,.5),2.71,.992,-1.47,{seg:20});for(let i=0;i<9;i++)p.c(.009,.006,so(0x2b3942,.8),2.634+.002*Math.abs(i-4),1.012,-1.51+i*.01,{seg:6,rot:[-PI/2,PI/2]});p.s(.09,.06,.07,so(0xb7a48c,.7),2.71,1.045,-1.47,{seme:20,ammacca:.7});p.s(.06,.03,.08,so(0x6d8fb8,.8),2.67,1.0,-1.5,{seme:21,ammacca:.8})},'ovest');
 
   /* ---------- 5. nicchia grande: stampante 3D, valigia, quadro, chitarra, telo dei disegni, tavolo pieghevole ---------- */
@@ -193,5 +178,6 @@ export default function arredi(M){
 
   Object.entries(PIANI).forEach(([l,L])=>{const n=L.reduce((a,q)=>a+q.index.count,0),P=[],N=[],U=[],I=[];L.forEach(q=>{const k=P.length/3;P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array);U.push(...q.attributes.uv.array);q.index.array.forEach(i=>I.push(k+i))});
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);const o=metti(S,G,MD,false);o.userData.senzaOmbra=true;if(l)lato(o,l)})
+  return{VETRINA}
 }
 const XWM=-2.29;

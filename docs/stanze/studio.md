@@ -3,7 +3,7 @@
 Annessa al Laboratorio, oltre la P4. Fatta al giro 143, nella mappa di tutti dal giro 144.
 
 - Scan: app 3D Model Anything, 24/12/2026 (264 foto con la posizione, mesh LiDAR). Solo riferimento, mai su GitHub.
-- File: `stanze/studio.js` (descrizione), `prova/stanze/studio.js` (muri, volta, lampade, luce), `prova/stanze/studio_arredi.js` (arredi), `prova/stanze/studio_luce.js` (misure, forma della volta e carte di luce), `contenuti/studio.json` (testi).
+- File: `stanze/studio.js` (descrizione), `prova/stanze/studio.js` (muri, volta, lampade, luce), `prova/stanze/studio_arredi.js` (arredi), `prova/stanze/studio_vetrina.js` (vetrina delle ceramiche), `prova/stanze/studio_luce.js` (misure, forma della volta e carte di luce), `contenuti/studio.json` (testi).
 
 ## Coordinate
 
@@ -46,7 +46,7 @@ Il muro del Laboratorio verso il palazzo (x −11,5) e il palazzo accanto entrav
 ## Disposizione del 24/12/2026, sera (giro 144)
 
 Dalle foto di Francesco; lo scan era della mattina.
-- **Vetrina ovale** delle ceramiche (1,0 × 0,44 m, alta 1,88: misure lette in foto) dove c'era il tavolo, tra la nicchietta e la P6. Cinque piani, cartellini senza prezzo, telecamera in cima.
+- **Vetrina ovale** delle ceramiche (1,0 × 0,44 m, alta 1,88: misure lette in foto) dove c'era il tavolo, tra la nicchietta e la P6. Cinque piani, cartellini senza prezzo, telecamera in cima. Dal giro 156 è in `prova/stanze/studio_vetrina.js`, con i pezzi delle foto posati uno a uno (elenco `RIPIANI`: posizione, ingombro, forma).
 - **Tavolo chiaro** nella nicchia grande, davanti al telo, con due sedie rosse e i vasetti bianchi; a destra il **tavolo pieghevole** chiuso, coi cassetti verso la sala, con sopra il termoventilatore.
 - **Bancone:** bauletto e alzata a un capo, tablet e terminale all'altro, bicchieri in mezzo; davanti i **due sgabelli neri** che erano nel Laboratorio.
 - **Tolti:** scatolone, cassetta e lastre di faesite, la sedia tra gli appendiabiti. Non riportati: scopa e pannello appoggiati al bancone (di passaggio), computer portatile, telefono, scritta sulla vetrina.
@@ -61,4 +61,5 @@ Dalle foto di Francesco; lo scan era della mattina.
 
 - **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.
 
-- **Giro 155, prova:** luce di tutta la stanza calcolata con Blender, con `?blender=1` (`tools/luce_blender.js` e `.py`). Da decidere con Francesco.
+- **Giro 155, prova:** luce di tutta la stanza calcolata con Blender, con `?blender=1` (`tools/luce_blender.js` e `.py`). Francesco: «Lascia com'è». Dal giro 156 il calcolo non corrisponde più alla stanza (vetrina nuova) e la pagina usa la luce normale.
+- **Giro 156:** vetrina delle ceramiche rifatta; via la striscia di luce sbagliata a terra nella P6.
