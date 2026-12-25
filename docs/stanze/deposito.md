@@ -3,7 +3,7 @@
 Sala voltata accanto al Laboratorio, oltre P1 e P2 (giro 113, dicembre 2026). Rifatta dallo scan dell'app 3D Model Anything (stanza "Room": RoomPlan, nuvola di punti, 323 foto con la posizione della fotocamera).
 Lo scan e le foto restano sul computer di chi lavora (`data/`, ignorata da git): **mai su GitHub**.
 
-- Descrizione, arredi e cose da toccare: `stanze/deposito.js`. Muri, volta, scala, pedane, materiali e luce: `prova/stanze/deposito.js`. Testi: `contenuti/deposito.json`.
+- Zone, viste e cose da toccare: `stanze/deposito.js`. **Arredi: `prova/stanze/deposito_arredi.js`** (giro 163). Muri, volta, scala, pedane, materiali e luce: `prova/stanze/deposito.js`. Testi: `contenuti/deposito.json`.
 
 ## Coordinate
 
@@ -34,7 +34,7 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 
 ## Materiali e luce
 
-- **Pezzi:** ogni zona è una mesh sola fatta con `pezzi()` di `prova/attrezzi.js`: colore, ruvidezza, usura e venatura stanno nei vertici, tutti gli arredi hanno un programma e una texture (`dep_dettagli.webp`). Le cose che si toccano hanno una copia del materiale, per accendersi da sole.
+- **Pezzi:** ogni zona è una mesh sola fatta con `pezzi()` di `prova/attrezzi.js`: colore, ruvidezza, usura e venatura stanno nei vertici, tutti gli arredi hanno un programma e una texture (`dep_dettagli.webp`); finiture ed etichette vengono da `lab_dettagli.webp`, la plastica trasparente ha il suo materiale. Le cose che si toccano hanno una copia del materiale, per accendersi da sole.
 - **Luce (giro 136):** mappa di luce `dep_luce.webp` per corridoio, pedane, muri, volta, parapetto e scala, e volume `dep_luce_volume.webp` per gli oggetti. Per rifarla (se si spostano muri, faretti o mobili grandi): `node tools/luce_sala.js cartella 300 deposito`. Le superfici sono in `prova/stanze/deposito_luce.js`: se cambiano le misure di `deposito.js` vanno corrette anche lì.
 - I faretti restano accesi anche di giorno, come nelle foto: la sala ha solo una finestrella. Va bene così (Francesco, giro 114).
 - Il faretto sulla scala d'alluminio ha forza 0,2 (quinto numero in `FARETTI`): era troppo forte (Francesco, giro 118).
@@ -52,3 +52,15 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 - **Giro 150:** pavimento con lo stesso tono dello Studio, non più scurito; meno polvere sulle pedane.
 
 - **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.
+
+- **Giro 163:** arredi rifatti da vicino sulle 323 foto dello scan, con posti, quote e grandezze presi dalla nuvola di punti (pianta e prospetti affiancati alla mappa). Tabella delle misure degli scaffali qui sotto. Luce ricalcolata.
+
+## Scaffali misurati (giro 163; quote dal pavimento del corridoio, pedana a 0,58)
+
+| Scaffale | Moduli | Piani |
+|---|---|---|
+| 1 pezzi (nord) | 4 da 0,925 m, x da −1,34 a 2,43 | i primi tre 1,19 · 1,46 · 1,77 · 2,08 · 2,38; quello verso la scala 0,88 · 1,18 · 1,57 · 1,97 · 2,38 |
+| 2 blu | 3 da 0,9 m lungo la pedana (x −4,25…−1,55) più uno di traverso | cima 1,49; mezzo 1,10 o 1,17; basso 0,88 |
+| 4 ceramiche (sud) | 4 da 0,92 m, x da −1,43 a 2,23 | cima 1,48; in mezzo 1,03 nei due centrali, 0,85 e 1,17 nei due di testa |
+| 6 stampi | 1 da 1,02 m, obliquo | 0,77 · 1,42 · 2,03 · 2,64 |
+| 8 vuoto (nord-est) | 1 da 0,92 m | 0,78 · 1,20 · 1,57 · 1,97 · 2,40 |

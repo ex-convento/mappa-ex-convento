@@ -1,8 +1,9 @@
-/* Deposito realistico (giro 113): muri, volta, pedane, scala, finestra, binario, materiali e luce. Gli arredi sono in stanze/deposito.js (tieni).
+/* Deposito realistico (giro 113): muri, volta, pedane, scala, finestra, binario, materiali e luce. Gli arredi sono in deposito_arredi.js (giro 163).
    Misure dallo scan di Francesco (3D Model Anything, dicembre 2026), portate nelle coordinate del Laboratorio facendo combaciare P1 e P2:
    la sala sta oltre il muro nord del Laboratorio, z da 2,90 a 7,78; x da −6,0 alla parete obliqua sul vicolo (6,28…7,88).
    Colori e materiali dalle foto dello scan, solo come riferimento. Specifiche e stime: docs/stanze/deposito.md */
-const LUCE=await import('./deposito_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search);   /* mappa di luce: vedi carte_luce.js */
+/* mappa di luce (carte_luce.js), arredi, riflesso della sala nelle cose lucide (specchio.js) */
+const [LUCE,{uvLuce},{default:arredi},{default:specchio}]=await Promise.all(['deposito_luce','carte_luce','deposito_arredi','specchio'].map(f=>import(`./${f}.js`+new URL(import.meta.url).search)));
 export const Z0=2.9,Z1=7.78,ZM=5.34,RV=2.6,CV=2.17,IMP=3.07,PED=.58;
 /* volta a botte: raggio 2,60 con il centro a 2,17 m; chiave 4,77 m */
 const vy=z=>CV+Math.sqrt(Math.max(0,RV*RV-(z-ZM)**2));
@@ -11,11 +12,11 @@ const EST=z=>5.23+.3295*(z+.275),KE=Math.hypot(1,.3295);
 const X0=-6,XS=-4.95,XP=-4.75;            /* parete ovest, fianco della scala, faccia del parapetto verso la sala */
 const FIN={z:5.17,w:1.1,y0:3.42,h:1.16};  /* nicchia della finestra */
 /* faretti del binario, accesi nelle foto: x, z e direzione (come nel Laboratorio); la lente sta a 3,45 m. Li legge da qui anche tools/luce_sala.js */
-export const FARETTI=[[-4.5,7.05,-.75,.35],[5.75,5.5,.15,.75],[5.7,4.0,-.1,.75],[1.2,7.0,-.8,0],[-4.5,4.7,.2,.8,.2]];   /* l'ultimo, sulla scala d'alluminio, è più debole degli altri (Francesco, giro 118) */
+export const FARETTI=[[-4.5,7.05,-.75,.35],[5.75,5.5,.41,-.71],[5.7,4.0,.21,-.66],[1.2,7.0,-.8,0],[-4.5,4.7,.2,.8,.2]];   /* i due a est guardano la parete del vicolo: puntati sulle macchie di luce misurate nello scan (giro 163); l'ultimo, sulla scala d'alluminio, è più debole degli altri (Francesco, giro 118) */
 const BIN={y:3.63,x0:-4.6,x1:5.75,z0:3.36,z1:7.05};
 export default {
   id:'deposito',soloLuci:['sole'],titolo:'Deposito',nota:'Deposito, dallo scan di Francesco.',
-  tieni:['oggetti'],
+  tieni:['oggetti'],   /* solo il prestito degli attrezzi: gli arredi sono in deposito_arredi.js */
   luce:{cielo:false,emisfero:1.7,ambiente:.7,esposizione:1.15},
   lati:[{id:'ovest',asse:'x',piano:-6.05,s:-1},{id:'est',n:[1/KE,0,-.3295/KE],d:EST(0)/KE+.05},{id:'nord',asse:'z',piano:7.83,s:1},
     /* il muro in comune con il Laboratorio (P1 e P2): si apre passando di là, come l'arco e la facciata del patio */
@@ -28,31 +29,38 @@ export default {
 
 function costruisci(M){
 const {THREE,S,TSL:T,lato,parete,volta,metti,uvMetri,texture,pietra,piastrelle,luceFaretti,allOra,sporca,pezzi}=M;
+/* gli arredi per primi; allo spaccato non vanno per posizione: chi sta appeso a un muro dice da sé quale (lati) */
+{const prima=new Set(S.children);arredi(M);S.children.forEach(o=>{if(!prima.has(o))o.userData.lati??=[]})}
 /* ---------- materiali ---------- */
 const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;
 /* muri a calce: dove l'intonaco è caduto si vede la malta grigia (dalle foto): lungo la scala e sopra il parapetto, dietro gli scaffali a nord,
    a macchie piccole e fitte su tutta la parete est. [centro, quota, mezza larghezza, mezza altezza] */
-const CAD_O=[[5.35,1.55,.42,.42],[6.15,2.3,.6,.42],[6.95,2.95,.6,.42],[7.6,3.35,.42,.55],[8.45,3.35,.5,.75],[6.7,1.85,.55,.32]],
+const CAD_O=[[5.35,1.55,.42,.42],[6.15,2.3,.6,.42],[6.95,2.95,.6,.42],[7.6,3.35,.42,.55],[8.45,3.35,.5,.75]],CAD_P=[[6.75,1.55,.55,.38],[6.0,1.0,.16,.3]],
   CAD_N=[[.4,2.72,1.9,.17],[-1.25,2.62,.5,.24],[-.95,1.95,.4,.42],[-4.3,2.75,.42,.22],[3.3,2.9,.5,.08]];
 const macchie=(q,L)=>L.map(([x,y,a,b])=>q.sub(T.vec2(x,y)).div(T.vec2(a,b)).length()).reduce((a,b)=>T.min(a,b));
-const muroC=(()=>{const n=N(P.mul(.7)).add(N(P.mul(2.3)).mul(.45)).toVar(),n2=N(P.mul(5)).mul(.75).add(N(P.mul(16)).mul(.45)).add(n.mul(.3)).toVar(),
-    ovest=T.step(P.x,-4.6),nord=T.step(7.7,P.z).mul(ovest.oneMinus()),est=T.step(5.9,P.x).mul(nord.oneMinus()).mul(T.step(3.0,P.z)),
+const muroC=(()=>{const n=N(P.mul(.7)).add(N(P.mul(2.3)).mul(.45)).toVar(),n2=N(P.mul(5)).mul(.75).add(N(P.mul(16)).mul(.45)).add(N(P.mul(47)).mul(.22)).add(n.mul(.3)).toVar(),
+    ovest=T.step(P.x,-5.1),par=T.step(P.x,-4.6).mul(ovest.oneMinus()).mul(T.step(5.3,P.z)),nord=T.step(7.7,P.z).mul(T.step(-4.6,P.x)),est=T.step(5.9,P.x).mul(nord.oneMinus()).mul(T.step(3.0,P.z)),
     /* est: macchie sparse, più fitte tra 1 e 3 m, e il muro ingiallito in basso */
-    fitto=N(P.mul(T.vec3(4.6,3.2,4.6)).add(11)).mul(.8).add(N(P.mul(15)).mul(.75)).sub(T.smoothstep(0,1.6,P.y.sub(2.1).abs()).mul(.45)).sub(.27),
-    k=T.max(T.max(T.float(1).sub(macchie(P.zy,CAD_O)).add(n2.mul(.75)).sub(ovest.oneMinus().mul(9)),T.float(1).sub(macchie(P.xy,CAD_N)).add(n2.mul(.8)).sub(nord.oneMinus().mul(9))),fitto.sub(est.oneMinus().mul(9))).toVar(),
-    caduto=T.smoothstep(0,.035,k),orlo=T.smoothstep(.08,.02,k).mul(caduto),giallo=T.smoothstep(.1,.9,n.add(.35)).mul(est.mul(.5).add(nord.mul(.35)).add(.12)),
+    fitto=N(P.mul(T.vec3(5.2,3.6,5.2)).add(11)).mul(.7).add(N(P.mul(17)).mul(.55)).add(N(P.mul(44)).mul(.45)).sub(T.smoothstep(0,1.6,P.y.sub(2.1).abs()).mul(.45)).sub(.27),
+    k=T.max(T.max(T.float(1).sub(macchie(P.zy,CAD_O)).add(n2.mul(.75)).sub(ovest.oneMinus().mul(9)),T.max(T.float(1).sub(macchie(P.zy,CAD_P)).add(n2.mul(.55)).sub(par.oneMinus().mul(9)),T.float(1).sub(macchie(P.xy,CAD_N)).add(n2.mul(.8)).sub(nord.oneMinus().mul(9)))),fitto.sub(est.oneMinus().mul(9))).toVar(),
+caduto=T.smoothstep(0,.014,k).mul(est.mul(-.3).add(1)),orlo=T.smoothstep(.055,.012,k).mul(caduto),giallo=T.smoothstep(.25,1.1,n.add(.3)).mul(est.mul(.5).add(nord.mul(.22)).add(.06)),
     bianco=C0.rgb.mul(T.mix(T.vec3(1.02,1.01,.99),T.vec3(.94,.94,.93),T.smoothstep(-.5,.6,n))).mul(T.mix(T.vec3(1),T.vec3(.86,.78,.62),giallo)),
-    sotto=T.mix(T.vec3(.50,.47,.40),T.vec3(.46,.455,.44),T.smoothstep(-.12,.12,N(P.mul(2.1).add(7)))).mul(n2.mul(.18).add(1));
+    /* sotto l'intonaco a strati, col bordo netto (foto da vicino, giri 161 e 163): rasante grigio, dove è caduto di più la malta di sabbia */
+    strato=N(P.mul(1.9).add(7)).add(n2.mul(.34)).add(k.mul(.3)).toVar(),
+    sotto=T.mix(T.mix(T.vec3(.43,.42,.395),T.vec3(.33,.325,.30),T.smoothstep(-.02,0,strato)),T.vec3(.50,.42,.29),T.smoothstep(.5,.515,strato)).mul(N(P.mul(210)).mul(.09).add(1)).mul(n2.mul(.1).add(1));
   return T.vec4(T.mix(bianco,sotto.mul(orlo.mul(-.28).add(1)),caduto),C0.a)})();
 const intonaco=texture('lab_intonaco_nor.webp',{metri:1.6,srgb:false});
 /* lo stesso rilievo a due scale, come nel Laboratorio (giro 135): il rullo e la grana che si vede da vicino */
 const rilievo=T.normalMap(T.texture(intonaco,T.uv().div(1.6)).rgb.mul(.62).add(T.texture(intonaco,T.uv().mul(1.9).add(.31)).rgb.mul(.38)),T.vec2(1.15));
 const calce=c=>{const m=new THREE.MeshStandardNodeMaterial({color:c,roughness:.95,side:THREE.DoubleSide});m.colorNode=muroC;m.normalNode=rilievo;return m};
-const MURO=calce(0xf0ece4),OCRA=calce(0xcfab86);
+const MURO=calce(0xf0ece4),OCRA=calce(0xbd9c7d);
+/* fronte delle pedane: intonaco rosa ocra con gore più chiare, strisciate e il piede scurito (foto) */
+{const n=N(P.mul(T.vec3(1.6,3.2,1.6))).add(N(P.mul(7)).mul(.45)).toVar(),g=N(P.mul(T.vec3(3,14,3)).add(5)),c=C0.rgb.mul(T.mix(T.vec3(.94,.92,.88),T.vec3(1.05,1.05,1.05),T.smoothstep(-.6,.6,n))),chiaro=T.smoothstep(.42,.5,n.add(g.mul(.2)));
+  OCRA.colorNode=T.vec4(T.mix(c,T.vec3(.66,.55,.42),chiaro.mul(.55)).mul(T.mix(T.vec3(.80,.76,.70),T.vec3(1),T.smoothstep(.02,.16,P.y.add(n.mul(.03))))),1)}
 /* volta in tufo: la pietra del Laboratorio, più calda; verso il vicolo restano le chiazze chiare della vecchia calce */
 const VOLTA=pietra('tufo',0xffffff);{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(.4)).toVar(),c=T.smoothstep(-.1,.5,n.add(P.x.sub(4.6).mul(.16)));
   VOLTA.colorNode=T.vec4(C0.rgb.mul(T.mix(T.vec3(.86,.84,.80),T.vec3(1.08,1.08,1.10),T.smoothstep(-.5,.7,n))).mul(T.mix(T.vec3(1),T.vec3(1.25,1.32,1.5),c.mul(T.smoothstep(1.5,5.5,P.x)))),1);
-  VOLTA.color.setRGB(1.02,.86,.62);VOLTA.normalScale.set(1.3,1.3)}
+  VOLTA.color.setRGB(.86,.71,.47);VOLTA.normalScale.set(1.3,1.3)}
 /* corridoio in diagonale, pedane e gradini diritti; sulle pedane la polvere bianca di gesso e argilla */
 const PAV=new THREE.MeshStandardNodeMaterial();{const q=piastrelle(T.step(.1,P.y)),pv=T.smoothstep(.15,.75,N(P.mul(1.3)).add(N(P.mul(6)).mul(.5))).mul(T.step(.1,P.y).mul(.25).add(.04));
   Object.assign(PAV,q);PAV.colorNode=T.vec4(T.mix(q.colorNode.rgb,T.vec3(.60,.56,.49),pv),1);PAV.roughnessNode=q.roughnessNode.add(pv.mul(.5))}
@@ -135,11 +143,13 @@ const LENTE=new THREE.MeshStandardNodeMaterial({color:0xfff3c4,emissive:0xffe2ae
   {const o=p.mesh();o.name='faretti';lato(o,'volta')}}
 
 /* ---------- luce ---------- */
-const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'dep_luce_volume.webp',passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.5},griglia:{origine:[-5.9,.1,3.0],passo:.1,n:[139,47,49]},faretti:FARETTI,quota:3.45});
-const visti=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial||m===LENTE||m===VETRO)return;visti.add(m);illumina(m)})});
+const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'dep_luce_volume.webp',passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.85},griglia:{origine:[-5.9,.1,3.0],passo:.1,n:[139,47,49]},faretti:FARETTI,quota:3.45});
+/* riflettono la sala (giro 163): muri, pavimento, volta, la finestrella, P1 e P2 verso il Laboratorio */
+const SPECCHIO=specchio(M,{muro:[.58,.52,.42],volta:[.17,.14,.085],terra:[.26,.20,.13],aperture:[['x',7.05,3.7,4.5,4.65,5.7,1.6,.05],['z',2.7,0,2.4,-4.03,-3.07,.4,.8],['z',2.7,0,2.08,2.51,3.75,.4,.8]]}),MURI=new Set([MURO,OCRA,VOLTA,PAV]);
+const visti=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial||m===LENTE||m===VETRO)return;visti.add(m);illumina(m);if(!MURI.has(m))SPECCHIO.lucida(m)})});
 /* muri, volta, pedane e pavimento leggono la loro mappa di luce, punto per punto (giro 136) */
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map(a=>({...a,c:[1.75,1.95,2.2]}))),G=new Set([MURO,OCRA,VOLTA,PAV]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
   S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});[MURO,OCRA,VOLTA].forEach(su);lucido(PAV)}
 /* la sala ha solo una finestrella e due porte interne: i faretti restano accesi anche di giorno, come nelle foto; di sera sono l'unica luce */
-allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.6:2.8;LENTE.emissiveIntensity=on?9:7;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.02+1.1*g;CHIARO.value=g;sporca()});
+allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.6:2.8;LENTE.emissiveIntensity=on?9:7;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.02+1.1*g;CHIARO.value=g;SPECCHIO.ora(g);sporca()});
 }
