@@ -120,7 +120,7 @@ In `prova/stanze/laboratorio.js` (`vestiLaboratorio`); oggetti e misure restano 
 ## Giro 131
 - Sedici foto di Francesco (23/12/2026): tutte le cose di lavoro della mappa nuova sono in `prova/stanze/laboratorio_arredi.js`.
 - **Zona 3–4:** due tavoli a filo. Marmo su cavalletti da x −1,74 a −0,56, granito grigio su zampe da −0,56 a 0,60.
-- **Parete nord** (sparisce con quella del Deposito, `lati: ['deposito:sud']`): quattro morsetti a scatto, due palanchini, due piatti, due faretti, una luce d'emergenza, lastre appoggiate.
+- **Parete nord** (sparisce con quella del Deposito, `lati: ['deposito:sud']`): morsetti a barra, due seghetti da potatura, due piatti, due faretti, una luce d'emergenza, lastre appoggiate.
 - **Bidoni** blu e giallo accanto a P3.
 - Scaffali: ne è rimasto uno (giro 132).
 - Restano fuori, come deciso: condizionatore, kefiah, sgabelli impilati, quadretto, oggetti di passaggio. I nomi sui cassetti della torretta non si scrivono.
@@ -155,3 +155,8 @@ Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratori
 - **Giro 150:** pavimento con lo stesso tono dello Studio; faretti accesi anche di giorno (al 60% della sera), per le ombre e i lampi sulle piastrelle.
 
 - **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.
+
+## Giro 161 — da vicino
+- Oggetti piccoli in `prova/stanze/laboratorio_oggetti.js` (attrezzi e pezzi: `nastri`, `pistola`, `scarti`, `scopa`, `veli`…), posati da `laboratorio_arredi.js` e `laboratorio_muri.js`. Riflessi in `specchio.js`; posizioni dei tre fari a LED in `FARI` (`laboratorio.js`): se se ne sposta uno, vanno cambiate insieme a `faroMuro`.
+- A muro verso il Deposito: cinque morsetti lunghi e due corti, due seghetti da potatura (prima segnati come palanchini).
+- Accanto alla P3: bidone blu, due secchi di scarti d'argilla, scopa e paletta; bidone giallo davanti al tavolo di marmo (−1,86; −1,62).

@@ -2,7 +2,7 @@
    Fogli, cartelli e disegni sono tutti in un'immagine sola disegnata qui (canvas): una texture e un disegno per parete. Quello che è della parete del
    patio si dissolve con lei (sulMuro); quello della parete nord va via con quella del Deposito (lati). Nomi e facce di persone non si riportano */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-export default function muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FERRO,PINO,NASTRO,CART}}){
+export default function muri(M,illumina,{OG,chiudi,faroMuro,emergenza,sost:{NERO,FERRO,PINO,NASTRO,CART}}){
   const {S,pezzi,THREE,comune:{std,sulMuro}}=M,PI=Math.PI,Q=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(133),z=-2.43,SUD=[-1,1.5,-2.45];
   const tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
 
@@ -81,18 +81,10 @@ export default function muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FE
     {const T={c:0x9c4a2a,r:.6,u:.6};p.b(.05,.1,.03,T,-2.5,1.8,z+.005,0,.012);p.b(.085,.028,.022,T,-2.5,1.85,z+.005,0,.008);p.b(.034,.03,.028,T,-2.5,1.9,z+.005,0,.01);p.b(.07,.02,.02,T,-2.5,1.79,z+.005,0,.006);p.c(.009,.006,NE,-2.5,1.865,z+.034,{rot:[0,PI/2,0],seg:10})}
     foglio(L,'frecce',-1.99,.98,.17,{r:-.03,imb:.01});foglio(L,'avviso',-1.68,1.5,.17,{r:.03,imb:.008});
     /* busta di plastica con la pistola del nastro, appesa a un chiodo */
-    p.s(.15,.36,.05,{c:0xdcdad4,r:.25,u:.2,p:.05},-1.68,1.58,z+.015,{seme:140,ammacca:.3,quadro:.7});p.b(.02,.1,.03,NE,-1.695,1.88,z+.02,[0,0,.2],.006);p.b(.05,.12,.004,{c:0xa3242c,r:.6},-1.64,1.62,z+.042,[0,0,-.15]);
-    /* rastrelliera di filo: due montanti, traverse e quattro file di ganci che escono dal muro; i rotoli sono infilati nei ganci */
-    {const F={c:0x2b3358,r:.4,m:.3,u:.3},cx=-1.33,Y=[1.44,1.56,1.68,1.8];[-.17,0,.17].forEach(d=>p.c(.004,.5,F,cx+d,1.35,z+.012,{seg:8}));[1.37,...Y,1.85].forEach(y=>p.c(.0035,.36,F,cx+.18,y,z+.016,{rot:[0,0,PI/2],seg:8}));
-      Y.forEach(y=>[-.12,0,.12].forEach(d=>p.tubo([[cx+d,y,z+.016],[cx+d,y,z+.14],[cx+d,y+.02,z+.155]],.0033,F,6)));
-      const R=[[-.12,1.8,.05,.036,.02,col(0x9a9a98,.3)],[.12,1.8,.052,.037,.024,col(0xb7b5ae,.35)],[0,1.68,.062,.03,.05,col(0x26262a,.35)],[0,1.68,.058,.03,.04,col(0x4a3428,.5),.052],[.125,1.68,.05,.034,.04,col(0xcdbb8c,.6)],[-.12,1.56,.052,.036,.05,col(0x1f1f22,.35)],[0,1.56,.05,.03,.05,col(0xb0532f,.4)],[0,1.56,.047,.03,.04,col(0xb02e34,.4),.052],[.12,1.56,.055,.035,.045,col(0x222226,.35)],[-.125,1.44,.045,.02,.03,col(0x8b8a84,.5)],[.1,1.44,.04,.022,.05,col(0x3a5a9a,.4)]];
-      R.forEach(([dx,y,r,ri,l,s,o=0])=>rotolo(p,r,ri,l,s,cx+dx,y-ri+.004,z+.026+o));
-      /* pellicola in cima, cordini avvolti, nastro bianco e rosso che pende */
-      p.b(.3,.05,.05,{c:0x3f8f3f,r:.45,u:.2},cx+.01,1.86,z+.05,[0,0,.02],.003);p.b(.12,.03,.001,{c:0xe8e6d6,r:.5},cx-.03,1.87,z+.0765,[0,0,.02]);p.b(.05,.034,.001,{c:0xe2c33a,r:.5},cx+.1,1.87,z+.0765,[0,0,.02]);
-      [[-.23,1.5,.05],[-.24,1.38,.035]].forEach(([d,y,r])=>[0,.004,.008].forEach((o,i)=>p.agg(new THREE.TorusGeometry(r-i*.004,.0022,5,26),{c:0x7a8794,r:.4,m:.4},cx+d,y,z+.01+o)));
-      for(let i=0;i<9;i++)p.b(.026,.034,.0012,i%2?{c:0xb3262c,r:.5}:{c:0xece8df,r:.5},cx+.2+Math.sin(i*.5)*.014,1.56-i*.033,z+.075-i*.002,[0,0,.12+Math.cos(i*.5)*.2]);
-      /* mensolina con il bordo e le cose dentro */
-      p.b(.38,.014,.13,PINO,cx,1.325,z+.075);p.b(.38,.03,.01,PINO,cx,1.335,z+.137);[[-.13,.036,.05,0xc9b28c],[-.05,.03,.04,0x8f8a80],[.02,.034,.03,0xb0532f],[.09,.03,.045,0x5a6a7a]].forEach(([d,r,h,c],i)=>i%2?p.s(r*2.2,h,r*2,col(c,.7),cx+d,1.34,z+.07,{seme:150+i,ammacca:.4}):p.c(r,h,col(c,.5),cx+d,1.34,z+.07,{seg:18}));p.s(.07,.05,.06,{c:0x3f78a8,r:.8},cx+.15,1.34,z+.08,{seme:155,ammacca:.35});p.c(.006,.17,PINO,cx-.1,1.4,z+.1,{rot:[.3,0,-1.4],seg:8});p.c(.005,.15,FERRO,cx+.12,1.39,z+.09,{rot:[-.4,0,1.35],seg:8})}
+p.b(.17,.4,.004,{c:0xe9e6e2,r:.5,u:.1},-1.68,1.5,z,[0,0,-.03]);p.b(.17,.022,.005,{c:0xb52a6a,r:.5},-1.674,1.508,z+.0003,[0,0,-.03]);p.c(.017,.0012,{c:0xb52a6a,r:.5},-1.655,1.84,z+.004,{rot:[0,PI/2,0],seg:18});p.b(.03,.03,.005,NE,-1.63,1.86,z+.0005,[0,0,-.03]);p.b(.07,.05,.03,{c:0x3a3b3f,r:.6},-1.715,1.855,z+.01,[0,0,.5],.008);p.c(.005,.26,PINO,-1.72,1.76,z+.03,{rot:[0,.05,-2.75],seg:8});
+    for(let i=0;i<5;i++)p.b(.022,.03,.0012,{c:0xc12a2c,r:.5},-1.63+i*.028,1.515+i*.012,z+.052-i*.003,[0,0,.42]);{const V=OG.veli();V.sacco(.17,.4,.06,-1.66,1.5,z+.03,7);sulMuro(V.mesh(S),SUD)}
+    /* rastrelliera blu dei nastri (laboratorio_oggetti.js, giro 161) */
+    OG.nastri(p,-1.33,z,rotolo);
     /* piatto chiaro traforato, cartelli delle zone, disegni */
     p.t([[0,0],[.1,.006],[.11,.014],[.106,.02],[.09,.016],[0,.012]],{c:0xd2c6b2,r:.75,u:.5,p:.1},-.43,1.72,z,1,{seg:30,rot:[0,PI/2,0]});for(let i=0;i<22;i++){const a=i*2.4,r=.018*Math.sqrt(i)+.004;p.c(.0045+(i%3)*.0015,.0012,{c:0x7d6c5a,r:.95},-.43+Math.cos(a)*r,1.72+Math.sin(a)*r,z+.0138+r*.05,{rot:[0,PI/2,0],seg:9})}
     {const h=foglio(L,'argilla',-.02,1.6,.27,{r:.01,imb:.01});nastri(p,-.02,1.6,.27,h,z+.008);const k=foglio(L,'gres',2.17,1.42,.29,{r:-.02,imb:.012});nastri(p,2.17,1.42,.29,k,z+.009)}
@@ -116,13 +108,18 @@ export default function muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FE
 
   /* ---------- parete verso il Deposito ---------- */
   {const p=pezzi(),L=[],GI={c:0xd9b01e,r:.45,u:.4},zn=2.43,PI2=PI/2;
-    /* quattro morsetti a scatto neri e gialli */
-    [-.36,-.45,-.53,-.7].forEach((x,i)=>{const l=[.72,.8,.86,.66][i],y=1.72-l,yb=y+[.02,.1,.06,.12][i];p.b(.008,l,.02,{c:0x26272a,r:.45,m:.4,u:.4},x,y,2.42);
-      p.b(.024,.05,.09,NERO,x,1.68,2.385,0,.008);p.b(.03,.03,.024,GI,x,1.69,2.338,0,.006);p.b(.03,.1,.05,NERO,x,yb,2.41,0,.01);p.b(.024,.035,.09,NERO,x,yb+.075,2.38,0,.008);p.b(.03,.03,.024,GI,x,yb+.078,2.334,0,.006);p.b(.018,.09,.022,NERO,x,yb-.05,2.375,[0,.35,0],.006);p.b(.012,.05,.016,GI,x,yb-.02,2.352,[0,.3,0],.004)});
+    /* morsetti a barra (giro 161, foto da vicino): cinque lunghi stretti insieme coi tamponi gialli, due corti coi tamponi rossi. Barra piatta, testa a becco in alto, ganascia che scorre con la leva */
+    const becco=new THREE.Shape([[-.016,.012],[.02,.016],[.05,.002],[.088,-.022],[.086,-.036],[.05,-.034],[.02,-.03],[-.016,-.05]].map(a=>new THREE.Vector2(...a))),corpo=new THREE.Shape([[-.022,-.075],[.022,-.08],[.03,-.03],[.06,-.012],[.088,.006],[.087,.02],[.05,.016],[.022,.03],[-.022,.026]].map(a=>new THREE.Vector2(...a))),leva=new THREE.Shape([[.018,-.055],[.032,-.06],[.07,-.11],[.06,-.118],[.026,-.085],[.012,-.09]].map(a=>new THREE.Vector2(...a))),
+      piatto=(s,d)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelOffset:-.003,bevelSegments:1}).translate(0,0,-d/2),BARRA={c:0x2a2b2e,r:.4,m:.55,u:.7,p:.4},
+      morsetto=(x,y,l,g,ry,T)=>p.con(x,y,2.407,ry,p=>{p.b(.019,l,.007,BARRA,0,-l+.01,0,0,.001);p.agg(piatto(becco,.018),NERO,0,0,0);p.b(.022,.013,.022,T,.075,-.046,0,0,.004);p.b(.012,.012,.02,NERO,0,-l+.012,0,0,.002);
+        p.agg(piatto(corpo,.022),NERO,0,-g,0);p.agg(piatto(leva,.012),{...NERO,c:0x2c2d30},0,-g,0);p.b(.022,.013,.022,T,.075,-g+.022,0,0,.004);p.b(.03,.014,.026,T,.0,-g+.03,0,0,.004)});
+    [[.30,.78,.44],[.345,.80,.58],[.39,.79,.50],[.435,.82,.62],[.48,.80,.53]].forEach(([x,l,g],i)=>morsetto(-x,1.735+i%2*.006,l,g,PI-.95,GI));[[.60,.40,.30],[.70,.36,.25]].forEach(([x,l,g],i)=>morsetto(-x,1.76+i*.015,l,g,PI-.12,{c:0xd8432c,r:.45,u:.3}));
     /* due piatti traforati */
     [[-.98,1.71],[-2.07,1.74]].forEach(([x,y])=>{p.t([[0,0],[.1,.006],[.105,.012],[.098,.018],[0,.012]],{c:0x5a3a36,r:.45,u:.4},x,y,zn,1,{seg:28,rot:[0,-PI2,0]});for(let k=0;k<17;k++){const a=k*2.4,r=.019*Math.sqrt(k);p.c(.0055,.002,{c:0x1c1211,r:.9},x+Math.cos(a)*r,y+Math.sin(a)*r,zn-.0135-r*.055,{seg:8,rot:[0,-PI2,0]})}});
-    /* due palanchini appesi: asta nera a punta, manico curvo giallo e arancio */
-    [[-1.56,.05],[-1.62,-.07]].forEach(([x,t])=>{const P=k=>[x-t*(1.62-k)-.0,k,2.415];p.tubo([P(1.15),P(1.35),P(1.56)],.0085,{c:0x202124,r:.4,m:.3,u:.4},10);p.agg(new THREE.ConeGeometry(.0085,.05,8),{c:0x202124,r:.4,m:.3},...[P(1.13)[0],1.128,2.415],[0,PI,0]);p.tubo([P(1.54),P(1.62),[x-.012,1.668,2.41],[x-.045,1.69,2.405],[x-.078,1.672,2.405],[x-.09,1.64,2.405]],.0125,{c:0xe39a1c,r:.42,u:.2},22)});
+    /* due seghetti da potatura appesi (giro 161: da lontano sembravano palanchini): lama nera curva coi denti, manico giallo a uncino */
+    [[-1.555,.12,1],[-1.60,.2,.86]].forEach(([x,t,k])=>p.con(x,1.60,2.418,PI,p=>{const N=26,c=i=>{const f=i/N,y=-.44*k*f;return[-t*y*.62-.035*Math.sin(f*PI)*-1,y,.0165*(1-f**4)+.0015]},a=[],b=[];for(let i=0;i<=N;i++){const [X,Y,w]=c(i);a.push([X+w,Y]);b.push([X-w,Y]);if(i<N-1){const [x2,y2,w2]=c(i+.7);b.push([x2-w2-.0065,y2])}}
+      p.agg(new THREE.ExtrudeGeometry(new THREE.Shape([...a,...b.reverse()].map(q=>new THREE.Vector2(...q))),{depth:.002,bevelEnabled:false}),{c:0x1e1f22,r:.35,m:.4,u:.6,p:.3},0,0,0);
+      const M=[[.004,-.05,0],[-.002,.0,0],[.004,.055,0],[.028,.09,0],[.062,.098,0],[.092,.078,0],[.104,.05,0]],q=new THREE.CatmullRomCurve3(M.map(v=>new THREE.Vector3(...v)),false,'centripetal').getSpacedPoints(26).map(v=>v.toArray());p.tubo(q,.0135,{c:0xe0981a,r:.4,u:.35,p:.2},26);p.c(.0135,.004,{c:0xe0981a,r:.4},.104,.05,0,{rot:[0,PI,0],seg:12});[-.03,-.012].forEach(y=>p.c(.004,.03,FERRO,0,y,-.015,{rot:[0,PI/2,0],seg:8}))}));
     /* fari da cantiere, luce d'emergenza, squadra azzurra, filo arrotolato, presa */
     faroMuro(p,-1.39,2.03,2.4,PI);faroMuro(p,.03,2.33,2.4,PI);emergenza(p,3.09,2.74,2.41,PI,.44);{const g=new THREE.ExtrudeGeometry(new THREE.Shape([[0,0],[.2,.26],[0,.3]].map(a=>new THREE.Vector2(...a))),{depth:.004,bevelEnabled:false});p.agg(g,{c:0x3fa9b8,r:.25,u:.15},-.05,1.5,2.42,[PI,0,0])}
     [0,1,2,3].forEach(i=>p.agg(new THREE.TorusGeometry(.085-i*.007,.003,5,30),{c:0xe2e0d8,r:.6},.03+i*.006,1.12-i*.01,2.42-i*.003));p.b(.12,.08,.012,{c:0xe6e4dc,r:.4},-.24,.5,zn,0,.004);
@@ -132,11 +129,12 @@ export default function muri(M,illumina,{chiudi,faroMuro,emergenza,sost:{NERO,FE
     const a=chiudi(p,M.comune.zone('11')),b=posa(L);[a,b].forEach(o=>o.userData.lati=['deposito:sud'])}
 
   /* ---------- pannello di truciolato imbiancato accanto a P1: mani di calce stese in verticale, truciolo che affiora, fascia sporca in basso, manifesto ---------- */
-  {const t=tela(512,1024,(g,w,h)=>{g.fillStyle='#cdc4bc';g.fillRect(0,0,w,h);for(let i=0;i<5200;i++){const x=Q()*w,y=Q()*h,a=Q()*3.2;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=['rgba(176,160,146,.13)','rgba(236,230,224,.16)','rgba(196,180,172,.16)','rgba(224,214,208,.14)'][i&3];g.fillRect(-5-Q()*9,-1.5,10+Q()*18,2+Q()*4);g.restore()}
+  {const t=tela(512,1024,(g,w,h)=>{g.fillStyle='#cdc4bc';g.fillRect(0,0,w,h);/* scaglie quasi tutte in piedi, a punta, con un filo d'ombra da un lato (foto da vicino, giro 161) */
+      for(let i=0;i<1900;i++){const l=14+Q()*Q()*70,a=2+Q()*5.5,c=[[222,212,204],[206,190,178],[236,231,226],[190,168,150],[214,198,190],[228,220,214]][i%6],k=.35+Q()*.4;g.save();g.translate(Q()*w,Q()*h);g.rotate((Q()-.5)*(i%4?.7:2.6));g.fillStyle=`rgba(112,92,78,${k*.55})`;g.beginPath();g.moveTo(1.2,-l/2+1);g.lineTo(a/2+1.4,-l*.3);g.lineTo(a/2+1.2,l*.4);g.lineTo(.8,l/2+1);g.fill();g.fillStyle=`rgba(${c},${k+.2})`;g.beginPath();g.moveTo(0,-l/2);g.lineTo(a/2,-l*.32);g.lineTo(a/2-.6,l*.42);g.lineTo(-a*.2,l/2);g.lineTo(-a/2,l*.2);g.lineTo(-a/2+.5,-l*.4);g.fill();g.restore()}
       for(let i=0;i<420;i++){const x=Q()*w,y=Q()*h,l=60+Q()*220;g.fillStyle=i&1?'rgba(238,233,228,.07)':'rgba(160,144,136,.05)';g.fillRect(x,y,3+Q()*16,l)}
       for(let i=0;i<1500;i++){const k=(Q()+Q()+Q())/3,y=h*(.66+k*.16),x=Q()*w;g.fillStyle=['rgba(94,96,84,.28)','rgba(120,122,106,.26)','rgba(150,144,130,.3)'][i%3];g.save();g.translate(x,y);g.rotate(Q()*3);g.fillRect(-4,-1.5,4+Q()*11,2+Q()*4);g.restore()}
       const X=w*.36,Y=h*.23,W=w*.3,H=h*.185;g.fillStyle='rgba(120,104,98,.4)';g.fillRect(X-2,Y+4,W+8,H+4);g.fillStyle='#b3222b';g.fillRect(X,Y,W,H);g.fillStyle='#f0e6dc';for(let i=0;i<9;i++)g.fillRect(X+W*.14+i*W*.082,Y+H*(.17+Math.abs(i-4)*.006),W*.055,H*.1);g.fillStyle='#d98aa0';g.beginPath();g.ellipse(X+W/2,Y+H*.48,W*.24,H*.16,0,0,7);g.fill();g.fillStyle='#f0e6dc';g.beginPath();g.ellipse(X+W*.5,Y+H*.62,W*.27,H*.09,0,0,7);g.fill();
-      g.strokeStyle='#4a1a22';g.lineWidth=2;for(let i=0;i<9;i++){g.beginPath();g.arc(X+W*(.28+i*.055),Y+H*(.52+(i%3)*.06),6+i%3*3,i,i+3.4);g.stroke()}g.fillStyle='#e8a08c';g.fillRect(X+W*.12,Y+H*.84,W*.76,H*.05);g.fillStyle='rgba(222,208,190,.75)';[[0,0,-.6],[1,0,.6],[0,1,.6],[1,1,-.6]].forEach(([a,b,r])=>{g.save();g.translate(X+a*W,Y+b*H);g.rotate(r);g.fillRect(-26,-6,52,12);g.restore()})});
+      g.strokeStyle='#4a1a22';g.lineWidth=2;for(let i=0;i<9;i++){g.beginPath();g.arc(X+W*(.28+i*.055),Y+H*(.52+(i%3)*.06),6+i%3*3,i,i+3.4);g.stroke()}g.fillStyle='#e8a08c';g.fillRect(X+W*.12,Y+H*.84,W*.76,H*.05);g.fillStyle='rgba(236,226,216,.9)';[[0,0,-.6],[1,0,.6],[0,1,.6],[1,1,-.6]].forEach(([a,b,r])=>{g.save();g.translate(X+a*W,Y+b*H);g.rotate(r);g.fillRect(-26,-6,52,12);g.fillStyle='#b3222b';for(let i=0;i<7;i++)g.fillRect(-23+i*6.8,-3.5,4.4,7);g.fillStyle='rgba(236,226,216,.9)';g.restore()})});
     const P=new THREE.Group();P.position.set(-4.02,0,2.45);P.rotation.y=PI-.56;S.add(P);const lato=illumina(std({color:0xb9a890,roughness:.95})),faccia=illumina(std({map:t,roughness:.93}));
     const o=new THREE.Mesh(new THREE.BoxGeometry(1,2.25,.025),[lato,lato,lato,lato,faccia,faccia]);o.position.set(.5,1.125,0);o.castShadow=o.receiveShadow=true;P.add(o)}
 
