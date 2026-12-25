@@ -803,11 +803,12 @@ try{
     /* con WebGL2 l'iPhone ne prepara tanti insieme: 10 in 2,8 s invece di 7,4 (giro 151, prova/misura). Con WebGPU uno alla volta */
     MINIMO=R.backend.isWebGPUBackend?2:10;let n=Math.max(4,MINIMO),resta=1;
   /* i materiali pronti si mostrano pochi per volta (giro 154): il primo disegno di ognuno ferma l'iPhone per un decimo di secondo, e dieci insieme erano uno scatto di un secondo.
-     Mentre si tocca lo schermo si aspetta che le dita si fermino, ma non più di 0,7 s. Intanto si preparano i prossimi */
+     Mentre si tocca lo schermo si aspetta che le dita si fermino, ma non più di 0,4 s, e solo se l'ultimo ha fermato la mappa (giro 164: con 0,7 s per ognuno di 400
+     materiali, a mappa in uso ci volevano 79 s). Intanto si preparano i prossimi. Ogni voce di CODA è un gruppo di materiali con lo stesso programma */
   const CODA=[];let svelando=null;const fotogramma=()=>new Promise(r=>{requestAnimationFrame(t=>r(t));setTimeout(r,200)});
-  const svela=async()=>{let g=1,minimo=1e3;while(CODA.length){await quieto(700);const t=performance.now();CODA.splice(0,inUso()?1:g).forEach(rp.svela);sporco=true;await fotogramma();await fotogramma();
+  const svela=async()=>{let g=1,minimo=1e3,scatto=1e3;while(CODA.length){await quieto(scatto<60?60:400);const t=performance.now();CODA.splice(0,inUso()?1:g).forEach(rp.svela);sporco=true;await fotogramma();await fotogramma();
     /* se il telefono li disegna senza fermarsi (programmi già in memoria) il gruppo cresce; a mano ferma almeno tre per volta */
-    const dt=performance.now()-t;minimo=Math.min(minimo,dt);g=dt<minimo+25?Math.min(g*2,16):3}svelando=null};
+    const dt=performance.now()-t;scatto=dt;minimo=Math.min(minimo,dt);g=dt<minimo+25?Math.min(g*2,16):3}svelando=null};
   const passo=async L=>{const t=performance.now(),r=await rp.completa(L,n);resta=r[1];if(window.tempoVisibile){CODA.push(...r[0]);svelando??=svela()}else r[0].forEach(rp.svela);const dt=performance.now()-t;n=dt<400?Math.min(n*2,32):Math.max(MINIMO,n>>1);sporco=true;return dt};
   if(rp)rp.inUso=inUso;
   if(A_BOZZA){rp.luciBozza(lights([EMISFERO,sun]));const L=await rp.abbozza(S);DA_FARE.set(PRIMA,L);
@@ -820,14 +821,14 @@ try{
   const finita=id=>{if(!DA_FARE.get(id)?.size){DA_FARE.delete(id);tappa(id,'pronta')}};
   /* se i programmi sono in memoria si finisce prima la stanza che si guarda; altrimenti prima tutte le stanze in bozza, poi una alla volta quelle vere */
   if(A_BOZZA){for(const L=DA_FARE.get(PRIMA);L.size&&await passo(L)<400;);finita(PRIMA)}else tappa(PRIMA,'pronta');
-  for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();await quieto(3000);
+  for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();await quieto(800);
     const a=vicina(manca),id=a.id;
-    await costruisciStanza(id,()=>pausa().then(()=>quieto(3000)));
+    await costruisciStanza(id,()=>pausa().then(()=>quieto(800)));
     if(A_BOZZA)DA_FARE.set(id,await rp.abbozza(ATTESA,a.grp));else{await prepara(ATTESA).catch(()=>{});await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e))}
     [...ATTESA.children].forEach(o=>INTERO.attach(o));a.pronta=a.grp.visible=true;tutteLeOmbre();
     if(A_BOZZA)finita(id);else tappa(id,'pronta')}
   if(A_BOZZA)tappa('bozza','pronta');
-  while(DA_FARE.size){await quieto(1500);const id=DA_FARE.has(ID)?ID:vicina([...DA_FARE.keys()].map(k=>AMB[k])).id;await passo(DA_FARE.get(id));finita(id)}
+  while(DA_FARE.size){await quieto(500);const id=DA_FARE.has(ID)?ID:vicina([...DA_FARE.keys()].map(k=>AMB[k])).id;await passo(DA_FARE.get(id));finita(id)}
   while(svelando)await svelando;
   await attendiCaricamenti();tappa('scaricamenti','finiti');
   /* prima le ombre, poi (al fotogramma dopo) la ripresa per i vetri che specchiano, stanza per stanza */
