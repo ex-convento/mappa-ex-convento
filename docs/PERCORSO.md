@@ -413,3 +413,14 @@ Francesco: «è ancora lento ad aprirsi». Sul suo iPhone la riga in fondo alla 
 - **Modelli compressi** con meshopt: 5,3 MB → 1,9. Non `weed_plant_02`: il patio usa le sue foglie una per una e la compressione le rendeva enormi.
 - **Tempi stanza per stanza** nella riga in fondo alla pagina.
 - **Risultato con la scheda finta** (processore 3 volte più lento, 0,3 s per programma): Studio completo in 18 s invece di 27, pagina iniziale in 24 invece di 40. Il codice dei programmi che fermano la mappa scende da 1734 a 149 KB dalla pagina iniziale. «Aperta in» sale di circa un secondo e mezzo, perché ora conta anche la preparazione che prima bloccava subito dopo. La scheda finta non dice i tempi veri: da provare sull'iPhone.
+
+### Giro 147 — l'edificio si vede subito, il resto arriva a pezzi (25 dicembre 2026)
+
+Misura di Francesco con il giro 146, aprendo dall'esterno: aperta in 2,1 s (era 5,6 dallo Studio), completa in 31,4 (era 87,0). Ma il patio da solo prendeva 24 s, e Studio, Laboratorio e Deposito 1 o 2.
+
+- **Perché:** l'iPhone impiega circa un secondo per ogni programma grafico che non ha mai visto, poi lo tiene in memoria. Nel patio erano 25 nuovi (il giro 146 li aveva cambiati), in Studio, Laboratorio e Deposito nessuno. Quindi chi apre la mappa per la prima volta, o dopo una modifica ai materiali, aspetta molto di più: circa 110 programmi. **Regola: ogni programma in meno vale un secondo alla prima apertura.**
+- **A pezzi** (`rp.preparaAPezzi` in `prova/attrezzi.js`): i materiali restano spenti e si accendono pochi alla volta, da quelli che occupano più schermo. Prima edifici e pavimenti, poi prati e alberi. La mappa si mostra quando è pronto poco più di metà di ciò che riempie lo schermo.
+- **Se i programmi sono già in memoria** i gruppetti raddoppiano e si apre come prima.
+- **Risultato con la scheda finta**, che ora li fa uno alla volta come l'iPhone: dalla pagina iniziale si apre dopo 21 programmi invece di circa 50. Il tempo per completare tutto non cambia.
+- **Riga in fondo alla pagina:** anche il numero dei programmi.
+- **Scheda della stanza:** nelle caratteristiche il nome non finisce più sotto il testo lungo (visto nella foto di Francesco).

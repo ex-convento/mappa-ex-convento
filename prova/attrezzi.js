@@ -619,13 +619,29 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   self.requestAnimationFrame=f=>{if(inCorso&&!f.length&&++pezzi%12){attesa.push(f);coda.port2.postMessage(0);return 0}return RAF(f)};
   /* si prepara ciò che la camera vede (tutto = true: anche il resto) e al livello di disegno (_callDepth) della passata vera (la terza: schermo, FXAA, scena): altrimenti al primo fotogramma three.js rifà il lavoro, e la mappa si blocca (giro 146) */
   let fila=Promise.resolve();/* una preparazione alla volta: three.js non ne regge due insieme */
-  const subito=(o,tutto)=>{inCorso++;const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget,v=o.visible;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
+  const subito=(o,tutto,mats)=>{inCorso++;mats?.forEach(m=>{m.visible=true});const rt=R.getRenderTarget(),mr=R.getMRT(),b=sp.renderTarget,v=o.visible;b.samples=R.samples;b.texture.type=R.getOutputBufferType();R.getDrawingBufferSize(misura);sp.setSize(misura.x,misura.y);
     /* gli oggetti si raccolgono subito, dentro la chiamata: basta accendere il gruppo per un istante */
     o.visible=true;const fuori=[];if(tutto)o.traverseVisible(m=>{if(m.frustumCulled){m.frustumCulled=false;fuori.push(m)}});
     prima=[rt,mr];R.setRenderTarget(b);R.setMRT(sp.getMRT());R._callDepth+=2;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);R._callDepth-=2;R.setRenderTarget(rt);R.setMRT(mr);prima=null;
-    fuori.forEach(m=>{m.frustumCulled=true});o.visible=v;
-    return p.finally(()=>{inCorso--})};
-  rp.prepara=(o,tutto)=>{const p=fila.then(()=>subito(o,tutto));fila=p.catch(()=>{});return p};
+    fuori.forEach(m=>{m.frustumCulled=true});o.visible=v;mats?.forEach(m=>{m.visible=false});
+    return p.finally(()=>{inCorso--;mats?.forEach(m=>{m.visible=true})})};
+  rp.prepara=(o,tutto,mats)=>{const p=fila.then(()=>subito(o,tutto,mats));fila=p.catch(()=>{});return p};
+  /* a pezzi (giro 147): un telefono che non ha mai visto la mappa impiega circa un secondo per programma. I materiali di un gruppo restano spenti e si accendono pochi
+     alla volta, da quelli che occupano più schermo, appena sono pronti. pezzo(q): dopo ogni gruppetto, q = parte dello schermo già pronta (0–1).
+     Se il telefono i programmi li ha già in memoria i gruppetti raddoppiano, e non si perde tempo */
+  const FATTI=new WeakSet(),sfera=new THREE.Sphere(),vista=new THREE.Frustum(),mv=new THREE.Matrix4();
+  rp.preparaAPezzi=async(o,pezzo=()=>{},mostra)=>{cam.updateMatrixWorld();vista.setFromProjectionMatrix(mv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    const peso=new Map(),v=o.visible;o.visible=true;o.updateMatrixWorld(true);
+    o.traverseVisible(m=>{if(!m.isMesh||!cam.layers.test(m.layers))return;const g=m.isInstancedMesh?m:m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sfera.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
+      const d=Math.max(sfera.center.distanceTo(cam.position),sfera.radius,.1),r=sfera.radius,
+        /* prima gli edifici e i pavimenti, poi i dintorni: prati e colline (enormi) e alberi (copie) contano meno */
+        q=vista.intersectsSphere(sfera)?Math.min(1,(r/d)**2)*(m.isInstancedMesh?.15:r>35?.25:m.name.startsWith('pavimento')?4:1):0;
+      [].concat(m.material).forEach(x=>{if(x.visible&&!FATTI.has(x))peso.set(x,(peso.get(x)||0)+q)})});o.visible=v;
+    const L=[...peso].sort((a,b)=>b[1]-a[1]),tot=L.reduce((t,l)=>t+l[1],0)||1;L.forEach(([x])=>{x.visible=false;FATTI.add(x)});
+    /* prima i materiali già usati da altre stanze, poi il gruppo si può mostrare (mostra) e si riempie */
+    if(mostra){await rp.prepara(o).catch(e=>console.warn('compileAsync',e));mostra()}
+    let i=0,n=4,fatto=0;while(i<L.length){const q=L.slice(i,i+n),t=performance.now();await rp.prepara(o,false,q.map(l=>l[0])).catch(e=>console.warn('compileAsync',e));q.forEach(l=>{l[0].visible=true;fatto+=l[1]});i+=n;
+      const dt=performance.now()-t;n=dt<400?n*2:Math.max(2,n>>1);pezzo(fatto/tot)}pezzo(1)};
   return rp}
 
 /* ---------- spaccato: un muro sparisce (con ciò che vi è appeso) quando la camera sta oltre il suo piano ----------
