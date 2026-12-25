@@ -494,3 +494,15 @@ Francesco: a mappa caricata si muove «molto fluida», prima va a scatti; il pav
   - i materiali pronti si mostrano pochi per volta (prima dieci insieme: circa un secondo fermo sull'iPhone), uno solo se si sta toccando lo schermo;
   - mentre si trascina, le stanze nuove e i gruppi di programmi aspettano che le dita si fermino, al massimo 3 secondi (`quieto` in `nuova/motore.js`).
   - Resta un fermo breve quando nasce una stanza intera.
+
+### Giro 155 — prova: la luce dello Studio con Blender (25 dicembre 2026)
+
+Francesco: «Prova la luce con Blender sullo Studio». È una **prova a parte**, si vede con `?blender=1`; la mappa di tutti non cambia finché non decide lui.
+
+- **Cosa cambia:** finora solo pavimento e muri avevano la luce calcolata punto per punto; gli oggetti la leggevano da una griglia di 10 cm e la volta pure. Qui Blender (Cycles, 128 raggi per punto, 8 rimbalzi) la calcola su **tutto**: le facce grandi in un'immagine sola, le cose piccole un valore per vertice. Le applique sono vetri veri di 22 × 8 cm, quindi le ombre hanno i bordi più morbidi.
+- **Strumenti:** `tools/luce_blender.js` prende la stanza dalla pagina, `tools/luce_blender.py` calcola (circa 25 minuti su 4 processori, poi una seconda volta con `SOLO=buio`) e scrive `studio_blender.webp` e `studio_blender.bin`. Se la stanza cambia, i vertici non corrispondono più: la pagina se ne accorge, lo scrive in console e torna alla luce di sempre.
+- **Luminosità generale** regolata su quella di adesso (la metà del pavimento), per un confronto onesto.
+- **Risultato:** differenza **piccola**. Muri, volta e pavimento quasi uguali, perché il calcolo di prima usava già lo stesso principio. Un po' meglio colori e ombre di contatto degli oggetti (stoffe, ceramiche, chitarra) e le cornici dell'arco. Via una lama di luce sbagliata sul pavimento della P6.
+- **Attenzione a non farsi ingannare:** nelle prime prove le ceramiche sembravano avere molto più volume, ma era un errore (31 000 vertici misurati dentro lo spessore dei pezzi, quindi al buio). Corretto con `SOLO=buio`.
+- **Giudizio:** non vale la pena rifarlo per le altre sale solo per questo. Per un salto vero conviene lavorare sulle forme (oggetti più dettagliati), sui materiali visti da vicino e sui riflessi.
+- **Costo:** circa 0,75 MB in più da scaricare e un'immagine di 1280 × 3840 punti in memoria (oggi 768 × 1344). Nessun programma con tipi di immagine nuovi.

@@ -60,3 +60,5 @@ Dalle foto di Francesco; lo scan era della mattina.
 - **Giro 150:** Francesco ha approvato ombre e riflessi di questo pavimento: è il modello per le altre sale.
 
 - **Giro 154:** luce ricalcolata con i faretti delle sale vicine e cucita sulle porte (`tools/cuci_porte.py`): via le righe d'ombra sulle soglie.
+
+- **Giro 155, prova:** luce di tutta la stanza calcolata con Blender, con `?blender=1` (`tools/luce_blender.js` e `.py`). Da decidere con Francesco.

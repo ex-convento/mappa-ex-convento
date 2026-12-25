@@ -198,10 +198,11 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{
      aoNode è un numero solo: la tinta del giorno (il legno e l'ocra del patio che si riflettono sui muri bianchi) va nel colore, e di sera si spegne */
   /* aperture (facoltative): {o, u, v, c} rettangoli di porte e finestre con il loro colore. Di giorno si specchiano nelle superfici lucide: il raggio riflesso
      incontra il rettangolo, e il bordo sfuma con la ruvidezza e la distanza. Un conto di poche righe al posto delle riprese a 360° (giro 135) */
-  const cotta=(file,aperture=[])=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
+  /* ovunque: ogni punto ha la sua luce, anche quelli senza carta (giro 155, Blender): lì l'attributo porta giorno, sera rimbalzata e, sotto lo 0,9, quanto si vedono i faretti */
+  const cotta=(file,aperture=[],ovunque=false)=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
       LU=vec3(.2126,.7152,.0722),g=fascia(0).toVar(),e=fascia(1).toVar(),lg=g.dot(LU).toVar(),
       v=mix(fuori,lg.div(.7),su),ao=luceG(v),tinta=mix(vec3(1),g.div(max(lg,.02)),su.mul(T.saturate(SERA.mul(2)).oneMinus())),
-      e2=e.mul(e),le=e2.dot(LU).toVar(),rim=mix(vec3(luceS(L.y)),e2.div(max(le,.0005)).mul(luceS(le)),su),visti=mix(float(1),fascia(2).r,su),
+      e2=e.mul(e),le=e2.dot(LU).toVar(),rim=mix(vec3(luceS(L.y)),e2.div(max(le,.0005)).mul(luceS(le)),su),visti=mix(ovunque?T.saturate(L.z.div(.9)):float(1),fascia(2).r,su),
       sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(SERA)),colori=new Map(),
       specchi=T.Fn(()=>{const s=vec3(0).toVar(),oc=VISTA.toVar(),n=NS.toVar(),r=oc.negate().reflect(n).toVar(),fr=oc.dot(n).max(0).oneMinus().pow(5).mul(.96).add(.04).toVar();
         for(const {o,u,v:z,c} of aperture){const U=new THREE.Vector3(...u),Z=new THREE.Vector3(...z),lu=U.length(),lz=Z.length();U.divideScalar(lu);Z.divideScalar(lz);const N3=U.clone().cross(Z),k=vec3(N3.x,N3.y,N3.z),O=vec3(...o),
