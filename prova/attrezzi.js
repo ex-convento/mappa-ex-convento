@@ -5,7 +5,7 @@
    Texture, foto e modelli stanno accanto a questo file (prova/texture, prova/modelli), qualunque sia la pagina che lo usa. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import {texture as nodoTexture,texture3D,cubeTexture,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,max,min,positionWorld,reflectVector,normalView,positionViewDirection} from 'three/tsl';
+import {texture as nodoTexture,cubeTexture,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,max,min,positionWorld,reflectVector,normalView,positionViewDirection} from 'three/tsl';
 import {pass,mrt,output,renderOutput,Fn,dot,screenUV} from 'three/tsl';
 import {ao} from 'three/addons/tsl/display/GTAONode.js';
 import {denoise} from 'three/addons/tsl/display/DenoiseNode.js';
@@ -76,12 +76,16 @@ function polvere(m,h=.1,forza=.22){const c=m.colorNode||materialColor;
    Ogni materiale std e pietra la legge dove si trova e la usa come aoNode: scurisce solo la luce diffusa, il sole resta dinamico.
    Finché la stanza non chiama luceCielo() vale 1 ovunque. Il volume è nelle coordinate della stanza: la posizione nel mondo si riporta
    nella stanza con l'inversa della matrice del gruppo S (nella mappa unica la stanza è spostata e girata) */
-const VOLUME=new THREE.Data3DTexture(new Uint8Array([255]),1,1,1);VOLUME.format=THREE.RedFormat;
+/* il volume è un'immagine piana con le fette affiancate, non una texture 3D (giro 152): sull'iPhone un tipo di immagine in più costa circa 180 ms per programma alla prima
+   apertura. Si leggono le due fette vicine e si mescolano: stesso risultato. VOL_N: punti in x, y, z e fette per riga */
+const VOLUME=new THREE.DataTexture(new Uint8Array([255]),1,1,THREE.RedFormat),VOL_N=uniform(new THREE.Vector4(1,1,1,1));
 VOLUME.minFilter=VOLUME.magFilter=THREE.LinearFilter;VOLUME.needsUpdate=true;
 const STANZA_INV=new THREE.Matrix4(),VOL_O=uniform(new THREE.Vector3()),VOL_D=uniform(new THREE.Vector3(1,1,1));
 const U_INV=uniform(STANZA_INV).onRenderUpdate(()=>STANZA_INV.copy(S.matrixWorld).invert()),PS=U_INV.mul(vec4(positionWorld,1)).xyz;
 /* almeno 35%: nei passaggi stretti (la scala del patio) la luce rimbalzata dai muri al sole tiene chiare le pietre più di quanto dica il cielo */
-const leggiVolume=p=>texture3D(VOLUME,p.sub(VOL_O).div(VOL_D).xzy);   /* p nelle coordinate della stanza */
+const leggiVolume=p=>Fn(()=>{const N=VOL_N,q=TSL.clamp(p.sub(VOL_O).div(VOL_D).mul(N.xyz).sub(.5),vec3(0),N.xyz.sub(1)).toVar(),j=q.y.floor().toVar(),righe=N.y.div(N.w).ceil(),
+  fetta=k=>nodoTexture(VOLUME,TSL.vec2(k.mod(N.w),k.div(N.w).add(.001).floor()).mul(N.xz).add(q.xz).add(.5).div(TSL.vec2(N.w,righe).mul(N.xz)));
+  return mix(fetta(j),fetta(min(j.add(1),N.y.sub(1))),q.y.sub(j))})();   /* p nelle coordinate della stanza */
 const CIELO_VOL=leggiVolume(PS).r.mul(.65).add(.35);
 /* muffa e verde dell'umido su un materiale: quanto (nodo TSL, 0–1, di solito calcolato da posStanza) dice dove; il rumore la spezza in chiazze.
    La stanza lo usa con M.TSL e M.posStanza (posizione nelle coordinate della stanza, valida anche nella mappa unica) */
@@ -130,7 +134,9 @@ function catturaRiflessi(){if(!RIFLESSI.length||PIATTI)return;riprendi();if(prim
 /* file: fette orizzontali affiancate (larghe nx, alte nz, dal basso), origine: il primo punto della griglia, passo in metri */
 /* d: valori 0–255 in ordine x, poi z, poi y (fette orizzontali); n e passo come in luceCielo. Per una stanza senza volume cotto basta
    una riga lungo x (giro 83, zona forni: il cielo entra dal portone e dall'arco, al centro della sala ne arriva poco) */
-function volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){VOLUME.image={data:d,width:nx,height:nz,depth:ny};VOLUME.needsUpdate=true;
+function volumeCielo(d,{origine:[x0,y0,z0],passo,n:[nx,ny,nz]}){const c=Math.max(1,Math.round(Math.sqrt(ny*nz/nx))),w=c*nx,h=Math.ceil(ny/c)*nz,b=d.length/(nx*ny*nz),D=new Uint8Array(w*h*b);
+  for(let j=0;j<ny;j++)for(let k=0;k<nz;k++){const a=(k*nx+j*nx*nz)*b;D.set(d.subarray?d.subarray(a,a+nx*b):d.slice(a,a+nx*b),((Math.floor(j/c)*nz+k)*w+j%c*nx)*b)}
+  VOL_N.value.set(nx,ny,nz,c);VOLUME.image={data:D,width:w,height:h};VOLUME.needsUpdate=true;
   /* centri dei texel sui punti della griglia */
   VOL_O.value.set(x0-passo/2,y0-passo/2,z0-passo/2);VOL_D.value.set(nx*passo,ny*passo,nz*passo)}
 /* colori:true: il file ha tre misure per punto (rosso, verde, blu), che la stanza legge con M.leggiVolume (Laboratorio, giro 111) */
@@ -571,9 +577,18 @@ export function cieloAzzurro(S,{Q,raggio,centro=[0,0,0]}){
 
 /* luce diffusa: riflessi d'ambiente tenui (a 64 px: a 256 bloccavano l'avvio; ?amb=…) e luce dell'emisfero (?emi=…):
    cielo sopra azzurro freddo (le ombre tendono al blu come all'aperto), rimbalzo caldo da sotto (la luce d'ombra arriva dai muri al sole) */
+/* la luce d'ambiente è una formula, non più una foto a cubo (giro 152). Sull'iPhone ogni tipo di immagine letta da un programma costa circa 180 ms alla prima apertura, e il
+   cubo era in tutti; per crearlo ne servivano altri 8. La formula imita la stessa stanza (RoomEnvironment sfocata): un fondo che cambia piano con la direzione e sei luci, che si
+   allargano con la ruvidezza r. Numeri trovati per tentativi sul cubo vero: scarto medio del 10% circa sulle superfici opache */
+const LUCI_AMBIENTE=[[-0.0355, 0.347, 0.9372,0.60883,217.53],[0.0132, -0.8021, -0.5971,0.12192,5.684],[-0.7759, 0.5096, 0.3719,0.11491,656.93],[-0.0254, 0.999, 0.0377,0.073514,665.14],[-0.7248, 0.6075, -0.3249,0.063665,664.43],[0.5179, -0.8552, -0.0201,0.084416,8.541]];
+const ambienteFormula=Fn(([d,r])=>{const r2=r.mul(r),a1=r2.mul(-0.0144).exp(),a2=r2.mul(-1.4457).exp(),k=r.pow(2.3322).mul(0.5092).toVar(),
+  v=max(d.dot(vec3(0.1824,0.3653,0.0481)).mul(a1).add(d.x.mul(d.y).mul(0.7591).add(d.y.mul(d.z).mul(-0.5487)).add(d.x.mul(d.z).mul(-0.0016)).add(d.y.mul(d.y).mul(3).sub(1).mul(0.0694)).add(d.x.mul(d.x).sub(d.z.mul(d.z)).mul(0.0005)).mul(a2)).add(0.5039),0).toVar();
+  for(const [x,y,z,a,l0] of LUCI_AMBIENTE){const l=float(1).div(k.add(1/l0));v.addAssign(l.mul(a).mul(l.mul(d.dot(vec3(x,y,z)).sub(1)).exp()))}
+  return v}).setLayout({name:'ambienteFormula',type:'float',inputs:[{name:'d',type:'vec3'},{name:'r',type:'float'}]});
 export function luceDiffusa(S,R,{Q,ambiente,emisfero}){
-  const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;
-  S.environmentIntensity=+(Q.get('amb')||ambiente);pm.dispose();
+  if(Q.get('cubo')==='1'){const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04,.1,100,{size:64}).texture;pm.dispose()}   /* com'era, per confrontare */
+  else S.environmentNode=Fn((_,b)=>vec3(ambienteFormula(b.context.getUV(null,b),b.context.getTextureLevel(null))))();
+  S.environmentIntensity=+(Q.get('amb')||ambiente);
   const emi=new THREE.HemisphereLight(0xb4cbe8,0xcfa07a,+(Q.get('emi')||emisfero));S.add(emi);return emi}
 
 /* sole fermo con ombre: la mappa delle ombre si disegna solo quando serve (autoUpdate spento) e la sua camera vede tutti i layer,
