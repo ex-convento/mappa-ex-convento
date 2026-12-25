@@ -56,3 +56,5 @@ Dalle foto di Francesco; lo scan era della mattina.
 
 - Zone e schede da toccare, o solo da vedere (oggi solo da vedere).
 - Dove porta la P6 e come si chiama quella sala.
+
+- **Giro 150:** Francesco ha approvato ombre e riflessi di questo pavimento: è il modello per le altre sale.

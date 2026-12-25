@@ -88,8 +88,8 @@ const volta=m=>{Object.assign(m,{map:tufo.map,normalMap:tufo.normalMap,roughness
 /* pavimento: piastrelle diritte dall'ingresso fino a dopo P3, in diagonale nel resto della sala (foto) */
 const pav=piastrelle(T.step(P.x,-2.36));
 /* argilla e gesso calpestati: velature chiare a terra attorno ai torni e alla zona gesso, polvere rada altrove (foto) */
-{const c=pav.colorNode.rgb.toVar(),n=N(P.mul(1.9)).add(N(P.mul(7)).mul(.5)).add(N(P.mul(31)).mul(.25)).toVar(),vicino=(x,z,r)=>T.smoothstep(r,r*.3,P.xz.sub(T.vec2(x,z)).length()),dove=vicino(-4.7,.9,1.7).max(vicino(-1.2,1.9,1.4).mul(.9)).max(.22),
-  v=T.smoothstep(.25,1.1,n).mul(dove).mul(.42).toVar();pav.colorNode=T.vec4(T.mix(c,T.vec3(.60,.56,.49),v),1);pav.roughnessNode=T.mix(pav.roughnessNode,T.float(.8),v.mul(1.6).min(1))}
+{const c=pav.colorNode.rgb.toVar(),n=N(P.mul(1.9)).add(N(P.mul(7)).mul(.5)).add(N(P.mul(31)).mul(.25)).toVar(),vicino=(x,z,r)=>T.smoothstep(r,r*.3,P.xz.sub(T.vec2(x,z)).length()),dove=vicino(-4.7,.9,1.7).max(vicino(-1.2,1.9,1.4).mul(.9)).max(.10),
+  v=T.smoothstep(.25,1.1,n).mul(dove).mul(.32).toVar();pav.colorNode=T.vec4(T.mix(c,T.vec3(.60,.56,.49),v),1);pav.roughnessNode=T.mix(pav.roughnessNode,T.float(.8),v.mul(1.6).min(1))}
 /* piani dei tavoli: Carrara per quelli da lavoro, granito beige per la zona mista, granito nero e rosa per la zona gesso (ambientCG, foto);
    lucidi a chiazze dove si lavora */
 const marmoR=T.float(.19).add(N(P.mul(3.2)).mul(.12)).add(N(P.mul(14)).mul(.05));
@@ -142,7 +142,7 @@ for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(n
 const lenti=new Set(),vetri=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{const h=m.color?.getHex();if(h===0xfff3c4)lenti.add(m);if(h===0x33414c||h===0xd9c58a)vetri.add(m)})});
 /* la finestra est dà sul vicolo: di giorno il vetro è chiaro come quello del Deposito. Con il blu scuro della mappa disegnata sembrava murata (giro 121) */
 const est=[...vetri].filter(m=>m.color.getHex()===0x33414c);est.forEach(m=>{m.emissive.setHex(0xc9dcee);vetri.delete(m)});
-allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:0;lenti.forEach(m=>{m.emissiveIntensity=on?9:.6});
+allOra(h=>{const on=h>=18||h<7;SERA.value=on?LAMPADE:LAMPADE*.6;lenti.forEach(m=>{m.emissiveIntensity=on?9:6});   /* accesi anche di giorno, come nello Studio: ombre e lampi sul pavimento vengono da qui (giro 150) */
   /* i vetri disegnati hanno un chiarore loro (il cielo dietro): segue la luce di fuori */
   const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));est.forEach(m=>{m.emissiveIntensity=.02+1.1*g});CHIARO.value=g;vetri.forEach(m=>{m.emissiveIntensity=.04+.96*g});sporca()});
 }

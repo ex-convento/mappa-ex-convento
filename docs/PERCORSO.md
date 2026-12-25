@@ -444,3 +444,13 @@ Misure di Francesco sul suo iPhone, aprendo dall'esterno:
 - **Senza bozza:** foglie ritagliate, vetri e muri che stanno svanendo. Il gioco della gatta non la usa.
 - **`?bozza=0`** la spegne, `?primavolta=1` ora vale anche per WebGL2.
 - **Provato:** a mappa completa le immagini sono uguali a quelle del giro 145. Sul telefono i tempi nuovi sono da misurare.
+
+### Giro 150 — lo stesso pavimento nelle tre sale (25 dicembre 2026)
+
+Francesco: ombre e riflessi del pavimento dello Studio sono perfetti; Laboratorio e Deposito hanno in realtà lo stesso pavimento e devono essere resi allo stesso modo.
+
+- **Tono unico** dentro `piastrelle()` (`prova/attrezzi.js`), quello dello Studio: si cambia in un posto solo.
+- **Deposito:** via lo scurimento che copriva le piastrelle, meno polvere sulle pedane.
+- **Laboratorio:** faretti accesi anche di giorno (al 60% della sera), come nelle altre due sale: le ombre degli oggetti e i lampi sulle piastrelle vengono da lì. Meno velature di argilla sul pavimento.
+- La posa resta quella delle foto (diritta o in diagonale secondo la sala).
+- **Tempi alla prima apertura con WebGL2 e la bozza:** aperta in 7,8 s, completa in 73,6 s (113 programmi). Troppo per Francesco. Ogni programma costa circa mezzo secondo, corto o lungo che sia: `prova/misura/` serve a capire perché sul suo telefono, prima di scegliere come ridurli.

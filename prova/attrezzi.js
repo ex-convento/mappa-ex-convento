@@ -203,11 +203,12 @@ let ILLUMINA=null;
 function IL_LUCE(file){const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
 /* piastrelle di pietra beige-rosata, semilucida (ambientCG), da 40 cm (Francesco), di Laboratorio e Deposito: dritte (nodo 0–1) dice dove sono diritte,
    altrove sono in diagonale (foto). Ognuna prende un pezzo diverso della lastra, con un tono un po' suo; fughe sottili, un po' più scure e appena incavate (foto, giro 133) */
+/* il tono è quello dello Studio, approvato da Francesco (giro 150): le tre sale hanno lo stesso pavimento, si cambia solo qui */
 function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,dg=T.vec2(q.x.add(q.y),q.x.sub(q.y)).mul(Math.SQRT1_2),u=mix(dg,q,dritte).div(.40),
     id=u.floor(),f=u.fract(),b=min(min(f.x,f.x.oneMinus()),min(f.y,f.y.oneMinus())),dentro=smoothstep(.004,.012,b),
     h=T.hash(id.x.add(id.y.mul(57)).add(4000)).toVar(),n=N(P.mul(1.7)).toVar(),
     lastra=nodoTexture(texture('lab_piastrella.webp',{metri:1}),f.mul(.46).add(T.vec2(h,h.mul(7.3).fract()))).rgb;
-  return {map:null,colorNode:vec4(mix(vec3(.33,.28,.215),mix(vec3(.462,.397,.305),lastra,.62).mul(mix(vec3(.91,.92,.94),vec3(1.07,1.03,.97),h)).mul(n.mul(.06).add(1)),dentro),1),
+  return {map:null,colorNode:vec4(mix(vec3(.33,.28,.215),mix(vec3(.462,.397,.305),lastra,.62).mul(mix(vec3(.91,.92,.94),vec3(1.07,1.03,.97),h)).mul(n.mul(.06).add(1)),dentro).mul(vec3(1.06,.97,.84)),1),
     roughnessNode:mix(float(.9),float(.34).add(n.mul(.10)).add(h.mul(.06)),dentro),normalNode:T.bumpMap(dentro.mul(.0012))}}
 
 /* ---------- tanti pezzi in una mesh sola (Deposito, giro 113) ----------

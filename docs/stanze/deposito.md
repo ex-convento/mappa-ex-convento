@@ -48,3 +48,5 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 
 ## Giro 123
 - Vista «Dentro» spostata nel corridoio libero; `portali` per il disegno con l'edificio chiuso.
+
+- **Giro 150:** pavimento con lo stesso tono dello Studio, non più scurito; meno polvere sulle pedane.

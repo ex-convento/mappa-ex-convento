@@ -54,8 +54,8 @@ const VOLTA=pietra('tufo',0xffffff);{const n=N(P.mul(.9)).add(N(P.mul(3.1)).mul(
   VOLTA.colorNode=T.vec4(C0.rgb.mul(T.mix(T.vec3(.86,.84,.80),T.vec3(1.08,1.08,1.10),T.smoothstep(-.5,.7,n))).mul(T.mix(T.vec3(1),T.vec3(1.25,1.32,1.5),c.mul(T.smoothstep(1.5,5.5,P.x)))),1);
   VOLTA.color.setRGB(1.02,.86,.62);VOLTA.normalScale.set(1.3,1.3)}
 /* corridoio in diagonale, pedane e gradini diritti; sulle pedane la polvere bianca di gesso e argilla */
-const PAV=new THREE.MeshStandardNodeMaterial();{const q=piastrelle(T.step(.1,P.y)),pv=T.smoothstep(.15,.75,N(P.mul(1.3)).add(N(P.mul(6)).mul(.5))).mul(T.step(.1,P.y).mul(.35).add(.08));
-  Object.assign(PAV,q);PAV.colorNode=T.vec4(T.mix(T.mix(q.colorNode.rgb,T.vec3(.50,.42,.33),.45).mul(T.vec3(.86,.74,.60)),T.vec3(.66,.62,.55),pv),1);PAV.roughnessNode=q.roughnessNode.add(pv.mul(.5))}
+const PAV=new THREE.MeshStandardNodeMaterial();{const q=piastrelle(T.step(.1,P.y)),pv=T.smoothstep(.15,.75,N(P.mul(1.3)).add(N(P.mul(6)).mul(.5))).mul(T.step(.1,P.y).mul(.25).add(.04));
+  Object.assign(PAV,q);PAV.colorNode=T.vec4(T.mix(q.colorNode.rgb,T.vec3(.60,.56,.49),pv),1);PAV.roughnessNode=q.roughnessNode.add(pv.mul(.5))}
 
 /* di che colore riflettono, per il calcolo della luce (tools/luce_sala.js) */
 MURO.userData.riflette=[.72,.68,.60];OCRA.userData.riflette=[.54,.38,.25];VOLTA.userData.riflette=[.38,.31,.21];PAV.userData.riflette=[.36,.28,.20];
