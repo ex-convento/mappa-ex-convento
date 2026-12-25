@@ -543,3 +543,14 @@ Francesco: «Finisci lo Studio». Tutto dalle sue foto, in `prova/stanze/studio_
 - **Non riportati:** la scritta e il volto del quadro, i marchi, le scritte sulle borse e sugli adesivi. Al loro posto disegni inventati.
 - **`pezzi()` riscritto per esteso** in `prova/attrezzi.js` (vale per tutte le sale): stesse forme, controllate vertice per vertice su Studio e Deposito. I file dello Studio ora si scaricano insieme.
 - **Costo:** stessi programmi grafici (94); 1 105 000 triangoli in tutta la mappa. Con il processore rallentato 4 volte lo Studio si apre circa un secondo dopo rispetto a prima della vetrina (giro 155). Sull'iPhone da misurare.
+
+### Giro 159 — via la grana grigia nelle ombre (25 dicembre 2026)
+
+Francesco: «c'è una strana **grana grigia**, specialmente sulle ombre, che sembra muoversi quando faccio pan».
+
+- **Causa:** l'ombreggiatura degli angoli (GTAO di three.js) usa pochi campioni e li sposta a caso per ogni punto dello schermo; il filtro che la segue, anche lui a caso, ne lasciava un po'. La grana era ferma sul vetro, quindi muovendo la vista scorreva sugli oggetti. Spegnendo l'ombreggiatura (`?ao=0`) spariva.
+- **Rimedio** (`angoliLisci` in `prova/attrezzi.js`): i campioni seguono uno **schema regolare di 4 × 4 punti** e due medie della stessa misura lo cancellano. Le ombre restano, il disturbo no: sulle superfici lisce è pari a quello senza ombreggiatura (vasetto: da 1,10 a 0,54; senza ombre 0,53).
+- **Oltre 25 metri** l'ombreggiatura degli angoli si spegne: sul cielo dava righe appena visibili.
+- Vale per tutta la mappa, telefono e computer. Un programma piccolo in più; apertura uguale nelle prove qui. WebGPU qui non si riesce a disegnare (il browser di prova va in crash, anche con la versione di prima): il codice è stato controllato con il compilatore di Chrome, senza errori.
+- Usa campi interni di `GTAONode`: **cambiando versione di three.js va ricontrollato**.
+- **Misurato da Francesco (25 dicembre, 14:39, giro 158, `?stanza=studio&primavolta=1`):** aperta in 4,2 s, completa in 23,7, 73 programmi. Gli oggetti nuovi dello Studio non l'hanno rallentata.

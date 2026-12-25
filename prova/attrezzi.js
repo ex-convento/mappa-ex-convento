@@ -8,7 +8,6 @@ import * as TSL from 'three/tsl';
 import {texture as nodoTexture,cubeTexture,uniform,mx_noise_float,uv as nodoUv,materialColor,vec4,vec3,float,mix,smoothstep,max,min,positionWorld,reflectVector,normalView,positionViewDirection} from 'three/tsl';
 import {pass,mrt,output,renderOutput,Fn,dot,screenUV} from 'three/tsl';
 import {ao} from 'three/addons/tsl/display/GTAONode.js';
-import {denoise} from 'three/addons/tsl/display/DenoiseNode.js';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -619,6 +618,46 @@ export function creaSole({S,Q,telefono,colore,intensita,az,alt}){
     punta(az,alt){const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(alt);dir.set(Math.cos(e)*Math.cos(a),Math.sin(e),Math.cos(e)*Math.sin(a));sole.cambia()}};
   window.sole=(az,alt)=>sole.punta(az,alt);return sole}
 
+/* ombreggiatura degli angoli senza grana (giro 159). Il GTAO di three.js sposta i suoi pochi campioni a caso per ogni punto dello schermo, e il filtro che lo segue (DenoiseNode, anche lui a caso)
+   ne lasciava un po': una grana grigia nelle ombre, ferma sul vetro mentre la vista si muoveva. Qui i campioni si spostano secondo uno schema di 4 × 4 punti che si ripete, e la media
+   su 4 × 4 punti lo cancella esattamente: ogni punto vede tutti i 16 spostamenti, come se i campioni fossero 16 volte tanti. Il conto è lo stesso (Activision GTAO, da GTAONode di three.js, licenza MIT);
+   usa i suoi campi interni: cambiando versione va ricontrollato. Restituisce quanta luce passa (0–1) */
+function angoliLisci(ap){const T=TSL,{vec2,int}=T,PI=Math.PI,depth=ap.depthNode,normale=ap.normalNode,
+    dove=(u,d)=>T.getViewPosition(u,d,ap._cameraProjectionMatrixInverse),
+    /* i 16 spostamenti: rotazione regolare, passo in ordine inverso dei bit, sparsi nel quadrato (Bayer) */
+    BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],inv=i=>((i&1)<<3|(i&2)<<1|(i&4)>>1|(i&8)>>3)/16,SPOSTA=T.uniformArray(BAYER.map(i=>new THREE.Vector4((i+.5)/16,inv(i)+1/32,0,0)),'vec4');
+  ap.setup=function(builder){
+    this._ao=Fn(()=>{const dim=vec2(T.textureSize(depth,0)).toConst(),u=T.uv().toVar(),d=depth.sample(u).x.toVar();
+      /* a metà risoluzione il centro cade tra quattro punti dello schermo: si tiene il più vicino a chi guarda */
+      T.If(this._resolutionScale.lessThan(.99),()=>{const c=T.uv().toConst();d.assign(2);for(const [x,y] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){const q=c.add(vec2(x,y).div(dim)).toConst(),e=depth.sample(q).x.toConst();T.If(e.lessThan(d),()=>{d.assign(e);u.assign(q)})}});
+      T.isBackgroundDepth(d).discard();
+      const P=dove(u,d).toConst(),N=normale.sample(u).rgb.normalize().toConst(),V=P.negate().normalize().toConst(),clip=this._cameraProjectionMatrix.mul(vec4(P,1)).toConst(),mio=u.mul(dim).floor().toConst(),
+        px=T.ivec2(T.screenCoordinate.xy).toConst(),sp=SPOSTA.element(px.y.bitAnd(int(3)).mul(4).add(px.x.bitAnd(int(3)))).toConst(),DIREZIONI=3,PASSI=Math.ceil(this.samples.value/DIREZIONI),somma=float(0).toVar();
+      T.Loop({start:int(0),end:int(DIREZIONI),type:'int',condition:'<'},({i})=>{
+        const a=float(i).add(sp.x).div(DIREZIONI).mul(PI).toConst(),D=vec3(T.cos(a),T.sin(a),0).toConst(),raggio=this._cameraProjectionMatrix.mul(vec4(D,0)).mul(this.radius).toConst(),
+          B=T.cross(D,V).normalize().toConst(),t=T.cross(B,V).toConst(),n0=N.sub(B.mul(T.dot(N,B))).toConst(),nl=n0.length().toConst(),n=n0.div(max(nl,.0001)).toConst(),
+          ns=T.dot(n,t).toConst(),nc=T.clamp(T.dot(n,V),0,1).toConst(),an=ns.greaterThanEqual(0).select(float(1),float(-1)).mul(T.acos(nc)).toConst(),
+          c0=T.dot(V,T.cross(n,B)).toConst(),oriz=vec2(c0,c0.negate()).toVar();
+        T.Loop({end:int(PASSI),type:'int',name:'j',condition:'<'},({j})=>{const q=float(j).add(1).add(sp.y.mul(2)).div(PASSI).toConst(),passo=raggio.mul(q.mul(q)).toConst();
+          for(const [k,verso] of [['x',1],['y',-1]]){const us=T.getScreenPositionFromClip(clip.add(passo.mul(verso))).toConst(),dv=dove(us,depth.sample(us).x).sub(P).toConst(),l=dv.length().toConst(),
+              h=T.dot(V,dv).div(max(l,.0001)),lon=min(l.div(this.radius),1),pt=us.mul(dim).floor().toConst();
+            T.If(us.x.greaterThan(0).and(us.x.lessThan(1)).and(us.y.greaterThan(0)).and(us.y.lessThan(1)).and(pt.x.notEqual(mio.x).or(pt.y.notEqual(mio.y))).and(T.abs(dv.z).lessThan(this.thickness)),()=>{oriz[k].assign(mix(max(oriz[k],h),oriz[k],lon.mul(lon)))})}});
+        const hp=T.acos(oriz.y).toConst(),hn=T.acos(oriz.x).negate().toConst(),term=h=>T.cos(h.mul(2).sub(an)).negate().add(nc).add(h.mul(2).mul(ns));
+        somma.addAssign(nl.mul(term(hp).add(term(hn)).mul(.25)))});
+      /* cielo e colline: a quella distanza il conto è solo errore di arrotondamento (righe sul cielo) */
+      return mix(T.pow(T.clamp(somma.div(DIREZIONI),0,1),this.scale),float(1),smoothstep(15,25,P.z.negate()))});
+    this._sharedContext=builder.getSharedContext();this._currentSamples=this.samples.value;this._material.contextNode=T.context(this._sharedContext);this._material.fragmentNode=this._ao();this._material.needsUpdate=true;return this._textureNode};
+  /* media: 4 × 4 letture a un punto di distanza. Contano solo i punti sullo stesso piano (distanza dal piano, in proporzione a quanto è lontano); se non ce n'è nessuno, tutti.
+     Due volte: una sola lasciava un reticolo leggerissimo dove l'ombra sfuma. La prima alla risoluzione dell'ombreggiatura (sul telefono un quarto dei punti) */
+  const media=luce=>Fn(()=>{const u=T.uv(),d=depth.sample(u).x.toVar(),vero=float(1).toVar();
+    T.If(T.isBackgroundDepth(d).not(),()=>{const P=dove(u,d).toConst(),N=normale.sample(u).rgb.normalize().toConst(),tol=P.z.abs().mul(.012).add(.006).toConst(),s=float(0).toVar(),w=float(0).toVar();
+      T.Loop({start:int(0),end:int(16),type:'int',condition:'<'},({i})=>{const o=vec2(float(i.mod(4)).sub(1.5),float(i.div(4)).sub(1.5)),q=u.add(o.div(ap._resolution)).toConst(),
+          k=float(1).sub(T.abs(T.dot(dove(q,depth.sample(q).x).sub(P),N)).div(tol)).saturate().add(.0005).toConst();s.addAssign(luce.sample(q).r.mul(k));w.addAssign(k)});
+      vero.assign(s.div(w))});
+    return vero})();
+  const prima=T.rtt(vec4(vec3(media(ap.getTextureNode())),1),null,null,{type:THREE.UnsignedByteType,depthBuffer:false});prima.setResolutionScale?.(ap.resolutionScale);
+  return media(prima)}
+
 /* post-produzione "da motore di gioco" in TSL: ombreggiatura negli angoli (GTAO, ?ao=0 la spegne), alone sulle alte luci (bloom, solo computer),
    tono filmico, poi grading caldo (ombre verso il bruno, luci verso l'ambra, saturazione e contrasto leggeri), vignettatura e FXAA.
    ?pp=0 la spegne (restituisce null: si disegna con R.render). aoForza: uniform 0–1 per attenuare il GTAO (sul telefono da lontano) */
@@ -632,9 +671,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   const col=sp.getTextureNode('output');let lit=col;
   if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.6;ap.distanceExponent.value=1.5;ap.thickness.value=1;ap.scale.value=1.2;
     if(telefono){ap.resolutionScale=.5;ap.samples.value=8}/* sul telefono a metà risoluzione: si vede uguale, costa un quarto */
-    /* il GTAO a pochi campioni dà un'ombreggiatura a puntini: il filtro la ammorbidisce rispettando bordi e profondità */
-    const liscio=denoise(ap.getTextureNode(),sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);
-    lit=col.mul(mix(float(1),liscio.r,aoForza?aoForza.mul(.9):.9))}
+    lit=col.mul(mix(float(1),angoliLisci(ap),aoForza?aoForza.mul(.9):.9))}
   if(!telefono)lit=lit.add(bloom(lit,+(Q.get('bloom')||.18),.7,.88));
   const sat=uniform(+(Q.get('sat')||.95)),caldo=uniform(+(Q.get('caldo')||.5)),vig=uniform(vignetta);
   const grading=Fn(([c])=>{const x=c.rgb.toVar();const l=dot(x,vec3(.2126,.7152,.0722)).toVar();
