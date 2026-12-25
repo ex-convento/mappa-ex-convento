@@ -128,17 +128,17 @@ const ACCESO=new THREE.MeshStandardNodeMaterial({color:0xfff6e4,emissive:0xffe9c
 [[XE,-1.4,-1],[XE,1.88,-1],[XW,1.8,1],[XW,-1.42,1]].forEach(([x,z,s])=>{const p=pezzi(),l=x>0?'ovest':'lab';p.b(.17,.05,.4,{c:0xc4c5c2,r:.45,m:.2},x+s*.095,2.825,z,[0,0,s*.22]);p.b(.03,.1,.3,BIANCO,x+s*.015,2.8,z);const o=p.mesh();o.name='faretti';lato(o,l);
   const v=metti(S,new THREE.BoxGeometry(.10,.062,.25).rotateZ(s*.22).translate(x+s*.095,2.85,z),ACCESO,false);v.name='faretti';lato(v,l)});
 
-const {VETRINA}=arredi(M);
+const {LUCIDI}=arredi(M);
 
 /* ---------- luce ---------- */
 const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'studio_luce_volume.webp',passo:.07,ruotata:true,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.5},griglia:{origine:LUCE.CALCOLO.volume.o,passo:.1,n:LUCE.CALCOLO.volume.n},faretti:FARETTI,quota:2.88});
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map(a=>({...a,c:[1.2,1.35,1.6]}))),G=new Set([MURO,PAV]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
   const L=[];S.traverse(o=>{if(o.isMesh&&o.userData.k!=='door'&&o.name!=='vetri_vetrina'&&![VETRO,ACCESO,BUIO].includes(o.material)&&o.material.isMeshStandardNodeMaterial)L.push(o)});if(BLENDER==='esporta')window.studioPezzi=L;
   if(!(PUNTI&&conBlender(L))){L.forEach(o=>{if(G.has(o.material))uvLuce(LUCE,o,THREE,inv)});tutto(new Set([...G,VETRO,ACCESO,BUIO]));su(MURO);lucido(PAV)}
-  VETRINA.lucida()}
+  LUCIDI.lucida([...new Set(L.map(o=>o.material))].filter(m=>m.name==='pezzi'))}
 function conBlender(L){const H=new Uint32Array(PUNTI,0,1+L.length);if(H[0]!==L.length||L.some((o,i)=>H[i+1]!==o.geometry.attributes.position.count)){console.error('studio: la luce di Blender è di una versione precedente della stanza, va rifatta');return false}
   let k=4*(1+L.length);L.forEach((o,i)=>{const n=H[i+1];if([...L.slice(0,i)].some(q=>q.geometry===o.geometry))o.geometry=o.geometry.clone();o.geometry.setAttribute('luce',new THREE.BufferAttribute(new Uint16Array(PUNTI,k,n*3),3,true));k+=n*6});
   const [su,lucido]=cotta('studio_blender.webp',LUCE.APERTURE.map(a=>({...a,c:[1.2,1.35,1.6]})),true),M=new Set(L.map(o=>o.material));M.forEach(m=>(m===PAV?lucido:su)(m));tutto(new Set([...M,VETRO,ACCESO,BUIO]));return true}
 /* nelle foto le applique sono accese anche di giorno: la stanza prende luce solo dalla P4 e dalla finestrella */
-allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.3:2.4;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.03+.55*g;CHIARO.value=g;VETRINA.ora(g);sporca()});
+allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.3:2.4;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.03+.55*g;CHIARO.value=g;LUCIDI.ora(g);sporca()});
 }
