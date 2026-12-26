@@ -693,3 +693,6 @@ Francesco: «Vai» ai primi tre punti dell'elenco.
 - **Scala del patio:** la muffa delle alzate colorava di verde anche il fianco nascosto dal muro; aprendo la sala sembrava vuota. Ora il fianco è tufo.
 - **Studio, P6:** il vano buio era una scatola che dall'alto sporgeva oltre il muro; ora è una lastra nel vano.
 - **Prova, `?occhio=1`:** di giorno, da patio, zona forni, giardino e piazzetta, Laboratorio, Deposito e Studio si vedono più scuri (metà luce), come fa l'occhio di chi sta al sole; entrando si torna subito alla luce piena. Non cambia niente da dentro, dall'alto e di sera. È un numero solo (`OCCHIO` in `prova/attrezzi.js`, mosso dal motore; `chiusa:true` nelle tre sale). **In attesa della scelta di Francesco.**
+
+## Giro 175 — l'occhio al sole per tutti (26/12/2026)
+Francesco, vista la prova del giro 174: «Sì, metti la luce nuova». Di giorno, da fuori, le sale chiuse si vedono più scure; `?occhio=0` lo spegne per confrontare. Una sala chiusa nuova va aggiunta a `CHIUSE` in `nuova/motore.js` e vuole `chiusa:true` in `luceFaretti`.

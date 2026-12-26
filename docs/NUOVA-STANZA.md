@@ -41,3 +41,5 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 Quando la stanza dei forni esiste: ogni forno diventa un elemento cliccabile la cui scheda legge dal gestionale delle cotture (endpoint Apps Script che restituisce JSON) cosa c'è dentro e a che punto è la cottura.
 
 - **Pianta dei muri (giro 172):** aggiungere l'interno della stanza nuova all'elenco della pianta in `prova/stanze/dintorni.js`, in coordinate della mappa.
+
+- **Sala chiusa, luce vista da fuori (giro 175):** `chiusa:true` in `luceFaretti` e il nome della sala in `CHIUSE` (`nuova/motore.js`).
