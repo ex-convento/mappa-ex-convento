@@ -588,7 +588,7 @@ FR.forEach(([x,w,y,h,k])=>{if(k==='buco')return BU.push([w,h,.04,x,y,ZR-.24]);if
 /* P5: l'anta di fuori è aperta contro l'esterno, come nelle foto; soglia in pietra */
 {const x=-5.985,y=2.64;LE.push([.05,1.86,.94,x,y,ZR+.47]);[[.1,.72],[.98,.76]].forEach(([v,h])=>[-1,1].forEach(k=>LE.push([.02,h,.7,x+k*.03,y+v,ZR+.47])));PI2.push([1.1,.06,.5,-5.475,2.58,ZR-.05]);
   /* dietro, le due ante della sala chiuse: dal giardino la sala è aperta dallo spaccato, e dal vano si vedevano i muri del patio */
-  [-1,1].forEach(k=>{LE.push([.49,1.9,.05,-5.475+k*.247,2.62,ZR-.26]);[.12,1.02].forEach(v=>LE.push([.34,.74,.02,-5.475+k*.247,2.62+v,ZR-.225]))})}
+  const AN=[];[-1,1].forEach(k=>{AN.push([.49,1.9,.05,-5.475+k*.247,2.62,ZR-.26]);[.12,1.02].forEach(v=>AN.push([.34,.74,.02,-5.475+k*.247,2.62+v,ZR-.225]))});blocchi(M,AN,legno.clone(),R).name='anteP5_fuori'}
 /* pluviali: allo spigolo sul vicolo e poco oltre P5 */
 [[8.2,4.0],[-9.85,2.3]].forEach(([x,y])=>FE.push([.11,13.3-y,.11,x,y,ZR+.08],[.24,.22,.2,x,13.25,ZR+.09]));
 /* copertina in cima */

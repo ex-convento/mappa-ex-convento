@@ -47,6 +47,7 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 | Attrezzo | Controlla |
 |---|---|
 | `aperta.js` | tiene aperta la mappa: 3 secondi a schermata, con `"ricarica":true` dopo una modifica |
+| `volo.js` | il volo da drone: urti lungo la rotta e fotogrammi di controllo |
 | `viste.js` | schermate piccole e veloci, solo con le stanze che servono, a qualunque ora |
 | `peso.js` | pezzi, triangoli, programmi, texture per programma |
 | `passaggio.js` | dal Laboratorio al Deposito con lo zoom |
