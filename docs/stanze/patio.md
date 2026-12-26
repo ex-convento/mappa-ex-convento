@@ -71,3 +71,5 @@ I lati `arco` e `facciata` sono muri di confine (`confine:true`): restano finch√
 - La facciata alta fa da schermo per il disegno (`schermi` in `stanze/patio.js`): una finestra nuova va aggiunta ai suoi `fori`.
 
 - **Giro 170:** soffitto del passaggio verso P3 (sotto a 2,45 m) e intonaco sopra la porta (`prova/stanze/patio.js`).
+
+- **Giro 174:** fianco della scala in tufo, senza muffa.

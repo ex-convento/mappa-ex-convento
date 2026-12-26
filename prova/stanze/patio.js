@@ -116,7 +116,7 @@ const Z0=-.96,ZP=3.0,Y=2.2,N=16,t=(ZP-Z0)/N;
 const {float,smoothstep,clamp,fract,floor}=M.TSL,P=M.posStanza,s_=P.z.sub(Z0).div(t),gr=floor(s_),hS=Y/N;
 const lati=float(1).sub(smoothstep(.07,.2,P.x.sub(1.39))).max(smoothstep(-.2,-.07,P.x.sub(2.46)));
 const alzata=M.muschio(pietra('tufo',0xe0d2b6,{rilievo:1.6}),
-  clamp(smoothstep(1,6,gr).mul(.5).add(float(1).sub(fract(P.y.div(hS))).mul(.35)).add(lati.mul(.3)).add(.05),0,1),{forza:.9});
+  clamp(smoothstep(1,6,gr).mul(.5).add(float(1).sub(fract(P.y.div(hS))).mul(.35)).add(lati.mul(.3)).add(.05),0,1).mul(smoothstep(.9,.5,M.TSL.normalWorldGeometry.x.abs())),{forza:.9});   /* non sul fianco: aprendo il muro la scala sembrava piena di verde (giro 174) */
 const pedata=M.muschio(pietra('lastre',0xeee4d2),
   clamp(smoothstep(.78,.97,fract(s_.add(.017/t))).mul(.75).add(lati.mul(.4)).sub(.1),0,1),{forza:.75,grana:11});
 for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.045,t+.002,alzata,1.93,0,Z0+(i+.5)*t);

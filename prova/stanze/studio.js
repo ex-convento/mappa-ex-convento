@@ -111,7 +111,8 @@ const CORN={c:0xe6dfcf,r:.9,u:.9,p:.7},BATT={c:0x8a6a48,r:.5,u:.5,p:.5},BIANCO={
 {const g=new THREE.ShapeGeometry(Sh([[-3.24,.39],[-2.7,.39],[-2.54,ZN*-1],[-1.66,-ZN],[-1.66,.83-ZN],[1.74,.83-ZN],[1.74,-ZN],[XE+.01,-ZN],[XE+.01,.37],[3.125,.37],[3.125,-.87],[XE+.01,-.87],[XE+.01,-ZS],[.62,-ZS],[.62,-ZS-.38],[-.66,-ZS-.38],[-.66,-ZS],[-2.54,-ZS],[-2.7,-.87],[-3.24,-.89]]));
   g.rotateX(-Math.PI/2);g.translate(0,.002,0);metti(S,uvMetri(g),PAV,false).name='pavimento_studio'}
 /* oltre la porta di ponente c'è un'altra sala, non ancora nella mappa: un vano in ombra */
-const BUIO=M.std(0x1a1c22,{side:THREE.BackSide,roughness:1});{const o=metti(S,new THREE.BoxGeometry(.62,2.24,1.28).translate(XE+.82,1.121,.25),BUIO);o.userData.senzaOmbra=true;lato(o,'ovest')}
+/* una lastra nel vano, non una scatola: dall'alto sporgeva oltre il muro (giro 174) */
+const BUIO=M.std(0x1a1c22,{roughness:1});{const o=metti(S,new THREE.PlaneGeometry(1.28,2.24).rotateY(-Math.PI/2).translate(XE+.49,1.121,.25),BUIO);o.userData.senzaOmbra=true;lato(o,'ovest')}
 
 /* ---------- finestra della lunetta (dà nel Laboratorio), con l'anta aperta verso l'interno ---------- */
 const LEGNO={c:0x5a2c1a,r:.5,u:.5,p:.4,g:[.5,0,0]};
@@ -131,7 +132,7 @@ const ACCESO=new THREE.MeshStandardNodeMaterial({color:0xfff6e4,emissive:0xffe9c
 const {LUCIDI}=arredi(M);
 
 /* ---------- luce ---------- */
-const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'studio_luce_volume.webp',passo:.07,ruotata:true,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.5},griglia:{origine:LUCE.CALCOLO.volume.o,passo:.1,n:LUCE.CALCOLO.volume.n},faretti:FARETTI,quota:2.88});
+const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'studio_luce_volume.webp',chiusa:true,passo:.07,ruotata:true,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.5},griglia:{origine:LUCE.CALCOLO.volume.o,passo:.1,n:LUCE.CALCOLO.volume.n},faretti:FARETTI,quota:2.88});
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map(a=>({...a,c:[1.2,1.35,1.6]}))),G=new Set([MURO,PAV]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
   const L=[];S.traverse(o=>{if(o.isMesh&&o.userData.k!=='door'&&o.name!=='vetri_vetrina'&&![VETRO,ACCESO,BUIO].includes(o.material)&&o.material.isMeshStandardNodeMaterial)L.push(o)});if(BLENDER==='esporta')window.studioPezzi=L;
   if(!(PUNTI&&conBlender(L))){L.forEach(o=>{if(G.has(o.material))uvLuce(LUCE,o,THREE,inv)});tutto(new Set([...G,VETRO,ACCESO,BUIO]));su(MURO);lucido(PAV)}

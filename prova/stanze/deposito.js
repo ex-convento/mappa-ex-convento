@@ -147,7 +147,7 @@ const LENTE=new THREE.MeshStandardNodeMaterial({color:0xfff3c4,emissive:0xffe2ae
   {const o=p.mesh();o.name='faretti';lato(o,'volta')}}
 
 /* ---------- luce ---------- */
-const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'dep_luce_volume.webp',passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.85},griglia:{origine:[-5.9,.1,3.0],passo:.1,n:[139,47,49]},faretti:FARETTI,quota:3.45});
+const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'dep_luce_volume.webp',chiusa:true,passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.85},griglia:{origine:[-5.9,.1,3.0],passo:.1,n:[139,47,49]},faretti:FARETTI,quota:3.45});
 /* riflettono la sala (giro 163): muri, pavimento, volta, la finestrella, P1 e P2 verso il Laboratorio */
 const SPECCHIO=specchio(M,{muro:[.58,.52,.42],volta:[.17,.14,.085],terra:[.26,.20,.13],aperture:[['x',7.05,3.7,4.5,4.65,5.7,1.6,.05],['z',2.7,0,2.4,-4.03,-3.07,.4,.8],['z',2.7,0,2.08,2.51,3.75,.4,.8]]}),MURI=new Set([MURO,OCRA,VOLTA,PAV]);
 const visti=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial||m===LENTE||m===VETRO)return;visti.add(m);illumina(m);if(!MURI.has(m))SPECCHIO.lucida(m)})});

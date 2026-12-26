@@ -65,3 +65,5 @@ Dalle foto di Francesco; lo scan era della mattina.
 - **Giro 156:** vetrina delle ceramiche rifatta; via la striscia di luce sbagliata a terra nella P6.
 - **Giro 157:** bancone, sgabelli, frigo, sedie, chitarra, schermi e vasetti rifatti dalle foto; riflessi su tutti gli oggetti. Gli sgabelli neri hanno il poggiapiedi a D **verso il bancone** (corretto da Francesco).
 - **Giro 158:** finiti appendiabiti, stampante, valigia, scrivania, tavolo coi cassetti, congelatore, fiori, vaso dei cavallini; umido dei muri a grana. Volto e scritta del quadro, marchi e stampe vere non riportati.
+
+- **Giro 174:** il buio oltre la P6 è una lastra nel vano, non più una scatola.
