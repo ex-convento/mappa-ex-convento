@@ -10,7 +10,8 @@ const SCENE=require('./percorso.js');
  const mie=F.slice(Math.round(F.length*(k-1)/n),Math.round(F.length*k/n)).filter(f=>!fs.existsSync(path.join(cartella,String(f.i).padStart(5,'0')+'.jpg')));
  console.log('fotogrammi',mie.length,'di',F.length);if(!mie.length)return;
  const {b,p,err}=await apri(false,[W,H]);
- await soloStanze(p,null,[['if(!sporco){','if(window.__salta){aggiornaSuggerimento();return}if(!sporco){'],['window.scena=S;','window.scena=S;window.__V3=THREE;']]);
+ await soloStanze(p,null,[['if(!sporco){','if(window.__salta){aggiornaSuggerimento();return}if(!sporco){'],/* intero: si sale più in alto dell'imposta, e la volta non deve aprirsi come nelle viste dall'alto */
+  ['function spaccato(){','function spaccato(){if(window.__intero){Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!o.userData.svanito)o.layers.set(0)})));return}'],['window.scena=S;','window.scena=S;window.__V3=THREE;']]);
  await p.goto(BASE+'nuova/?riflessi=0&stanza=esterno');await pronto(p,err,400000);
  await p.addStyleTag({content:`.ui,#segno,#tags{display:none!important}#stage{position:fixed!important;left:0;top:0;width:${W}px!important;height:${H}px!important;min-height:0!important;z-index:99}#nero{position:fixed;inset:0;background:#000;z-index:100;opacity:0}#titolo{position:fixed;inset:0;display:grid;place-items:center;z-index:101;color:#fff;opacity:0;font:600 ${H*.085}px "Familjen Grotesk","DejaVu Sans",sans-serif;letter-spacing:.32em;text-indent:.32em;text-shadow:0 0 ${H*.04}px rgba(0,0,0,.55)}`});
  await p.evaluate(S=>{const d=document.createElement('div');d.id='nero';document.body.append(d);const q=document.createElement('div');q.id='titolo';q.innerHTML='EX CONVENTO';document.body.append(q);window.vista('occhio');   /* «da dentro»: niente muri che sfumano, l'edificio resta intero */
@@ -20,7 +21,7 @@ const SCENE=require('./percorso.js');
    /* con i tempi scritti (k): cubica monotona, parte e arriva ferma e non torna mai indietro */
    const tempi=(k,u)=>{const n=k.length-1,T=u*k[n],d=[];for(let i=0;i<n;i++)d.push(1/(k[i+1]-k[i]));const v=k.map((_,i)=>i&&i<n?2*d[i-1]*d[i]/(d[i-1]+d[i]):0);
      let i=0;while(i<n-1&&T>k[i+1])i++;const h=k[i+1]-k[i],x=(T-k[i])/h,x2=x*x,x3=x2*x;return(i+(x3-2*x2+x)*h*v[i]+(-2*x3+3*x2)+(x3-x2)*h*v[i+1])/n};
-   window.__posa=(j,u)=>{const s=S[j],c=__C[j],t=s.k?tempi(s.k,u):c.p.getUtoTmapping(dolce(u)),P=c.p.getPoint(t),q=t*(c.m.length-1),i=Math.min(c.m.length-2,Math.floor(q)),f=q-i,g=k=>c.m[Math.max(0,Math.min(c.m.length-1,k))],
+   window.__posa=(j,u)=>{const s=S[j];window.__intero=!!s.intero;const c=__C[j],t=s.k?tempi(s.k,u):c.p.getUtoTmapping(dolce(u)),P=c.p.getPoint(t),q=t*(c.m.length-1),i=Math.min(c.m.length-2,Math.floor(q)),f=q-i,g=k=>c.m[Math.max(0,Math.min(c.m.length-1,k))],
        [a,b0,c0,d0]=[g(i-1),g(i),g(i+1),g(i+2)],h=k=>.5*(2*b0[k]+(c0[k]-a[k])*f+(2*a[k]-5*b0[k]+4*c0[k]-d0[k])*f*f+(3*b0[k]-a[k]-3*c0[k]+d0[k])*f**3);
      window.posa(P.toArray(),['x','y','z'].map(h),Array.isArray(s.fov)?s.fov[0]+(s.fov[1]-s.fov[0])*Math.max(0,Math.min(1,(u-.12)/.3))**2*(3-2*Math.max(0,Math.min(1,(u-.12)/.3))):s.fov)}},SCENE);
  await p.waitForTimeout(1200);

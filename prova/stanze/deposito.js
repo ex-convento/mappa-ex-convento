@@ -83,7 +83,7 @@ const TAGLIO=6.78;   /* dove la volta incontra il soffitto del vano */
 const soff=z=>4.34+(z-TAGLIO)*.17,ZF=8.95;
 {const g=new THREE.BufferGeometry(),a=X0-.02,b=XS+.02;g.setAttribute('position',new THREE.Float32BufferAttribute([a,soff(TAGLIO),TAGLIO,b,soff(TAGLIO),TAGLIO,b,soff(ZF),ZF,a,soff(ZF),ZF],3));g.setIndex([0,1,2,0,2,3]);
   lato(metti(S,uvMetri(g),MURO),'volta');
-  lato(parete({da:[XS+.1,TAGLIO],a:[XS+.1,ZF],base:u=>TAGLIO+u<Z1?vy(TAGLIO+u)-.02:2.2,h:u=>soff(TAGLIO+u),sp:.2,mat:MURO}),'nord');
+  lato(parete({da:[XS+.1,TAGLIO],a:[XS+.1,ZF],base:u=>TAGLIO+u<Z1?vy(TAGLIO+u)-.02:0,h:u=>soff(TAGLIO+u),sp:.2,mat:MURO}),'nord');
   lato(parete({da:[X0-.1,7.78],a:[X0-.1,ZF],h:u=>soff(7.78+u),sp:.2,mat:MURO}),'ovest','nord');
   /* tra il filo della volta e il soffitto, sulla parete ovest */
   lato(parete({da:[X0-.1,TAGLIO],a:[X0-.1,7.8],base:3,h:u=>soff(TAGLIO+u),sp:.19,mat:MURO}),'ovest');
