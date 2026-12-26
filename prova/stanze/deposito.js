@@ -80,13 +80,16 @@ const TAGLIO=6.78;   /* dove la volta incontra il soffitto del vano */
 {const v=volta({x0:XS,x1:z=>EST(z+ZM)+.03,W:(Z1-Z0)/2,y:z=>vy(z+ZM),mat:VOLTA,nz:36,nx:20});v.geometry.translate(0,0,ZM);v.receiveShadow=true;lato(v,'volta');
   const c=(Z0+TAGLIO)/2,w=volta({x0:X0-.02,x1:XS,W:(TAGLIO-Z0)/2,y:z=>vy(z+c),mat:VOLTA,nz:26,nx:3});w.geometry.translate(0,0,c);lato(w,'volta')}
 /* vano della scala: soffitto in leggera salita, fianchi e il muro con la porta */
+let SOTTO;
 const soff=z=>4.34+(z-TAGLIO)*.17,ZF=8.95;
 {const g=new THREE.BufferGeometry(),a=X0-.02,b=XS+.02;g.setAttribute('position',new THREE.Float32BufferAttribute([a,soff(TAGLIO),TAGLIO,b,soff(TAGLIO),TAGLIO,b,soff(ZF),ZF,a,soff(ZF),ZF],3));g.setIndex([0,1,2,0,2,3]);
   lato(metti(S,uvMetri(g),MURO),'volta');
-  lato(parete({da:[XS+.1,TAGLIO],a:[XS+.1,ZF],base:u=>TAGLIO+u<Z1?vy(TAGLIO+u)-.02:0,h:u=>soff(TAGLIO+u),sp:.2,mat:MURO}),'nord');
-  lato(parete({da:[X0-.1,7.78],a:[X0-.1,ZF],h:u=>soff(7.78+u),sp:.2,mat:MURO}),'ovest','nord');
+  lato(parete({da:[XS+.1,TAGLIO],a:[XS+.1,ZF],base:u=>TAGLIO+u<Z1?vy(TAGLIO+u)-.02:2.2,h:u=>soff(TAGLIO+u),sp:.2,mat:MURO}),'nord');
+  /* in basso, accanto alla porta, c'erano un buco e una fascia nera: sotto i 3 m la carta di luce non arriva. Una lastra sottile fino a terra, con la luce del bordo della carta, scritta più sotto (giro 176) */
+  SOTTO=lato(parete({da:[XS+.006,7.775],a:[XS+.006,ZF],h:3.12,sp:.02,mat:MURO}),'nord');
+  lato(parete({da:[X0-.1,7.8],a:[X0-.1,ZF],h:u=>soff(7.8+u),sp:.2,mat:MURO}),'ovest','nord');
   /* tra il filo della volta e il soffitto, sulla parete ovest */
-  lato(parete({da:[X0-.1,TAGLIO],a:[X0-.1,7.8],base:3,h:u=>soff(TAGLIO+u),sp:.19,mat:MURO}),'ovest');
+  lato(parete({da:[X0-.1,TAGLIO],a:[X0-.1,7.8],base:3,h:u=>soff(TAGLIO+u),sp:.1996,mat:MURO}),'ovest');
   lato(parete({da:[X0,ZF+.05],a:[XS+.2,ZF+.05],base:2.3,h:soff(ZF),sp:.1,mat:MURO}),'nord')}
 /* parapetto della scala: resta sempre (nessuno: non segue lo spaccato) */
 lato(parete({da:[-4.85,5.5],a:[-4.85,7.79],h:u=>1.7+u*.73,sp:.2,mat:MURO}),'nessuno');
@@ -153,7 +156,9 @@ const SPECCHIO=specchio(M,{muro:[.58,.52,.42],volta:[.17,.14,.085],terra:[.26,.2
 const visti=new Set();S.traverse(o=>{if(!o.isMesh)return;[].concat(o.material).forEach(m=>{if(visti.has(m)||!m.isMeshStandardNodeMaterial||m===LENTE||m===VETRO)return;visti.add(m);illumina(m);if(!MURI.has(m))SPECCHIO.lucida(m)})});
 /* muri, volta, pedane e pavimento leggono la loro mappa di luce, punto per punto (giro 136) */
 {const [su,lucido]=cotta(LUCE.FILE,LUCE.APERTURE.map(a=>({...a,c:[1.75,1.95,2.2]}))),G=new Set([MURO,OCRA,VOLTA,PAV]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
-  S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});[MURO,OCRA,VOLTA].forEach(su);lucido(PAV)}
+  S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});
+  {const p=SOTTO.geometry.attributes.position,l=SOTTO.geometry.attributes.luce;for(let i=0;i<p.count;i++){const t=Math.max(0,Math.min(1,(p.getZ(i)-7.8)/1.1));l.setXYZ(i,.03-.024*t,.07-.045*t,0)}}
+  [MURO,OCRA,VOLTA].forEach(su);lucido(PAV)}
 /* la sala ha solo una finestrella e due porte interne: i faretti restano accesi anche di giorno, come nelle foto; di sera sono l'unica luce */
 allOra(h=>{const on=h>=18||h<7;SERA.value=on?2.6:2.8;LENTE.emissiveIntensity=on?9:7;const g=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));VETRO.emissiveIntensity=.02+1.1*g;CHIARO.value=g;SPECCHIO.ora(g);sporca()});
 }

@@ -701,4 +701,5 @@ Francesco, vista la prova del giro 174: «Sì, metti la luce nuova». Di giorno,
 Francesco: «Riusciresti a fare un walk through cinematografico del convento?»
 - **Il giro** (94 secondi): un piano sequenza di 42 secondi dal cielo alla porticina, zona forni, patio e Laboratorio, senza stacchi; poi Studio, Deposito, la scala, il giardino mentre scende la sera, la facciata accesa.
 - **Attrezzi:** `tools/filmato/percorso.js` (inquadrature, tempi, ora del giorno) e `tools/filmato/gira.js` (disegna un fotogramma alla volta). Si gira con «da dentro», così l'edificio resta intero e i muri non sfumano. Il video non è nel progetto.
-- La mappa non cambia.
+- **Difetti della mappa visti girandolo**, corretti: accanto alla porta in cima alla scala del Deposito un buco nero nel muro (ora una lastra d'intonaco fino a terra, `SOTTO` in `prova/stanze/deposito.js`) e un filo bianco sulla parete di fronte.
+- Salendo la scala la volta si apriva come nelle viste dall'alto: solo nel filmato, `intero:true` nella scena.
