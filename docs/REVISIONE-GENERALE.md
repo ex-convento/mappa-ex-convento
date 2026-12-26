@@ -56,6 +56,7 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 | `facciate.js` | la facciata alta resta un pezzo solo |
 | `gatta.js` | la gatta non cade |
 | `gatta_oggetti.js` | zampata e zampa che torna a posto, oggetti riconosciuti in ogni stanza, cadute e cocci, strada fino al giardino (giri 178 e 181) |
+| `gatta_scoperte.js` | i posti da scoprire si raggiungono saltando, gomitolo, aloe, scheda dei danni, conto salvato (giro 186) |
 | `vecchia.js` | la mappa vecchia non è cambiata (prima, dopo, `cmp`): da lanciare da solo, sotto carico la pagina non finisce in tempo |
 | `iphone.js` | imita la scheda grafica dell'iPhone e conta i punti neri: devono essere 0 (giro 164) |
 | `tempi.js` | tempi di apertura su un telefono lento simulato, per confrontare due versioni. Da lanciare da solo |

@@ -1,15 +1,19 @@
 /* ===== I posti preferiti di Totore (giro 106) =====
    Quando Totore si ferma in uno di questi posti si accuccia subito e fa le fusa. La prima volta compare un avviso e il posto
    si conta tra quelli trovati (salvati nel telefono, localStorage). Le misure vengono dalla mappa: quota del piano (y, m),
-   e la zona: cerchio (x, z, r) o rettangolo (x0..x1, z0..z1). Va bene stare fino a 25 cm sopra o 15 sotto la quota. */
+   e la zona: cerchio (x, z, r) o rettangolo (x0..x1, z0..z1); più zone in `zone`. indizio: come si legge finché non è trovato (scoperte.js). Va bene stare fino a 25 cm sopra o 15 sotto la quota. */
 export const POSTI=[
-  {id:'sedia',nome:'sulle sedie rosse del patio',y:.4,x:-2.4,z:-6.4,r:.75},
-  {id:'tavolo',nome:'sul tavolo nero della zona forni',y:.82,x:-2.3,z:-15.7,r:.5},
-  {id:'scaffale',nome:'in cima allo scaffale del Laboratorio',y:1.9,x:3.79,z:-2.24,r:.75},
-  {id:'muretto',nome:'sul muretto dall\'altra parte del vicolo',y:.95,x0:3.6,x1:7.2,z0:-25,z1:-11}];
+  {id:'sedia',nome:'sulle sedie rosse del patio',y:.4,x:-2.4,z:-6.4,r:.75,indizio:'Quattro in fila, rosse, nel patio. Una basta.'},
+  {id:'tavolo',nome:'sul tavolo nero della zona forni',y:.82,x:-2.3,z:-15.7,r:.5,indizio:'Nella zona forni, dove sta tutto ciò che si può far cadere.'},
+  {id:'scaffale',nome:'in cima allo scaffale del Laboratorio',y:1.9,x:3.79,z:-2.24,r:.75,indizio:'Il Laboratorio visto dall\'alto. Molto dall\'alto.'},
+  {id:'muretto',nome:'sul muretto dall\'altra parte del vicolo',y:.95,x0:3.6,x1:7.2,z0:-25,z1:-11,indizio:'Fuori, oltre il vicolo: da lì si controlla chi passa.'},
+  {id:'tastiera',nome:'sulla tastiera dello Studio',y:.93,x:-7.6,z:-1.9,r:.32,indizio:'Nello Studio qualcuno sta cercando di lavorare al computer.'},
+  {id:'frigo',nome:'in cima al frigo dello Studio',y:1.8,x:-8.86,z:-2.8,r:.42,indizio:'Freddo dentro, tiepido sopra. Nello Studio, prima bisogna salire lì accanto.'},
+  {id:'tamburo',nome:'sulla gran cassa del Deposito',y:1.23,x:4,z:5.4,r:.36,indizio:'Nel Deposito c\'è un letto rotondo che fa bum.'},
+  {id:'lettino',nome:'su un lettino del giardino',indizio:'In giardino, stesa al sole come i soci.',zone:[[-2.6,3.32],[-.9,3.48],[.75,3.64],[2.5,3.81]].map(([x,y])=>({y,x0:x-.5,x1:x+.5,z0:9.8,z1:10.8}))}];
 
-export function postoIn(x,y,z){return POSTI.find(p=>y>p.y-.15&&y<p.y+.25&&
-  (p.r?Math.hypot(x-p.x,z-p.z)<p.r:x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1))||null}
+export function postoIn(x,y,z){return POSTI.find(q=>(q.zone||[q]).some(p=>y>p.y-.15&&y<p.y+.25&&
+  (p.r?Math.hypot(x-p.x,z-p.z)<p.r:x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)))||null}
 
 const CHIAVE='totore-posti';
 export function trovati(){try{return JSON.parse(localStorage.getItem(CHIAVE))||[]}catch(e){return[]}}

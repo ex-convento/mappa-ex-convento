@@ -781,3 +781,13 @@ Francesco: «fai rigiocare la versione corretta all'agente indipendente». Esito
 - **Patio:** secchi e vasi non riconosciuti per colpa del riquadro dell'erba, largo metri: ora si muovono. Aloe: vaso in cocci, pianta intera, 17–33 ms invece di 122–162. La vasca piena e il vaso del cactus grande restano fermi.
 - **Levetta:** girando il telefono con il dito appoggiato rinasce sotto il dito. Totore non resta più in bilico tra uno spigolo e un muro.
 - **Resta:** venti cose in bilico cadono al primo tocco; portapenne e scatola rossa dello Studio sono disegnati uno dentro l'altro e si muovono insieme. iPhone vero da provare.
+
+## Giro 186 — scoperte e conto dei danni (26/12/2026)
+Francesco ha approvato le prime due proposte: dare uno scopo al gioco e un finale ai disastri.
+- **Dieci scoperte** in tutte le stanze (`gatta/scoperte.js`): i quattro posti di prima, più tastiera e frigo dello Studio, gran cassa del Deposito, lettini del giardino, un gomitolo nascosto e il vaso dell'aloe rotto. Contatore 🐾 in alto, salvato nel telefono (chi aveva già trovato i vecchi posti li conserva). Quelle da trovare si leggono come indovinelli.
+- **I posti sono scelti da noi:** Francesco non ha indicato abitudini vere di Totore. Se arrivano, si cambiano in `gatta/posti.js`.
+- **Conto dei danni:** le cose rotte prendono il nome dalla forma (piatto, ciotola, vasetto, vaso, bottiglia, aloe). La scheda si apre da sola una volta, dopo dieci cose rotte e quando Totore si ferma. Condividi manda testo e indirizzo del gioco; «Rimetti tutto a posto» ricarica. I danni non si salvano, perché ricaricando tutto torna intero.
+- **Gomitolo** solo nel gioco (`window.GIOCO`), con il materiale degli altri pezzi del Laboratorio: nessun programma in più.
+- **Bordi:** spingendo verso un piano mentre era in bilico, Totore restava appesa (tavolo dei forni, frigo). Ora sale.
+- La riga dei comandi sta sotto i pulsanti e sparisce dopo 20 secondi.
+- Prova: `tools/verifica/gatta_scoperte.js`. iPhone vero da provare, soprattutto il pulsante Condividi.
