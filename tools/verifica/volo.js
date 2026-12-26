@@ -3,7 +3,7 @@
 const {apri,pronto,errori,BASE,soloStanze,file}=require('./comune.js');
 (async()=>{const [ogni='2',ora='12',da='0',fa='66']=process.argv.slice(2),{b,p,err}=await apri(false,[400,225]);
  await soloStanze(p,null,[['window.scena=S;','window.scena=S;window.__T=THREE;'],['if(!sporco){','if(window.__salta){return}if(!sporco){']]);
- await p.goto(BASE+'nuova/?riflessi=0&stanza=esterno');await pronto(p,err,400000);await p.addStyleTag({content:'.ui,#segno,#tags{display:none!important}#stage{position:fixed!important;left:0;top:0;width:400px!important;height:225px!important;min-height:0!important;z-index:99}'});
+ await p.goto(BASE+'nuova/?riflessi=0&stanza=esterno'+(process.env.FONDI==='0'?'&fondi=0':''));await pronto(p,err,400000);await p.addStyleTag({content:'.ui,#segno,#tags{display:none!important}#stage{position:fixed!important;left:0;top:0;width:400px!important;height:225px!important;min-height:0!important;z-index:99}'});
  await p.evaluate(async h=>{window.ora(h);window.__v=await import('/nuova/volo.js');window.__t=0;window.__salta=false;await MAPPA.volo.parti((c,k)=>__v.posa(c,k,window.__t))},+ora);await p.waitForTimeout(800);
  let k=0;for(let t=+da;t<=+fa;t+=+ogni){await p.evaluate(async t=>{window.__t=t;const f=()=>new Promise(r=>requestAnimationFrame(r));for(let i=0;i<4;i++)await f()},t);await p.screenshot({path:file('volo_'+String(Math.round(t*10)).padStart(4,'0'))});k++;
   /* CONFRONTA=1: la stessa immagine con tutte le stanze accese; i punti diversi dicono che una stanza spenta si vedeva (SI_VEDE nel motore) */
