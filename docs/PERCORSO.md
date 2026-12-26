@@ -737,3 +737,12 @@ Francesco sul giro 179: «Peggio di prima». Due errori miei: la definizione si 
 - **Ritmo dal vivo:** definizione piena, più bassa solo se il tempo scende davvero; 30 regolari solo se il punto più lento sta tra 22 e 34 millesimi.
 - **Alla fine** la riga dice anche quanto è veloce lo schermo, il punto più lento e i blocchi.
 - La pagina del volo non torna indietro: per tornare alla mappa si ricarica.
+
+## Giro 181 — i cocci, e tutte le stanze (26/12/2026)
+Francesco: «quando fai la cosa con la zampa, poi la zampa rimane sminchiata e non tutti gli oggetti ancora si muovono, e mi piacerebbe che quando cadono gli oggetti si rompano».
+- **Zampa:** a gatta ferma l'animazione non riscrive gli ossi, e la rotazione aggiunta a ogni zampata si sommava. Ora si toglie prima di ogni fotogramma; valeva anche per il salto.
+- **Oggetti:** da 148 a circa 1 900, in tutte le stanze e nel patio. Segnarli a mano uno per uno sarebbe stato lungo e da rifare a ogni stanza nuova: `gatta/riconosci.js` li ricava dai pezzi che si toccano. Mobili e cose appese restano fermi.
+- **Cocci:** le ceramiche che cadono da circa 30 cm in su vanno in sette pezzi, tagliati sul momento con la forma e i colori veri. Decide così la domanda lasciata aperta nel giro 178. Plastica, metallo, cartone e scatole non si rompono.
+- **Muri:** prima di spostare qualcosa si guarda se c'è un muro o un vetro di mezzo.
+- **Mappa normale:** geometria di Laboratorio, Deposito e Studio identica a prima (confrontati vertici e indici).
+- **Da provare sul telefono:** la fluidità quando se ne rompono molti insieme. Nella prova a computer un oggetto costa in media 4 millesimi di secondo a rompersi.

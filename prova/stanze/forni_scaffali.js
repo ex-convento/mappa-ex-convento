@@ -13,15 +13,15 @@ export default function scaffali(M){
   const tazza=(p,x,y,z,r,h,s,manico=0)=>p.mobile(()=>{p.agg(new THREE.LatheGeometry(TAZZA.map(([a,b])=>new THREE.Vector2(a*r,b*h)),14),s,x,y,z);if(manico){const a=manico;p.con(x,y,z,a,p=>ansa(p,r*.94,h*.52,0,r*.6,h*.62,s,1,r*.13))}});
   const vaso=(p,x,y,z,k,prof,s,seg=18)=>p.mobile(()=>p.t(prof,s,x,y,z,k,{seg})),PANCIA=[[0,0],[.3,0],[.34,.04],[.5,.35],[.48,.6],[.3,.8],[.26,.88],[.33,1],[.28,1],[.2,.86],[0,.8]];
   /* secchio col coperchio: r in alto, h, etichetta {c,a,w,h,y} attaccata alla curva, manico abbassato */
-  const secchio=(p,x,y,z,r,h,s,{cop=s,lab,riga,manico,a=0,pieno}={})=>{const rb=r*.86,R=t=>rb+(r-rb)*t;
+  const secchio=(p,x,y,z,r,h,s,{cop=s,lab,riga,manico,a=0,pieno}={})=>p.mobile(()=>{const rb=r*.86,R=t=>rb+(r-rb)*t;
     p.t([[0,0],[rb-.003,0],[rb,.004],[r,h],[0,h]],s,x,y,z,1,{seg:22});if(pieno)p.t([[R(.05)+.0008,h*.05],[R(pieno[1])+.0008,h*pieno[1]]],pieno[0],x,y,z,1,{seg:22});
     p.t([[0,h],[r+.006,h-.012],[r+.009,h-.006],[r+.009,h+.006],[r+.004,h+.012],[r-.008,h+.011],[r-.012,h+.006],[0,h+.006]],cop,x,y,z,1,{seg:26});
     const curva=(y0,y1,a0,da,s,k)=>p.agg(new THREE.CylinderGeometry(R(y1)+k,R(y0)+k,h*(y1-y0),8,1,true,a0-da/2,da).translate(0,h*(y0+y1)/2,0),s,x,y,z);
     if(lab)curva(lab[1]??.5,(lab[1]??.5)+(lab[2]??.16),a+(lab[4]||0),lab[3]??.7,lab[0],.0012);if(lab&&lab[0]!==INCH)for(let i=0;i<2;i++){const m=(lab[1]??.5)+(lab[2]??.16)*(.3+i*.36);curva(m,m+.02,a+(lab[4]||0),(lab[3]??.7)*.7,INCH,.002)}
     if(riga)curva(riga,riga+.05,a,.75,INCH,.0014);
-    if(manico!==undefined){const P=[];for(let i=0;i<=12;i++){const t=PI*i/12,q=Math.cos(t)*(r+.007),w=Math.sin(t);P.push([x+Math.cos(manico)*q+Math.sin(manico)*w*(r*.5+.03)*1.0+Math.sin(manico)*w*r*.55,y+h*.93-w*h*.42,z-Math.sin(manico)*q+Math.cos(manico)*w*(r*1.05+.012)])}p.tubo(P,.0035,BIANCO,18)}};
+    if(manico!==undefined){const P=[];for(let i=0;i<=12;i++){const t=PI*i/12,q=Math.cos(t)*(r+.007),w=Math.sin(t);P.push([x+Math.cos(manico)*q+Math.sin(manico)*w*(r*.5+.03)*1.0+Math.sin(manico)*w*r*.55,y+h*.93-w*h*.42,z-Math.sin(manico)*q+Math.cos(manico)*w*(r*1.05+.012)])}p.tubo(P,.0035,BIANCO,18)}},{intero:true});
   /* vaschetta quadra col coperchio, più larga in alto */
-  const vasca=(p,x,y,z,w,h,d,s,{cop=PLAST,lab,ry=0,pieno}={})=>p.con(x,y,z,ry,p=>{p.agg(new THREE.CylinderGeometry(w*.7071,w*.6,h,4,1).rotateY(PI/4).scale(1,1,d/w).toNonIndexed().translate(0,h/2,0),s,0,0,0);if(pieno)p.b(w*.9,h*.42,d*.9+.004,pieno,0,h*.05,0);p.b(w+.012,.014,d+.012,cop,0,h-.004,0,0,.005);if(lab)p.b(w*.5,h*.24,.0016,lab,0,h*.5,d*.475,[0,-.07])});
+  const vasca=(p,x,y,z,w,h,d,s,{cop=PLAST,lab,ry=0,pieno}={})=>p.mobile(()=>p.con(x,y,z,ry,p=>{p.agg(new THREE.CylinderGeometry(w*.7071,w*.6,h,4,1).rotateY(PI/4).scale(1,1,d/w).toNonIndexed().translate(0,h/2,0),s,0,0,0);if(pieno)p.b(w*.9,h*.42,d*.9+.004,pieno,0,h*.05,0);p.b(w+.012,.014,d+.012,cop,0,h-.004,0,0,.005);if(lab)p.b(w*.5,h*.24,.0016,lab,0,h*.5,d*.475,[0,-.07])}),{intero:true});
   /* scaffale di angolari forati con i ripiani: n altezze; nel verso di chi guarda, con il muro a z = 0 */
   const scaffale=(p,w,d,h,LV)=>{[-1,1].forEach(k=>[0,d].forEach((z,j)=>{const x=k*w/2,b=j?-1:1;p.b(.036,h,.003,ZINCO,x-k*.018,0,z);p.b(.003,h,.036,ZINCO,x,0,z+b*.018);
       if(j)for(let y=.04;y<h-.02;y+=.05){p.b(.006,.018,.0012,ASOLA,x-k*.018,y,z+.002);p.b(.0012,.018,.006,ASOLA,x+k*.002,y,z-.018)}}));

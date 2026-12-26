@@ -20,21 +20,21 @@ export default function arredi(M,illumina){
     emergenza=(p,x,y,z,ry,w)=>p.con(x,y,z,ry,p=>{p.b(w,.17,.035,{c:0xe9e7df,r:.5,u:.2},0,0,0,0,.008);p.b(w-.06,.1,.03,{c:0xcfd3cd,r:.25,u:.1},0,.035,.025,0,.012);p.c(.012,w-.12,{c:0xf4f3ec,r:.3},(w-.12)/2,.085,.036,{rot:[0,0,PI/2],seg:12})}),
     FARO=[],faroMuro=(p,x,y,z,ry)=>p.con(x,y,z,ry,p=>{p.b(.02,.06,.04,FERRO,0,.02,-.01);p.b(.12,.09,.03,{c:0xe5e4de,r:.4,u:.3},0,.03,.035,[0,.5,0],.005);FARO.push(new THREE.PlaneGeometry(.104,.074).applyMatrix4(new THREE.Matrix4().makeRotationX(.5).setPosition(0,.0605,.0735)).applyMatrix4(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z)));p.tubo([[0,.03,-.01],[.012,-.2,-.018],[-.01,-.5,-.018],[.005,-.75,-.018]],.003,{c:0xe4e2da,r:.6},18)});
   /* stampo a tasselli: due metà appena sfalsate (giunta in piedi o in piano), spigoli consumati, foro di colata con lo svaso */
-  const stampo=(p,w,h,d,x,y,z,{ry=0,piano=false,foro=true,stretto=false}={})=>p.con(x,y,z,ry,p=>{const g=GESSI[ns++%3],g2=GESSI[ns%3],s=.014,e=(q()-.5)*.006;
+  const stampo=(p,w,h,d,x,y,z,{ry=0,piano=false,foro=true,stretto=false}={})=>p.mobile(()=>p.con(x,y,z,ry,p=>{const g=GESSI[ns++%3],g2=GESSI[ns%3],s=.014,e=(q()-.5)*.006;
     p.b(w-.02,h-.02,d-.02,GIUNTA,0,.008,0);
     if(piano){const k=h*(.46+q()*.08);p.b(w,k-.0015,d,g,0,0,0,0,s);p.b(w-.004,h-k-.0015,d-.004,g2,e,k+.0015,-e,0,s)}
     else{const k=w*(.5+(q()-.5)*.06);p.b(k-.0015,h,d,g,-w/2+k/2,0,0,0,s);p.b(w-k-.0015,h-.003,d-.004,g2,k/2,0,e,0,s)}
     if(foro){const r=Math.min(w,d)*.15;p.c(r*1.35,.0012,{c:0xcfc8b7,r:1},0,h,0,{seg:18});p.c(r,.0018,FORO,0,h,0,{seg:18})}
-    if(stretto)cinghia(p,w,d,h*(.3+q()*.2))});
+    if(stretto)cinghia(p,w,d,h*(.3+q()*.2))}));
   /* stampo tondo o a otto lati, in due parti sovrapposte */
-  const tondo=(p,r,h,x,y,z,seg=26,stretto)=>p.con(x,y,z,seg===8?PI/8:0,p=>{const k=h*(stretto?.75:.52);p.t([[0,0],[r-.008,0],[r,.008],[r,k-.006],[r-.004,k-.001],[0,k-.001]],GESSI[0],0,0,0,1,{seg});p.t([[r-.02,k-.002],[r-.02,k+.002]],GIUNTA,0,0,0,1,{seg});
+  const tondo=(p,r,h,x,y,z,seg=26,stretto)=>p.mobile(()=>p.con(x,y,z,seg===8?PI/8:0,p=>{const k=h*(stretto?.75:.52);p.t([[0,0],[r-.008,0],[r,.008],[r,k-.006],[r-.004,k-.001],[0,k-.001]],GESSI[0],0,0,0,1,{seg});p.t([[r-.02,k-.002],[r-.02,k+.002]],GIUNTA,0,0,0,1,{seg});
     p.t([[0,k+.001],[r-.005,k+.001],[r-.001,k+.006],[r-.001,h-.012],[r-.013,h],[0,h]],GESSI[2],0,0,0,1,{seg});p.c(r*.3,.0012,{c:0xcfc8b7,r:1},0,h,0,{seg:18});p.c(r*.21,.0018,FORO,0,h,0,{seg:18});
-    if(stretto){const n=h*.2;p.t([[r+.0005,n],[r+.0035,n],[r+.0035,n+.035],[r+.0005,n+.035]],ARANCIO,0,0,0,1,{seg});p.b(.06,.045,.012,FERRO,0,n-.005,r*(seg===8?.93:1)+.004,[seg===8?-PI/8:0],.003)}});
+    if(stretto){const n=h*.2;p.t([[r+.0005,n],[r+.0035,n],[r+.0035,n+.035],[r+.0005,n+.035]],ARANCIO,0,0,0,1,{seg});p.b(.06,.045,.012,FERRO,0,n-.005,r*(seg===8?.93:1)+.004,[seg===8?-PI/8:0],.003)}}));
   /* secchio: r in alto; pieno: colore di ciò che contiene; manico di filo; coperchio */
-  const secchio=(p,r,x,y,z,s,{coperchio,pieno,ry=0,etich}={})=>p.con(x,y,z,ry,p=>{p.t(SECCHIO,s,0,0,0,r,{seg:22});if(pieno)p.c(r*.93,.004,pieno,0,r*1.75,0,{seg:20});if(coperchio)p.t(COPER,coperchio,0,r*2.16,0,r,{seg:22});
-    const a=r*1.08;p.tubo([[-a,r*2.05,0],[-a*.98,r*1.6,r*.55],[0,r*1.05,r*1.02],[a*.98,r*1.6,r*.55],[a,r*2.05,0]],.0025,FERRO,12);if(etich)p.b(r*.5,r*.6,.002,etich,0,r*1.2,r*.965,[0,.09,0])});
-  const barattolo=(p,r,x,y,z,s,tappo)=>{p.t(BARATT,s,x,y,z,r,{seg:14});p.t(TAPPO,tappo,x,y+r*2.05,z,r,{seg:14});p.t([[1.012,.55],[1.012,1.45]],ETICH,x,y,z,r,{seg:14})};
-  const vasca=(p,w,h,d,x,y,z,s,coperchio,ry=0)=>p.con(x,y,z,ry,p=>{p.b(w-.008,h,d-.008,s,0,0,0,0,.012);p.b(w+.006,.012,d+.006,s,0,h-.012,0,0,.004);p.b(w+.008,.02,d+.008,coperchio,0,h,0,0,.006);p.b(w*.7,.006,d*.7,coperchio,0,h+.018,0,0,.003);p.b(w*.42,h*.34,.002,ETICH,0,h*.36,d/2-.003)});
+  const secchio=(p,r,x,y,z,s,{coperchio,pieno,ry=0,etich}={})=>p.mobile(()=>p.con(x,y,z,ry,p=>{p.t(SECCHIO,s,0,0,0,r,{seg:22});if(pieno)p.c(r*.93,.004,pieno,0,r*1.75,0,{seg:20});if(coperchio)p.t(COPER,coperchio,0,r*2.16,0,r,{seg:22});
+    const a=r*1.08;p.tubo([[-a,r*2.05,0],[-a*.98,r*1.6,r*.55],[0,r*1.05,r*1.02],[a*.98,r*1.6,r*.55],[a,r*2.05,0]],.0025,FERRO,12);if(etich)p.b(r*.5,r*.6,.002,etich,0,r*1.2,r*.965,[0,.09,0])}),{intero:true});
+  const barattolo=(p,r,x,y,z,s,tappo)=>p.mobile(()=>{p.t(BARATT,s,x,y,z,r,{seg:14});p.t(TAPPO,tappo,x,y+r*2.05,z,r,{seg:14});p.t([[1.012,.55],[1.012,1.45]],ETICH,x,y,z,r,{seg:14})},{intero:true});
+  const vasca=(p,w,h,d,x,y,z,s,coperchio,ry=0)=>p.mobile(()=>p.con(x,y,z,ry,p=>{p.b(w-.008,h,d-.008,s,0,0,0,0,.012);p.b(w+.006,.012,d+.006,s,0,h-.012,0,0,.004);p.b(w+.008,.02,d+.008,coperchio,0,h,0,0,.006);p.b(w*.7,.006,d*.7,coperchio,0,h+.018,0,0,.003);p.b(w*.42,h*.34,.002,ETICH,0,h*.36,d/2-.003)}),{intero:true});
   const busta=(p,w,h,d,x,y,z,s,ry=0)=>{p.s(w,h*.93,d,s,x,y,z,{ry,seme:131+ns++,ammacca:.13,quadro:.32});p.con(x,y+h*.86,z,ry,p=>p.b(w*.7,h*.13,.014,s,0,0,0,[0,.25,0],.005))};
 
   /* schizzi di argilla: dischetti irregolari su un piano */
@@ -44,7 +44,7 @@ export default function arredi(M,illumina){
   const vaso=(p,s,x,y,z,k,n)=>{p.t(BICCH,s,x,y,z,k,{seg:20});for(let i=0;i<n;i++){const a=i*2.4+x*9,t=.08+q()*.16,L=k*(3+q()*1.4),c=[0xc99a5c,0x2b2b2d,0xb8432e,0xd8c9a8,0x3b5f8c][i%5];
       p.con(x+Math.cos(a)*k*.35,y+.012,z+Math.sin(a)*k*.35,-a,p=>{const g=[0,0,-t],su=h=>[Math.sin(t)*h,Math.cos(t)*h],pz=(r,h,s,y,o)=>{const [X,Y]=su(y);p.c(r,h,s,X,Y,0,{rot:g,seg:7,...o})};pz(.0035,L,{c,r:.5,u:.3},0,{rb:.0045});
         if(i%4===2){const [X,Y]=su(L+.016);p.agg(new THREE.TorusGeometry(.014,.0013,5,14),FERRO,X,Y,0,[PI/2,0,0])}else if(i%4===1)pz(.008,.045,PINO,L,{rb:.004,seg:4});else{pz(.006,.028,FERRO,L,{rb:.0045});pz(.002,.034,{c:i%2?0x3a2a1e:0xb98d55,r:.9},L+.028,{rb:.0065})}})}};
-  const spruzzino=(p,s,t,x,y,z,ry)=>p.con(x,y,z,ry,p=>{p.t([[0,0],[.045,0],[.047,.01],[.047,.1],[.04,.13],[.018,.18],[.016,.2],[0,.2]],s,0,0,0,1,{seg:18});p.c(.018,.025,t,0,.195,0,{seg:14});p.b(.1,.028,.022,t,.018,.22,0,0,.006);p.b(.012,.06,.014,t,.045,.17,0,[0,0,.35],.004)});
+  const spruzzino=(p,s,t,x,y,z,ry)=>p.mobile(()=>p.con(x,y,z,ry,p=>{p.t([[0,0],[.045,0],[.047,.01],[.047,.1],[.04,.13],[.018,.18],[.016,.2],[0,.2]],s,0,0,0,1,{seg:18});p.c(.018,.025,t,0,.195,0,{seg:14});p.b(.1,.028,.022,t,.018,.22,0,0,.006);p.b(.012,.06,.014,t,.045,.17,0,[0,0,.35],.004)}),{intero:true});
 
   /* tavoli (giro 131, dalle foto): lastra sottile a spigolo vivo su fascia di abete, zampe squadrate da 8,5 cm, traverse in basso. Stessi ingombri e
      stesse mesh dello scan, quindi si toccano come prima: cambia solo la geometria */

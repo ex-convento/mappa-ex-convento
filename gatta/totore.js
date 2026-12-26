@@ -98,6 +98,7 @@ export async function creaTotore(T,{V='dev'}={}){
         x.su.updateMatrixWorld(true);
         x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
     /* ---------- zampata (giro 178): la zampa davanti destra si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
+    const PULITE=GAMBE.flatMap(x=>[x.su,x.giu,x.piede]).map(o=>[o,o.quaternion.clone(),o.position.clone()]);
     let zampa=0;const ZA=GAMBE[1]?.dav>0?GAMBE[1]:null;
     function colpisci(dt){if(!zampa||!ZA)return;zampa+=dt/.42;if(zampa>=1){zampa=0;return}const u=zampa,su=Math.sin(Math.PI*Math.min(1,u*1.25)),la=Math.sin(Math.PI*2*Math.min(1,Math.max(0,u-.15)/.75));
       m.updateMatrixWorld(true);ZA.su.rotation.x+=ZAMPA[0]*su;ZA.su.rotation.z+=ZAMPA[1]*la*su;ZA.giu.rotation.x+=ZAMPA[2]*su;ZA.su.updateMatrixWorld(true);
@@ -112,7 +113,10 @@ export async function creaTotore(T,{V='dev'}={}){
       /* in aria il corpo segue la traiettoria */
       const voluto=suolo?0:Math.max(-.45,Math.min(.45,-vy*.08));incl+=(voluto-incl)*Math.min(1,dt*10);perno.rotation.x=incl;
       perno.position.y=Math.max(0,incl)*.05;
-      mix.update(dt);salto(dt,suolo,vy,v0);colpisci(dt);
+      /* prima si tolgono le rotazioni aggiunte al fotogramma di prima: se la posa è ferma il mixer non riscrive l'osso, e zampate e salti restavano addosso (giro 181) */
+      for(const [o,q,p] of PULITE){o.quaternion.copy(q);o.position.copy(p)}
+      mix.update(dt);for(const [o,q,p] of PULITE){q.copy(o.quaternion);p.copy(o.position)}
+      salto(dt,suolo,vy,v0);colpisci(dt);
       /* fusa: il respiro, il petto che si gonfia piano (0,4 al secondo, come il suono) */
       resp+=dt;fu+=((fusa?1:0)-fu)*Math.min(1,dt*2);if(fu>.01){const k=Math.sin(resp*2.513)*.018*fu;perno.scale.x*=1+k;perno.scale.y*=1+k*.6}}
     return {grp,anima,altezza:ALTEZZA,diag,zampa(){zampa=1e-3;ferma=0;if(seduta){seduta=false;vai('Idle',.12)}}}}
