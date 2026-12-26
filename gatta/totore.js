@@ -53,16 +53,55 @@ export function creaSemplice(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,str
       p.rotation.z=Math.sin(tempo*(1.6+passo*2)-i*.6)*(.12+.1*passo)})}
   return {grp,anima,altezza:.31}}
 
+/* ---------- il pelo (giro 187) ----------
+   Tre cose in un materiale solo, quindi un programma solo per tutta la gatta: la pelle con il colore preso dalle foto, i peli (gusci sempre più larghi,
+   bucati da un'immagine di puntini: restano le punte), l'occhio disegnato qui (iride verde grigia, pupilla a fessura, riflesso).
+   Dal modello arriva _pelo: dove finisce la punta del pelo (unità del modello / 0,12) e, nel quarto numero, il tipo: 1 occhio, 2 palpebra, 3 baffo. */
+const GUSCI=7,FITTO=[270,190];   /* quanti gusci; peli per unità del modello (circa 10 cm) su viso e corpo */
+async function impelliccia(T,m){
+  const {attribute,texture,uv,float,vec3,mix,smoothstep,varying,length:lung,abs}=await import('three/tsl');
+  const n=128,d=new Uint8Array(n*n*4);let q=7;const caso=()=>((q=Math.imul(q^q>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296;
+  for(let i=0;i<n*n;i++){d[i*4]=caso()*255;d[i*4+1]=caso()*255;d[i*4+3]=255}
+  const punti=new T.DataTexture(d,n,n);punti.wrapS=punti.wrapT=T.RepeatWrapping;punti.minFilter=T.LinearMipmapLinearFilter;punti.magFilter=T.LinearFilter;punti.generateMipmaps=true;punti.needsUpdate=true;
+  const pezzi=[];m.traverse(o=>{if(o.isMesh&&o.geometry.attributes._pelo)pezzi.push(o)});
+  for(const o of pezzi){const g=o.geometry,A=g.attributes,N=A.position.count,ix=g.index.array,per=512/(o.material.userData.texel||100)*FITTO[/viso/.test(o.material.name)?0:1]/n,mappa=o.material.map;
+    /* solo i triangoli con il pelo hanno i gusci */
+    const lp=i=>Math.hypot(A._pelo.getX(i),A._pelo.getY(i),A._pelo.getZ(i)),fur=[];for(let i=0;i<ix.length;i+=3)if(lp(ix[i])+lp(ix[i+1])+lp(ix[i+2])>.12)fur.push(ix[i],ix[i+1],ix[i+2]);
+    const K=GUSCI+1,pos=new Float32Array(N*K*3),dati=new Float32Array(N*K*4),G=new T.BufferGeometry(),ind=new Uint32Array(ix.length+fur.length*GUSCI);
+    for(let k=0;k<K;k++){const s=k/GUSCI;for(let i=0;i<N;i++){const j=k*N+i;
+        pos[j*3]=A.position.getX(i)+A._pelo.getX(i)*.12*s;pos[j*3+1]=A.position.getY(i)+A._pelo.getY(i)*.12*s;pos[j*3+2]=A.position.getZ(i)+A._pelo.getZ(i)*.12*s;
+        dati[j*4]=s;dati[j*4+1]=Math.round(A._pelo.getW(i)*127/30);dati[j*4+2]=Math.min(1,lp(i)/.25);dati[j*4+3]=per}
+      if(k){const o0=ix.length+(k-1)*fur.length;for(let i=0;i<fur.length;i++)ind[o0+i]=fur[i]+k*N}}
+    ind.set(ix);
+    const ripeti=(a,c,Tipo)=>{const r=new Tipo(N*K*c);for(let k=0;k<K;k++)for(let i=0;i<N;i++)for(let e=0;e<c;e++)r[(k*N+i)*c+e]=a.array[(a.isInterleavedBufferAttribute?i*a.data.stride+a.offset:i*a.itemSize)+e];return r};
+    const nor=new Float32Array(N*K*3);for(let k=0;k<K;k++)for(let i=0;i<N;i++){nor[(k*N+i)*3]=A.normal.getX(i);nor[(k*N+i)*3+1]=A.normal.getY(i);nor[(k*N+i)*3+2]=A.normal.getZ(i)}
+    G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,3));G.setAttribute('uv',new T.BufferAttribute(ripeti(A.uv,2,Float32Array),2));
+    G.setAttribute('skinIndex',new T.BufferAttribute(ripeti(A.skinIndex,4,Uint8Array),4));G.setAttribute('skinWeight',new T.BufferAttribute(ripeti(A.skinWeight,4,Uint8Array),4,true));
+    G.setAttribute('pelo',new T.BufferAttribute(dati,4));G.setIndex(new T.BufferAttribute(ind,1));
+    mappa.anisotropy=4;
+    const M=new T.MeshStandardNodeMaterial({metalness:0});M.name=o.material.name;
+    const p=varying(attribute('pelo','vec4')),s=p.x,u=uv(),occhio=smoothstep(.6,.9,p.y).mul(smoothstep(1.4,1.1,p.y));
+    const buco=texture(punti,u.mul(p.w)),c=texture(mappa,u).rgb;
+    /* il pelo è più scuro alla radice e chiaro in punta; ogni ciuffo un po' diverso */
+    const pel=c.mul(mix(float(1),mix(float(.70),float(1.34),s).mul(buco.g.mul(.36).add(.82)),p.z));
+    /* occhio: coordinate da -1 a 1 attorno a dove guarda */
+    const e=u.sub(2),r=lung(e),fes=lung(e.mul(vec3(3.9,1.45,0).xy)),iride=mix(vec3(.27,.285,.175),vec3(.12,.155,.105),smoothstep(.18,.62,r)).mul(buco.g.mul(.3).add(.85));
+    const oc=mix(mix(iride,vec3(.012,.011,.01),smoothstep(.62,.76,r)),vec3(.004,.004,.004),smoothstep(.56,.46,fes));
+    const luce=smoothstep(.11,.07,lung(e.sub(vec3(-.17,.24,0).xy)));
+    M.colorNode=mix(pel,mix(oc,vec3(.9,.93,.95),luce),occhio);M.roughnessNode=mix(float(.88),float(.12),occhio);
+    M.opacityNode=mix(float(1),smoothstep(-.04,.04,buco.r.sub(s.mul(.80).add(.12))),smoothstep(.01,.05,s));M.alphaTest=.5;
+    o.geometry=G;o.material=M}}
+
 /* ---------- il gatto animato ----------
    Animazioni del modello: Idle, WalkClean, SitDown, SittingIdle, StandUp. La corsa è la camminata accelerata; il salto una posa:
    la camminata ferma a metà passo, con il corpo che si inclina in su salendo e in giù scendendo. Dopo un po' ferma si siede. */
 const ZAMPA=[1.25,.35,-.8];   /* zampata: spalla in avanti, di lato, gomito (radianti) */
-const ALTEZZA=.3;    /* dalle zampe alla punta delle orecchie (m) */
+const ALTEZZA=.315;    /* dalle zampe alla punta delle orecchie (m) */
 export async function creaTotore(T,{V='dev'}={}){
   if(new URLSearchParams(location.search).get('gatta')==='semplice')return creaSemplice(T);
   try{const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
     const g=await new GLTFLoader().loadAsync(new URL('./modelli/totore.glb?v='+V,import.meta.url).href);
-    const grp=new T.Group(),perno=new T.Group(),m=g.scene;grp.name='totore';grp.add(perno);perno.add(m);
+    const grp=new T.Group(),perno=new T.Group(),m=g.scene;grp.name='totore';grp.add(perno);perno.add(m);await impelliccia(T,m);
     m.traverse(o=>{if(o.isMesh){o.userData.gatta=true;o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false}});
     /* misure e verso: la testa del modello guarda verso -z, nel gioco avanti è +z */
     m.rotation.y=Math.PI;m.updateMatrixWorld(true);
@@ -99,11 +138,16 @@ export async function creaTotore(T,{V='dev'}={}){
         x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
     /* ---------- zampata (giro 178): la zampa davanti destra si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
     const PULITE=GAMBE.flatMap(x=>[x.su,x.giu,x.piede]).map(o=>[o,o.quaternion.clone(),o.position.clone()]);
+    /* ---------- palpebre (giro 187): le ossa degli occhi le girano attorno all'occhio. Ogni tanto sbatte; con le fusa e da seduta le socchiude ---------- */
+    const LID=['EyeL','EyeR'].map(osso).filter(Boolean).map(o=>[o,o.quaternion.clone()]),gx=new T.Vector3(1,0,0),gq=new T.Quaternion();let chiusa=.52,batte=2;
+    function occhi(dt,fusa){batte-=dt;if(batte<-.2)batte=2+Math.random()*4.5;
+      chiusa+=((fusa?1.02:seduta?.62:.52)-chiusa)*Math.min(1,dt*3);const b=batte<0?Math.sin(Math.PI*Math.min(1,-batte/.2)):0,a=chiusa+(1.6-chiusa)*b;
+      for(const [o,q] of LID)o.quaternion.copy(q).multiply(gq.setFromAxisAngle(gx,a))}
     let zampa=0;const ZA=GAMBE[1]?.dav>0?GAMBE[1]:null;
     function colpisci(dt){if(!zampa||!ZA)return;zampa+=dt/.42;if(zampa>=1){zampa=0;return}const u=zampa,su=Math.sin(Math.PI*Math.min(1,u*1.25)),la=Math.sin(Math.PI*2*Math.min(1,Math.max(0,u-.15)/.75));
       m.updateMatrixWorld(true);ZA.su.rotation.x+=ZAMPA[0]*su;ZA.su.rotation.z+=ZAMPA[1]*la*su;ZA.giu.rotation.x+=ZAMPA[2]*su;ZA.su.updateMatrixWorld(true);
       ZA.piede.parent.worldToLocal(ZA.giu.localToWorld(w3.copy(ZA.off)));ZA.piede.position.lerp(w3,Math.min(1,su*1.5))}
-    const diag={mix,A,m,ferma:false,salto,zampa:()=>{zampa=1e-3},GAMBE,ZAMPA};
+    const diag={mix,A,m,ferma:false,salto,zampa:()=>{zampa=1e-3},GAMBE,ZAMPA,occhi};
     function anima(dt,{v,suolo,vy,v0=6.3,fusa=false}){if(diag.ferma)return;
       ferma=v<.05&&suolo?ferma+dt:0;
       if(!suolo){vai('Idle',.1);seduta=false}
@@ -116,7 +160,7 @@ export async function creaTotore(T,{V='dev'}={}){
       /* prima si tolgono le rotazioni aggiunte al fotogramma di prima: se la posa è ferma il mixer non riscrive l'osso, e zampate e salti restavano addosso (giro 181) */
       for(const [o,q,p] of PULITE){o.quaternion.copy(q);o.position.copy(p)}
       mix.update(dt);for(const [o,q,p] of PULITE){q.copy(o.quaternion);p.copy(o.position)}
-      salto(dt,suolo,vy,v0);colpisci(dt);
+      salto(dt,suolo,vy,v0);colpisci(dt);occhi(dt,fusa);
       /* fusa: il respiro, il petto che si gonfia piano (0,4 al secondo, come il suono) */
       resp+=dt;fu+=((fusa?1:0)-fu)*Math.min(1,dt*2);if(fu>.01){const k=Math.sin(resp*2.513)*.018*fu;perno.scale.x*=1+k;perno.scale.y*=1+k*.6}}
     return {grp,anima,altezza:ALTEZZA,diag,zampa(){zampa=1e-3;ferma=0;if(seduta){seduta=false;vai('Idle',.12)}}}}

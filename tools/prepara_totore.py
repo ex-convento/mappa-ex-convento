@@ -9,7 +9,8 @@ Proporzioni (giro 103, Francesco): la coda è assottigliata nella geometria (era
 la testa sta più vicina alle spalle, a riposo e in tutte le animazioni.
 
 Senza file scarica il modello con l'API di Sketchfab (nel cloud il proxy aggiunge il token) e controlla la licenza.
-Scrive gatta/modelli/totore.glb e gatta/modelli/FONTE.txt.
+Dal giro 187 il modello del gioco lo fa tools/totore/costruisci.py: da qui vengono solo lo scheletro e le animazioni, e questo script
+scrive orig.glb nella cartella corrente (prima scriveva gatta/modelli/totore.glb e FONTE.txt).
 
 - Tolti: la lastra sotto le zampe, il vetro trasparente degli occhi, i baffi trasparenti (ogni trasparente è un programma in più)
   e le vernici lucide degli occhi (KHR_materials_clearcoat); il pelo non è più "luminoso" (il modello usava la texture anche come luce propria).
@@ -370,6 +371,5 @@ js += b' ' * (-len(js) % 4)
 while len(dati) % 4:
     dati.append(0)
 out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(dati)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(dati), 0x004E4942) + bytes(dati)
-open(os.path.join(OUT, 'totore.glb'), 'wb').write(out)
-open(os.path.join(OUT, 'FONTE.txt'), 'w').write(FONTE)
-print('gatta/modelli/totore.glb', len(out) // 1024, 'KB ·', len(meshes), 'pezzi ·', [a['name'] for a in J['animations']])
+open('orig.glb', 'wb').write(out)
+print('orig.glb', len(out) // 1024, 'KB ·', len(meshes), 'pezzi ·', [a['name'] for a in J['animations']])

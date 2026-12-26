@@ -49,7 +49,7 @@ Laboratorio, giro 111 (ambientCG, CC0, 512 px; colori portati sulla media misura
 - `dep_luce.webp` e `dep_luce_volume.webp` (non scaricate): luce del Deposito, calcolata come quella del Laboratorio (giro 136).
 
 Gioco della gatta (`gatta/modelli/`, giro 102):
-- `totore.glb`: "Somali Cat Animated ver 1.2" di DreamNoms, https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc — licenza CC-BY 4.0. Modificato con `tools/prepara_totore.py`: pelo sostituito con la mappa fornita da Francesco (`pelo_totore.jpg`, 512 px, giro 103), collo accorciato e coda assottigliata, occhi verde chiaro, tolti lastra, vetro degli occhi, baffi e vernici lucide. Fonte anche in `gatta/modelli/FONTE.txt`.
+- `totore.glb`: "Somali Cat Animated ver 1.2" di DreamNoms, https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc — licenza CC-BY 4.0. Dal giro 187 corpo, testa e pelo sono rifatti da zero come Totore con `tools/totore/` (forma nostra, colore dalle foto di Francesco); dell'originale restano scheletro, animazioni e pesi del corpo. `pelo_totore.jpg` è la mappa di Francesco del giro 103, non più usata dal gioco. Fonte anche in `gatta/modelli/FONTE.txt`.
 - Libreria three-mesh-bvh (licenza MIT, da jsDelivr) per le collisioni della gatta.
 
 Serata di stand-up (`serata/`, giro 122):
