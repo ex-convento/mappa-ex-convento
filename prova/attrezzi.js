@@ -19,6 +19,8 @@ const DIR=new URL('./',import.meta.url).href;
 /* versione: la decide la pagina (attrezzi.js?v=…) e vale per foto e texture, così Safari non riusa i file vecchi */
 const VER=new URL(import.meta.url).searchParams.get('v')||'dev';
 
+/* quanto si vede chiara, da fuori, una sala chiusa (giro 174, prova con ?occhio=1): chi sta al sole in cortile vede l'interno più scuro. 1 = come da dentro; lo muove il motore */
+export const OCCHIO=uniform(1);
 /* ora del giorno scelta con lo slider (oraDelGiorno, in fondo al file): le stanze la ascoltano con M.allOra(fn) per accendere le loro luci.
    fn riceve subito l'ora attuale (11 finché nessuno tocca lo slider) e poi ogni cambiamento */
 let ORA_ATTUALE=11;const ASCOLTA_ORA=new Set();
@@ -166,7 +168,7 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
    file, griglia: come luceCielo; faretti: [x, z, ax, az (rotazione del corpo), forza (1)]; quota: altezza della lente; lampade: intensità della sera.
    Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
 const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/luce_sala.c (C0, C1) */
-function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
+function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=false,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
   /* nella mappa la zona forni è girata di 90°: normali e direzioni si riportano nella sala, come le posizioni (PS) */
   const qui=v=>ruotata?U_INV.mul(vec4(v,0)).xyz:v,NS=qui(TSL.normalWorld),
@@ -203,6 +205,7 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{
   /* aperture (facoltative): {o, u, v, c} rettangoli di porte e finestre con il loro colore. Di giorno si specchiano nelle superfici lucide: il raggio riflesso
      incontra il rettangolo, e il bordo sfuma con la ruvidezza e la distanza. Un conto di poche righe al posto delle riprese a 360° (giro 135) */
   /* ovunque: ogni punto ha la sua luce, anche quelli senza carta (giro 155, Blender): lì l'attributo porta giorno, sera rimbalzata e, sotto lo 0,9, quanto si vedono i faretti */
+  const oc=n=>chiusa?n.mul(OCCHIO):n;
   const cotta=(file,aperture=[],ovunque=false)=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
       LU=vec3(.2126,.7152,.0722),g=fascia(0).toVar(),e=fascia(1).toVar(),lg=g.dot(LU).toVar(),
       v=mix(fuori,lg.div(.7),su),ao=luceG(v),tinta=mix(vec3(1),g.div(max(lg,.02)),su.mul(T.saturate(SERA.mul(2)).oneMinus())),
@@ -213,9 +216,10 @@ function luceFaretti({file,griglia,faretti,quota,passo=.12,ruotata=false,curva:{
             t=O.sub(PS).dot(k).div(r.dot(k)).toVar(),q=PS.add(r.mul(t)).sub(O).toVar(),w=t.abs().mul(T.roughness.mul(T.roughness)).mul(1.5).add(.015).toVar(),dentro=(a,l)=>smoothstep(w.negate(),w,a).mul(smoothstep(w.negate(),w,float(l).sub(a)));
           s.addAssign(vec3(...c).mul(dentro(q.dot(vec3(U.x,U.y,U.z)),lu)).mul(dentro(q.dot(vec3(Z.x,Z.y,Z.z)),lz)).mul(T.step(0,t)).mul(T.min(1,float(.05).div(w).add(.35))))}
         return s.mul(fr).mul(CHIARO).mul(T.saturate(lg.mul(1.6)))})(),
-      vesti=em=>m=>{const c=m.colorNode||materialColor;if(!colori.has(c))colori.set(c,(q=>vec4(q.rgb.mul(tinta),q.a))(vec4(c).toVar()));m.colorNode=colori.get(c);m.aoNode=ao;m.emissiveNode=em;return m};
+      vesti=em=>m=>{const c=m.colorNode||materialColor;if(!colori.has(c))colori.set(c,(q=>vec4(q.rgb.mul(tinta),q.a))(vec4(c).toVar()));m.colorNode=colori.get(c);m.aoNode=oc(ao);m.emissiveNode=oc(em);return m};
     return[vesti(sera),vesti(sera.add(specchi))]};
-  const illumina=m=>{m.aoNode=GIORNO;m.emissiveNode=LUCE_SERA;return m};
+  const GIORNO_=oc(GIORNO),SERA_=oc(LUCE_SERA);
+  const illumina=m=>{m.aoNode=GIORNO_;m.emissiveNode=SERA_;return m};
   /* tutti gli oggetti della stanza, anche i modelli che arrivano dopo (zona forni, giro 137) */
   const tutto=salvo=>{ILLUMINA=m=>{if(m.isMeshStandardNodeMaterial&&!salvo.has(m)&&!m.userData.illuminato){m.userData.illuminato=true;illumina(m)}return m};S.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)})};
   return {SERA,CHIARO,cotta,tutto,illumina}}

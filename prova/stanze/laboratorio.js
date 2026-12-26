@@ -53,7 +53,7 @@ const LEGNI={pine:.7,wwood:.3,ply:.55,plyb:.6,frame:.5,wood:.5};
 function vestiLaboratorio(M){
 const {S,TSL:T,luceFaretti,piastrelle,verniciato,polvere,pietra,texture,allOra,sporca}=M;
 /* luce del giorno cotta e faretti della sera: luceFaretti (prova/attrezzi.js) */
-const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'lab_luce_volume.webp',passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.6},griglia:{origine:[-5.9,.1,-2.4],passo:.1,n:[119,47,49]},faretti:FARETTI.map(f=>f.slice(0,5)),quota:QUOTA});
+const {SERA,CHIARO,illumina,cotta}=luceFaretti({file:'lab_luce_volume.webp',chiusa:true,passo:.07,curva:{giorno:[2.3,.65,.06],sera:[.6,.45],metallo:.6},griglia:{origine:[-5.9,.1,-2.4],passo:.1,n:[119,47,49]},faretti:FARETTI.map(f=>f.slice(0,5)),quota:QUOTA});
 
 /* ---------- materiali ---------- */
 const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;

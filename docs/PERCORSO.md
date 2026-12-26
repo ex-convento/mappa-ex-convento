@@ -687,3 +687,9 @@ Francesco: «sistema il prato visto dall'alto». Tre cause, tutte nel colore del
 - **Verde uniforme:** tinte larghe (umido, verde, paglia) più ciuffi, che si spengono prima di sfarfallare.
 - **Macchie chiare** dietro la chiesa e attorno al convento: terra nuda più scura e rotta ai bordi, prima sembravano macchie di luce.
 - Nessun pezzo o immagine in più; il conto del terreno è un po' più lungo: da guardare la fluidità sul telefono.
+
+## Giro 174 — scala del patio, rettangolo nero dello Studio, prova dell'occhio al sole (26/12/2026)
+Francesco: «Vai» ai primi tre punti dell'elenco.
+- **Scala del patio:** la muffa delle alzate colorava di verde anche il fianco nascosto dal muro; aprendo la sala sembrava vuota. Ora il fianco è tufo.
+- **Studio, P6:** il vano buio era una scatola che dall'alto sporgeva oltre il muro; ora è una lastra nel vano.
+- **Prova, `?occhio=1`:** di giorno, da patio, zona forni, giardino e piazzetta, Laboratorio, Deposito e Studio si vedono più scuri (metà luce), come fa l'occhio di chi sta al sole; entrando si torna subito alla luce piena. Non cambia niente da dentro, dall'alto e di sera. È un numero solo (`OCCHIO` in `prova/attrezzi.js`, mosso dal motore; `chiusa:true` nelle tre sale). **In attesa della scelta di Francesco.**
