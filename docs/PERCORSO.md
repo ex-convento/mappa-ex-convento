@@ -703,3 +703,11 @@ Francesco: «Riusciresti a fare un walk through cinematografico del convento?»
 - **Attrezzi:** `tools/filmato/percorso.js` (inquadrature, tempi, ora del giorno) e `tools/filmato/gira.js` (disegna un fotogramma alla volta). Si gira con «da dentro», così l'edificio resta intero e i muri non sfumano. Il video non è nel progetto.
 - **Difetti della mappa visti girandolo**, corretti: accanto alla porta in cima alla scala del Deposito un buco nero nel muro (ora una lastra d'intonaco fino a terra, `SOTTO` in `prova/stanze/deposito.js`) e un filo bianco sulla parete di fronte.
 - Salendo la scala la volta si apriva come nelle viste dall'alto: solo nel filmato, `intero:true` nella scena.
+
+## Giro 177 — il volo da drone, dal vivo (26/12/2026)
+Francesco, sul filmato del giro 176: «uno strazio aspettare così tanto […] una dronata continua tra tutti gli spazi in maniera più dinamica?». Qui si disegna senza scheda grafica (più di un'ora per 94 secondi); il suo telefono ce l'ha.
+- **`?volo=1`** (`nuova/volo.js`): 66 secondi senza stacchi: piazzetta, porticina, forni, giro in alto nel patio, Laboratorio, Studio, Deposito, scala, giardino, portale, vicolo, e la facciata che si allontana. Virate con il rollio, come un drone vero. Si sceglie la luce (giorno, tramonto, sera); un tocco ferma.
+- **«Vola e salva il video»:** registra mentre vola (`MediaRecorder` sulla tela) e alla fine lo passa al telefono da salvare o condividere. Provato in Chrome (esce un MP4), **non sull'iPhone**: se lì non va, resta la registrazione schermo.
+- **Rotta** in `ROTTA` (secondi e punti), punti guardati in `GUARDA`, velocità in `RITMO`. `tools/verifica/volo.js` con `URTI=1` dice dove si passa a meno di 28 cm da qualcosa: solo la porticina.
+- **Porta in cima alla scala del Deposito:** le ante sono due pezzi col cardine (`anteP5`) e si aprono al passaggio; il muro dietro ha il suo vano. Fuori dal volo tutto è chiuso come prima.
+- Si parte solo quando tutto è arrivato e i programmi grafici sono pronti, per non avere scatti.
