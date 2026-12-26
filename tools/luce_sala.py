@@ -11,6 +11,7 @@ nP = sum(r[2] * r[3] for r in CARTE); P, Q = A[:nP], A[nP:]
 LU = np.array([.2126, .7152, .0722]); MEZZO = float(np.median((Q[:, :3] @ LU)[Q[:, 7] > .8]))
 # la luce del giorno resta alla forza di prima (valore di mezzo in 'livelli', prova/stanze/*_luce.js; nel Laboratorio 0,53 nel volume dei giri 111–132): cambia come si distribuisce, non quanta ce n'è
 K = -np.log(1 - VG) / MEZZO
+if MEZZO < .0005: print('ATTENZIONE: di giorno entra quasi zero luce. Qualcosa tappa le aperture nel calcolo, e la grana ingrandita farebbe macchie (giro 167): controllare che cosa c\'è davanti alle finestre', file=sys.stderr)
 # e la sera uguale: valore di mezzo (0,2) dopo la moltiplicazione per 4 (prima la pietra e il pavimento erano calcolati troppo chiari, e la sala rimbalzava di più)
 KS = VS / 4 / float(np.median((Q[:, 3:6] @ LU)[Q[:, 7] > .8]))
 print('giorno, valore di mezzo', round(MEZZO, 4), 'scala', round(K, 2), '| sera', np.round(np.median(Q[Q[:, 7] > .8][:, 3:6], 0), 4), file=sys.stderr)

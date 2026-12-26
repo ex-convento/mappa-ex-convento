@@ -652,3 +652,9 @@ Francesco: «le schede al di sotto, il titolo, sono migliorabili: non danno ness
 - **Codice:** l'interfaccia è in `nuova/pannello.js`, fuori dal motore; il gioco della gatta usa il motore senza.
 - **Descrizioni delle sette stanze** riscritte: dicono a cosa servono, non com'è fatta la volta.
 - **Tempi** (processore rallentato 4 volte, da fuori): aperta 6,4 s contro 6,1, completa 34,9 contro 34,0, nell'incertezza della misura. Sul telefono la mappa disegna circa un terzo di punti in più: da provare se resta fluida.
+
+## Giro 169 — passaggio alla revisione d'insieme (26/12/2026)
+Francesco: «avviamo una nuova chat […] e facciamole fare una revisione generale, trattando adesso il modello in maniera olistica, come una unica struttura».
+- `docs/REVISIONE-GENERALE.md` riscritta: stato di oggi, che cosa guardare tra una sala e l'altra, difetti già visti, domande aperte.
+- Nel progetto gli strumenti di prova nati ai giri 163–168: `iphone.js`, `tempi.js`, `interfaccia.js`, `gesti.js` in `tools/verifica/`; `viste.js` con immagini di ogni misura.
+- `tools/luce_sala.py` avvisa se di giorno in una sala entra quasi zero luce (era la causa delle macchie nel Deposito).

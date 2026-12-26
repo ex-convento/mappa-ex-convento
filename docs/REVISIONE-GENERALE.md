@@ -1,33 +1,47 @@
-# Giro di revisione generale: da dove si parte
+# Revisione generale: l'edificio come una struttura sola
 
-Scritta alla fine del giro 119 (22 dicembre 2026). Serve a chi apre una sessione nuova per rivedere e migliorare tutta la mappa realistica. Le decisioni e i perché restano in `PERCORSO.md`, le misure nelle schede di `stanze/`.
+Riscritta dopo il giro 168 (26 dicembre 2026) per chi apre una sessione nuova. Prima versione al giro 119, prima revisione al giro 120. Le decisioni e i perché sono in `PERCORSO.md` (i giri vecchi in `PERCORSO-archivio.md`, da cercare con grep), le misure nelle schede di `stanze/`.
+
+## Che cosa ha chiesto Francesco
+«Una revisione generale, trattando adesso il modello in maniera olistica, come una unica struttura.» Finora ogni sala è stata rifatta per conto suo, da vicino e con le sue foto. Adesso conta ciò che sta **tra** le sale e ciò che le tiene insieme: chi gira la mappa deve sentire un edificio vero, non sette modelli accostati.
 
 ## Com'è adesso
-- Online, giri 111–130: Laboratorio e Deposito realistici, facciate, terrazze, giardino, chiesa e Istituti, piazzale con la struttura in corten, dintorni, luci di notte, prima revisione generale (giro 120).
-- Peso della mappa intera sul telefono simulato: 856 pezzi, 728 000 triangoli, 23,7 MB di geometrie, 109 programmi, 14 texture al massimo per programma. Luci con ombre: 8 su 8 allora; dal giro 137 sono 4 e le texture 10 (pesi aggiornati: giro 141).
-- L'iPhone di Francesco apre la mappa (schermate del 22 dicembre). Velocità, fluidità e memoria su un telefono vero non sono mai state misurate.
+- **Sette ambienti, tutti realistici:** esterno (facciata, piazzetta, vicolo, tetti, dintorni), zona forni, patio, Laboratorio, Deposito, Studio, giardino. Si passa dall'uno all'altro con lo zoom, con le porte e con la barra delle stanze.
+- **Interfaccia nuova** (giro 168): ricerca, barra delle stanze, scheda in basso.
+- **Peso** (giro 167): 1 592 000 triangoli, 107 programmi, al massimo 10 texture per programma (i telefoni ne reggono 16), 4 luci con ombre. Il resto della luce è calcolato prima.
+- **Sull'iPhone di Francesco** ultima misura nota: 79 s per completare, prima del giro 164 che ha tolto le attese inutili. Dopo i giri 164–168 non è stato misurato.
+- **Approvati da Francesco, da non cambiare:** pavimenti di Studio, Laboratorio e Deposito con ombre e riflessi; disposizione di Studio e Laboratorio; bancone del bar; barra delle stanze.
 
-## Da guardare: visto ma non sistemato
-1. **Prato dentro l'edificio:** fatto al giro 120.
-2. **Striscia scura tra Laboratorio e Deposito.** Al giro 120 non si è vista: riguardare se Francesco la segnala.
-3. **Notte:** patio e vicolo quasi al buio vanno bene così (Francesco, giro 121).
-4. **Da molto in alto.** Tetti smorzati al giro 123. Restano la ripetizione sul prato e le chiazze chiare dietro la chiesa e sugli Istituti: controllare se si leggono come difetti.
-5. **Luce del Deposito:** rifatta al giro 136.
-6. **Velocità.** Avvio alleggerito al giro 121, disegno ai giri 123 e 125; Francesco la sente più fluida. Restavano 109 programmi da compilare; i pezzi piccoli del Laboratorio sono uniti dal giro 130 (peso aggiornato al giro 131).
-7. **Documenti:** i giri 70–129 sono passati in `PERCORSO-archivio.md` al giro 142.
+## Che cosa guardare, come edificio unico
+Sono domande, non difetti accertati: prima si guarda, poi si corregge.
+1. **Muri e quote.** Lo stesso muro visto dalle due parti: spessore, altezza, spigoli. Volte dentro e tetti fuori: ci stanno? Pavimenti e soglie delle porte P1–P7. Le posizioni delle sale sono in `posizione` (`stanze/<id>.js`), i fili dei muri esterni in `M.comune` (`prova/stanze/esterno.js`).
+2. **Finestre e porte dentro e fuori.** Stessa posizione, misura e infisso da entrambi i lati; che cosa si vede attraverso. Al giro 167 l'infisso esterno del Deposito stava davanti a quello interno e tappava la luce.
+3. **Passaggi.** Percorrere tutto il giro: piazzetta, forni, patio, Laboratorio, Studio, Deposito, scala, giardino, portale, vicolo, piazzetta. Muri che spariscono e tornano (`confini`, `aFianco`, `segue`), salti di luce o di colore sulle soglie, oggetti tagliati.
+4. **Materiali.** Intonaco, tufo, pietra, legno vecchio, ferro, corten, terracotta: lo stesso materiale vero deve avere la stessa grana, scala e tinta ovunque. Contare quante versioni ce ne sono e unire quelle uguali: toglie anche programmi.
+5. **Luce.** Stessa ora in tutte le sale: chiarezza, temperatura, ombre nella stessa direzione, sera. La luce calcolata del Laboratorio, dello Studio e dei forni è precedente al giardino: verificare che le loro finestre non siano tappate come quella del Deposito (`luce_sala.py` ora avvisa).
+6. **Livello di dettaglio.** Una sala molto più ricca di quella accanto si nota: scegliere dove aggiungere e dove alleggerire.
+7. **Struttura del codice.** Quote e misure scritte in più file (per esempio il terreno del giardino: `terra` in `esterno.js`, `g0` in `giardino_muri.js`, `suolo` in `stanze/giardino.js`) sono errori futuri. Portarle in un posto solo, senza cambiare ciò che si vede.
+8. **Documenti.** Schede delle stanze rimaste indietro rispetto ai giri recenti.
+
+### Visti e non sistemati
+- Oltre il portale del giardino la strada finisce nel prato; nella realtà prosegue verso nord-est.
+- Dall'alto, tra Laboratorio e Deposito, la sezione del muro si legge come una fascia bruna scura (schermata di Francesco, 25 dicembre): capire se è un difetto.
+- Accanto al telaio bianco dei faretti del Laboratorio, da lontano, i cavetti diventano una fila di puntini neri.
+- Dal giro 120: ripetizione del prato e chiazze chiare dietro la chiesa e sugli Istituti, visti da molto in alto.
+- Con l'interfaccia nuova il telefono disegna circa un terzo di punti in più: da provare se resta fluida.
 
 ## Da chiedere a Francesco (non inventare)
-- Misure e nomi della zona forni segnati "da confermare" nella sua scheda; nomi delle zone e dei ripiani del Deposito; faretti del Laboratorio accesi di sera.
-- Da fare più avanti (Francesco, giro 121): lo Studio dietro la P4, la porta in cima alla scala del patio, la porta bianca a doghe.
-- Posizione di alberi, casa bianca e strade nei dintorni: prese a occhio dal drone.
-- File grafico dello striscione e QR vero: quelli sul pannello sono ridisegnati a occhio.
-- Le sue foto e i suoi video non sono nel progetto (contengono persone) e una sessione nuova non li ha: se servono, chiederli.
+- Come va l'ultima versione sul suo iPhone: fluidità, tempi (scheda di una stanza, «Misure e dettagli»), posti veri nei forni.
+- Nome del portale (P7), dove portano le porte in cima alle scale del giardino, la P6 dello Studio, la porta in cima alla scala del patio e quella bianca a doghe.
+- Misure e nomi segnati «da confermare» nelle schede.
+- **Foto, video e scan non sono nel progetto** (contengono persone) e una sessione nuova non li ha. Se servono, chiedergli di riallegarli dicendo quali; mai metterli su GitHub.
 
 ## Come verificare
 Server e three.js:
 ```bash
 setsid nohup python3 -m http.server 8123 >/dev/null 2>&1 </dev/null &
-npm pack three@0.187.0 && tar xzf three-0.187.0.tgz   # fuori dal progetto; poi export MAPPA_CDN187=<cartella>/package
+npm pack three@0.187.0 && tar xzf three-0.187.0.tgz   # fuori dal progetto; poi:
+export NODE_PATH=$(npm root -g) MAPPA_CDN187=<cartella>/package
 ```
 Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in `shots/`, fuori da Git):
 
@@ -41,6 +55,19 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 | `facciate.js` | la facciata alta resta un pezzo solo |
 | `gatta.js` | la gatta non cade |
 | `vecchia.js` | la mappa vecchia non è cambiata (prima, dopo, `cmp`): da lanciare da solo, sotto carico la pagina non finisce in tempo |
+| `iphone.js` | imita la scheda grafica dell'iPhone e conta i punti neri: devono essere 0 (giro 164) |
+| `tempi.js` | tempi di apertura su un telefono lento simulato, per confrontare due versioni. Da lanciare da solo |
+| `interfaccia.js` | schermate di ricerca, scheda, barra e pulsanti, chiaro e scuro, telefono e computer |
+| `gesti.js` | la scheda si tira su e giù e si chiude toccando la mappa |
 | `foglio.py` | più schermate in un foglio |
 
+`viste.js` accetta camere libere (`'[[camera],[mira],apertura]'`) e `DIM=1000x750`: è il modo per guardare da vicino un punto preciso.
+Con solo alcune stanze caricate mettere sempre anche `esterno`: senza, certi oggetti risultano coperti e non si disegnano.
+
 Senza scheda grafica una mappa intera impiega 60–90 secondi: due browser insieme al massimo, e solo le stanze necessarie. Le fessure e gli sfarfallii si cercano di notte e di taglio: è così che Francesco ha trovato quelli del giro 118.
+
+## Come lavorare con Francesco
+- Segue dal telefono: risposte in italiano, corte, parole semplici, prima il risultato. Mai nomi di file o di funzioni.
+- Vuole vedere: un'immagine prima/dopo vale più della spiegazione. Pubblicare da soli ciò che si può annullare.
+- Se dà una foto, guardarla ingrandita prima di modellare e ricalcare la forma vera. «Precisamente come nella foto» è la sua misura.
+- Dire con onestà che cosa non è stato provato sul suo iPhone.
