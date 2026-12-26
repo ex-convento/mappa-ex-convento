@@ -23,6 +23,7 @@ export default {
 };
 
 function costruisci(M){
+if(window.GIOCO)M.S.userData.gioco={fermi:[[-1.46,.16,-1.62],[.74,.26,3.05]]};   /* gioco della gatta (gatta/riconosci.js): la vasca piena d'acqua, il vaso del cactus grande */
 const {THREE,S,MAT,tinta,rilievoFoto,riflesso,std,pietra,piu,foto,fotoTassello,modello,B,C,Bm,Bp,geoPietra,gruppo,metti,anello,uvMetri,parete,fotoMuro,tornito,tubo,caso,copie,copieB,lato,fondale}=M;
 /* fori misurati sulle foto ritoccate (giro 30), in coordinate del patio: [centro lungo il muro, larghezza, quota, altezza, arco?].
    Ogni foro si scrive una volta sola e serve al muro, alla sua foto e al telaio */

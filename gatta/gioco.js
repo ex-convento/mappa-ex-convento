@@ -96,7 +96,10 @@ function muovi(dt){
     if(gr!==null&&gr!==false){pos.x=a3.x;pos.y=gr+.005;pos.z=a3.z;vel.x=vx;vel.z=vz;suolo=true;continue}
     pos.x=a3.x;pos.y=a3.y-RAGGIO;pos.z=a3.z}
   /* in bilico su uno spigolo con il vuoto sotto la pancia: scivola giù invece di restare per aria */
-  if(orlo&&!presa){t3.set(pos.x,pos.y+RAGGIO,pos.z);if(!mondo.raggio(t3,gd,RAGGIO+.07).length){const l=Math.hypot(orlo.x,orlo.z)||1;pos.x+=orlo.x/l*dt*.9;pos.z+=orlo.z/l*dt*.9}}
+  if(orlo&&!presa){t3.set(pos.x,pos.y+RAGGIO,pos.z);if(!mondo.raggio(t3,gd,RAGGIO+.07).length){const l=Math.hypot(orlo.x,orlo.z)||1;let ox=orlo.x/l,oz=orlo.z/l;
+      /* se un muro dall'altra parte la tiene lì, si gira la spinta finché trova dove scendere */
+      if(fermaDa&&Math.hypot(pos.x-fermaDa[0],pos.z-fermaDa[1])>.06)fermaDa=null;fermaDa??=[pos.x,pos.z,0];fermaDa[2]+=dt;const g=Math.floor(fermaDa[2]/.35);if(g){const a=Math.atan2(ox,oz)+(g%2?1:-1)*Math.ceil(g/2)*.7;ox=Math.sin(a);oz=Math.cos(a)}
+      pos.x+=ox*dt*.9;pos.z+=oz*dt*.9}else fermaDa=null}else fermaDa=null
   /* rete di sicurezza: se cade sotto il terreno torna all'ultimo punto sicuro */
   const sotto=pos.y<-.3&&pos.z>-26;   /* dentro e attorno al convento non c'è niente così in basso */
   if(suolo&&mag<.08&&!sotto)salvo=[pos.x,pos.y,pos.z];
@@ -183,7 +186,7 @@ const tastiera=new Set();
 function leggiTastiera(){if(!tastiera.size&&!levetta)return;if(levetta)return;
   const k=c=>tastiera.has(c);ingresso.x=(k('KeyD')||k('ArrowRight')?1:0)-(k('KeyA')||k('ArrowLeft')?1:0);ingresso.y=(k('KeyW')||k('ArrowUp')?1:0)-(k('KeyS')||k('ArrowDown')?1:0);
   ingresso.corsa=k('ShiftLeft')||k('ShiftRight')}
-let levetta=null;
+let levetta=null,persa=null,fermaDa=null;   /* fermaDa: in bilico su uno spigolo, da dove e da quanto */
 function comandi(){
   const box=$('comandi'),base=$('levetta'),pomo=$('pomo'),bt=$('salta'),au=$('audio');
   /* l'audio si apre al primo gesto (regola dei browser: con il dito vale quando si alza, non quando si appoggia); il pulsante toglie e rimette le fusa */
@@ -192,7 +195,7 @@ function comandi(){
   au.addEventListener('click',()=>{au.blur();FUSA.muto=!FUSA.muto;segnaAudio();FUSA.fusa(fusa)});
   addEventListener('keydown',e=>{if(e.code==='Space'){ingresso.salta=true;e.preventDefault()}else if(e.code==='KeyE'||e.code==='KeyF')zampa();else if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){tastiera.add(e.code);e.preventDefault()}});
   addEventListener('keyup',e=>{tastiera.delete(e.code);if(!tastiera.size&&!levetta){ingresso.x=ingresso.y=0;ingresso.corsa=false}});
-  addEventListener('resize',()=>{levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');base.style.left=base.style.top='';pomo.style.transform=''});
+  addEventListener('resize',()=>{persa=levetta?.id??null;levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');base.style.left=base.style.top='';pomo.style.transform=''});
   addEventListener('blur',()=>{tastiera.clear();ingresso.x=ingresso.y=0});
   bt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ingresso.salta=true;bt.classList.add('giu')});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>bt.addEventListener(k,()=>bt.classList.remove('giu')));
@@ -202,13 +205,16 @@ function comandi(){
   box.addEventListener('pointerdown',e=>{const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
     box.setPointerCapture(e.pointerId);
     /* il pollice sinistro (tocco nella metà sinistra) fa nascere la levetta dove si appoggia */
-    if(e.pointerType!=='mouse'&&x<r.width/2&&!levetta){levetta={id:e.pointerId,x,y};base.style.left=x+'px';base.style.top=y+'px';base.classList.add('su');pomo.style.transform='';return}
+    if(e.pointerType!=='mouse'&&x<r.width/2&&!levetta){nasce(e,x,y);return}
     if(!giro)giro={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  const nasce=(e,x,y)=>{levetta={id:e.pointerId,x,y};base.style.left=x+'px';base.style.top=y+'px';base.classList.add('su');pomo.style.transform=''};
   box.addEventListener('pointermove',e=>{
+    /* il telefono si è girato con il dito ancora sulla levetta: rinasce dove si trova il dito */
+    if(persa!==null&&e.pointerId===persa&&!levetta){persa=null;const r=box.getBoundingClientRect();nasce(e,e.clientX-r.left,e.clientY-r.top);return}
     if(levetta&&e.pointerId===levetta.id){const r=box.getBoundingClientRect();let dx=e.clientX-r.left-levetta.x,dy=e.clientY-r.top-levetta.y;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}
       pomo.style.transform=`translate(${dx}px,${dy}px)`;ingresso.x=dx/R;ingresso.y=-dy/R;ingresso.corsa=false;return}
     if(giro&&e.pointerId===giro.id){camYaw-=(e.clientX-giro.x)*.008;camPitch=Math.max(-.25,Math.min(.9,camPitch+(e.clientY-giro.y)*.005));giro.x=e.clientX;giro.y=e.clientY;tManuale=performance.now()}});
-  const fine=e=>{if(levetta&&e.pointerId===levetta.id){levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');base.style.left=base.style.top='';pomo.style.transform=''}
+  const fine=e=>{if(e.pointerId===persa)persa=null;if(levetta&&e.pointerId===levetta.id){levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');base.style.left=base.style.top='';pomo.style.transform=''}
     if(giro&&e.pointerId===giro.id)giro=null};
   box.addEventListener('pointerup',fine);box.addEventListener('pointercancel',fine);
   box.addEventListener('wheel',e=>{camD=Math.max(.7,Math.min(3,camD*(1+Math.sign(e.deltaY)*.1)));e.preventDefault()},{passive:false});
