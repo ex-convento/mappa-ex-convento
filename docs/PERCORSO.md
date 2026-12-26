@@ -674,3 +674,6 @@ Francesco: «una revisione generale, trattando adesso il modello in maniera olis
 - **Attrezzo:** `tools/verifica/aperta.js` tiene aperta la mappa e scatta a richiesta: 3 secondi a vista invece di 25.
 - **Materiali:** contati, quasi tutte le immagini sono già condivise tra le sale (tufo, intonaco, piastrelle, finiture). Niente da unire.
 - **Peso:** 1 592 800 triangoli, 108 programmi come la versione di prima misurata lo stesso giorno (la guida diceva 107), al massimo 10 texture. Nessun punto nero con l'imitazione dell'iPhone. Da provare sul telefono.
+
+## Giro 171 — prova: la pianta dei muri a terra (26/12/2026)
+Con una sala aperta, al posto dei muri tolti restavano strisce di terreno grigio e le sale sembravano staccate. Francesco ha detto sì a una prova: con `?pianta=1` il terreno mostra la pianta dei muri in pietra chiara; le stanze non disegnate restano grigie. È un conto nel colore del terreno (`prova/stanze/dintorni.js`): nessun pezzo e nessuna immagine in più; misurati 109 programmi contro 108. Senza l'indirizzo la mappa non cambia. **In attesa della sua scelta:** se piace diventa fissa, altrimenti si toglie.
