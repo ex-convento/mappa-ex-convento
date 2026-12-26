@@ -2,7 +2,7 @@
 
 Pagina `gatta/index.html` (giro 100). Usa le stanze della mappa nuova tramite `nuova/motore.js` con `window.GIOCO`.
 
-- File: `gatta/gioco.js` (comandi, movimento, aggrapparsi, camera), `gatta/mondo.js` (collisioni con three-mesh-bvh), `gatta/totore.js` (la gatta), `gatta/posti.js` (posti preferiti, fusa e suoni), `gatta/riconosci.js` (quali oggetti si muovono), `gatta/fisica.js` (come cadono e si rompono).
+- File: `gatta/gioco.js` (comandi, movimento, aggrapparsi, camera), `gatta/mondo.js` (collisioni con three-mesh-bvh), `gatta/totore.js` (la gatta), `gatta/posti.js` (posti preferiti, fusa e suoni), `gatta/scoperte.js` (dieci scoperte e conto dei danni), `gatta/riconosci.js` (quali oggetti si muovono), `gatta/fisica.js` (come cadono e si rompono).
 - Partenze (coordinate del mondo): patio, zona forni, esterno, Laboratorio, Deposito, Studio, giardino (qui il terreno compare qualche secondo dopo); `?stanza=` sceglie.
 - Misure: capsula raggio 0,12 m alta 0,24 m; salto fino a 1 m, aggrappandosi fino a ~1,5 m (bordo al massimo 30 cm sopra la testa, giro 106); gradini fino a 22 cm; camminata 1,1 m/s, corsa 2,8 m/s.
 - Posti preferiti (giro 106, `gatta/posti.js`): sedie rosse del patio (0,4 m), tavolo nero della zona forni (0,82 m), cima della scaffalatura del Laboratorio (1,9 m), muretto oltre il vicolo (cima a 1,03 m). Fusa sintetizzate con WebAudio, pulsante 🔊/🔇. Per aggiungerne uno: quota del piano e zona (cerchio o rettangolo) in `POSTI`.
@@ -18,6 +18,7 @@ Pagina `gatta/index.html` (giro 100). Usa le stanze della mappa nuova tramite `n
   - Restano fermi: le ceramiche nella vetrina chiusa dello Studio, le bottiglie dietro il vetro del frigo, le piante grandi del patio con il loro vaso, la vasca piena d'acqua, l'esterno. L'ombra morbida calcolata sul ripiano resta dov'era l'oggetto.
 - **Zampata:** pulsante Zampa, o tasto E o F: spinge fino a tre oggetti davanti a Totore.
 - **Dove si gira:** `ZONE` in `gatta/gioco.js`, rettangoli che si toccano. Nel giardino si arriva dalla scala del Deposito: nel gioco un'anta della porta P5 è aperta (`anteP5` in `gatta/gioco.js`).
-- Prova degli oggetti: `node tools/verifica/gatta_oggetti.js`.
-- Da fare: miagolio, altre piccole cose da scoprire.
+- Prova degli oggetti: `node tools/verifica/gatta_oggetti.js`. Prova delle scoperte: `node tools/verifica/gatta_scoperte.js`.
+- Scoperte (giro 186): i posti stanno in `gatta/posti.js` (nome, indizio, zona), gomitolo e aloe in `gatta/scoperte.js`. Il gomitolo è disegnato in `prova/stanze/laboratorio_arredi.js`, solo nel gioco. Per un posto nuovo: controllare che ci si arrivi saltando (salto 1 m, presa fino a circa 1,5 m) e aggiungerlo alla prova.
+- Da fare: miagolio; animazioni da ferma più vive; qualcosa da rincorrere; Totore nascosta nella mappa normale come ingresso al gioco.
 - Aspetto di Totore: tigrata torbie (bruno-grigio con strisce scure e chiazze rame), mento bianco, naso rosa, occhi verdi. Modello: Somali Cat Animated ver 1.2 (DreamNoms, CC-BY), con il pelo di Francesco, collo più corto e coda più sottile, preparato da `tools/prepara_totore.py` in `gatta/modelli/totore.glb` (giri 102–103); animazioni semplificate, 544 KB (giro 106); `?gatta=semplice` per la gattina di forme.

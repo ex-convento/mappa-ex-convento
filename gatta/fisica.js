@@ -11,7 +11,7 @@
    Ricaricando la pagina tutto torna al suo posto. ===== */
 const G=9.8,PASSO=1/120,SVEGLI=28,GRANDE=.1,ROTTURA=2.3,COCCI=7,COCCI_MAX=260,SPESSO=.0035;
 
-export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
+export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{},rotto=()=>{}}={}){
   const corpi=[],rotti=[],V3=()=>new T.Vector3(),v1=V3(),v2=V3(),v3=V3(),n=V3(),r=V3(),q1=new T.Quaternion(),q2=new T.Quaternion(),bb=new T.Box3(),m1=new T.Matrix4(),m2=new T.Matrix4(),UNO=new T.Vector3(1,1,1);
   let resto=0,mossi=0;const daRompere=[],stanze=new Map();
   const stanza=st=>{if(!stanze.has(st)){const inv=st.matrixWorld.clone().invert(),p=V3(),q=new T.Quaternion();inv.decompose(p,q,V3());const g=new T.Quaternion();st.matrixWorld.decompose(V3(),g,V3());stanze.set(st,{inv,q,g})}return stanze.get(st)};
@@ -192,7 +192,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
       R.cocci.push(x)});
     b.me.children.forEach(m=>m.geometry.dispose());
     rotti.push(R);let tot=rotti.reduce((s,x)=>s+x.cocci.length,0);while(tot>COCCI_MAX){const v=rotti.shift();tot-=v.cocci.length;v.mesh.forEach(({m})=>{m.removeFromParent();m.geometry.dispose()})}
-    suona({rotto:true,x:b.pos.x,y:b.pos.y,z:b.pos.z})}
+    rotto(b);suona({rotto:true,x:b.pos.x,y:b.pos.y,z:b.pos.z})}
   function disegna(R){const {inv}=stanza(R.st),M=R.cocci.map(c=>c&&m1.clone().compose(c.pos,c.q,UNO).premultiply(inv).multiply(m2.makeTranslation(-c.cl.x,-c.cl.y,-c.cl.z)).elements);
     for(const {m,chi,p0,n0} of R.mesh){const P=m.geometry.attributes.position,N=m.geometry.attributes.normal,A=P.array,B=N?.array;
       for(let i=0,j=0;i<chi.length;i++,j+=3){const e=M[chi[i]];if(!e){A[j]=A[j+1]=A[j+2]=0;continue}const x=p0[j],y=p0[j+1],z=p0[j+2];A[j]=e[0]*x+e[4]*y+e[8]*z+e[12];A[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];A[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
