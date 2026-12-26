@@ -443,9 +443,11 @@ const TUTTE_SALE=['laboratorio','studio','deposito','patio','zona-forni'],SI_VED
   [p=>p.z>-3.3&&p.z<2.7&&p.y<4.6&&p.x<6,TUTTE_SALE],
   [p=>p.z>=2.7&&p.z<9&&p.y<4.8&&p.x<6.6,p=>p.x<-3.6&&p.y>2.35?['deposito','laboratorio','esterno','giardino']:['deposito','laboratorio','patio','studio']],
   [p=>p.z>=9&&p.x<10,p=>p.z>11.8?['esterno','giardino']:['esterno','giardino','deposito']],
-  [p=>p.z>2,['esterno','giardino']],
-  [p=>p.z>-19.45&&p.z<=-3.3&&p.x<-.9,p=>p.z<-18.4?['esterno','zona-forni','patio','laboratorio']:p.z<-13.5?['zona-forni','patio','laboratorio']:p.z<-11.9?['esterno','zona-forni','patio','laboratorio']:['esterno','zona-forni','patio','laboratorio','deposito']],
-  [p=>p.z<-19,p=>p.y<12?['esterno','zona-forni','patio']:['esterno','patio','giardino']],[()=>true,['esterno']]];
+  [p=>p.z>2,['esterno','giardino','deposito']],
+  /* fuori dal portone le stanze stanno accese da prima che si vedano (giro 183): dalla porticina si vede in fila fino al Deposito, e accese una alla volta sembravano ancora in carico; in salita i
+     forni si spegnevano di colpo. Di lato alla porticina (x > 0) dentro si vedono solo i forni: Patio, Laboratorio e Deposito, che sono 170 pezzi, restano spenti */
+  [p=>p.z<-17&&p.x>0,['esterno','zona-forni','giardino']],
+  [p=>p.z>-19.45&&p.z<=-3.3&&p.x<-.9||p.z<-17,['esterno','zona-forni','patio','laboratorio','deposito']],[()=>true,['esterno']]];
 function fotogrammaVolo(t){if(DRONE.passo&&t-ultimoVolo<DRONE.passo-5)return;ultimoVolo=t;const k=DRONE.f(cam,ctl,t),p=cam.position;
   let v=SI_VEDE.find(([f])=>f(p))[1];if(typeof v==='function')v=v(p);if(DRONE.tutto)v=Object.keys(AMB);Object.values(AMB).forEach(a=>{a.grp.visible=v.includes(a.id)});porteVolo(k,!v.includes('deposito'));
   if(OCCHIO_SU){const g=Math.max(0,Math.min(1,(ORA_ORA-7)/2,(18-ORA_ORA)/2)),dentro=p.z<9&&p.y<4.8&&(p.x<-6.45&&p.z>-3.3||p.z>-2.9&&p.x<6),x=dentro?1:1-.5*g;AT.OCCHIO.value+=(x-AT.OCCHIO.value)*.1}
