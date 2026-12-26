@@ -696,3 +696,9 @@ Francesco: «Vai» ai primi tre punti dell'elenco.
 
 ## Giro 175 — l'occhio al sole per tutti (26/12/2026)
 Francesco, vista la prova del giro 174: «Sì, metti la luce nuova». Di giorno, da fuori, le sale chiuse si vedono più scure; `?occhio=0` lo spegne per confrontare. Una sala chiusa nuova va aggiunta a `CHIUSE` in `nuova/motore.js` e vuole `chiusa:true` in `luceFaretti`.
+
+## Giro 176 — il filmato del convento (26/12/2026)
+Francesco: «Riusciresti a fare un walk through cinematografico del convento?»
+- **Il giro** (94 secondi): un piano sequenza di 42 secondi dal cielo alla porticina, zona forni, patio e Laboratorio, senza stacchi; poi Studio, Deposito, la scala, il giardino mentre scende la sera, la facciata accesa.
+- **Attrezzi:** `tools/filmato/percorso.js` (inquadrature, tempi, ora del giorno) e `tools/filmato/gira.js` (disegna un fotogramma alla volta). Si gira con «da dentro», così l'edificio resta intero e i muri non sfumano. Il video non è nel progetto.
+- La mappa non cambia.
