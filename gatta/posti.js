@@ -18,11 +18,12 @@ export function segnaTrovato(id){const t=trovati();if(t.includes(id))return fals
 /* ---------- le fusa: sintetizzate (nessun file audio, nessuna licenza). Rumore scuro filtrato, pulsato a 25 colpi al secondo
    come le fusa vere, con il respiro lento (più forte in uscita). Il suono parte solo dopo un tocco o un tasto (regola dei browser). */
 export function creaFusa(){
-  let ctx=null,out=null,on=false,muto=false;
+  let ctx=null,scoppio=null,out=null,on=false,muto=false;
   try{muto=localStorage.getItem('totore-muto')==='1'}catch(e){}
   function prepara(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     ctx=new AC();const sr=ctx.sampleRate,n=sr*2,buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0);
     let b=0;for(let i=0;i<n;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3.5}
+    scoppio=ctx.createBuffer(1,sr*.06|0,sr);{const q=scoppio.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}
     const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
     const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
     const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.Q.value=.9;
@@ -40,6 +41,12 @@ export function creaFusa(){
   function fusa(si){si=si&&!muto;if(!ctx||si===on)return;on=si;const t=ctx.currentTime;
     if(ctx.state!=='running')ctx.resume();
     out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.setTargetAtTime(si?.9:0,t,si?.5:.2)}
-  return{sblocca(){prepara();if(ctx&&ctx.state!=='running')ctx.resume()},fusa,
+  /* ---------- un coccio che batte (giro 177): tre toni smorzati, più acuti se è piccolo, e un colpo secco di rumore ---------- */
+  let ultimi=[];
+  function colpo({forza,misura,lontano=1}){if(!ctx||muto||ctx.state!=='running')return;const t=ctx.currentTime;ultimi=ultimi.filter(x=>x>t);if(ultimi.length>9)return;
+    const vol=Math.min(1,forza/3)**1.3*.34/(1+lontano*lontano*.5);if(vol<.004)return;const f=Math.max(480,Math.min(3400,210/misura))*(.9+Math.random()*.2),dur=.09+.12*Math.min(1,misura/.25);ultimi.push(t+dur*2);
+    [[1,1,1],[2.32,.5,.6],[4.25,.28,.35]].forEach(([k,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(vol*a,t);g.gain.exponentialRampToValueAtTime(1e-4,t+dur*d*2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur*d*2+.02)});
+    const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=scoppio;b.type='bandpass';b.frequency.value=Math.min(5200,f*1.7);b.Q.value=.8;g.gain.setValueAtTime(vol*1.6,t);g.gain.exponentialRampToValueAtTime(1e-4,t+.045);s.connect(b).connect(g).connect(ctx.destination);s.start(t)}
+  return{colpo,sblocca(){prepara();if(ctx&&ctx.state!=='running')ctx.resume()},fusa,
     get muto(){return muto},set muto(v){muto=v;try{localStorage.setItem('totore-muto',v?'1':'0')}catch(e){}if(v)fusa(false)},
     get attive(){return on}}}

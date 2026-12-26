@@ -703,3 +703,12 @@ Francesco: «Riusciresti a fare un walk through cinematografico del convento?»
 - **Attrezzi:** `tools/filmato/percorso.js` (inquadrature, tempi, ora del giorno) e `tools/filmato/gira.js` (disegna un fotogramma alla volta). Si gira con «da dentro», così l'edificio resta intero e i muri non sfumano. Il video non è nel progetto.
 - **Difetti della mappa visti girandolo**, corretti: accanto alla porta in cima alla scala del Deposito un buco nero nel muro (ora una lastra d'intonaco fino a terra, `SOTTO` in `prova/stanze/deposito.js`) e un filo bianco sulla parete di fronte.
 - Salendo la scala la volta si apriva come nelle viste dall'alto: solo nel filmato, `intero:true` nella scena.
+
+## Giro 177 — Totore fa cadere le cose, e va in giardino (26/12/2026)
+Francesco: «quanto sarebbe difficile fare in modo che gli oggetti, quando Totore li urta, cadano»; vista la proposta, «Vai».
+- **Oggetti:** 148 pezzi della zona forni scivolano, cadono, rotolano e si urtano. Restano fusi nella loro mesh finché non si toccano, così l'apertura non costa di più; staccarne uno non aggiunge programmi. Fisica scritta apposta (`gatta/fisica.js`): una libreria pronta sarebbe stata un altro file pesante da scaricare.
+- **Zampata:** pulsante nuovo, con la zampa davanti che si allunga. I colpi si sentono, sintetizzati come le fusa.
+- **Senza cocci:** le cose cadono ma non si rompono, perché sono copie di ceramiche vere. Da decidere con Francesco.
+- **Giardino:** i confini del gioco erano quelli di prima del giro 165 e la porta in cima alla scala del Deposito era chiusa. Ora nel gioco un'anta è aperta; nella mappa resta chiusa come prima.
+- **Mappa normale:** geometria della zona forni e del Deposito identica a prima (confrontati vertici e indici).
+- Prima una stanza sola: le altre dopo la prova di fluidità sul telefono.

@@ -90,7 +90,7 @@ const soff=z=>4.34+(z-TAGLIO)*.17,ZF=8.95;
   lato(parete({da:[X0-.1,7.8],a:[X0-.1,ZF],h:u=>soff(7.8+u),sp:.2,mat:MURO}),'ovest','nord');
   /* tra il filo della volta e il soffitto, sulla parete ovest */
   lato(parete({da:[X0-.1,TAGLIO],a:[X0-.1,7.8],base:3,h:u=>soff(TAGLIO+u),sp:.1996,mat:MURO}),'ovest');
-  lato(parete({da:[X0,ZF+.05],a:[XS+.2,ZF+.05],base:2.3,h:soff(ZF),sp:.1,mat:MURO}),'nord')}
+  lato(parete({da:[X0,ZF+.05],a:[XS+.2,ZF+.05],base:2.3,h:soff(ZF),sp:.1,mat:MURO,fori:window.GIOCO?[{punti:[[.54,2.615],[1,2.615],[1,4.5],[.54,4.5]]}]:[]}),'nord')}
 /* parapetto della scala: resta sempre (nessuno: non segue lo spaccato) */
 lato(parete({da:[-4.85,5.5],a:[-4.85,7.79],h:u=>1.7+u*.73,sp:.2,mat:MURO}),'nessuno');
 
@@ -123,8 +123,10 @@ const BATT={c:0x6d5a45,r:.5,u:.5,p:.5},LEGNO={c:0x3a2219,r:.6,u:.7,p:.3,g:[.9,0,
 {const p=pezzi(),b=(x0,z0,x1,z1)=>{const l=Math.hypot(x1-x0,z1-z0);p.b(l,.075,.014,BATT,(x0+x1)/2,0,(z0+z1)/2,[-Math.atan2(z1-z0,x1-x0)])};
   b(-4.1,NB-.006,EB,NB-.006);b(EB-.006,SB,EB-.006,NB);b(3.77,SB+.006,EB,SB+.006);b(-3.08,SB+.006,2.51,SB+.006);b(-3.08-.006,2.9,-3.08-.006,SB);b(-4.1+.006,2.9,-4.1+.006,4.12);b(2.51+.006,2.9,2.51+.006,SB);b(3.77-.006,2.9,3.77-.006,SB);b(-4.1+.006,5.02,-4.1+.006,NB);
   p.mesh()}
+/* nel gioco della gatta l'anta di destra è aperta verso la sala, o Totore non arriverebbe in giardino (giro 177) */
 /* porta in cima alla scala: due ante di legno scuro con una stanga, e il telaio che chiude fino ai muri (restava una fessura di 3 cm, giro 170) */
-{const p=pezzi();[-5.985,-4.962].forEach(x=>p.b(.05,1.93,.07,LEGNO,x,2.62,ZF-.035));p.b(1.07,.05,.07,LEGNO,-5.475,4.51,ZF-.035);p.b(.98,1.9,.05,LEGNO,-5.475,2.62,ZF-.04);[-.25,.25].forEach(x=>[.12,1.02].forEach(y=>p.b(.38,.76,.02,LEGNO,-5.475+x,2.62+y,ZF-.07)));p.b(.012,1.9,.06,0x0d0807,-5.475,2.62,ZF-.045);p.b(.05,1.0,.025,{c:0x7c5232,r:.6,g:[1,0,0]},-5.42,2.95,ZF-.085);
+{const p=pezzi();[-5.985,-4.962].forEach(x=>p.b(.05,1.93,.07,LEGNO,x,2.62,ZF-.035));p.b(1.07,.05,.07,LEGNO,-5.475,4.51,ZF-.035);if(window.GIOCO){[[-5.72,ZF-.04,0],[-5.03,ZF-.31,1.5]].forEach(([x,z,a])=>p.con(x,2.62,z,a,p=>{p.b(.49,1.9,.05,LEGNO,0,0,0);[.12,1.02].forEach(y=>p.b(.38,.76,.02,LEGNO,0,y,-.03))}))}
+  else{p.b(.98,1.9,.05,LEGNO,-5.475,2.62,ZF-.04);[-.25,.25].forEach(x=>[.12,1.02].forEach(y=>p.b(.38,.76,.02,LEGNO,-5.475+x,2.62+y,ZF-.07)));p.b(.012,1.9,.06,0x0d0807,-5.475,2.62,ZF-.045);p.b(.05,1.0,.025,{c:0x7c5232,r:.6,g:[1,0,0]},-5.42,2.95,ZF-.085)}
   lato(p.mesh(),'nord')}
 /* finestra: infisso scuro in fondo alla nicchia, davanzale inclinato; il vetro lascia passare il sole (non fa ombra) */
 const VETRO=new THREE.MeshStandardNodeMaterial({color:0x33414c,roughness:.2,emissive:0xc9dcee,emissiveIntensity:1});
