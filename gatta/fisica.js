@@ -1,4 +1,4 @@
-/* ===== OGGETTI CHE CADONO (gatta/, giro 177) =====
+/* ===== OGGETTI CHE CADONO (gatta/, giro 178) =====
    Tazze, vasi e coccetti restano fusi nella mesh della loro zona (una sola, veloce sul telefono) finché Totore non li tocca. Quali sono lo dice la
    stanza con p.mobile() (prova/attrezzi.js): ogni mesh porta in userData.mobili i tratti del suo indice. Al primo urto il tratto si svuota e
    l'oggetto diventa una mesh sua con lo stesso materiale (nessun programma nuovo) e un corpo rigido.

@@ -19,7 +19,7 @@ export function creaMondo(T,S,{escludi=()=>false}={}){
        con le sue pendenze, sì (terreno, in prova/stanze/esterno.js, giro 116) */
     const sz=box.getSize(d);if((sz.x>120||sz.z>120)&&!o.userData.terreno)return;
     pezzi.push({o,g,mw,inv:mw.clone().invert(),box})}
-  /* mesh con oggetti che possono cadere (userData.mobili, giro 177): qui entra senza quelli, che vanno a fisica.js; la mesh disegnata non cambia */
+  /* mesh con oggetti che possono cadere (userData.mobili, giro 178): qui entra senza quelli, che vanno a fisica.js; la mesh disegnata non cambia */
   const mobili=[];function senzaMobili(o){const g=new T.BufferGeometry(),I=o.geometry.index.array,L=[];let k=0;for(const [da,n] of o.userData.mobili){for(;k<da;k++)L.push(I[k]);k=da+n}for(;k<I.length;k++)L.push(I[k]);
     g.setAttribute('position',o.geometry.attributes.position);g.setIndex(L);mobili.push(o);return g}
   /* raccoglie i pezzi della scena non ancora visti (anche delle stanze non ancora accese: si scontrano lo stesso) */

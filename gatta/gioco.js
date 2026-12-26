@@ -8,7 +8,7 @@
      Computer: WASD o frecce, spazio per saltare, Maiusc per correre, trascinando con il mouse si gira la vista, rotella per la distanza.
    - Aggrapparsi (giro 106): un salto che arriva poco sotto un bordo finisce con Totore che si tira su.
    - Posti preferiti (posti.js, giro 106): fermandosi lì si accuccia e fa le fusa; quelli trovati si contano.
-   - Oggetti che cadono (fisica.js, giro 177): Totore urta tazze e vasi o li spinge giù con la zampa (pulsante, tasto E o F).
+   - Oggetti che cadono (fisica.js, giro 178): Totore urta tazze e vasi o li spinge giù con la zampa (pulsante, tasto E o F).
    Diagnostica: window.gatta (stato, comanda, salta, metti). ===== */
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 const Q=new URLSearchParams(location.search);
@@ -24,7 +24,7 @@ const RAGGIO=.12,ALTO=.24,          /* capsula: sfere di raggio 0,12 m da 0,12 a
   CAMDIST=1.45;                     /* camera: 1,45 m dalla testa della gatta, guardando un po' dall'alto (camPitch) */
 const V0=Math.sqrt(2*GRAV*SALTO);
 /* terreno attorno al convento (il disco del motore, a -3 cm): fa da fondo ovunque, così oltre il bordo dei pavimenti non si cade nel vuoto;
-   zone in cui si gira: x min, x max, z min, z max (giro 107; dal giro 177 anche il giardino). Si toccano, e tra una e l'altra si passa: convento con
+   zone in cui si gira: x min, x max, z min, z max (giro 107; dal giro 178 anche il giardino). Si toccano, e tra una e l'altra si passa: convento con
    piazzale e vicolo, giardino, gazebo del bar, portale. Dietro il gazebo e oltre il portale il terreno finisce */
 const FONDO=-.75,ZONE=[[-22,12,-36,8],[-20.9,9.3,8,16.6],[1.7,8.9,16.6,20],[9.3,13.6,12.7,15.2]];
 /* il punto permesso più vicino */
@@ -48,6 +48,8 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   /* pezzi che sfumano o spariscono quando stanno tra la camera e la gatta: muri, volte, lati dello spaccato, pezzi dell'esterno */
   for(const a of Object.values(api.AMB)){a.walls.forEach(w=>segna(w.me));a.volte.forEach(segna);(a.LATI||[]).forEach(l=>l.objs.forEach(segna))}
   api.S.traverse(o=>{if(o.userData.infisso)segna(o)});   /* le porte aperte (giro 139) */
+  /* porta in cima alla scala del Deposito (P5): un'anta aperta, o Totore non arriverebbe in giardino (giro 178) */
+  api.S.traverse(o=>{if(o.name==='anteP5_fuori')o.visible=false;else if(o.name==='anteP5'&&o.userData.apre>0){o.rotation.y=o.userData.apre*1.5;o.updateMatrixWorld(true)}});
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
   oggetti=creaOggetti(T,mondo,{suona:c=>FUSA.colpo({...c,lontano:Math.hypot(c.x-pos.x,c.y-pos.y,c.z-pos.z)}),fermi:()=>G.ombre()});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],p[3]??.5,p[1],p[2]);

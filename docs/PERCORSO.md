@@ -704,11 +704,19 @@ Francesco: «Riusciresti a fare un walk through cinematografico del convento?»
 - **Difetti della mappa visti girandolo**, corretti: accanto alla porta in cima alla scala del Deposito un buco nero nel muro (ora una lastra d'intonaco fino a terra, `SOTTO` in `prova/stanze/deposito.js`) e un filo bianco sulla parete di fronte.
 - Salendo la scala la volta si apriva come nelle viste dall'alto: solo nel filmato, `intero:true` nella scena.
 
-## Giro 177 — Totore fa cadere le cose, e va in giardino (26/12/2026)
+## Giro 177 — il volo da drone, dal vivo (26/12/2026)
+Francesco, sul filmato del giro 176: «uno strazio aspettare così tanto […] una dronata continua tra tutti gli spazi in maniera più dinamica?». Qui si disegna senza scheda grafica (più di un'ora per 94 secondi); il suo telefono ce l'ha.
+- **`?volo=1`** (`nuova/volo.js`): 66 secondi senza stacchi: piazzetta, porticina, forni, giro in alto nel patio, Laboratorio, Studio, Deposito, scala, giardino, portale, vicolo, e la facciata che si allontana. Virate con il rollio, come un drone vero. Si sceglie la luce (giorno, tramonto, sera); un tocco ferma.
+- **«Vola e salva il video»:** registra mentre vola (`MediaRecorder` sulla tela) e alla fine lo passa al telefono da salvare o condividere. Provato in Chrome (esce un MP4), **non sull'iPhone**: se lì non va, resta la registrazione schermo.
+- **Rotta** in `ROTTA` (secondi e punti), punti guardati in `GUARDA`, velocità in `RITMO`. `tools/verifica/volo.js` con `URTI=1` dice dove si passa a meno di 28 cm da qualcosa: solo la porticina.
+- **Porta in cima alla scala del Deposito:** le ante sono due pezzi col cardine (`anteP5`) e si aprono al passaggio; il muro dietro ha il suo vano. Fuori dal volo tutto è chiuso come prima.
+- Si parte solo quando tutto è arrivato e i programmi grafici sono pronti, per non avere scatti.
+
+## Giro 178 — Totore fa cadere le cose, e va in giardino (26/12/2026)
 Francesco: «quanto sarebbe difficile fare in modo che gli oggetti, quando Totore li urta, cadano»; vista la proposta, «Vai».
 - **Oggetti:** 148 pezzi della zona forni scivolano, cadono, rotolano e si urtano. Restano fusi nella loro mesh finché non si toccano, così l'apertura non costa di più; staccarne uno non aggiunge programmi. Fisica scritta apposta (`gatta/fisica.js`): una libreria pronta sarebbe stata un altro file pesante da scaricare.
 - **Zampata:** pulsante nuovo, con la zampa davanti che si allunga. I colpi si sentono, sintetizzati come le fusa.
 - **Senza cocci:** le cose cadono ma non si rompono, perché sono copie di ceramiche vere. Da decidere con Francesco.
-- **Giardino:** i confini del gioco erano quelli di prima del giro 165 e la porta in cima alla scala del Deposito era chiusa. Ora nel gioco un'anta è aperta; nella mappa resta chiusa come prima.
+- **Giardino:** i confini del gioco erano quelli di prima del giro 165 e la porta in cima alla scala del Deposito era chiusa. Ora nel gioco un'anta è aperta (quelle girevoli del giro 177); nella mappa resta chiusa come prima.
 - **Mappa normale:** geometria della zona forni e del Deposito identica a prima (confrontati vertici e indici).
 - Prima una stanza sola: le altre dopo la prova di fluidità sul telefono.

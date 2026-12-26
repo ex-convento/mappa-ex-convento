@@ -41,7 +41,7 @@ export function creaFusa(){
   function fusa(si){si=si&&!muto;if(!ctx||si===on)return;on=si;const t=ctx.currentTime;
     if(ctx.state!=='running')ctx.resume();
     out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.setTargetAtTime(si?.9:0,t,si?.5:.2)}
-  /* ---------- un coccio che batte (giro 177): tre toni smorzati, più acuti se è piccolo, e un colpo secco di rumore ---------- */
+  /* ---------- un coccio che batte (giro 178): tre toni smorzati, più acuti se è piccolo, e un colpo secco di rumore ---------- */
   let ultimi=[];
   function colpo({forza,misura,lontano=1}){if(!ctx||muto||ctx.state!=='running')return;const t=ctx.currentTime;ultimi=ultimi.filter(x=>x>t);if(ultimi.length>9)return;
     const vol=Math.min(1,forza/3)**1.3*.34/(1+lontano*lontano*.5);if(vol<.004)return;const f=Math.max(480,Math.min(3400,210/misura))*(.9+Math.random()*.2),dur=.09+.12*Math.min(1,misura/.25);ultimi.push(t+dur*2);

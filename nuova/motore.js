@@ -433,6 +433,9 @@ function avvicina(){const p=ray.intersectObject(S,true).find(i=>i.object.visible
 
 /* viste */
 let anim=null,inside=false;
+/* volo da drone (giro 177, nuova/volo.js): finché c'è, la camera la muove lui; le ante in cima alla scala del Deposito si aprono al passaggio */
+let DRONE=null,ANTE=null;
+function porteVolo(k){ANTE??=(()=>{const p=[];S.traverse(o=>{if(o.name?.startsWith('anteP5'))p.push(o)});return p})();ANTE.forEach(o=>{if(o.name==='anteP5_fuori')o.visible=!DRONE;else o.rotation.y=o.userData.apre*k*1.5})}
 /* la mappa è in uso: dita sullo schermo, o alzate da poco, o vista che vola. Mentre si carica, il lavoro pesante aspetta (giro 154) */
 const premute=new Set();let tUso=-1e9;const inUso=()=>!!anim||premute.size>0||performance.now()-tUso<350;
 cv.addEventListener('pointerdown',e=>premute.add(e.pointerId),true);cv.addEventListener('wheel',()=>{tUso=performance.now()},{passive:true,capture:true});
@@ -523,7 +526,8 @@ function frame(t){
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
   if(GIOCO){GIOCO.passo(t);inquadraOmbre();sporco=false;rp?rp.render():R.render(S,cam);return}
-  {const r=cam.position.distanceTo(ctl.target);ctl.update();if(!anim&&!inside)cammina(rVista??r);rVista=cam.position.distanceTo(ctl.target)}
+  if(DRONE){porteVolo(DRONE(cam,ctl,t));inquadraOmbre();sporco=true}
+  else{const r=cam.position.distanceTo(ctl.target);ctl.update();if(!anim&&!inside)cammina(rVista??r);rVista=cam.position.distanceTo(ctl.target)}
   /* il centro della vista resta sopra il convento */
   if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
     if(x!==t.x||z!==t.z||y!==t.y){const d=tmp.set(x-t.x,y-t.y,z-t.z);t.add(d);cam.position.add(d);sporco=true}}
@@ -679,7 +683,10 @@ function toglieCoperti(){
     const dc=k.n.dot(c)-k.d;if(Math.abs(dc)<.5)return;h.m??=mondo(b,[h.muro,...h.fori]);const [muro,...fori]=h.m.map(cono);
     Object.values(AMB).forEach(a=>{if(a.id!=='esterno')ciascuno(a,s=>-Math.sign(dc)*(k.n.dot(s.center)-k.d)>s.radius+.1&&contiene(muro,s)&&!fori.some(q=>tocca(q,s)))})}));
   tolti=[...via];tolti.forEach(o=>{o.visible=false});return false}
-function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
+/* in volo dentro l'edificio non si apre niente: né volte né muri */
+const chiuso=p=>p.x>-12.2&&p.x<8.6&&p.z>-19.45&&p.z<9.4&&p.y<5;
+function spaccato(){if(DRONE&&chiuso(cam.position)){Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!o.userData.svanito)o.layers.set(0)})));return}
+  Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 /* porte aperte che stanno nello spessore di un muro con due facce, una per stanza (porticina del portone, P3; Francesco, giro 139): restano finché si
    vede almeno una delle due facce e se ne vanno solo quando sono sparite tutte e due. Prima seguivano solo la faccia della loro stanza, e dall'altra
    parte il vano restava senza porta. M.infisso(oggetto, nome) la porta; userData.vano = nome le facce del muro, in qualunque stanza */
@@ -750,6 +757,7 @@ window.MAPPA={
   zona(id,n){if(ID!==id)attiva(id);if(!ZBY[n]?.objs.length&&!(room.visteZona||{})[n]){attiva(id,true);selectZone(n,true)}else{if(inside)out();selectZone(n)}},
   ripiano(sl){window.MAPPA.zona(sl.amb,sl.zona);selectSlot(sl)},
   oggetto(o){if(inside)out();vaiOggetto(o)},
+  volo:{parti(f){if(ID!=='esterno')attiva('esterno');vistaDentro();anim=null;DRONE=f;size()},ferma(){DRONE=null;porteVolo(0);cam.up.set(0,1,0);out();size();vistaInsieme('insieme')}},
   ripiani:()=>RIPIANI.filter(sl=>!sl.vuoto),
   oggetti(){const visti=new Map();pick.forEach(o=>{const c=conNome(o);if(c&&(c.e?.nome||NAMES[c.k])&&!visti.has(c.a.id+c.k))visti.set(c.a.id+c.k,{amb:c.a.id,o,nome:c.e?.nome||NAMES[c.k],testo:c.e?.descrizione||''})});return[...visti.values()]}};
 

@@ -97,7 +97,7 @@ export async function creaTotore(T,{V='dev'}={}){
         x.giu.rotation.x+=(x.dav>0?-1.1*(1-u)*(1-u):-.5*u)*aria;
         x.su.updateMatrixWorld(true);
         x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
-    /* ---------- zampata (giro 177): la zampa davanti destra si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
+    /* ---------- zampata (giro 178): la zampa davanti destra si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
     let zampa=0;const ZA=GAMBE[1]?.dav>0?GAMBE[1]:null;
     function colpisci(dt){if(!zampa||!ZA)return;zampa+=dt/.42;if(zampa>=1){zampa=0;return}const u=zampa,su=Math.sin(Math.PI*Math.min(1,u*1.25)),la=Math.sin(Math.PI*2*Math.min(1,Math.max(0,u-.15)/.75));
       m.updateMatrixWorld(true);ZA.su.rotation.x+=ZAMPA[0]*su;ZA.su.rotation.z+=ZAMPA[1]*la*su;ZA.giu.rotation.x+=ZAMPA[2]*su;ZA.su.updateMatrixWorld(true);

@@ -47,6 +47,7 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 | Attrezzo | Controlla |
 |---|---|
 | `aperta.js` | tiene aperta la mappa: 3 secondi a schermata, con `"ricarica":true` dopo una modifica |
+| `volo.js` | il volo da drone: urti lungo la rotta e fotogrammi di controllo |
 | `viste.js` | schermate piccole e veloci, solo con le stanze che servono, a qualunque ora |
 | `peso.js` | pezzi, triangoli, programmi, texture per programma |
 | `passaggio.js` | dal Laboratorio al Deposito con lo zoom |
@@ -54,7 +55,7 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 | `coperti.js` | ciò che è coperto dai muri non si disegna, e l'immagine non cambia |
 | `facciate.js` | la facciata alta resta un pezzo solo |
 | `gatta.js` | la gatta non cade |
-| `gatta_oggetti.js` | zampata, oggetti che cadono e si fermano, strada fino al giardino (giro 177) |
+| `gatta_oggetti.js` | zampata, oggetti che cadono e si fermano, strada fino al giardino (giro 178) |
 | `vecchia.js` | la mappa vecchia non è cambiata (prima, dopo, `cmp`): da lanciare da solo, sotto carico la pagina non finisce in tempo |
 | `iphone.js` | imita la scheda grafica dell'iPhone e conta i punti neri: devono essere 0 (giro 164) |
 | `tempi.js` | tempi di apertura su un telefono lento simulato, per confrontare due versioni. Da lanciare da solo |

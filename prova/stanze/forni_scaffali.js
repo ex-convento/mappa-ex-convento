@@ -1,6 +1,6 @@
 /* Zona forni: scaffali degli smalti (6), tavoli di appoggio (7), scaffali dei pezzi (8), tavoli dell'infornata (9), giro 141. Dal video di Francesco del
    24/12/2026 (solo riferimento, non nel progetto): le cose stanno sul ripiano dove sono davvero, in un ordine fisso, non più a caso. Scritte e marchi
-   non riportati. Ogni zona è una mesh sola (pezzi). p.mobile: gli oggetti leggeri che nel gioco Totore fa cadere (giro 177). Nei gruppi «con» x cresce verso la destra di chi guarda e z viene verso di lui */
+   non riportati. Ogni zona è una mesh sola (pezzi). p.mobile: gli oggetti leggeri che nel gioco Totore fa cadere (giro 178). Nei gruppi «con» x cresce verso la destra di chi guarda e z viene verso di lui */
 export default function scaffali(M){
   const {S,pezzi,THREE,lato,comune:{zone}}=M,PI=Math.PI,Q=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(141),
     chiudi=(p,g)=>{const o=p.mesh(g);o.castShadow=o.receiveShadow=true;return o},Z=(n,f)=>{const p=pezzi();f(p);return chiudi(p,zone(n))};

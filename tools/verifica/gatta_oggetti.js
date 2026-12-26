@@ -1,4 +1,4 @@
-/* Totore e le cose che cadono (giro 177): pulsante Zampa toccato davvero con il suono, oggetti che cadono e si fermano, strada Deposito-giardino.
+/* Totore e le cose che cadono (giro 178): pulsante Zampa toccato davvero con il suono, oggetti che cadono e si fermano, strada Deposito-giardino.
    node tools/verifica/gatta_oggetti.js */
 const {apri,errori,BASE,veloce}=require('../schermate_comune.js');
 (async()=>{const {b,p,err}=await apri(true);let male=0;const dice=(ok,...t)=>{if(!ok)male++;console.log(ok?'ok   ':'ERRORE',...t)};

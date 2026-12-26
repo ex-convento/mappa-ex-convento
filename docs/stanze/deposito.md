@@ -69,3 +69,5 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 - **Giro 170:** P5 con il telaio, scala piena sotto, ultimi due gradini sul lato nord; architravi e soglie di P1 e P2 schiarite.
 
 - **Giro 176:** intonaco fino a terra accanto alla porta in cima alla scala.
+
+- **Giro 177:** le ante della P5 sono due pezzi col cardine (`anteP5`): si aprono solo nel volo da drone.

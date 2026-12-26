@@ -242,7 +242,7 @@ function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,
    Sostanza: {c: colore, r: ruvidezza, m: metallo, u: usura, p: polvere sulle facce in alto, g: [pino, cartone, truciolato]} oppure solo il colore.
    Ogni pezzo ha la base in (x, y0, z) e gira attorno a quel punto: rot = [y, x, z]. UV in metri, con la venatura lungo il lato più lungo.
    con(x, y, z, ry, f): dentro f le coordinate sono quelle di un oggetto spostato e girato; mesh(padre) chiude il gruppo.
-   mobile(f): ciò che disegna f è un oggetto solo, che nel gioco della gatta può cadere (gatta/fisica.js, giro 177); nella mappa non cambia niente */
+   mobile(f): ciò che disegna f è un oggetto solo, che nel gioco della gatta può cadere (gatta/fisica.js, giro 178); nella mappa non cambia niente */
 function materialePezzi(){const m=new THREE.MeshStandardNodeMaterial({roughness:1,metalness:1});m.name='pezzi';
   return Object.assign(m,nodo('pezzi',()=>{const T=TSL,P=positionWorld,t=T.attribute('tinta','vec4'),d=T.attribute('dati','vec4'),g=T.attribute('grana','vec4'),
     det=nodoTexture(texture('dep_dettagli.webp',{metri:.8,srgb:false})).rgb.mul(2).sub(1),k=T.dot(det,g.xyz).add(1),
