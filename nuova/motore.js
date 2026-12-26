@@ -450,12 +450,32 @@ function fotogrammaVolo(t){if(DRONE.passo&&t-ultimoVolo<DRONE.passo-5)return;ult
   let v=SI_VEDE.find(([f])=>f(p))[1];if(typeof v==='function')v=v(p);if(DRONE.tutto)v=Object.keys(AMB);Object.values(AMB).forEach(a=>{a.grp.visible=v.includes(a.id)});porteVolo(k,!v.includes('deposito'));
   if(OCCHIO_SU){const g=Math.max(0,Math.min(1,(ORA_ORA-7)/2,(18-ORA_ORA)/2)),dentro=p.z<9&&p.y<4.8&&(p.x<-6.45&&p.z>-3.3||p.z>-2.9&&p.x<6),x=dentro?1:1-.5*g;AT.OCCHIO.value+=(x-AT.OCCHIO.value)*.1}
   sporco=false;rp?rp.render():R.render(S,cam)}
+/* pezzi uguali fusi insieme, stanza per stanza (giro 180). Nel telefono ogni pezzo costa, a ogni immagine, conti e dati da mandare alla scheda grafica: fuori erano quasi 400, perché ogni muro deve poter sfumare
+   da solo. In volo niente sfuma: due materiali che ora danno lo stesso risultato valgono come uno. Non si torna indietro: la pagina del volo, per tornare alla mappa, si ricarica */
+let fuso=false;
+function fondiPerVolo(){if(fuso||Q.get('fondi')==='0')return;fuso=true;const nid=new Map(),id=x=>x?(nid.has(x)||nid.set(x,nid.size+1),nid.get(x)):0;
+  /* la tela dei muri porta solo la sfumatura ai bordi: se è tutta di un colore, è come non averla */
+  const TELE=new Map(),tela=t=>{if(!t)return'';if(!TELE.has(t)){let k=t.uuid;const c=t.image;if(c?.getContext&&c.width*c.height<65536)try{const d=new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer);if(d.every(v=>v===d[0]))k='u'+d[0]}catch{}TELE.set(t,k)}return TELE.get(t)},
+    NODI=['colorNode','normalNode','roughnessNode','metalnessNode','aoNode','emissiveNode','positionNode','opacityNode','mrtNode','alphaTestNode','lightsNode','castShadowPositionNode'],
+    firmaM=m=>{const o0=m.userData.op0??1,velo=m.transparent&&!(o0===1&&m.opacity>.97);if(velo||m.emissiveMap||m.emissive?.getHex()&&!m.emissiveNode)return m.uuid;
+      return[m.type,m.transparent,m.color?.getHex(),m.emissive?.getHex(),m.emissiveIntensity,m.roughness,m.metalness,m.side,m.alphaTest,m.vertexColors,m.flatShading,m.normalScale?.x,m.normalScale?.y,m.bumpScale,m.envMapIntensity,...['map','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap','alphaMap'].map(k=>tela(m[k])),...NODI.map(k=>id(m[k])),m.userData.vena].join()},
+    firmaG=g=>Object.keys(g.attributes).sort().map(k=>{const a=g.attributes[k];return a.isInterleavedBufferAttribute?null:k+a.itemSize+a.normalized+a.array.constructor.name}).join()+!!g.index;
+  let prima=0,dopo=0;S.updateMatrixWorld(true);
+  Object.values(AMB).forEach(a=>{const per=new Map(),inv=a.grp.matrixWorld.clone().invert();
+    a.grp.traverseVisible(o=>{const g=o.geometry,m=o.material;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(m)||o.children.length||o.name?.startsWith('anteP5')||o.renderOrder||!o.frustumCulled||o.customDepthMaterial||Object.keys(g.morphAttributes).length||!o.layers.isEnabled(0)||!(g.attributes.position.array instanceof Float32Array))return;   /* non i modelli compressi: con i numeri interi, spostarli li deforma */
+      const mt=inv.clone().multiply(o.matrixWorld),f=firmaG(g);if(mt.determinant()<=0||f.includes('null'))return;prima++;
+      const k=[firmaM(m),f,o.castShadow,o.receiveShadow].join('/');if(!per.has(k))per.set(k,[]);per.get(k).push([o,mt])});
+    per.forEach(l=>{dopo++;if(l.length<2)return;const geo=mergeGeometries(l.map(([o,mt])=>{const g=o.geometry.clone();g.applyMatrix4(mt);return g}));if(!geo){dopo+=l.length-1;return}
+      const o0=l[0][0],me=new THREE.Mesh(geo,o0.material);me.castShadow=o0.castShadow;me.receiveShadow=o0.receiveShadow;a.grp.add(me);l.forEach(([o])=>{o.removeFromParent();o.geometry.dispose()})})});
+  return window.fusi=[prima,dopo]}
 const VOLA={
   /* f(cam, ctl, ora) mette la camera e dice quanto sono aperte le ante; la promessa si compie quando muri e ombre sono pronti */
   async parti(f){if(ID!=='esterno')attiva('esterno');vistaDentro();anim=null;const giro=()=>new Promise(r=>requestAnimationFrame(r));DRONE={f,attesa:true};size();for(let i=0;i<50;i++)await giro();   /* finché i muri tornano pieni */
-    if(!DRONE)return;tolti.forEach(o=>{o.visible=true});tolti=[];Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!o.userData.svanito)o.layers.set(0)})));infissi();
+    if(!DRONE)return;tolti.forEach(o=>{o.visible=true});tolti=[];Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!o.userData.svanito)o.layers.set(0)})));infissi();fondiPerVolo();
     inquadraOmbre(true,4);LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});DRONE.attesa=false;DRONE.tutto=true;for(let i=0;i<4;i++)await giro();if(DRONE)DRONE.tutto=false},
-  tutto(si){if(DRONE)DRONE.tutto=si},scala(x){SCALA=x;size()},definizione:()=>SCALA??pixel(),passo(ms){if(DRONE)DRONE.passo=ms},vuoto(si){if(DRONE)DRONE.vuoto=si},
+  tutto(si){if(DRONE)DRONE.tutto=si},
+  /* per il video: misura scelta dell'immagine, qualunque sia lo schermo, e un fotogramma subito, senza aspettare quello dello schermo */
+  quadro(w,h){R.setPixelRatio(1);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},disegna(){const p=DRONE.passo;DRONE.passo=0;fotogrammaVolo(performance.now());DRONE.passo=p},scala(x){SCALA=x;size()},definizione:()=>SCALA??pixel(),passo(ms){if(DRONE)DRONE.passo=ms},vuoto(si){if(DRONE)DRONE.vuoto=si},
   ferma(){DRONE=null;SCALA=null;porteVolo(0);Object.values(AMB).forEach(a=>{a.grp.visible=true});cam.up.set(0,1,0);out();size();inquadraOmbre(true);vistaInsieme('insieme')}};
 /* la mappa è in uso: dita sullo schermo, o alzate da poco, o vista che vola. Mentre si carica, il lavoro pesante aspetta (giro 154) */
 const premute=new Set();let tUso=-1e9;const inUso=()=>!!anim||premute.size>0||performance.now()-tUso<350;

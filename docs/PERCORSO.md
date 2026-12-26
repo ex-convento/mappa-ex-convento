@@ -729,3 +729,11 @@ Francesco, dopo aver provato il volo sul suo iPhone: «Va un po' a scatti». Mis
 - **Conti a ogni fotogramma** su muri, porte e pezzi coperti: in volo non servono, strada corta (`fotogrammaVolo`).
 - **Qualità scelta dal telefono:** nei punti più pesanti si misura il tempo tra due immagini; si tiene la definizione più alta che regge i 60 al secondo, altrimenti 30 regolari. Registrando, sempre 30.
 - **Alla fine** si legge quante immagini al secondo e quanti scatti: Francesco può mandare la schermata. Qui, senza scheda grafica, la fluidità vera non si può provare.
+
+## Giro 180 — volo: meno pezzi, e il video lo disegna il telefono con calma (26/12/2026)
+Francesco sul giro 179: «Peggio di prima». Due errori miei: la definizione si abbassava anche quando non serviva, e su uno schermo a 120 immagini al secondo il confronto falliva sempre, bloccando il volo a 30. Stavolta il tempo è stato misurato prima di correggere.
+- **Il freno sono i pezzi, non i triangoli:** fuori quasi 400 pezzi separati (ogni muro deve poter sfumare da solo), ognuno con i suoi dati da mandare alla scheda grafica a ogni immagine. `fondiPerVolo` nel motore li fonde: da 531 a 219 blocchi in tutto, fuori da circa 380 a 92; conti per immagine circa un terzo in meno. Immagine identica (`FONDI=0 node tools/verifica/volo.js` per confrontare). I modelli compressi restano separati: con i numeri interi si deformavano.
+- **«Crea il video»:** il telefono disegna un'immagine alla volta e la mette nel file (`VideoEncoder`, MP4 H.264, 1920 × 1080 o 1080 × 1920, 30 al secondo). Non può scattare, e la qualità non dipende dallo schermo. Sostituisce la registrazione in diretta. `nuova/mp4-muxer.js` (MIT) scrive il file. Provato in Chrome; non sull'iPhone (serve iOS 16.4 o più).
+- **Ritmo dal vivo:** definizione piena, più bassa solo se il tempo scende davvero; 30 regolari solo se il punto più lento sta tra 22 e 34 millesimi.
+- **Alla fine** la riga dice anche quanto è veloce lo schermo, il punto più lento e i blocchi.
+- La pagina del volo non torna indietro: per tornare alla mappa si ricarica.
