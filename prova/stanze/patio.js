@@ -2,11 +2,11 @@
    muri e pavimento dalle foto ritoccate di Francesco (PERCORSO.md §18, giri 28–30), oggetti da modelli Sketchfab e Poly Haven (prova/texture/FONTI.md) o disegnati con le misure prese dal video.
    Coordinate del patio: x da −2,33 (muro giallo) a 2,42 (muro della scala), z da −4,65 (muro dell'arco) a 3,37 (facciata rosa). */
 export default {
-  id:'patio',titolo:'Patio',
+  id:'patio',soloLuci:['sole','arco','patio','riflesso'],titolo:'Patio',
   nota:'Prova dello stile realistico: solo il patio. La mappa vera resta quella di sempre.',
   scan:{file:'../patio.json',muro:'ocra',pavimento:'lastre',
     togli:['Floor_Room_1','Floor_Room_2','Wall_7','Wall_9','Wall_8','Wall_0','Floor_Transition_0','Wall_6','Wall_11','Wall_3','Wall_4','Wall_10','Wall_2'],
-    materiali:{Wall_7:'ocra',Wall_1:'rosa',Wall_5:'rosa',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
+    materiali:{Wall_7:'ocra',Wall_1:'passaggio',Wall_5:'passaggio',Floor_Room_3:'lastreOmbra'},sposta:{Floor_Room_3:-.24,Wall_1:-.24,Wall_5:-.24},
     /* il passaggio verso il Laboratorio si vede solo da dentro il patio */
     fondale:['Floor_Room_3','Wall_1','Wall_5']},
   /* all'aperto: sole alto (giro 45). Quello basso d'inverno delle foto (az -120, alt 27) lasciava tutto il pavimento all'ombra dei muri e gli oggetti senza ombra */
@@ -14,11 +14,11 @@ export default {
      meno luce diffusa, così il sole non brucia la pietra chiara e le ombre restano profonde */
   luce:{sole:{az:-60,alt:52,centro:[0,0,-.6],colore:0xffd2a0,intensita:3.2},emisfero:.5,ambiente:.25,esposizione:1},
   /* spaccato: piano di ogni muro e verso dell'esterno */
-  lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1},{id:'facciata',asse:'z',piano:3.42,s:1}],
+  lati:[{id:'giallo',asse:'x',piano:-2.38,s:-1},{id:'est',asse:'x',piano:2.47,s:1},{id:'arco',asse:'z',piano:-4.72,s:-1,confine:true},{id:'facciata',asse:'z',piano:3.42,s:1,confine:true}],
   /* sopra i muri lo scorcio della zona forni oltre l'arco non si vede (sbucherebbe sopra il muro) */
   tetto:6.6,
   viste:{insieme:{p:[9,15,-11],t:[0,1.2,-.6],etichetta:'3D'},alto:{p:[.05,26,-.59],t:[.05,0,-.6],etichetta:"Dall'alto"},
-    occhio:{p:[.2,1.55,-3.8],t:[.2,1.6,1.5],etichetta:'Dentro',interna:true}},
+    occhio:{p:[.2,1.55,-3.9],t:[.1,2.4,3.4],etichetta:'Dentro',interna:true}},
   costruisci
 };
 
@@ -37,6 +37,8 @@ const forati=(fori,da)=>fori.map(([c,w,y0,h,arco])=>({u:c-da,w,y0,h,arco}));
 /* tinte prese dal video (prova/texture/FONTI.md); la texture neutra ha media 0,8, da qui il ritocco */
 MAT.ocra=pietra('tufo',0xfacb8e);
 MAT.rosa=pietra('tufo',0xf7aa94);
+/* pareti del passaggio verso il Laboratorio: intonaco chiaro, non rosa (foto di Francesco, giro 133) */
+MAT.passaggio=pietra('tufo',0xf3e6d2,{rilievo:.35});
 /* pavimento: texture a lastre ripetibile dalla foto ritoccata di Francesco (15 dicembre 2026), una tessera = 2,4 m; vale anche per lo scan */
 MAT.lastre=fotoTassello('pavimento_lastre.webp',2.4);
 /* nel passaggio verso il Laboratorio (sempre in ombra) la stessa foto, più scura */
@@ -46,7 +48,12 @@ MAT.lastreOmbra=fotoTassello('pavimento_lastre.webp',2.4,{color:0x8a8072});
 /* muro dell'arco verso la zona forni: arco a tutto sesto 2,41 × 3,58 m */
 lato(parete({da:[-2.43,-4.76],a:[2.52,-4.76],h:6.63,sp:.2,mat:MAT.ocra,fori:forati([ARCO],-2.43)}),'arco');
 /* facciata rosa del Laboratorio (fino a 13,85 m, misurati con i raggi delle foto), con il vano del passaggio verso il Laboratorio */
-lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63},...forati(FIN_FACCIATA,-2.43)]}),'facciata');
+const FACCIATA=lato(parete({da:[-2.43,3.46],a:[2.52,3.46],h:13.85,sp:.16,mat:MAT.rosa,fori:[{u:.15+2.43,w:1.23,h:2.63},...forati(FIN_FACCIATA,-2.43)]}),'facciata');
+/* sopra la porta, in fondo al passaggio, si vedeva il bianco del muro del Laboratorio, illuminato dalla sala: ora è intonaco come i fianchi (giro 170) */
+if(M.mappa)lato(parete({da:[-.6,4.575],a:[.9,4.575],h:2.8,base:2.15,sp:.03,mat:MAT.passaggio}),'facciata');
+/* e il soffitto, che mancava: guardando in su dal patio si vedeva la volta del Laboratorio */
+if(M.mappa)lato(B(S,1.5,.25,1.1,MAT.passaggio,.15,2.45,4.04),'facciata');
+FACCIATA.userData.vano='P3';   /* l'anta a vetri del Laboratorio resta finché si vede questa faccia o quella interna (giro 139) */
 /* muro est (quello della scala), disegnato al posto del pezzo dello scan per avere i fori veri di finestre e porta, così vetri e porta stanno incassati */
 lato(parete({da:[2.47,-4.71],a:[2.47,3.49],h:6.63,base:-.1,sp:.1,mat:MAT.ocra,fori:forati([...FIN_EST,PORTA_SCALA],-4.71)}),'est');
 /* muro giallo (ovest) con due nicchie davvero incassate: lastra interna spessa 36 cm con i due vani e il foro della finestra,
@@ -57,7 +64,7 @@ lato(parete({da:[-2.51,-4.71],a:[-2.51,3.38],h:6.63,base:-.1,sp:.36,mat:MAT.ocra
 lato(parete({da:[-2.72,-4.71],a:[-2.72,3.38],h:6.63,base:-.1,sp:.06,mat:MAT.ocra,fori:forati([FIN_GIALLO],-4.71)}),'giallo');
 /* interno delle nicchie, dalle foto di Francesco del 15 dicembre 2026 (tools/nicchia_texture.py): profonde 36 cm, spalle che si stringono verso il fondo
    (da 95 a 60 cm), soffitto che scende (da 145 a 117 cm). Atlante 1024×768: fondo, spalla sinistra, spalla destra, soffitto */
-{const mn=new THREE.MeshStandardMaterial({map:foto('nicchia.webp'),roughness:1,side:THREE.DoubleSide,color:0xf2e8dc,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
+{const mn=new THREE.MeshStandardMaterial({map:foto('nicchia.webp'),roughness:1,side:THREE.DoubleSide,color:0xf2e8dc,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2}),
     XF=-2.33,XB=-2.683,wb=.3,hb=1.17;
   const tile=([x,y,w2,h2])=>[[x,y],[x+w2,y],[x+w2,y+h2],[x,y+h2]].map(([a,b])=>[a/1024,1-b/768]);
   const quad=(P,t)=>{const g=new THREE.BufferGeometry(),u=tile(t);g.setAttribute('position',new THREE.Float32BufferAttribute([...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]],3));
@@ -109,7 +116,7 @@ const Z0=-.96,ZP=3.0,Y=2.2,N=16,t=(ZP-Z0)/N;
 const {float,smoothstep,clamp,fract,floor}=M.TSL,P=M.posStanza,s_=P.z.sub(Z0).div(t),gr=floor(s_),hS=Y/N;
 const lati=float(1).sub(smoothstep(.07,.2,P.x.sub(1.39))).max(smoothstep(-.2,-.07,P.x.sub(2.46)));
 const alzata=M.muschio(pietra('tufo',0xe0d2b6,{rilievo:1.6}),
-  clamp(smoothstep(1,6,gr).mul(.5).add(float(1).sub(fract(P.y.div(hS))).mul(.35)).add(lati.mul(.3)).add(.05),0,1),{forza:.9});
+  clamp(smoothstep(1,6,gr).mul(.5).add(float(1).sub(fract(P.y.div(hS))).mul(.35)).add(lati.mul(.3)).add(.05),0,1).mul(smoothstep(.9,.5,M.TSL.normalWorldGeometry.x.abs())),{forza:.9});   /* non sul fianco: aprendo il muro la scala sembrava piena di verde (giro 174) */
 const pedata=M.muschio(pietra('lastre',0xeee4d2),
   clamp(smoothstep(.78,.97,fract(s_.add(.017/t))).mul(.75).add(lati.mul(.4)).sub(.1),0,1),{forza:.75,grana:11});
 for(let i=0;i<N;i++){B(S,1.08,(i+1)*Y/N-.045,t+.002,alzata,1.93,0,Z0+(i+.5)*t);
@@ -153,8 +160,10 @@ function scatolaMuro(m,[c,w,y0,h],da,fino,mat){const d=fino-da,n=m.val+m.s*(da+d
 /* vetri che specchiano il patio (giro 46): nessuna finestra e nessuna porta a vetri del patio dà su una stanza arredata della mappa
    (danno sui piani di sopra e sul bagno, che non sono modellati), quindi tutte riflettono. Scatola del patio per correggere il riflesso */
 const SPECCHIO={centro:[.05,1.6,-.6],min:[-2.33,0,-4.66],max:[2.42,14,3.37]};
-function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale}={}){const m=FM[muro],t=.025;
-  {const v=lato(rilievoFoto(m,[c,w,y0,h],-incasso-.02,-incasso,.55),muro);v.material=riflesso({...SPECCHIO,map:v.material.map})}
+function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale,info}={}){const m=FM[muro],t=.025;
+  {const v=lato(rilievoFoto(m,[c,w,y0,h],-incasso-.02,-incasso,.55),muro);v.material=riflesso({...SPECCHIO,map:v.material.map});
+    /* nella mappa si tocca: la scheda è in contenuti/patio.json → elementi (giro 120) */
+    if(info)M.selezionabile?.(v,{...v.userData,k:'window',info,sz:[w,h,.1]})}
   [[c-w/2+t/2,t,y0,h],[c+w/2-t/2,t,y0,h],[c,w,y0+h-t,t],[c,w,y0,t]].forEach(r=>lato(scatolaMuro(m,r,-incasso,.005,spallaMat),muro));
   /* cornice: [da, a lungo il muro, quota di sotto, quota di sopra], sporge 5 cm */
   if(cornice){const [u0,u1,b,tp]=cornice;
@@ -162,9 +171,9 @@ function finestra(muro,[c,w,y0,h],{incasso=.1,cornice,davanzale}={}){const m=FM[
       .forEach(r=>lato(rilievoFoto(m,r,-.02,.05),muro))}
   /* davanzale: [da, a lungo il muro, quota di sotto, quota di sopra, sporgenza] */
   if(davanzale){const [u0,u1,b,tp,sp]=davanzale;lato(rilievoFoto(m,[(u0+u1)/2,u1-u0,b,tp-b],-.02,sp),muro)}}
-finestra('est',FIN_EST[0],{cornice:[.935,2.064,2.93,4.354],davanzale:[.944,2.087,2.8,2.93,.1]});
-finestra('est',FIN_EST[1],{cornice:[-2.871,-1.715,2.935,4.354],davanzale:[-2.922,-1.733,2.81,2.935,.1]});
-finestra('giallo',FIN_GIALLO,{cornice:[1.086,2.063,2.81,4.628],davanzale:[1.086,2.08,2.65,2.81,.08]});
+finestra('est',FIN_EST[0],{cornice:[.935,2.064,2.93,4.354],davanzale:[.944,2.087,2.8,2.93,.1],info:'finestraScala'});
+finestra('est',FIN_EST[1],{cornice:[-2.871,-1.715,2.935,4.354],davanzale:[-2.922,-1.733,2.81,2.935,.1],info:'finestraScala'});
+finestra('giallo',FIN_GIALLO,{cornice:[1.086,2.063,2.81,4.628],davanzale:[1.086,2.08,2.65,2.81,.08],info:'finestraBagno'});
 [[-.262,.452,4.16,4.2],[-.643,.42,6.735,6.79],[-.64,.43,10.325,10.38]].forEach((d,i)=>finestra('facciata',FIN_FACCIATA[i],{davanzale:[...d,.06]}));
 /* porta a vetri in cima alla scala (fotogrammi 238–243): vano con le spalle in pietra, telaio in legno scuro incassato 12 cm,
    due vetri (sopra grande, sotto più corto) divisi da un traverso, come nella foto */
@@ -347,7 +356,7 @@ function sc([x,y,z]){const dx=x-SC.o[0],dz=z-SC.o[1],c=Math.cos(SC.t),s=Math.sin
   B(g,.17,.1,.08,std(0x161616,{roughness:.4}),0,.95,-.11).castShadow=false;/* il faretto non fa ombra alla sua luce */
   /* la sua luce (foto di Francesco, sera del 18 dicembre): dalle 19 si accende, calda, verso l'alto a 45° e dentro l'angolo.
      Esce davanti al faro. L'ombra della scala sui muri c'è ma leggera (intensità e sfocatura dell'ombra: giro 65; ?fo=0 la toglie) */
-  {const da=[-2.0,1.03,3.03],d=[0,.707,.707];const l=M.faretto({da:sc(da),verso:sc(da.map((v,i)=>v+d[i]*2)),angolo:1.2,penombra:.85,intensita:12,ombra:M.Q?.get('fo')!=='0',
+  {const da=[-2.0,1.03,3.03],d=[0,.707,.707];const l=M.faretto({da:sc(da),verso:sc(da.map((v,i)=>v+d[i]*2)),angolo:1.2,penombra:.85,nome:'patio',intensita:12,ombra:M.Q?.get('fo')!=='0',
     /* luce riflessa dal muro illuminato (giro 55): calda come il muro, dalla chiazza di luce sopra la scala a pioli verso il patio */
     rimbalzo:{da:sc([-2.0,2.6,3.3]),verso:sc([-2.0,2.1,2.3]),colore:0xf0b088,intensita:2.5,ombra:false}});
     l.shadow.intensity=+(M.Q?.get('fi')||.75);l.shadow.radius=4}

@@ -3,7 +3,7 @@
 
   "stanza": {
     "nome": "Patio",
-    "descrizione": "Cortile scoperto tra la zona forni e il laboratorio",
+    "descrizione": "Il cortile scoperto che unisce zona forni e laboratorio. Qui c'è il bagno.",
     "numeri": [
       { "valore": "39", "unita": "m²", "etichetta": "Superficie" },
       { "valore": "6,6", "unita": "m", "etichetta": "Altezza dei muri" },

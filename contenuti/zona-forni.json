@@ -3,15 +3,15 @@
 
   "stanza": {
     "nome": "Zona forni",
-    "descrizione": "Sala d'ingresso del convento · forni, smaltatura e infornate",
+    "descrizione": "Dove si smalta e si cuoce: tre forni elettrici, la cabina a spruzzo, gli smalti e gli scaffali per i pezzi da cuocere e cotti.",
     "numeri": [
       { "valore": "29", "unita": "m²", "etichetta": "Superficie" },
-      { "valore": "4,7", "unita": "m", "etichetta": "Altezza in chiave" },
+      { "valore": "5,2", "unita": "m", "etichetta": "Altezza in chiave" },
       { "valore": "4,2", "unita": "m", "etichetta": "Larghezza" },
       { "valore": "7,0", "unita": "m", "etichetta": "Lunghezza" }
     ],
     "caratteristiche": [
-      { "voce": "Volta", "valore": "a botte, imposta a 3,3 m" },
+      { "voce": "Volta", "valore": "a botte, imposta a 3,0 m" },
       { "voce": "Ingresso", "valore": "portone di legno del convento" },
       { "voce": "Verso il patio", "valore": "grande arco, muro di 20 cm" },
       { "voce": "Forni", "valore": "3: rosso, bianco Protec, blu Colorobbia" },
@@ -28,19 +28,19 @@
   "zone": [
     {
       "numero": "1",
-      "nome": "Forno rosso",
+      "nome": "Forno rosso", "forno": "ROSSO",
       "descrizione": "Forno elettrico rosso su un tavolo di metallo. Sotto ci sono le lastre refrattarie (i ripiani del forno).",
       "cosaSiFaQui": "cuocere i pezzi; prendere i ripiani per caricare il forno"
     },
     {
       "numero": "2",
-      "nome": "Forno bianco Protec",
+      "nome": "Forno bianco Protec", "forno": "BIANCO",
       "descrizione": "Forno elettrico bianco Protec su un supporto nero. Sotto ci sono i rialzini: colonnine, tasselli per le piastrelle e supporti per i piatti.",
       "cosaSiFaQui": "cuocere i pezzi; prendere i rialzini per l'infornata"
     },
     {
       "numero": "3",
-      "nome": "Forno blu Colorobbia",
+      "nome": "Forno blu Colorobbia", "forno": "BLU",
       "descrizione": "Forno elettrico blu Colorobbia, accanto al forno bianco. Sotto ci sono ripiani e rialzini.",
       "cosaSiFaQui": "cuocere i pezzi"
     },

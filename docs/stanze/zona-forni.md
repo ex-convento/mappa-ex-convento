@@ -108,7 +108,7 @@ Da confermare con Francesco: la disposizione dei pezzi sui ripiani è indicativa
 
 - Ombre e luce sul piazzale (giro 81): due faretti sotto la volta con ombre morbide; di notte la luce esce dalla porticina sul piazzale.
 - Ombre (giro 83): cielo attenuato dentro la sala; due luci con ombre definite, dalla volta (sempre) e dal portone (di giorno).
-- Luce (giro 84): luce diffusa cotta con i rimbalzi (`prova/texture/forni_luce_volume.png`, `tools/cuoci_volume_rimbalzi.py`); di giorno luce morbida dalla porticina e dall'arco, di sera le applique con le ombre (accese dalle 18 alle 7). Per rifare il volume: esportare i triangoli della stanza dalla pagina e rilanciare lo strumento.
+- Luce (giro 137): mappa di luce `forni_luce.webp` e volume `forni_luce_volume.webp`. Per rifarle: `node tools/luce_sala.js cartella 300 zona-forni`. Le superfici e le applique verso la volta sono in `prova/stanze/forni_luce.js`, quelle verso il basso in `FARETTI` (`prova/stanze/forni.js`). Da rifare se si spostano forni, tavoli o scaffali.
 
 ## Giro 87 — solo luci vere nella zona forni (19 dicembre 2026)
 
@@ -167,3 +167,12 @@ Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole pi
 - Le vernici di forni, scaffali e cabine (`vern()`/`A.vernice`) condividono un solo programma: ruvidezza, usura, polvere e buccia sono proprietà del materiale. Si scrivono come prima.
 - Nella mappa nuova i pezzi fermi con lo stesso materiale si uniscono da soli (`unisciFermi()` nel motore): un oggetto che deve restare a sé (da cliccare, da spostare o nascondere) va reso selezionabile o gli si dà un nome.
 - Giro 98: il muro dell'arco (lato `arco`) sfuma con lo zoom quando la camera sta dal lato della zona forni, come nel patio: si vede il patio dietro.
+
+## Giro 121
+- Volta: valgono chiave 5,2 m e imposta 3,0 m (Francesco ha lasciato la scelta; le foto sono più attendibili dello scan). Corretta anche la scheda.
+
+## Giro 120
+- Zone 1, 2, 3, 5 e 9 con la loro inquadratura (`visteZona` in `stanze/zona-forni.js`): quella automatica finiva dietro gli scaffali. Le porte si toccano.
+- **Porticina e sportellino (giro 139):** `M.infisso(…,'portone')`: restano finché si vede il portone da dentro o da fuori. Verso il vano hanno le doghe della faccia esterna, come nel video del 24/12/2026.
+- **Oggetti del giro 140:** zone 1–5, pila di secchi col coperchio arancio e angolo degli scarti in `prova/stanze/forni_arredi.js`, dal video di Francesco del 24/12/2026.
+- **Oggetti del giro 141:** zone 6–9, cartello, ombrello e filo in `prova/stanze/forni_scaffali.js`. In `stanze/zona-forni.js` restano solo gli oggetti della mappa vecchia.

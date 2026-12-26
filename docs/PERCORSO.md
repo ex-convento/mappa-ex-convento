@@ -217,413 +217,489 @@ Come procedere: una stanza alla volta, a partire da una stanza di prova concorda
 
 Il dettaglio dei giri dalla prova del patio al giro 69 è in `docs/PERCORSO-archivio.md` (cercarci dentro con grep, non leggerlo tutto). Le decisioni che restano valide sono nelle regole di CLAUDE.md, nelle schede `docs/stanze/` e nei giri qui sotto.
 
-### Giro 70: oggetti della zona forni, si comincia dai tre forni (19 dicembre 2026)
-- Francesco ha mandato un video della zona forni (2'17", resta fuori dal repository) per iniziare a lavorare sugli oggetti.
-- Inventario dal video, dal portone verso l'arco:
-  - lungo il muro dei forni: forno rosso, forno bianco Protec, forno blu Colorobbia (ciascuno sul suo tavolo con il ripiano di refrattari); quadro delle prese; sacco grande; compressore giallo; cabina a spruzzo blu con la turbina sopra; due scaffali di secchi di smalti; sacchi neri tondi; tavolino giallo della smaltatura;
-  - verso l'arco: porta bianca a doghe con il cartello, tavoli con sacchi di argilla, sgabelli bianchi;
-  - lungo l'altro muro: scaffali metallici con i pezzi crudi e cotti, tavoli con piano scuro e gambe di legno, cassette, scatole, bidoni di cocci; accanto al portone il tavolo con i vasi di terracotta.
-- Si procede una zona alla volta, a partire dai forni (zone 1–3). Restano disegnati in `stanze/zona-forni.js`, con i loro numeri e le schede; la versione nuova c'è solo nella mappa nuova (`M.realistica`).
-  - **Tutti e tre:** sportello più largo del corpo, cerniere, bordo di fibra ceramica, centralina sul fianco con display e pulsante.
-  - **Rosso:** chiusura a vite in alto, colature di smalto chiare, centralina rossa.
-  - **Protec:** due file di feritoie a trattini, targhetta, pomello nero, centralina grigia; sopra le lastre refrattarie, sotto colonnine, piatti, scatola "fragile" e guanti.
-  - **Colorobbia:** due colonne di feritoie, stemma con i colori, colonna di comando nera a sinistra; sotto i refrattari gialli.
+I giri 70–129 (19–23 dicembre) sono anch'essi in archivio dal giro 142: prima di cambiare una parte, cercane il nome lì con grep.
 
-### Giro 71: i forni con i materiali del patio (19 dicembre 2026)
-- Francesco: i forni del giro 70 "sembrano molto plasticosi"; vanno fatti con lo stesso motore grafico del patio, con materiali che reagiscono alla luce in modo realistico.
-- Il motore (`nuova/motore.js`) crea gli attrezzi del patio (`prova/attrezzi.js`) di una stanza realistica prima dei suoi oggetti disegnati e li passa in `M.A`. Il modulo realistico usa poi gli stessi attrezzi (`attrezziDi`).
-- Con `M.A`, i forni (zone 1–3) usano le primitive degli attrezzi (spigoli smussati) e i loro materiali. Ricevono così la polvere ai piedi e la luce del cielo cotta, come gli oggetti del patio.
-- Nuovo materiale `vernice(colore,{ruvido,metallo,usura,polvere,buccia})` in `prova/attrezzi.js`, per la lamiera verniciata. Una tinta unita con un lucido unico sembra plastica, quindi la vernice ha:
-  - tono e lucido che cambiano a chiazze larghe;
-  - colature verticali di sporco;
-  - spigoli consumati, più chiari e più lisci;
-  - polvere fine e opaca sulle facce in alto;
-  - "buccia d'arancia" (rilievo finissimo) che rompe i riflessi;
-  - colori un poco meno saturi.
-- Gli altri materiali:
-  - l'acciaio (cerniere, chiusure, targhette) è metallico;
-  - i refrattari sono porosi e opachi;
-  - le colature di smalto sono lucide.
-- La stessa vernice servirà per scaffali, cabina a spruzzo e compressore, quando si rifanno.
+### Giro 130 — le cose di lavoro del Laboratorio con le forme vere (23 dicembre 2026)
 
-### Giro 72: zona 4 (cabina a spruzzo, compressore, quadro prese) e ricerca dei modelli (19 dicembre 2026)
-- Francesco: "Decidi tu, cerca i modelli 3d online estensivamente". Dopo i forni tocca alla zona 4, che sta accanto a loro.
-- Ricerca su Sketchfab (solo modelli scaricabili CC0, CC-BY, CC-BY-SA) per tutti gli oggetti visti nel video: forni, compressore, cabina a spruzzo, turbina, pistola, tubo, prolunga, quadri e prese, scaffali metallici, secchi, sacchi, sgabelli, cassette, cartoni, bidoni, vasi.
-- Presi:
-  - **compressore:** "Air Compressor" di IDEANESTX. Serbatoio orizzontale con motore sopra e ruote, come il PowerX. Ridotto da 1,9 milioni a 24000 triangoli e ritinto da rosso a giallo.
-  - **pistola:** "Spray Gun" di GraceLL. È la pistola a tazza appesa alla cabina, tinta alluminio.
-  - Tutti e due sono in `prova/texture/FONTI.md`.
-- Fatti a mano con `vernice()`, perché su Sketchfab non c'è niente che somigli:
-  - forni elettrici da ceramica (nessun modello: solo fornaci antiche);
-  - cabina a spruzzo: banco in tubo quadro blu, piano e ripiano zincati, cabina di alluminio aperta davanti, filtro bianco bordato d'arancio, girello sul piano;
-  - turbina: tamburo blu con il motore sopra;
-  - tubo dell'aria a spirale (una vera elica);
-  - prolunga arancione arrotolata;
-  - quadro delle prese grigio sul muro, con la presa industriale blu, quella rossa e le spine.
-- Candidati annotati per le prossime zone (CC-BY, da provare):
-  - sacchi neri: "Garbage bags" (9e769751), "Trash bags" (cd134204);
-  - scaffali di angolari zincati: "Metal Shelf" (71680ac1), "Modular Shelving Unit (Metal)" (6a1f7193);
-  - cartoni: "Set of Cardboard Boxes" (8986ba51), "Old Paper & Cardboard Boxes" (72a4804f);
-  - sacco: "Sack_v2" (74f60f70);
-  - vasi di terracotta: "Assorted Old Pots" (7795c6a5);
-  - estintore: "Fire Extinguisher" (5676b179).
+Francesco: «è fluida, continua con l'aspetto delle stanze». Guardate da vicino, le cose del Laboratorio erano le più «disegnate» della mappa: stampi come cubi, barattoli come cilindri.
 
-  Sgabelli bianchi traforati e secchi bianchi con il coperchio: nessun modello somigliante, vanno fatti a mano.
-- Blender (per `tools/prepara_modello.py`) si installa con `pip install bpy` in un ambiente Python 3.13.
+- **Rifatti con `pezzi()`, come il Deposito** (`arredi()` in `prova/stanze/laboratorio.js`): stampi in gesso in due metà con la giunta, il foro di colata e qualche cinghia; barattoli con tappo ed etichetta; secchi veri con il manico; tornietti; vaschette con coperchio; latte, spugne, buste e bombolette; pennelli, mirette e spatoline; bidone dell'argilla; morsetti a vite; scaffali zincati a bulloni.
+- **Posti, ingombri, zone e testi non cambiano.** Quanti pezzi e di che colore sta ancora nelle scelte di prima; i particolari (giunte, etichette, cinghie) sono verosimili, non copiati uno per uno dalle foto.
+- **Pezzi:** 795 in tutta la mappa (856 al giro 125, prima degli sgabelli), perché ogni zona e ogni ripiano è una mesh sola. Triangoli 728 000 → 790 000, geometrie 23,7 → 28 MB, compresi gli sgabelli del giro 126. Programmi 111, sempre 14 texture al massimo.
+- **Toccati:** nove ripiani e quattro zone. Ogni ripiano apre la sua scheda e si accende da solo.
+- **Luce del giorno che non si ricalcolava più** (segnalata al giro 126): `tools/esporta_luce_sala.js` esportava anche i pannelli invisibili delle porte (giro 120) e il volume dei solai (giro 121), che chiudevano la sala. Ora li salta. Il giorno **non è stato ricotto**: quello che c'è va bene, e ricuocerlo cambierebbe l'aspetto.
+- Mappa vecchia identica (tiene le forme di prima), la gatta non cade, pagina della serata non toccata.
 
-### Giro 73: compressore fatto a mano, tubo a spirale vero, pistola sopra la cabina (19 dicembre 2026)
-- Francesco sulla zona 4:
-  - il compressore di Sketchfab "ha delle sfaccettature fatte molto male";
-  - il filo rosso per terra interseca la ruota e non dovrebbe esistere;
-  - il tubo blu è fatto male;
-  - la pistola è sospesa in aria, e invece va appoggiata in cima alla cabina.
-- Il modello del compressore era generato in automatico e, ridotto da 1,9 milioni di facce, aveva le superfici rovinate: tolto (anche da FONTI.md). Ora è fatto a mano dal video:
-  - serbatoio giallo liscio con i fondi bombati e l'asse verso la stanza;
-  - maniglia a U davanti, due ruote dietro, piede di gomma;
-  - motore nero con la ventola grigia sul fianco, testata alettata e filtro;
-  - pressostato con due manometri.
-- Tolta la prolunga arancione per terra.
-- Tubo dell'aria: un'elica vera avvolta attorno a un percorso, con passo largo dove pende e stretto in basso. Parte dall'uscita del compressore, sale lungo il montante della cabina e arriva alla pistola.
-- La pistola è coricata sul cielo della cabina, accanto alla turbina.
-- Il cavo del quadro prese arriva al compressore.
-- Il lavoro sugli scaffali degli smalti (zone 5–6) era stato interrotto: riprende nel prossimo giro.
+### Giro 131 — il Laboratorio come nelle foto, e le luci a terra e il faro di notte (23 dicembre 2026)
 
-### Giro 74: scaffali degli smalti, sacchi neri, tavolino della smaltatura, pistola fatta a mano (19 dicembre 2026)
-- **Zone 5–6** (dal video), solo nella mappa nuova, con gli attrezzi del patio:
-  - **Scaffali:** due scaffali di angolari zincati forati. Le asole sono righe scure nel materiale; i ripiani sono di lamiera con il bordo piegato.
-  - **Secchi:** pieni di secchi bianchi col coperchio, vaschette colorate di smalto (anche una sull'altra) e barattoli. Sono tre forme fatte al tornio, ciascuna disegnata come copie in una sola chiamata, col colore per copia: decine di secchi restano leggeri sul telefono.
-  - **Etichette:** carta bianca con la fascia rossa, curve sulla parete del secchio. Le etichette piatte finivano dentro la curva e se ne vedevano solo due puntini rossi.
-  - **Davanti:** pile di secchi grandi; in cima, bottiglie.
-  - **Sacchi neri:** non sono sacchi della spazzatura ma due pile di dischi larghi avvolti nel nylon nero, grinzoso e sporco di gesso. I modelli di Sketchfab (sacchi chiusi col nodo) non somigliavano, quindi sono fatti a mano.
-  - **Tavolino della smaltatura:** piano giallino su gambe di metallo, vassoio giallo con lo smalto, brocca bianca, pennello rosso.
-- **Pistola a spruzzo** (Francesco: "è blu ed è collegata al filo ed ha un piccolo serbatoio bianco"). Il modello di Sketchfab aveva solo due materiali, quindi l'ho tolto (anche da FONTI.md) e rifatto a mano:
-  - corpo e impugnatura blu, tazza bianca col coperchio, ugello e cappello d'aria di metallo, grilletto;
-  - in piedi sul cielo della cabina, con il tubo blu attaccato sotto l'impugnatura.
+Francesco ha mandato sedici foto del Laboratorio («Foto lab») e tre di notte («Luci perimetrali e faro»). Sono solo riferimento: non stanno nel progetto.
 
-### Giro 75: l'esterno, si comincia dalla chiesa (19 dicembre 2026)
-- Francesco: "iniziamo a migliorare l'esterno", con quattro foto:
-  - una frontale del sagrato;
-  - una dal drone;
-  - una cartolina;
-  - una di Street View sull'angolo del vicolo.
+- **Rifatti dalle foto** (`prova/stanze/laboratorio_arredi.js`, file nuovo: `laboratorio.js` era troppo lungo): torretta dei kit, spianatrice, i due torni, la cassa audio, tutti i tavoli, bidoni della differenziata, modulo sinistro degli scaffali, morsetti, seghe, piatti e luci d'emergenza a muro.
+- **Tavoli:** stessi oggetti e stessi ingombri dello scan, cambia solo la geometria (lastra sottile, fascia, zampe quadrate da 8,5 cm, traverse e listelli). La zona 3–4 sono **due tavoli affiancati**, marmo su cavalletti e granito grigio su zampe; il piano della 6–7 è pietra giallina, non marmo bianco. Corretti i testi.
+- **Tornio alto:** nelle foto i bordi rialzati stanno **lungo l'incavo**, non sui lati verso P4 e P3 come diceva la scheda. Vale la foto.
+- **Torretta:** i nastri sui cassetti sono bianchi: i nomi delle persone non si scrivono nel modello.
+- **Scaffale sinistro:** ripiani e testi dalla foto (attrezzi, dischi, tornietti, engobbi, materiali vari); «Barbottine» non si vedeva e il titolo è tolto. Nelle foto si vede un solo scaffale: gli altri due restano finché Francesco non dice il contrario.
+- **Lampade a terra (cinque):** alle quattro che c'erano si aggiunge quella davanti all'ala. Lavano il muro dal basso con un conto dentro ai materiali (`radente()` in `prova/stanze/esterno.js`), non con luci vere: ognuna sarebbe costata a tutti i materiali della mappa. Vale solo per facciata, chiesa e ala, dalle 18 alle 7.
+- **Faro sul palo:** più bianco, più largo e più rivolto a terra, con il bordo sfumato; sempre con il muretto alle spalle (giro 119). L'ala e il muretto li prende quasi di taglio, quindi il loro chiarore sta nello stesso conto delle lampade.
+- **Peso:** 761 pezzi (795), 853 000 triangoli (790 000), 32,9 MB di geometrie (28), 110 programmi, sempre 14 texture. Mappa vecchia uguale, la gatta non cade.
 
-  Le foto trovate online servono solo per forme e misure, non entrano nel progetto.
-- **Misure dalla foto frontale** (verticali dritte; il portone, largo 2,34 m come nella mappa, fa da metro):
-  - la facciata sul vicolo è alta circa 7,1 m (la mappa usa 8,27 m);
-  - il vano del portone è alto circa 3,3 m;
-  - la chiesa è larga circa 7,1 m con le lesene, alta 8,5 m alla cornice e 10 m in cima al timpano.
+### Giro 132 — un solo scaffale nel Laboratorio (23 dicembre 2026)
 
-  È la seconda misura indipendente (dalla foto di Francesco veniva 7,3 m) che dice che la mappa è alta il 13–16% in più. **Non corretto in questo giro**: cambierebbe anche terrazze, piano alto e le aperture del portone viste da dentro, e va deciso con Francesco. Intanto tutto il nuovo usa la scala verticale della facciata attuale (`K = ALTO/7,13` in `prova/stanze/esterno.js`), così basterà cambiare un numero.
-- **Nuovo, solo nella mappa nuova** (`prova/stanze/esterno.js`, funzione `chiesa`):
-  - **chiesa:** fronte tra due lesene di pietra con zoccolo e capitello, fascia, timpano con le cornici inclinate; portale con la cornice ad arco e la nicchia nella lunetta, porta di legno a riquadri; finestra a due ante con il davanzale; corpo dietro con il tetto piano;
-  - **ala che viene avanti a destra:** porticina ad arco con la cornice di pietra, targa bianca, cornicione, muretto più basso verso la strada;
-  - **palazzo degli Istituti dietro l'ala:** tre ordini di finestre (in alto ad arco), fascia chiara della scritta, cornicione;
-  - **campanile:** fusto di tufo, cella con le arcate, cuspide a piramide;
-  - **sagrato davanti alla chiesa:** lastre chiare a giunti sfalsati, gradino sul davanti.
-- **Materiali procedurali** (niente foto):
-  - intonaco rosa consumato: chiazze più scure e più chiare, colature, in basso l'intonaco caduto che mostra il tufo;
-  - pietra leccese con la grana.
-- Le cornici delle porte sono una sola sagoma a U: un foro che tocca il bordo della sagoma non si triangola e lasciava la porta coperta.
+Francesco: «Ne è rimasto uno, spostato a lato come nel modello della stand up. Solo lo scaffale».
 
-### Giro 76: cabina a spruzzo sul modello vero (19 dicembre 2026)
-- Francesco ha mandato la foto del modello esatto della cabina (da un negozio online: serve solo per la forma, non è nel progetto).
-- Rifatta in `stanze/zona-forni.js`, zona 4, solo nella mappa nuova:
-  - **telaio:** tubo quadro blu da terra fino al cielo (1,85 m), traversi in basso, sotto il piano e in cima;
-  - **cabina:** d'acciaio, aperta davanti, piano a 90 cm; fascia blu in alto con la feritoia d'aspirazione scura sotto; fondo rientrato col filtro e la vaschetta di raccolta inclinata; girello sul piano;
-  - **sotto il piano:** tramoggia a piramide rovescia con lo scarico, vasca bianca a terra con la pompa blu, quadretto sul montante davanti a destra col pulsante rosso di emergenza;
-  - **sopra:** cassone d'acciaio verso il fondo con il condotto tondo sul fianco sinistro, motore blu verticale alettato con il cavo nero;
-  - **tubo:** corrugato bianco dal cassone giù lungo il fianco destro fino alla vasca.
-- La pistola resta appoggiata sul cielo della cabina, davanti al cassone, col tubo blu a spirale.
+- **Resta lo scaffale con le cose della sua foto,** contro la parete sud nell'angolo con quella est e girato verso la sala, dove lo mette la pagina della serata (centro x 3,79). Nient'altro della serata è passato nella mappa. Via gli altri due, con smalti, buste e spugne.
+- **Verso:** nella foto del Laboratorio del 23 dicembre sembra appoggiato alla parete est; vale quello che dice Francesco.
+- **Ombra rimasta sul muro:** la luce del giorno è precalcolata e teneva l'ombra dei tre vecchi scaffali. Ritoccate solo quelle celle, con i valori di quelle attorno: il resto della sala non cambia.
+- **Motore:** un modulo realistico può dare `etichette`, `direzioneZoom` e `visteZona` sue, senza toccare la mappa vecchia. Uno scaffale senza modulo si chiama solo «Scaffale».
+- **Testi:** la mappa vecchia disegna ancora tre scaffali e legge lo stesso file, quindi `centrale` e `destro` restano in `contenuti/laboratorio.json`; la descrizione della zona 8 ora parla di uno.
+- **Totore:** il posto preferito è in cima allo scaffale nuovo; ci arriva dal tavolo del grès (provato).
 
-### Giro 77 — intonaco dell'esterno dalle foto
-Francesco: "per la texture dell'esterno usa le stesse della facciata esterna e del muro alto del patio".
-- `tools/intonaco_da_foto.py` ricava due tessere ripetibili (circa 200 px/m) dalle foto già nel progetto: **A** dalla facciata sulla piazzetta (`esterno_facciata.webp`, tratto tra il pluviale e la finestra, sirena cancellata), 3,83 × 3,02 m; **B** dal muro alto del patio (`muro_facciata.webp`, le strisce ai lati delle finestre), 3 × 7,83 m. La luce della foto è spianata e i bordi sfumati sul lato opposto, così si ripetono senza giunta.
-- In `prova/stanze/esterno.js` l'intonaco procedurale è sostituito da `rosaFoto()`: UV in metri sul piano del muro, le due tessere alternate a grandi chiazze (rumore a bassa frequenza) perché la ripetizione non si veda; il colore è quello medio delle foto, la tessera porta solo il disegno (B col contrasto al 60%, è più segnata). Resta il tufo in basso dove l'intonaco è caduto.
-- Vale per chiesa, ala, Istituti e muretto e anche per i muri rosa disegnati (vicolo, terrazze, fianco): in `stanze/esterno.js` quelli fatti con `rosa` sono marcati (`userData.rosa`) e la versione realistica ne cambia il colore, tenendo la tela solo per l'opacità: sfumature ai bordi e dissolvenza con lo zoom restano le stesse. La mappa disegnata (`index.html`) non cambia.
+### Giro 133 — le pareti del Laboratorio, il battiscopa e i sacchi (24 dicembre 2026)
 
-### Giro 78 — l'altezza della facciata resta 8,27 m
-- La foto frontale (con il portone di 2,34 m come metro) dava una facciata di 7,13 m. La foto del portone da dentro la zona forni, tarata sull'arco del patio dello scan, metteva invece la traversa del portone a 2,0 m, cioè la scala di 8,27 m. Le due misure non potevano essere giuste insieme.
-- Francesco ha misurato la porticina: circa 2 m o poco più. Quindi la scala della mappa è giusta e la foto frontale, presa da terra, accorcia le altezze.
-- Non cambia nessuna quota. `K = ALTO/7,13` in `prova/stanze/esterno.js` resta come correzione delle altezze lette sulla foto frontale (chiesa, ala, Istituti, campanile). Aggiornati i commenti e `docs/stanze/esterno.md`.
+Francesco: «continua con l'aspetto delle stanze». Guardate da vicino tutte e quattro: i punti più «disegnati» erano le cose appese ai muri del Laboratorio e i sacchi sfaccettati un po' ovunque. Rifatti dalle stesse foto del 23 dicembre.
 
-### Giro 79 — zone 7, 8 e 9 della zona forni (19 dicembre 2026)
-Francesco: "continua con le zone 7–9", con il video della sala (IMG_3683) come riferimento. Nella mappa nuova (`stanze/zona-forni.js`, ramo `M.realistica && M.A`, con gli attrezzi del patio); la mappa disegnata resta com'era.
-- **7, tavoli di appoggio.**
-  - Accanto alla porta bianca, un tavolo col piano di lamiera grigia. Sopra: due sacchi di carta dell'argilla con l'etichetta, la busta azzurra, un vaso crudo e la spugna gialla. Sotto: cestino grigio e secchio bianco.
-  - Poi un tavolo col piano di legno e le gambe arancioni. Sopra: figurine rosa, coralli e un'armatura di filo nero. Sotto: la cassetta rossa con i pezzi di terracotta, il bidone rosso e un secchio.
-  - Davanti, lo sgabello bianco col sedile a buchi e le gambe a tubo.
-- **8, scaffali dei pezzi.** Quattro scaffali di angolari zincati, come quelli degli smalti, con i ripiani di truciolato e qualche etichetta di nastro sul bordo.
-  - Sui ripiani, file di pezzi: vasi di terracotta e crudi, tazzine bianche o smaltate, ciotole, bottiglie, portacandele bianchi, piatti. In basso scatole e cassette.
-  - Sopra gli scaffali i pezzi grandi del video: il vaso a onde, le brocche, la scultura bianca accartocciata, la testa rosa coi capelli neri, il vaso bianco, il cono arancione e bianco, l'anfora con le anse, il vaso smaltato arancio e blu.
-- **9, preparazione dell'infornata.** I due tavoli dello scan sono nascosti: restano solo per il tocco. Al loro posto due tavoli fatti a mano con le stesse misure e le gambe arancioni:
-  - uno col piano d'ardesia scura, con la scatola col nastro nero sotto e sopra il vaso bianco con le corna, il pezzo rosso e le piastrelle bianche;
-  - uno col piano di legno chiaro, pieno di tazzine e vasetti di terracotta.
-- **Come sono fatti.** I pezzi di ceramica sono copie: una chiamata di disegno per zona, forma e finitura (terracotta opaca o smaltata), con il colore di ogni copia. Ogni forma è un profilo tornito al raggio e all'altezza 1, scalato copia per copia (`copie` in `prova/attrezzi.js` ora accetta anche una scala diversa per asse).
-- Montanti degli scaffali (anche quelli degli smalti) un po' più chiari: le asole li facevano sembrare neri.
+- **P3:** telaio di legno scuro e anta a vetri aperta verso il patio, con il maniglione rosso. Le pareti del passaggio sono di intonaco chiaro, non rosa.
+- **Parete del patio** (`prova/stanze/laboratorio_muri.js`, file nuovo): bacheca, rastrelliera di filo con i rotoli infilati nei ganci, estintore, quadro elettrico, pulsante d'allarme, cartelli, maschera, piatto traforato, disegni a china. Ora si dissolve insieme alla parete: prima, guardando da fuori, restava sospesa in aria.
+- **Parete nord:** i due attrezzi con il manico arancione erano palanchini, non seghe: corretti forma e testo. Aggiunti la tavola dipinta, due schizzi, la squadra azzurra e altre lastre appoggiate.
+- **Pannello accanto a P1:** mani di calce in verticale, truciolo e fascia sporca in basso, al posto delle macchie squadrate.
+- **Fogli e cartelli** sono in un'immagine sola disegnata dal codice: una texture al posto di cinque. Niente nomi, volti o marchi: tavola, maschera e manifesto sono inventati, simili solo nei colori. La kefiah e il quadretto restano fuori, come deciso.
+- **Battiscopa** di pietra bruna, come nel Deposito. **Piastrelle** da 40 cm (misura di Francesco, erano 42) con le fughe sottili e scure al posto di quelle bianche; vale anche per il Deposito.
+- **Sacchi e buste** di tutte le stanze (`p.s()` in `prova/attrezzi.js`): pieghe morbide. `carta: true` tiene gli spigoli di prima, per la scultura accartocciata del Deposito.
+- **Peso:** 719 pezzi (741), 865 000 triangoli (834 000), 112 programmi (110), sempre 14 texture. Totore passa dalla P3 aperta, in tutti e due i versi.
 
-### Giro 80 — modelli veri per gli scaffali e gli oggetti delle zone 7–9 (19 dicembre 2026)
-Francesco: "per le scaffalature non si riesce a trovare un modello più bello su Sketchfab o sugli altri siti? Così come per tutti gli oggetti di questa scena".
-- **Ricerca.** Cercato su Sketchfab (solo CC0, CC-BY e CC-BY-SA) e su Poly Haven (CC0). Poly Haven ha la qualità migliore: scansioni con texture vere.
-- **Scaffali.** "Worn metal rack" di Poly Haven, che ha già le proporzioni giuste (0,92 × 0,6 × 1,9 m, quattro ripiani). La texture è ricolorata: il telaio verde diventa zincato, i ripiani diventano truciolato beige. Il modello è scalato a 0,86 × 0,44 × 1,87 m, quattro affiancati.
-- **Ceramiche.**
-  - Sugli scaffali e sui tavoli: vasi in terracotta (Sketchfab), vasi bianchi di Poly Haven ritinti crudi, biscotto o terracotta, la fiasca bianca (Sketchfab), la brocca e la pentola smaltata (Poly Haven).
-  - Sono tutti copie, con `copieModello()` in `prova/attrezzi.js`: una chiamata di disegno per modello e per zona, ogni copia con un colore che moltiplica la texture.
-  - Tazzine, ciotole, piatti e portacandele restano torniti: sono forme semplici e smaltate. La tazza di Sketchfab era troppo scura e l'ho tolta.
-- **Altri oggetti.**
-  - Il cono stradale (Sketchfab).
-  - Lo sgabello Marius (Sketchfab), ritinto bianco.
-  - I sacchi dell'argilla: il sacco di cemento di Poly Haven, senza stampa. Ho tolto la scritta anche dalle mappe del rilievo e dell'ombra.
-  - La cassetta rossa e quella nera (Poly Haven), le scatole di cartone (Poly Haven).
-- **Cosa resta fatto a mano.** I pezzi unici del video: il vaso a onde, la scultura bianca, la testa rosa, l'anfora.
-- `modello()` ora accetta il gruppo in cui mettere il modello, così gli oggetti si evidenziano con la loro zona. Crediti in `prova/texture/FONTI.md`.
+### Giro 134 — la luce del Laboratorio, punto per punto (24 dicembre 2026)
 
-### Giro 81 — ombre degli oggetti e luce che esce dal portone (19 dicembre 2026)
-Francesco: "mancano le ombre degli oggetti, e le luci della zona forni dovrebbero proiettarsi anche fuori, sul piazzale, attraverso la porta".
-- **Perché mancavano.** La zona forni non ha il volume della luce del cielo del patio, e le sue luci (cielo, applique) non facevano ombra.
-- **Ombre dentro.** Ci sono due faretti sotto la volta (`prova/stanze/forni.js`) che fanno ombre morbide (`morbida`) di tavoli, scaffali e pezzi. Sono sempre accesi, più forti di notte e più deboli di giorno, perché di giorno la sala prende luce dal portone.
-- **Luce fuori.** Di notte un faretto dentro la sala, all'altezza della porticina, punta verso il piazzale. I muri e le ante fanno ombra anche quando lo spaccato li nasconde, quindi sul piazzale esce solo la sagoma della porticina aperta.
-- `faretto()` in `prova/attrezzi.js` ora accetta `lontano` (portata dell'ombra), `morbida` (sfocatura) e un'intensità che cambia con l'ora.
+Francesco ha chiesto che cosa separa la mappa da un modello iperrealistico; la voce più pesante è la luce. «Parti dalla luce del Laboratorio».
 
-### Giro 82 — apertura più leggera e più sicura sul telefono (19 dicembre 2026)
-Francesco: "il modello è troppo lento ad aprirsi e bugga spesso al primo caricamento, costringendo a ricaricare più volte la pagina".
-- **Diagnosi** (misure in Chromium, telefono simulato). I file arrivano in pochi secondi; il peso è dopo, sulla scheda grafica.
-  - Circa 0,5 GB di texture in memoria video, quasi tutte dei modelli a 1024 px.
-  - Sull'iPhone, quando la memoria finisce, Safari chiude la scheda e la ricarica: è il "bug al primo caricamento".
-  - Nei primi secondi, poi, le ombre di tutte le luci si ridisegnavano a ogni modello arrivato (una quarantina), e i due riflessi a 360° si riprendevano cinque volte.
-- **Texture dei modelli a 512 px** (le PNG diventano JPG). La cartella dei modelli passa da 24 a 9 MB e la memoria video stimata da circa 515 a circa 220 MB. Da vicino gli oggetti piccoli non cambiano. Regola nuova in CLAUDE.md: texture dei modelli al massimo 512 px.
-- **Texture disegnate dell'esterno a metà risoluzione sul telefono** (`tela()` in `stanze/esterno.js`, con `M.telefono` ora passato anche alle stanze disegnate).
-- **Texture comuni a tutte le stanze.** Patio e zona forni caricavano due volte tufo, lastre e pavimento.
-- **Un solo ridisegno delle ombre** (sole e faretti), 250 ms dopo l'ultimo modello arrivato (`dopoModelli` in `prova/attrezzi.js`).
-- **Riflessi.** Tre riprese invece di cinque all'apertura; quando si muove lo slider dell'ora, una sola.
-- **Se qualcosa si rompe**:
-  - Se la mappa non parte, la pagina riprova da sola con WebGL2 (`?gl=1`). Se non basta, mostra "La mappa non si è caricata" con il pulsante Riprova, invece di restare su "Caricamento…" per sempre (`window.guasto` in `nuova/index.html`, usato anche quando la scheda grafica si perde).
-  - Una stanza realistica che non si carica non ferma più tutta la mappa.
-- **Preparazione.** I moduli principali (motore, attrezzi, stanze realistiche) si chiedono subito, tutti insieme.
-- **Non fatto, da misurare su un iPhone vero:** avviare il caricamento delle stanze insieme alla scheda grafica, e controllare se la preparazione dei programmi (`compileAsync`) serve davvero alla post-produzione.
+- **Prima:** un solo volume in bianco e nero a passi di 20 cm. Le ombre sotto i tavoli e negli angoli non c'erano, e niente prendeva il colore di ciò che aveva accanto.
+- **Adesso:** pavimento, muri, volta e piani dei tavoli hanno una **mappa di luce** a colori, un punto ogni 2 cm circa (`prova/texture/lab_luce.webp`): giorno, sera rimbalzata e ombre dei faretti. Gli oggetti leggono un volume da 10 cm, con otto volte i punti di prima.
+- **Nessuna luce in più** e nessuna ombra in più per il telefono: è una texture sola, letta solo da quei materiali.
+- **Come si calcola:** `tools/luce_sala.js` prende dalla pagina la sala com'è, con i colori veri; `tools/luce_sala.c` tira i raggi (Embree); `tools/luce_sala.py` scrive le immagini. Dove stanno le superfici è in `prova/stanze/laboratorio_luce.js`, letto sia dalla pagina sia dal calcolo.
+- **Se si sposta un mobile grande va rifatta.** Finché non lo si fa, un piano spostato torna da solo a una luce media, ma la sua vecchia ombra resta a terra.
+- **Regolazioni a occhio:** la quantità di luce a metà sala è quella di prima; del colore dei rimbalzi di giorno ne resta meno di metà, perché il rosso del patio, preso tutto, tingeva i muri come nessuna foto mostra (la fotocamera lo toglie). Contrasto un po' più alto. Le cromature di sera non sono più bianche.
+- **Texture:** i muri erano saliti a 15 su 16; tolta la lettura del volume dai materiali che hanno la mappa di luce, il massimo è di nuovo 14. Pezzi, triangoli e programmi non cambiano.
+- Il Deposito resta con il suo volume: gli stessi attrezzi gli si possono applicare, se piace.
 
-### Giro 83 — ombre vere nella zona forni e meno traduzioni dei materiali all'apertura (19 dicembre 2026)
-Francesco (foto dal telefono): "nella zona forni l'unica ombra è quella del tavolino; tavoli grandi, forni, oggetti e scaffali non ne fanno. Vorrei ombre realistiche, anche abbastanza definite"; "è ancora lentissimo ad aprirsi, alleggeriscilo senza rinunciare alla qualità dei modelli".
-- **Perché mancavano le ombre.** Gli oggetti erano impostati per proiettarle (488 su 509), ma dentro la sala quasi tutta la luce veniva dal cielo (emisfero e riflessi d'ambiente), uguale a quella di fuori e senza ombre. I due faretti del giro 81 erano larghi 130° e troppo deboli in confronto.
-- **Cielo attenuato dentro la sala** (`volumeCielo()` in `prova/attrezzi.js`, la stessa idea della luce del cielo del patio): una riga lungo la sala, più luce verso il portone e l'arco, da cui entra, e poca al centro.
-- **Due luci con ombre definite, mappa delle ombre a 2048 px anche sul telefono** (5 mm per pixel sul pavimento):
-  - dalla chiave della volta, sempre accesa e più forte di sera: l'ombra netta sotto ogni oggetto;
-  - di giorno, dal portone verso l'arco, bassa: le ombre lunghe e oblique di forni, tavoli, scaffali e pezzi.
-  - I due faretti larghi del giro 81 sono tolti.
-- **Apertura più veloce, a parità di qualità.** three.js traduce in programma ogni materiale che ha un grafo di nodi suo, e grafi uguali fatti di nodi nuovi contano come diversi. Erano 1420 traduzioni per 230 programmi veri, tutte prima che la mappa compaia.
-  - Ora `polvere()`, `vernice()`, `grana()` e il materiale velato del motore riusano gli stessi nodi: le traduzioni scendono a 937.
-  - Le restanti sono soprattutto le passate delle ombre e le varianti vere di `vernice()`.
-  - Immagini identiche a prima.
+### Giro 135 — i materiali del Laboratorio visti da vicino (24 dicembre 2026)
 
-### Giro 84 — luce vera nella zona forni (cotta con i rimbalzi) e apertura dalla facciata, una stanza alla volta (19 dicembre 2026)
-Francesco (foto alle 6:00): "questa luce nella zona forni è assolutamente irrealistica, cerca di capire come riprodurre la luce reale, anche con Blender"; per la lentezza: "il selettore di stanza pesa, lo puoi togliere; far partire l'inquadratura da fuori, dalla facciata, un po' in alto, e caricare le stanze da quel momento, mano a mano che ci si avvicina: zona forni, patio, Laboratorio".
+Francesco: «prima materiali e poi deposito». Dopo la luce, è la cosa che si nota di più.
 
-**Luce della zona forni.**
-- **Com'è nel vero** (video IMG_3683 e foto della sera):
-  - di giorno la luce è calda e diffusa, entra dall'arco verso il patio e dalla porticina e rimbalza su muri bianchi e volta. Nessuna sorgente in alto: il faretto dalla volta dei giri 81 e 83 faceva la "pozza di luce in una stanza buia";
-  - di sera ci sono le quattro applique.
-- **Luce diffusa cotta con i rimbalzi** (`tools/cuoci_volume_rimbalzi.py`, nuovo). `tools/cuoci_volume.py` del patio conta solo il cielo visto: in una stanza a volta darebbe quasi zero ovunque.
-  - Il nuovo strumento propaga la luce sulla griglia (un punto ogni 20 cm, 96 raggi per punto, 8 rimbalzi, muri al 75%). Fuori dalla scena c'è cielo, o terreno al sole verso il basso.
-  - Geometria esportata dalla pagina (triangoli nelle coordinate della stanza); 20 secondi di calcolo.
-  - Risultato (`prova/texture/forni_luce_volume.png`, letto con `luceCielo()` come nel patio): piena verso l'arco, circa un quinto al centro, un terzo vicino alla porticina, più scura sotto i tavoli e negli angoli.
-- **Luci dirette.**
-  - Di giorno, due luci morbide con le ombre, dalla porticina e dall'arco (muri e ante tagliano il fascio). Salgono all'alba e calano al tramonto.
-  - Di sera, le applique verso il basso ora fanno ombra (mappe da 512 px), e restano accese fino alle 7 (prima alle 6 la sala diventava nera).
-  - Tolti i faretti dalla volta e dal portone dei giri 81 e 83.
+- **Pietre dei tavoli disegnate da zero** (`tools/pietre_lab.py`), guardando le foto: Carrara con le vene sottili tutte in un verso, granito beige a onde (zona mista), nero e grigio con fiamme rosa (zona gesso), sale e pepe (metà destra della zona stampi), crema a macchioline (argilla e grès). Prima erano marmi simili di ambientCG. Ogni tavolo mostra un pezzo diverso, e lo spigolo è smussato di 3 mm. Nessun punto viene dalle foto: niente licenze e niente luce del flash dentro l'immagine.
+- **Finestre e porta che si specchiano** nel marmo e un poco nel pavimento, di giorno: non è una ripresa a 360° (che sul telefono non parte, giro 96) ma un conto sul rettangolo dell'apertura, sfumato con la ruvidezza (`specchi` in `cotta()`, `prova/attrezzi.js`). Non sa se in mezzo c'è un mobile.
+- **Legno:** la stessa tavola di ambientCG a definizione doppia, vena più netta e in rilievo, meno arancio, ingrigito e sporco in basso.
+- **Muri:** grana fine sopra il rilievo del rullo, crepe sottili, schizzi d'argilla fitti dietro ai torni. **Pavimento:** marmorizzatura meno forte, velature di argilla e gesso dove si lavora. **Volta** più grigio-verde.
+- **Tinta di giorno sui muri:** abbassata ancora (0,3), restava rosata dietro ai torni.
+- **Peso:** pezzi, triangoli e programmi come prima, 14 texture al massimo; 480 KB di immagini in più.
 
-**Apertura.**
-- **Si parte da fuori**: la vista "insieme" dell'esterno (facciata con il portone, un po' dall'alto). Con `?stanza=` si parte ancora da una stanza.
-- **Una stanza alla volta.** Costruire le stanze è veloce; lento è preparare i programmi della scheda grafica.
-  - Si prepara e si mostra subito solo la stanza di partenza; poi, in sottofondo, zona forni, patio e Laboratorio, ognuna preparata nascosta e mostrata quando è pronta.
-  - Le luci di tutte le stanze stanno in un gruppo sempre visibile: l'insieme delle luci entra in ogni programma, e una luce arrivata dopo farebbe rifare i programmi di tutta la mappa.
-  - Le etichette di una stanza compaiono con la stanza.
-  - Misura (Chromium senza scheda grafica): mappa visibile dopo 3,3 s invece di 5,4 s.
-- **Selettore delle stanze tolto.** Ci si muove spostando la vista e con i numeri delle zone: la stanza inquadrata diventa attiva da sola, come prima.
+### Giro 136 — la stessa luce nel Deposito (24 dicembre 2026)
 
-### Giro 85 — la mappa non partiva più sul telefono: troppe luci con ombre (19 dicembre 2026)
-Francesco: "il motore non carica, non si apre, non funziona proprio più" (dopo il giro 84).
-- **Causa.** Nel giro 84 le quattro applique della zona forni facevano ombra: le luci con ombre in tutta la mappa erano passate da 7 a 11.
-  - Ogni luce con ombre aggiunge una texture (la sua mappa delle ombre) a *ogni* materiale della mappa, perché le luci valgono per tutta la scena.
-  - I materiali più ricchi (modelli con foto, rilievo, ruvidità, luce del cielo, riflessi) arrivavano a 17 texture per programma. iPhone e molti telefoni ne reggono 16, e lì i programmi non si creano e la mappa non parte.
-  - Il Chromium delle prove ne regge 32, per questo negli screenshot funzionava.
-- **Correzione.** Le applique tornano senza ombre: 7 luci con ombre, al massimo 13 texture per programma. Resta tutto il resto del giro 84: luce cotta con i rimbalzi, luci morbide dalla porticina e dall'arco, apertura dalla facciata.
-- **Perché non succeda più.**
-  - `tools/schermate_comune.js` (usato da tutti gli script di screenshot) conta le texture di ogni programma e scrive un errore sopra 16: la versione rotta ne segnala 22.
-  - Regola nuova in CLAUDE.md: al massimo 7 luci con ombre in tutta la mappa.
-- Nota: il Chromium delle prove con WebGPU perde la scheda grafica dopo pochi secondi anche con le versioni che sul telefono funzionano, quindi non serve per riprodurre i problemi di WebGPU.
+- **Mappa di luce anche nel Deposito** (`prova/texture/dep_luce.webp`): corridoio, pedane e loro fronti, muri, volta, parapetto, gradini. Prima gli scaffali non facevano ombra a terra e sotto i tavoli era chiaro come sopra. Gli oggetti leggono un volume da 10 cm.
+- **Attrezzi in comune:** come funzionano le carte è in `prova/stanze/carte_luce.js`; ogni sala ha il suo elenco (`laboratorio_luce.js`, `deposito_luce.js`). Nel Deposito i riquadri dell'immagine si sistemano da soli. `tools/luce_sala.js cartella raggi [laboratorio|deposito]` vale per tutte e due; tolti `cuoci_volume_sala.py` ed `esporta_luce_sala.js`, che non servono più.
+- **Luce della sala accanto:** dalle porte P1 e P2 ogni sala riceve un chiarore fisso dell'altra, non un calcolo unico delle due.
+- I faretti del Deposito restano accesi anche di giorno, come nelle foto.
+- **Muri del Deposito** con la grana fine a due scale, come nel Laboratorio.
+- **Volta del Laboratorio:** al giro 134 per un verso delle normali leggeva ancora la luce media; ora legge la sua mappa.
+- **Peso:** 719 pezzi, 112 programmi, 14 texture al massimo, come prima.
+
+### Giro 137 — luci e ombre della zona forni (24 dicembre 2026)
+
+Francesco: «Parti da luci e ombre». Di giorno sotto i forni e i tavoli non c'era ombra; di sera le ombre erano nere e tutto il resto piatto.
+
+- **Mappa di luce** (`prova/texture/forni_luce.webp`) per pavimento, muri e volta, e volume da 10 cm per gli oggetti, con gli stessi attrezzi di Laboratorio e Deposito. Di giorno la luce entra da arco, porticina e finestrella e rimbalza con i colori veri; di sera viene dalle quattro applique, come tubi da 40 cm: ombre morbide.
+- **Dieci luci in meno in tutta la mappa.** Applique verso il basso (4, con le ombre), verso l'alto (4) e riempimento (2) erano luci di three.js: ogni oggetto di ogni stanza le calcolava. Ora la luce verso il basso è un conto nei soli materiali della stanza, il resto è nel calcolo. **Le luci con le ombre passano da 8 a 4** (sole, faretto del patio, le due che escono da porticina e arco): si liberano quattro posti.
+- **Restano com'erano** il sole vero con le sue ombre e le due luci di sera verso piazzale e patio (giri 91–94, approvate da Francesco).
+- **Tolto il rimedio del giro 120:** le luci di riempimento passavano il muro e accendevano la pietra del portone, che di sera si scuriva apposta. Non ci sono più.
+- **Che cosa si perde:** di sera, nella zona forni, Totore non fa più ombra con le applique: quelle ombre sono calcolate prima.
+- La zona forni nella mappa è girata di 90°: `luceFaretti({ruotata:true})` riporta normali e direzioni nella sala.
+- **Peso:** texture al massimo da 14 a 10 per programma, 117 programmi (112). Nella prova senza scheda grafica il Laboratorio di sera si disegna in circa 0,32 s invece di 0,39; la zona forni poco meno di prima. Sull'iPhone non è misurato.
+- Tolti `cuoci_volume_rimbalzi.py` e il volume del giro 84.
+
+### Giro 138 — la luce del faro attenuata e tagliata (24 dicembre 2026)
+
+Francesco, con una mezza luna disegnata sulla vista dall'alto di sera: «Attenua e taglia questa luce». Al giro 131 il faro era diventato troppo forte e passava oltre il muretto: accendeva il prato e gli alberi dietro.
+
+- **Sagoma:** la luce vale solo dentro una mezza luna di circa 7 m, con il lato dritto sul muretto e il bordo tondo sfumato (`FARO()` in `prova/stanze/esterno.js`, data alla luce con `colorNode`). È un conto sulla posizione: nessuna ombra e nessuna texture in più. Dietro il muretto, sulla chiesa e sul totem non arriva più niente.
+- **Più debole:** meno di un terzo di prima (0,24 invece di 0,8); in proporzione anche il chiarore del faro su ala e muretto.
+
+### Giro 139 — le porte aperte restano finché c'è il muro (24 dicembre 2026)
+
+Francesco: porticina del portone e porta a vetri del Laboratorio vanno bene aperte, ma si vedevano da una parte sola; devono sparire solo insieme ai rispettivi muri.
+
+- **Perché sparivano:** il muro ha due facce, una per stanza (portone: sala dei forni e facciata; P3: Laboratorio e facciata del patio). La porta seguiva solo la faccia della sua stanza: guardando dall'altra parte quella faccia si toglie, la facciata resta e il vano rimaneva senza porta.
+- **Regola nuova:** `M.infisso(oggetto, nome)` nel motore. La porta resta finché si vede almeno una delle facce segnate con `userData.vano = nome`, e se ne va quando sono sparite tutte e due. Vale anche per lo sportellino della finestrella.
+- **Porticina come nel video di Francesco:** aperta poco oltre la perpendicolare, con le doghe verticali della faccia esterna verso il vano (prima aveva i riquadri interni su tutte e due le facce).
+- **P3:** legno un po' più chiaro e caldo, come nella foto.
+
+### Giro 140 — forni, cabina e compressore come nel video (24 dicembre 2026)
+
+Francesco ha mandato un video della zona forni senza persone, uno del patio, la registrazione dello scan e la foto del portone da dentro: «usa queste altre immagini/video come reference». Sono solo riferimento, non stanno nel progetto.
+
+- **Rifatti da zero** in `prova/stanze/forni_arredi.js`, una mesh per zona (`pezzi()`): i tre forni con i loro supporti e i refrattari sotto, la cabina a spruzzo, il compressore, il tavolino della smaltatura, l'angolo degli scarti accanto al portone.
+- **Cabina:** al giro 76 era sul modello di un'altra cabina indicata allora da Francesco. Ora è quella vera del video: telaio azzurro, fianchi di policarbonato, lampada rossa, vasca su rotelle, turbina blu con il motore sopra, lavagnetta arancio e foglio con l'elenco.
+- **Nuovi:** pila di secchi col coperchio arancio con la smerigliatrice, manici dei secchi, sacco lungo di plastica, quadro delle prese, vecchio quadro nel muro, cartello dell'estintore, lastre grigie nell'angolo.
+- **Marchi e scritte** non riportati: targhette con righe.
+- **Muri lunghi** riportati allo stesso crema della testata del portone: erano fotografati con una luce più calda e di giorno venivano marroni.
+- **Mappa di luce della sala** ricalcolata con i mobili nuovi e i muri più chiari.
+- **Peso:** 646 pezzi invece di 721 e 922 000 triangoli invece di 865 000; 10 texture al massimo, come prima.
+
+### Giro 141 — scaffali e tavoli della zona forni come nel video (24 dicembre 2026)
+
+Francesco: la zona forni del giro 140 è fluida, «continua con gli scaffali e i tavoli dei forni».
+
+- **Rifatti** in `prova/stanze/forni_scaffali.js`, una mesh per zona: scaffali degli smalti (6), tavoli di appoggio (7), scaffali dei pezzi (8), tavoli dell'infornata (9). Prima gli oggetti erano messi a caso; ora ogni cosa sta sul ripiano dove si vede nel video: coralli, portacandele, tazze, ciotole, cono, anfora, testa con i codini, vaso con i baffi, angeli rosa, sacchi, terracotta da infornare, secchi e vaschette di smalto con l'etichetta rossa.
+- **Nuovi:** cartello giallo sulla porta a doghe (scritte solo accennate), ombrello sul portone, matassa di filo, borsa di tela, bidone rosso, pedana sotto il tavolo d'ardesia.
+- **Tolti i 14 modelli** di Poly Haven e Sketchfab del giro 80 (3,1 MB nel progetto): non servono più, un'attesa in meno all'apertura.
+- Le sculture sono semplificate: si riconoscono, non sono copie.
+- **Mappa di luce** ricalcolata con gli scaffali nuovi.
+- **Peso:** 570 pezzi (646 al giro 140), 834 000 triangoli (922 000), 10 texture al massimo; geometria 44 MB (38).
+
+### Giro 142 — la mappa parla con il gestionale (24 dicembre 2026)
+
+Dopo la revisione generale del gestionale Francesco ha chiesto di migliorare tutto, mappa compresa.
+
+- **Schede dei forni:** toccando il forno rosso, bianco o blu compaiono stato, primo giorno con posti liberi e il pulsante «Prenota un posto», che apre l'app Forni. Codice in `nuova/gestionale.js`, forno di ogni zona in `contenuti/zona-forni.json` (`"forno"`). Il gestionale manda solo stato, posti e gradi: mai nomi o importi. Se non risponde resta il pulsante.
+- **Quarto forno:** nel gestionale c'è anche il forno grande, che nella mappa non è disegnato. Da chiedere a Francesco dove sta.
+- **Indirizzo principale:** `index.html` porta alla mappa nuova; la vecchia si apre con `?vecchia` e resta per le cornici già incorporate (`?embed`).
+- **Memoria offline:** il `sw.js` del sito principale (app Bar e Forni) non tocca più i file della mappa.
+- **Documenti:** giri 70–129 in archivio.
+
+### Giro 143 — lo Studio, in prova (24 dicembre 2026)
+
+Francesco ha mandato lo scan dello Studio, la stanza oltre la P4. Prima stanza fatta con lo scan 3D Model Anything partendo da zero.
+
+- **Costruito** tutto in codice, senza modelli scaricati: volta a padiglione con la lunetta della finestra, arco con le colonnine sulla P4, due nicchie, bancone di truciolato con i rosoni, frigo, scrivania, tavolo con le sedie rosse, nicchia grande con le sue cose. Misure e stime in `docs/stanze/studio.md`.
+- **Allineato con la P4:** la stanza è girata di 180° rispetto al Laboratorio. Dalla P4 si vede l'una dall'altro e si passa camminando con lo zoom.
+- **In prova:** si vede solo con `?stanza=studio` o `?studio=1`. Perché: i soci non devono trovarla prima che Francesco l'abbia guardata. Senza quell'indirizzo la mappa è quella di prima (570 pezzi).
+- **Muri che entravano nella stanza:** il muro alto verso il palazzo e il palazzo stesso, disegnati quando lo Studio non si conosceva. Con lo Studio acceso si aprono in basso; da fuori non cambia niente.
+- **P4 più grande** con lo Studio acceso: 1,28 × 2,31 m, misura dello scan nuovo.
+- **Tolto il bidone nero** (Francesco: era lì solo temporaneamente).
+- **Peso con lo Studio:** 601 pezzi (570 senza), 896 000 triangoli (834 000), 10 texture al massimo per programma, nessuna luce in più.
+
+### Giro 144 — lo Studio nella mappa di tutti, disposizione nuova, apertura più leggera (24 dicembre 2026)
+
+Francesco: lo Studio va bene, ma «ci mette un'eternità a caricare»; unirlo alla mappa, con la nuova disposizione di Studio e Laboratorio (sedici foto, solo riferimento) e più veloce.
+
+- **Studio in `AMBIENTI`:** via la condizione `?studio=1`. I tetti del Laboratorio coprono anche lui, così da fuori non si disegna.
+- **Disposizione nuova** delle due stanze: posti e misure in `docs/stanze/studio.md` e `docs/stanze/laboratorio.md`. Luce delle due sale ricalcolata.
+- **Perché era lento:** ogni materiale di ogni stanza calcolava tutte e cinque le luci della mappa, con quattro ombre, anche dove non arrivano. Ora ogni modulo dice quali gli servono con `soloLuci` (`'sole'` e i nomi dati a `faretto()`): Laboratorio e Deposito solo il sole, Studio nessuna, le altre le loro. Chi aggiunge una luce deve darle un nome e metterla in `soloLuci` delle stanze che la ricevono.
+- **Faretti delle sale** in un ciclo (`luceFaretti`) invece che ripetuti per esteso in ogni programma.
+- **File di Studio e zona forni** chiesti subito all'apertura, non uno dopo l'altro.
+- **Misure sul telefono simulato, senza scheda grafica:** testo dei programmi 2,8 MB invece di 3,6 pur con una stanza in più; 9 texture al massimo invece di 10. Aprendo dallo Studio: prima vista 3,5 s (era 4,2), tutto pronto 27 s (era 33). Le immagini di patio, forni e facciata sono uguali a prima. Da provare sull'iPhone di Francesco.
+- **Peso:** 596 pezzi, 918 000 triangoli.
+- **Provato e lasciato:** comprimere i modelli delle piante del patio (circa 1,5 MB in meno, ma arrivano dopo che la mappa si vede e si rischia di rovinarli).
+
+### Giro 145 — si costruisce solo la stanza che si apre (24 dicembre 2026)
+
+Francesco: lo Studio «è ancora lento ad aprirsi». Provato con il telefono simulato rallentato (processore 4 volte più lento, rete da 12 Mbit, niente in memoria): 9,3 s aprendo dallo Studio, e metà se ne andava a costruire tutte e sei le stanze prima di mostrare la prima.
+
+- **Una stanza alla volta** (`costruisciStanza` in `nuova/motore.js`): si costruisce e si mostra quella da cui si parte, poi le altre dalla più vicina al punto guardato. L'esterno parte insieme al patio, perché la facciata alta è un muro del patio. Il gioco della gatta le vuole ancora tutte subito.
+- **Luci riservate** (`riservaLuci` in `prova/attrezzi.js`): le luci dei `faretto()` esistono spente fin dall'inizio, con la mappa delle ombre già della misura giusta; altrimenti ogni stanza che arriva farebbe rifare i programmi. Una luce nuova va aggiunta a quell'elenco, oltre che a `soloLuci`.
+- **Trame disegnate (`TX`)** solo quando servono.
+- **Elenco dei moduli di three.js** in cima alla pagina, prima dei file chiesti in anticipo.
+- **Luce riflessa del patio** (`riflesso`) rimessa in `soloLuci`: al giro 144 era rimasta fuori.
+- **Tempi** in fondo alla pagina, accanto al motore grafico: aperta in…, completa in…
+- **Risultato nella stessa prova:** Studio 4,1 s (era 9,3), pagina iniziale 6,0 s (era 9,9). Il resto della mappa, che si prepara mentre la si usa, nella prova finisce più tardi (38 s invece di 27). Viste di giorno e di sera confrontate con il giro 144: uguali. Da provare sull'iPhone di Francesco.
+
+### Giro 146 — ogni programma grafico si prepara una volta sola (24 dicembre 2026)
+
+Francesco: «è ancora lento ad aprirsi». Sul suo iPhone la riga in fondo alla pagina dice: aperta in 5,6 s, completa in 87,0 s. Prova nuova: una scheda WebGPU finta, che conta i programmi grafici chiesti al telefono. Il processore da solo finisce in 12 s: il resto sono i programmi. Aprendo dallo Studio erano 92, e più di metà fermavano la mappa.
+
+- **Programmi buttati e rifatti:** quando arrivava una stanza cambiava la chiave delle luci e three.js scartava i programmi già pronti. Due cause: l'ordine delle luci (ora fisso in `LUCI`) e la sagoma del faro del piazzale messa dopo (ora `sagome` nel modulo, data prima del primo disegno con `sagomaLuce`). **Regola: dopo il primo fotogramma non cambiare l'ordine, il numero, le ombre o il `colorNode` delle luci.**
+- **Preparazione che non serviva:** la camera non guardava ancora la stanza, quindi quasi niente veniva preparato, e il livello di disegno (`_callDepth`) era diverso da quello vero. Tutto si rifaceva al primo fotogramma, bloccandolo.
+- **Una preparazione alla volta** (`rp.prepara` ha una fila): three.js non ne regge due insieme.
+- **Muri in comune e modelli che arrivano tardi** si vedono solo a programmi pronti.
+- **Ciò che è fuori dall'inquadratura** si prepara dopo, in sottofondo, a mappa completa.
+- **Luci dell'esterno:** via quelle del patio (`patio`, `riflesso`), che lì non cambiano niente nemmeno di sera.
+- **Modelli compressi** con meshopt: 5,3 MB → 1,9. Non `weed_plant_02`: il patio usa le sue foglie una per una e la compressione le rendeva enormi.
+- **Tempi stanza per stanza** nella riga in fondo alla pagina.
+- **Risultato con la scheda finta** (processore 3 volte più lento, 0,3 s per programma): Studio completo in 18 s invece di 27, pagina iniziale in 24 invece di 40. Il codice dei programmi che fermano la mappa scende da 1734 a 149 KB dalla pagina iniziale. «Aperta in» sale di circa un secondo e mezzo, perché ora conta anche la preparazione che prima bloccava subito dopo. La scheda finta non dice i tempi veri: da provare sull'iPhone.
+
+### Giro 147 — l'edificio si vede subito, il resto arriva a pezzi (25 dicembre 2026)
+
+Misura di Francesco con il giro 146, aprendo dall'esterno: aperta in 2,1 s (era 5,6 dallo Studio), completa in 31,4 (era 87,0). Ma il patio da solo prendeva 24 s, e Studio, Laboratorio e Deposito 1 o 2.
+
+- **Perché:** l'iPhone impiega circa un secondo per ogni programma grafico che non ha mai visto, poi lo tiene in memoria. Nel patio erano 25 nuovi (il giro 146 li aveva cambiati), in Studio, Laboratorio e Deposito nessuno. Quindi chi apre la mappa per la prima volta, o dopo una modifica ai materiali, aspetta molto di più: circa 110 programmi. **Regola: ogni programma in meno vale un secondo alla prima apertura.**
+- **A pezzi** (`rp.preparaAPezzi` in `prova/attrezzi.js`): i materiali restano spenti e si accendono pochi alla volta, da quelli che occupano più schermo. Prima edifici e pavimenti, poi prati e alberi. La mappa si mostra quando è pronto poco più di metà di ciò che riempie lo schermo.
+- **Se i programmi sono già in memoria** i gruppetti raddoppiano e si apre come prima.
+- **Risultato con la scheda finta**, che ora li fa uno alla volta come l'iPhone: dalla pagina iniziale si apre dopo 21 programmi invece di circa 50. Il tempo per completare tutto non cambia.
+- **Riga in fondo alla pagina:** anche il numero dei programmi.
+- **Scheda della stanza:** nelle caratteristiche il nome non finisce più sotto il testo lungo (visto nella foto di Francesco).
+
+### Giro 148 — link di prova per la prima apertura (25 dicembre 2026)
+
+Francesco: come sapere dal proprio telefono quanto aspetta chi non ha mai aperto la mappa? L'iPhone tiene in memoria i programmi grafici già fatti, a quanto pare anche in navigazione privata. Con `?primavolta=1` i numeri nei programmi cambiano di pochissimo a ogni apertura (meno di un decimillesimo: non si vede), così per il telefono sono tutti nuovi. In navigazione privata anche i file si scaricano da capo. La mappa normale non cambia.
+
+### Giro 149 — l'edificio intero da subito, e WebGL2 sugli iPhone (25 dicembre 2026)
+
+Misure di Francesco sul suo iPhone, aprendo dall'esterno:
+
+| Motore | Prima volta: aperta / completa | Volte dopo: aperta / completa |
+|---|---|---|
+| WebGPU | 18 s / 140–150 s (`?primavolta=1`) | 1,8 s / 6,3 s |
+| WebGL2 | 6,3 s / 63 s | 1,4 s / 10,3 s |
+
+- **iPhone e iPad con WebGL2** (`creaRenderer` in `prova/attrezzi.js`): stesso three.js, stessi materiali, stessa resa. Gli altri dispositivi restano su WebGPU, perché non li abbiamo misurati. `?gl=0` rimette WebGPU, `?gl=1` WebGL2.
+- **La bozza:** i materiali non ancora pronti si disegnano in tinta unita, con la media dei colori della loro foto e un programma uguale per tutti. All'apertura l'edificio c'è già tutto; i materiali veri prendono il posto della bozza pochi alla volta, prima quelli che occupano più schermo (`rp.abbozza` e `rp.completa`). Se i programmi sono già in memoria la bozza quasi non si vede.
+- **Ordine:** tutte le stanze in bozza, poi quelle vere, a partire dalla stanza scelta con i pulsanti.
+- **Senza bozza:** foglie ritagliate, vetri e muri che stanno svanendo. Il gioco della gatta non la usa.
+- **`?bozza=0`** la spegne, `?primavolta=1` ora vale anche per WebGL2.
+- **Provato:** a mappa completa le immagini sono uguali a quelle del giro 145. Sul telefono i tempi nuovi sono da misurare.
+
+### Giro 150 — lo stesso pavimento nelle tre sale (25 dicembre 2026)
+
+Francesco: ombre e riflessi del pavimento dello Studio sono perfetti; Laboratorio e Deposito hanno in realtà lo stesso pavimento e devono essere resi allo stesso modo.
+
+- **Tono unico** dentro `piastrelle()` (`prova/attrezzi.js`), quello dello Studio: si cambia in un posto solo.
+- **Deposito:** via lo scurimento che copriva le piastrelle, meno polvere sulle pedane.
+- **Laboratorio:** faretti accesi anche di giorno (al 60% della sera), come nelle altre due sale: le ombre degli oggetti e i lampi sulle piastrelle vengono da lì. Meno velature di argilla sul pavimento.
+- La posa resta quella delle foto (diritta o in diagonale secondo la sala).
+- **Tempi alla prima apertura con WebGL2 e la bozza:** aperta in 7,8 s, completa in 73,6 s (113 programmi). Troppo per Francesco. Ogni programma costa circa mezzo secondo, corto o lungo che sia: `prova/misura/` serve a capire perché sul suo telefono, prima di scegliere come ridurli.
+
+### Giro 151 — i programmi si chiedono a gruppi (25 dicembre 2026)
+
+Misura sull'iPhone di Francesco con WebGL2 (`prova/misura/`): un programma vuoto 49 ms, uno corto 635, uno lungo 737, più 50–110 ms al primo disegno. Dieci lunghi chiesti insieme sono pronti in 2,8 s invece di 7,4.
+
+- **Gruppi di almeno 10** con WebGL2 (prima si scendeva a 2, buono per WebGPU che ne fa uno alla volta).
+- **Corti e lunghi costano quasi uguale:** il costo sta in qualcosa di comune a tutti. La pagina di misura ora toglie e aggiunge gli ingredienti uno per volta, per trovarlo.
+
+### Giro 152 — via il cubo e il volume: metà dei tipi di immagine (25 dicembre 2026)
+
+Misure sull'iPhone: con i gruppi (giro 151) la prima apertura passa da 73,6 a 62,7 s. Togliendo gli ingredienti uno alla volta da un programma corto: intero 456 ms, senza cubo 271, senza foto 283, senza tutti e due (e altre cose) 64. **Costa il tipo di immagine letta, non quante volte o quanto è lungo il programma.** La parte «si aggiunge» di quella misura non vale: il telefono riconosceva i programmi.
+
+- **Luce d'ambiente con una formula** (`ambienteFormula` in `prova/attrezzi.js`) al posto del cubo sfocato, che era in tutti i programmi e all'apertura ne chiedeva altri 8. `?cubo=1` lo rimette per confrontare.
+- **Volume della luce delle sale** in un'immagine piana con le fette affiancate, invece che in una texture 3D.
+- **Risultato:** ogni programma legge al massimo 2 tipi di immagine invece di 4 (foto e ombre), e 8 texture invece di 10. Immagini di tutte le stanze e dell'esterno, giorno e sera: uguali a occhio.
+- **Prossimo passo da decidere con la misura:** leggere anche le ombre come immagini normali.
+
+### Giro 153 — via i programmi quasi doppi (25 dicembre 2026)
+
+Misura sull'iPhone dopo il giro 152: prima apertura **aperta in 4,2 s, completa in 42,6** (109 programmi). Dodici programmi insieme: 2,5 s di preparazione più 1,4 di primo disegno. Leggere le ombre come foto farebbe risparmiare circa 75 ms per programma (8 s in tutto), ma servirebbero quattro letture al posto di una per tenerle morbide: rimandato, si perderebbe in fluidità.
+
+- **Pieno e trasparente, un programma solo:** se un materiale scrive la sua normale lo dice un numero (`OPACO`), non più il programma. Le foglie ritagliate restano come prima, altrimenti si scuriscono.
+- **Stessi ingredienti per tutti** (`stessiIngredienti` in `prova/attrezzi.js`): a chi non ha foto, ruvidezza, metallo o rilievo si dà una mappa neutra di un punto. `?pari=0` lo spegne.
+- **Risultato:** 79 programmi diversi invece di 103. Stanze ed esterno, giorno e sera, e gioco della gatta: come prima.
+- **Guardato e lasciato:** il lavoro del processore all'apertura è sparso tra tante funzioni, nessuna pesa più del 5%. Nell'esterno restano una quarantina di materiali che cambiano solo nel colore calcolato: si potrebbero unire, ma vanno riscritti.
+- **Misurato da Francesco (25 dicembre, 11:50):** prima apertura aperta in 4,9 s, completa in 33,7, 88 programmi. Al giro 148, con WebGPU, nella stessa prova erano 18 e 140–150.
+
+### Giro 154 — la luce passa dalle porte, meno scatti mentre si carica (25 dicembre 2026)
+
+Francesco: a mappa caricata si muove «molto fluida», prima va a scatti; il pavimento va bene, ma ci sono «strane linee di ombra tra una sala e l'altra».
+
+- **Le linee:** la luce di ogni sala era calcolata da sola, quindi i faretti del Laboratorio si fermavano sul filo del muro e la soglia, che fa parte del pavimento accanto, era più di due volte più scura (0,27 contro 0,72). Ora:
+  - `tools/luce_sala.js` dà a ogni sala anche i **faretti delle sale vicine**, che entrano dalle porte vere;
+  - `tools/cuci_porte.py` **cuce i pavimenti** attorno alle porte: misura i due lati e spalma la differenza in uno o due metri. Va lanciato ogni volta che si ricalcola una delle tre sale, con le tre cartelle.
+  - Luce di Laboratorio, Deposito e Studio ricalcolata con i mobili di adesso.
+- **Riga tratteggiata sulle porte del Deposito:** i due pavimenti erano sovrapposti di 2 cm alla stessa quota. Ora quello del Deposito comincia dove finisce quello del Laboratorio.
+- **Scatti durante il caricamento:**
+  - i materiali pronti si mostrano pochi per volta (prima dieci insieme: circa un secondo fermo sull'iPhone), uno solo se si sta toccando lo schermo;
+  - mentre si trascina, le stanze nuove e i gruppi di programmi aspettano che le dita si fermino, al massimo 3 secondi (`quieto` in `nuova/motore.js`).
+  - Resta un fermo breve quando nasce una stanza intera.
+
+### Giro 155 — prova: la luce dello Studio con Blender (25 dicembre 2026)
+
+Francesco: «Prova la luce con Blender sullo Studio». È una **prova a parte**, si vede con `?blender=1`; la mappa di tutti non cambia finché non decide lui.
+
+- **Cosa cambia:** finora solo pavimento e muri avevano la luce calcolata punto per punto; gli oggetti la leggevano da una griglia di 10 cm e la volta pure. Qui Blender (Cycles, 128 raggi per punto, 8 rimbalzi) la calcola su **tutto**: le facce grandi in un'immagine sola, le cose piccole un valore per vertice. Le applique sono vetri veri di 22 × 8 cm, quindi le ombre hanno i bordi più morbidi.
+- **Strumenti:** `tools/luce_blender.js` prende la stanza dalla pagina, `tools/luce_blender.py` calcola (circa 25 minuti su 4 processori, poi una seconda volta con `SOLO=buio`) e scrive `studio_blender.webp` e `studio_blender.bin`. Se la stanza cambia, i vertici non corrispondono più: la pagina se ne accorge, lo scrive in console e torna alla luce di sempre.
+- **Luminosità generale** regolata su quella di adesso (la metà del pavimento), per un confronto onesto.
+- **Risultato:** differenza **piccola**. Muri, volta e pavimento quasi uguali, perché il calcolo di prima usava già lo stesso principio. Un po' meglio colori e ombre di contatto degli oggetti (stoffe, ceramiche, chitarra) e le cornici dell'arco. Via una lama di luce sbagliata sul pavimento della P6.
+- **Attenzione a non farsi ingannare:** nelle prime prove le ceramiche sembravano avere molto più volume, ma era un errore (31 000 vertici misurati dentro lo spessore dei pezzi, quindi al buio). Corretto con `SOLO=buio`.
+- **Giudizio:** non vale la pena rifarlo per le altre sale solo per questo. Per un salto vero conviene lavorare sulle forme (oggetti più dettagliati), sui materiali visti da vicino e sui riflessi.
+- **Costo:** circa 0,75 MB in più da scaricare e un'immagine di 1280 × 3840 punti in memoria (oggi 768 × 1344). Nessun programma con tipi di immagine nuovi.
+
+### Giro 156 — la vetrina delle ceramiche, pezzo per pezzo (25 dicembre 2026)
+
+Francesco, dopo la prova con Blender: «**Lascia com'è** e comincia dalla vetrina delle ceramiche». Lo Studio resta con la luce di prima; si prova la strada consigliata al giro 155 (forme, materiali da vicino, riflessi) su un oggetto solo.
+
+- **Prima:** sette forme uguali ripetute a caso, opache come gesso, con gli spigoli in vista. **Adesso** (`prova/stanze/studio_vetrina.js`): circa ottanta pezzi scelti dalle foto e posati uno a uno, ripiano per ripiano. Brocche col beccuccio, ciotole smerlate impilate, vaso a fisarmonica, pumi, tazze nere coi fili gialli, piatti schizzati, orecchini. Misure stimate a occhio.
+- **Come sono fatti:** ogni pezzo ha lo spessore vero, il labbro, il piede senza smalto e piccole irregolarità; i segni del tornio piegano la luce e da lontano spariscono. Le decorazioni sono disegnate dal codice su una tela di 1024 punti: nessuna foto nel progetto.
+- **Riflessi:** smalto e vetri riflettono applique, porta del Laboratorio e finestrella con una **formula** (`stanza` nel file): niente immagini dell'ambiente, che sull'iPhone costano (giro 152). Il fondo a specchio è fatto con una copia capovolta dei pezzi dentro la base.
+- **Non riportati:** la scritta sul vetro e i prezzi (i cartellini gialli sono vuoti).
+- **Costo:** un programma grafico in più, circa 95 000 triangoli in più (la mappa passa da 918 000 a un milione), un decimo di secondo di costruzione su computer; nella prova con processore rallentato 4 volte lo Studio si apre 0,2–0,6 s dopo. Non ancora misurato sull'iPhone.
+- **Porta buia di ponente (P6):** tolta la striscia di luce sbagliata a terra. Il pavimento usciva dalla sua carta di luce e prendeva una luce a caso: ora si ferma lì.
+- **`?blender=1` non vale più:** la vetrina ha vertici diversi, la pagina se ne accorge e usa la luce normale. Per rivedere la prova va rifatto il calcolo.
+
+### Giro 157 — il resto dello Studio come la vetrina (25 dicembre 2026)
+
+Francesco, vista la vetrina: «Vai». Stesso metodo su bancone, frigo e nicchia.
+
+- **Attrezzi comuni** (`prova/stanze/studio_smalto.js`, prima dentro la vetrina): tornio, tela delle decorazioni, materiale lucido, vetri, formula dei riflessi. Gli oggetti nuovi sono in `prova/stanze/studio_oggetti.js`, li posa `studio_arredi.js`.
+- **Riflessi per tutta la sala:** la formula della vetrina ora vale per tutti gli oggetti fatti con `pezzi()` nello Studio (`lucida` in `studio_smalto.js`): cromo, casco, schermi, plastica. Nessun programma grafico in più.
+- **Bancone:** truciolato a scaglie larghe come nella foto, rosoni con la vernice che manca nelle fessure, alzata di ceramica coi fiorellini di vetro, bicchieri di plastica, tablet acceso, bauletto.
+- **Sgabelli neri** disegnati qui al posto del modello scaricato. Francesco: «li hai fatti col **poggiapiedi al contrario**». Dalla foto: poggiapiedi a D, barra dritta contro i due tubi e arco **verso il bancone**; zeta dritta col gomito quasi a terra.
+- **Frigo e bottiglie:** plastica trasparente, etichette inventate senza marchi, porta di vetro con maniglia, riga di luce.
+- **Nicchia e scrivania:** sedie rosse a guscio unico con le cuciture, chitarra sfumata con tasti e corde, vasetti smaltati, computer acceso, sgabello bianco con lo schienale curvo.
+- **Il truciolato è un'immagine già pronta** (`prova/texture/studio_truciolato.webp`, 200 KB) disegnata da `tools/truciolato.js`: disegnarlo all'apertura costava 2 secondi con il processore rallentato 4 volte.
+- **Costo misurato qui** (processore rallentato 4 volte): apertura da 2,6 a 3,1 secondi rispetto a prima della vetrina, completa uguale; stessi programmi; da 918 000 a 1 060 000 triangoli. Sull'iPhone da misurare.
+
+### Giro 158 — Studio finito: vestiti, stampante, scrivania, muri (25 dicembre 2026)
+
+Francesco: «Finisci lo Studio». Tutto dalle sue foto, in `prova/stanze/studio_angoli.js`.
+
+- **Appendiabiti:** giacche e felpe con pieghe e maniche (tigrata, blu, bianca, a quadri), grembiuli neri coi lacci, borse di tela molli. I vestiti appesi per il collo cadono **a goccia**: stretti in alto, larghi in basso.
+- **Stampante 3D** con colonne scanalate, vetro, testina appesa alle aste e cavi; la cassettiera ha il cassetto di mezzo mancante, come nella foto. **Valigia** con spigoli d'alluminio e chiusure.
+- **Scrivania:** tastiera coi tasti, forbici, matite, fogli, scatole; ripiani pieni. **Tavolo coi cassetti** macchiato di colore, stufetta, telefono. **Congelatore** con gli adesivi, fiori secchi, bauletto (aveva il coperchio girato male). Nella nicchietta il **vaso dei cavallini**.
+- **Muri:** umido e intonaco caduto erano macchie dai bordi netti; ora sono una grana morbida, come nelle foto.
+- **Non riportati:** la scritta e il volto del quadro, i marchi, le scritte sulle borse e sugli adesivi. Al loro posto disegni inventati.
+- **`pezzi()` riscritto per esteso** in `prova/attrezzi.js` (vale per tutte le sale): stesse forme, controllate vertice per vertice su Studio e Deposito. I file dello Studio ora si scaricano insieme.
+- **Costo:** stessi programmi grafici (94); 1 105 000 triangoli in tutta la mappa. Con il processore rallentato 4 volte lo Studio si apre circa un secondo dopo rispetto a prima della vetrina (giro 155). Sull'iPhone da misurare.
+
+### Giro 159 — via la grana grigia nelle ombre (25 dicembre 2026)
+
+Francesco: «c'è una strana **grana grigia**, specialmente sulle ombre, che sembra muoversi quando faccio pan».
+
+- **Causa:** l'ombreggiatura degli angoli (GTAO di three.js) usa pochi campioni e li sposta a caso per ogni punto dello schermo; il filtro che la segue, anche lui a caso, ne lasciava un po'. La grana era ferma sul vetro, quindi muovendo la vista scorreva sugli oggetti. Spegnendo l'ombreggiatura (`?ao=0`) spariva.
+- **Rimedio** (`angoliLisci` in `prova/attrezzi.js`): i campioni seguono uno **schema regolare di 4 × 4 punti** e due medie della stessa misura lo cancellano. Le ombre restano, il disturbo no: sulle superfici lisce è pari a quello senza ombreggiatura (vasetto: da 1,10 a 0,54; senza ombre 0,53).
+- **Oltre 25 metri** l'ombreggiatura degli angoli si spegne: sul cielo dava righe appena visibili.
+- Vale per tutta la mappa, telefono e computer. Un programma piccolo in più; apertura uguale nelle prove qui. WebGPU qui non si riesce a disegnare (il browser di prova va in crash, anche con la versione di prima): il codice è stato controllato con il compilatore di Chrome, senza errori.
+- Usa campi interni di `GTAONode`: **cambiando versione di three.js va ricontrollato**.
+- **Misurato da Francesco (25 dicembre, 14:39, giro 158, `?stanza=studio&primavolta=1`):** aperta in 4,2 s, completa in 23,7, 73 programmi. Gli oggetti nuovi dello Studio non l'hanno rallentata.
+
+### Giro 160 — la grana rimasta negli angoli (25 dicembre 2026)
+
+Francesco, dopo il giro 159, con due foto: «Molto meglio, ma si vede ancora un po', specialmente negli **angoli**». Rifatta la sua inquadratura e spento un ingrediente alla volta (ombra, rilievo, umido, luce calcolata):
+
+- **Nuvolette grigie:** l'ombreggiatura degli angoli arrivava a 60 cm, quindi i fiori a 30 cm dal muro lo sporcavano, e la macchia cambiava muovendosi. Ora arriva a **32 cm**: l'ombra larga è già nella luce calcolata delle sale.
+- **Puntini:** vicino alle lampade a muro la luce sfiora l'intonaco e ogni granello passava di netto da luce a buio. Ora il rilievo conta meno quanto più la luce è radente (`radente` in `luceFaretti`); la luce media non cambia.
+- **Forma, non rilievo:** ombreggiatura e volume di luce usano la normale della forma (`normalViewGeometry`, `normalWorldGeometry`), non quella con i granelli delle foto.
+- **Bordi neri** sul rotolo di carta e sui gambi dei fiori: le superfici viste di taglio davano ombra piena. Corretto.
+- **Provato e scartato:** la grana dell'umido del giro 158 in quei punti non c'entrava.
+- Per controllare: `?ao=vedi` mostra solo l'ombreggiatura, `?ao=0` la spegne. Vale per tutta la mappa; stessi programmi.
+
+## Giro 161 — Laboratorio rifatto da vicino (25/12/2026)
+Francesco: «Ok, continua col laboratorio», poi 16 foto da vicino. Stesso metodo dello Studio: ogni foto affiancata alla stessa inquadratura della mappa. **La disposizione resta quella del 24/12** (giro 144): in alcune foto nuove i tavoli e la spianatrice sono nei posti di prima, quindi le foto valgono per le forme e i materiali, non per i posti (Francesco, lo stesso giorno: «Tieni quella del 24»).
+- **Pietre** (`tools/pietre_lab.py`, ora si può rifarne una sola: `… prova/texture marmo`): Carrara con la rete di vene sottili (bordi di cellule allungate, `rete`), granito nero, granito mista e crema a grana molto più fine.
+- **Riflessi:** `prova/stanze/specchio.js`, la formula dello Studio resa generale (muri, pavimento, volta, porte e finestre, fari a muro). La usano marmi e tutti gli oggetti. Nessuna immagine in più.
+- **Volta** oliva più scura la sera, color sabbia di giorno; **intonaco caduto** a strati col bordo netto (rasante grigio, malta di sabbia); legno meno giallo; gessi sporchi invece che bianchi, legati con la gomma annodata.
+- **Fari a LED a muro** accesi la sera, con il chiarore freddo attorno: un conto nel materiale dei muri (`CHIARORE`), nessuna luce in più.
+- **Oggetti nuovi o rifatti** (`prova/stanze/laboratorio_oggetti.js`): rastrelliera blu dei nastri, pistola termica, bottiglie, vaschette, secchi degli scarti, scopa e paletta, tavolo degli attrezzi, torretta con dentro i barattoli, sedie rosse a guscio, sgabelli di vimini intrecciati, cornici e dischi sotto il tavolo, pannello di truciolato. I morsetti sono sette, a barra. I «palanchini» erano **seghetti da potatura**.
+- **Plastica trasparente:** `velo`, un materiale solo per bottiglie, sacchi e cassetti: di taglio diventa coprente, così la forma si legge.
+- **Non riportati:** marchi, scritte e nomi delle foto; ventilconvettore (già escluso, vedi la scheda), quadro con la figura (resta a macchie), nastro a terra.
+- **Peso:** Laboratorio da 152 000 a 227 000 triangoli, 97 programmi in tutta la mappa (erano 94), al massimo 10 texture. Con il processore rallentato 4 volte l'apertura non cambia (4,8 s contro 5,1; completa 23,2 contro 22,3). Da misurare sul telefono.
+- **Luce calcolata non rifatta:** i mobili grandi non si sono mossi; il bidone giallo sì (−1,86; −1,62), e a terra resta l'ombra morbida di prima.
+
+## Giro 162 — scaffale, spianatrice e tornio alto (25/12/2026)
+Francesco: «Tieni quella del 24 e rifai scaffale, spianatrice e tornio».
+- **Finiture disegnate:** `lab_dettagli.webp` (1024 px, 75 KB), fatta da `tools/dettagli_lab.py`: acciaio con le passate d'argilla, piatto del tornio, lamiera blu schizzata, montanti forati, travi zincate, ripiani di truciolato impolverato, etichette, tela. Pronta prima, così all'apertura non si disegna niente. Le etichette hanno righe finte: nessun marchio, scritta o nome.
+- `prova/stanze/laboratorio_dettagli.js`: un materiale solo per tutte; `foglio` e `curva` mettono una cella su un piano o attorno a un barattolo. Le celle (`DET`) vanno tenute uguali a quelle dello strumento.
+- **Scaffale:** struttura e contenuto dei cinque ripiani rifatti dalla foto, con posti e misure presi da lì; ogni ripiano si tocca e si accende come prima.
+- **Spianatrice:** la tela copre tutto il piano davanti, sfilacciata, con l'angolo che pende; il fianco del volantone è crema con la feritoia (prima era verde: il coperchio verde sta solo sul lato opposto); rullo zigrinato, quadrante, gancio, teli piegati dietro.
+- **Tornio alto:** piano, bordi e alzatina con le finiture nuove, piatto a cerchi, lampada con molle, campana bombata e bulbo, cavo e multipresa.
+- **Peso:** Laboratorio 253 000 triangoli (era 227 000), mappa 1 206 000, 96 programmi, al massimo 10 texture. Prova col processore rallentato: completa 22,7 s contro 22,0. Da misurare sul telefono.
+
+## Giro 163 — Deposito rifatto da vicino (25/12/2026)
+Francesco: «Sì, comincia il Deposito qui partendo dallo scan». Stesso metodo di Studio e Laboratorio, con in più le misure.
+- **Posti e grandezze dalla nuvola di punti:** le 1684 mappe di profondità dello scan messe insieme danno una pianta e dei prospetti colorati; affiancati agli stessi della mappa hanno mostrato errori che a occhio non si vedevano: scaffale blu 90 cm troppo a ovest, scaffali delle ceramiche con tre moduli invece di quattro e piani tutti uguali, molti oggetti grandi quasi il doppio, tavolo della batteria più basso di 15 cm e con i pezzi scambiati di posto. Tutto corretto; le misure sono nella scheda della stanza.
+- **Arredi nuovi** in `prova/stanze/deposito_arredi.js` (in `stanze/deposito.js` restano zone e viste): scaffali con montanti forati e travi zincate, blu con i fori, cartoni con il nastro, casse di polistirolo macchiate, cassette a listelli, gessi legati con la gomma, batteria con cerchi e tiranti, djembe con le corde, ceramiche in vista, testa di argilla, imballaggi.
+- **Sacchi e buste** (`borsa`): una forma sola a pieghe, con tre finali (annodata, afflosciata, sacco di carta chiuso), anche per la plastica trasparente.
+- **Riflessi** della sala su tutto quello che è lucido (`specchio.js`, come nelle altre due sale); metalli scuri dove non riflettono, non più bianchi.
+- **Muri:** intonaco caduto a strati col bordo netto; il parapetto della scala è bianco con una sola macchia, come nelle foto; scaglie più minute sul muro del vicolo; fronte delle pedane rosato, con gore chiare.
+- **Luce ricalcolata** con i mobili ai posti nuovi e ricucita sulle porte.
+- **Non riportati:** marchi, scritte, nomi, il telefono, la gatta (ha la sua pagina). **Pavimento non toccato** (approvato).
+- **Due faretti a est** girati verso la parete del vicolo: nello scan le due macchie di luce sono lì (z 4,35 e 6,3, a 2,15 m da terra), nella mappa puntavano al corridoio.
+- **Peso:** Deposito da 109 000 a circa 315 000 triangoli, mappa circa 1 410 000, 100 programmi (erano 96), al massimo 10 texture. Processore rallentato 4 volte: entrando dai forni la prima immagine arriva come prima (3,6 s contro 4,0), completa 26,9 contro 23,7; entrando proprio dal Deposito 4,8 s contro 2,7. Da misurare sul telefono: se pesa, il primo posto dove tagliare è il montaggio degli arredi del Deposito.
+
+## Giro 164 — bordi neri sull'iPhone, barre storte, attesa mentre si tocca (25/12/2026)
+Francesco, con sette schermate: strisce nere che si muovono sui bordi di molti oggetti di Deposito e Laboratorio; barre al contrario sulla struttura di metallo appoggiata al muro; «completa in 79,2 s» (95 programmi).
+- **Bordi neri:** nel lampo dei faretti (`diretta` in `luceFaretti`) una potenza zero alla zero: con la ruvidezza a 1 (gessi, terrecotte, stoffe impolverate, e i bordi curvi, dove three.js la alza) l'esponente è 0, e dove la luce arriva da dietro anche la base. Le schede dei computer rispondono 1, l'iPhone un numero non valido, che diventa nero. Ora la base non scende sotto 0,0001.
+- **Come si prova senza iPhone:** negli script si sostituisce `pow` negli shader con una versione che dà NaN con base e esponente zero. Così sono comparse le stesse macchie, e dopo la correzione sono sparite in tutte le stanze. **Regola: mai `pow` con la base che può essere 0 se l'esponente non è un numero fisso.**
+- **Struttura di metallo:** le finiture dei quattro montanti erano inclinate al contrario del telaio.
+- **79 secondi:** i materiali sono più di 400 per 95 programmi, e mentre si tocca la mappa si mostravano uno alla volta, con una pausa fino a 0,7 s per ciascuno (e fino a 3 s tra un pezzo di stanza e l'altro). Ora si mostrano a gruppi con lo stesso programma, e la pausa c'è solo se l'ultimo ha fermato la mappa (0,4 s; 0,8 tra le stanze). Con il dito sempre sullo schermo: da oltre 100 s a 24 nella prova; senza toccare è uguale.
 
 
-### Giro 86 — lavoro più veloce (19 dicembre 2026)
+## Giro 165 — il giardino sul retro (25/12/2026)
+Francesco, con 16 immagini dal drone e da terra: «Inizia ad aggiungere il giardino sul retro, connesso al deposito - correggi dimensioni e dettagli».
+- **Misure rifatte tutte insieme:** le camere di nove immagini calcolate in una volta sola sugli stessi punti (finestre, spigoli del tetto, palco, gazebo, sedute), ancorate a P5 e al tetto. Errori trovati nel giro 114: il giardino al portale è a 4,2 m e non a 5; il portale è più a est e l'arco largo 2,7 m invece di 2,2; la scala lunga ha 17 alzate e non 9; in fondo non c'era niente e invece il cortile è chiuso da tre corpi.
+- **In muratura** (`prova/stanze/esterno.js`): due scale con il parapetto, corpo basso con finestrelle e passaggio, facciata alta con arco, canna di camino e nicchia a punta, corpo a sud, rientranza dietro il gazebo, portale con la vasca sopra e il ventaglio di legno, muro lungo la strada. Il vicolo arriva al portale alla quota giusta.
+- **Stanza nuova «Giardino»** (`prova/stanze/giardino.js`, indirizzo `?stanza=giardino`): palco, gazebo con il bancone del bar, sedute di bancali, tavolini di blocchi, bidoni, ceppi, pali di ferro con la rete, edera, siepe, fico, cycas, fichi d'India. Tre zone da toccare, porte P5 e P7.
+- **Collegamento con il Deposito:** P5 ha l'anta di fuori aperta e quelle della sala dietro; camminando con lo zoom si passa dal Deposito al giardino, e l'altezza segue il terreno.
+- **Pini** spostati dove sono; dal giardino le chiome non spariscono più quando ci si cammina sotto.
+- **Palco, sedute e gazebo** erano esclusi al giro 114: Francesco li ha richiesti.
+- **Peso:** giardino 66 000 triangoli, mappa 1 491 000, 107 programmi (erano 100), al massimo 10 texture. Processore rallentato 4 volte, partendo da fuori: aperta 4,9 s contro 4,5, completa 24,8 contro 24,2. Con l'imitazione dell'iPhone (giro 164) nessun punto nero. Da misurare sul telefono.
 
-Francesco ha notato che le sessioni erano diventate lentissime. Cercate le cause: nessuna impostazione, hook o memoria rallenta; l'unica skill (`scan-to-threejs`) si carica solo quando serve.
-- **I controlli con gli screenshot** duravano circa 3 minuti l'uno: senza scheda grafica la pagina disegna tutto via software, e prima di dirsi pronta riprende 36 volte la mappa per i riflessi dei vetri. Ora la mappa accetta `?riflessi=0` (salta le riprese) e `tools/schermata_nuova.js` lo aggiunge da solo: 100 s invece di 171. Per immagini da mostrare con i riflessi: `MAPPA_RIFLESSI=1`. Abbassare la risoluzione (`MAPPA_DPR`) non cambia nulla.
-- **PERCORSO.md** era di 148 KB e ogni sessione nuova lo legge tutto: i giri 1–69 sono passati in `docs/PERCORSO-archivio.md` (56 KB restano qui).
-- **Conversazioni lunghissime** rallentano ogni risposta: conviene aprire una sessione nuova ogni tanto, il contesto si ricostruisce da CLAUDE.md, da qui e dalle schede.
+## Giro 166 — il giardino da vicino (25/12/2026)
+Francesco: «va assolutamente migliorata la qualità dei dettagli delle texture», le barre di corten attraversavano il muro a secco, le onde del bancone e la scritta BAR sono assi e OSB sagomati e dipinti, manca il lampadario nero a cupola del bar, la porta in fondo è un muro sfondato.
+- **Muro a secco:** pietre in vero rilievo (fino a 13 cm) sopra la fascia di roccia scavata, come nella foto; immagine, rilievo fine e forma escono dallo stesso script (`tools/muri_giardino.py`), quindi combaciano. Con la stessa pietra: massi del bar, sassi sparsi, bordi del varco, cornici delle finestrelle (`sassi` in `prova/stanze/giardino_muri.js`).
+- **Barre di corten:** piede staccato dal muro e testa appoggiata al ciglio, su una retta sola (`zp`); corrente dietro, con i morsetti. Non entrano più nelle pietre.
+- **Intonaco e terreno nuovi:** intonaco con crepe, colature e chiazze cadute dove si vede il tufo a filari; terra battuta con sassolini, erba rada, ciuffi veri, ghiaia bianca davanti al bar.
+- **Bancone:** ogni asse e ogni lettera ricalcata punto per punto sulla foto (`tools/sagome_bar.py`), spessa 1,8 cm, con le sue sfumature, lo sporco e il taglio di compensato o di OSB a vista. Assi dei bancali, piano, bottiglie, secchiello, stracci, scatola, massi e corde ai posti della foto.
+- **Lampadario** nero a cupola al centro del gazebo. La luce della sera è un conto nei materiali come per le due lampade sul muro (ora in un posto solo, `luce` in `giardino_muri.js`): nessuna luce in più, il bancone fa ombra davanti a sé.
+- **In fondo:** varco dal contorno irregolare (`VARCO`) con le pietre rotte nello spessore del muro, buio dentro con due pali, architrave a pezzi, calcinacci; finestrelle con cornici consumate e grata fitta, porta murata a blocchi, pluviale in due pezzi. `M.parete` accetta ora un foro dal contorno qualsiasi (`punti`).
+- **Texture intere anche sul telefono** (1024 punti) per le cinque nuove: si guardano da vicino, circa 1 MB in più da scaricare.
+- **Peso:** 1 573 000 triangoli (erano 1 491 000), 108 programmi (erano 107), al massimo 10 texture. Apertura dal giardino con il processore rallentato 4 volte: 1,9 s, completa 24,9. Con l'imitazione dell'iPhone nessun punto nero, di giorno e di sera. Da misurare sul telefono.
 
-### Giro 87 — solo luci vere nella zona forni (19 dicembre 2026)
+## Giro 167 — revisione del giardino e macchie di luce nel Deposito (25/12/2026)
+Francesco: palco, gazebo e sedute «ci sono sempre, fai un ultimo giro di review e miglioramento»; «le luci della zona deposito hanno queste macchie strane di giorno che sembrano scomparire di notte»; la rete tra i pali di corten quasi non si vede; la rete «arriva giù fino alle barre in orizzontale», si addossa al muro ma non lo attraversa.
+- **Macchie del Deposito:** nel calcolo della luce (`tools/luce_sala.js`) la finestrella era tappata dal vetro scuro degli infissi del vicolo visti da fuori (gruppo in `esterno.js`). Entrava quasi zero luce del giorno, e `luce_sala.py`, che porta il valore di mezzo a un livello fisso, ingrandiva di mille volte la grana. Ora quei vetri non entrano nel calcolo (`userData.soloFuori`), luce rifatta con 400 raggi e ricucita sulle porte. **Regola:** dopo ogni calcolo controllare il «giorno, valore di mezzo» che lo script stampa: era 0,00015 con la finestra tappata, ora è 0,0012; sotto 0,0005 qualcosa chiude le aperture.
+- **Rete:** elettrosaldata, fili da 1,6 cm, maglia di circa 25 cm, dal corrente orizzontale fino in cima ai pali; anche tra i due tubi verso il gazebo. Pali e rete addossati al muro: la distanza minima dalle pietre, misurata su tutta la faccia, è 5 cm.
+- **Muri:** retro beige rosato in basso e grigio in alto, corpi in fondo di calce chiara con le colature nere; intonaco meno ruvido (da vicino sembrava moquette).
+- **Verde:** edera folta, erba sul ciglio del muro (prima in cima la pietra era stirata), piante vere nei vasi, cycas più verdi.
+- **Pini:** tronchi tondi e rastremati con i rami, al posto dei pali squadrati.
+- **Scheda del bar** corretta: assi di legno sagomate, non ceramica.
+- **Peso:** 1 592 000 triangoli (erano 1 573 000), 107 programmi, al massimo 10 texture. Nessun punto nero con l'imitazione dell'iPhone. Da misurare sul telefono.
 
-Francesco: le luci della sala devono essere quelle che ci sono davvero. Di giorno il sole, che entra dal patio e dalla porta e poi rimbalza; di sera le 4 applique; nel patio il faretto. Prima c'erano luci finte (i fasci del giorno dalla porticina e dall'arco, la luce di sera verso il patio, quella verso il piazzale e il rimbalzo con le ombre del faretto del patio). Occupavano i 7 posti con le ombre, e così le applique non potevano farne.
-- Tolte tutte. Le luci con le ombre ora sono 7: sole, faretto del patio e 4 applique (luce verso il basso, larga e lunga 10 m), (sei in tutto, una libera).
-- La luce sul piazzale è quella delle applique che esce da porticina, finestrella e arco: nessuna luce apposta.
-- Il rimbalzo del faretto del patio resta senza ombre (`rimbalzo.ombra:false` in `faretto`); le luci di riempimento della sala sono scese da 16 a 8, così si vedono le ombre.
-- Il fascio finto della porticina era stretto: per 75 cm dalla soglia il pavimento restava buio e la chiazza sembrava tagliata.
+## Giro 168 — interfaccia nuova (25/12/2026)
+Francesco: «le schede al di sotto, il titolo, sono migliorabili: non danno nessuna informazione, nessun valore aggiunto, nessun controllo». Proposta approvata: «Sì, costruiscila così, con la barra delle stanze».
+- **A cosa serve la pagina a un socio:** trovare una cosa, orientarsi, prenotare un posto nel forno. Titolo, misure e note tecniche occupavano lo spazio di queste tre.
+- **Mappa a tutto schermo.** Sotto resta una striscia di scheda; la mappa finisce dove comincia (sovrapposte, Chrome senza scheda grafica lasciava una striscia vuota in cima).
+- **Ricerca** su stanze, zone, ripiani e oggetti con un nome, dai testi dei `contenuti/`. Ignora accenti e singolare/plurale; la vista vola sul posto, un segnaposto blu lo indica e il ripiano si accende.
+- **Barra delle stanze: torna** (tolta al giro 84 perché pesava sull'apertura, quando ogni stanza si caricava dal selettore; ora si caricano comunque tutte). Sono le linguette di un raccoglitore: quella aperta è dello stesso foglio della scheda. Nell'ordine in cui le stanze si incontrano entrando.
+- **Scheda** (`foglio`): chiusa mostra le zone da toccare, e nella zona forni i posti liberi in due parole; aperta, a cosa serve la stanza, le zone con cosa si fa, le stanze accanto e in fondo «Misure e dettagli» con i tempi di apertura. Si tira con il dito; toccando la mappa si chiude (decisione vecchia, resta). Aperta, il centro della vista sale in ciò che resta scoperto (`cam.setViewOffset`).
+- **Scaffali:** la scheda di una zona elenca i suoi ripiani.
+- **Luce e vista** in due pulsanti a lato.
+- **Colori:** calce, inchiostro e blu smalto, che si stacca dai toni caldi della mappa; un carattere solo (Familjen Grotesk), uno in meno da scaricare. Chiaro e scuro seguono il telefono.
+- **Computer:** stessa cosa in una colonna a sinistra. **Incorporata** (`?embed=1`): solo la mappa e i pulsanti; la scheda compare quando si sceglie qualcosa.
+- **Codice:** l'interfaccia è in `nuova/pannello.js`, fuori dal motore; il gioco della gatta usa il motore senza.
+- **Descrizioni delle sette stanze** riscritte: dicono a cosa servono, non com'è fatta la volta.
+- **Tempi** (processore rallentato 4 volte, da fuori): aperta 6,4 s contro 6,1, completa 34,9 contro 34,0, nell'incertezza della misura. Sul telefono la mappa disegna circa un terzo di punti in più: da provare se resta fluida.
 
-### Giro 88 — l'edificio fa ombra tutto intero (19 dicembre 2026)
+## Giro 169 — passaggio alla revisione d'insieme (26/12/2026)
+Francesco: «avviamo una nuova chat […] e facciamole fare una revisione generale, trattando adesso il modello in maniera olistica, come una unica struttura».
+- `docs/REVISIONE-GENERALE.md` riscritta: stato di oggi, che cosa guardare tra una sala e l'altra, difetti già visti, domande aperte.
+- Nel progetto gli strumenti di prova nati ai giri 163–168: `iphone.js`, `tempi.js`, `interfaccia.js`, `gesti.js` in `tools/verifica/`; `viste.js` con immagini di ogni misura.
+- `tools/luce_sala.py` avvisa se di giorno in una sala entra quasi zero luce (era la causa delle macchie nel Deposito).
 
-Francesco: il sole passava dal tetto, e di sera la luce usciva dalla porticina in modo strano. Considerare l'edificio come un solo blocco in muratura, con la luce che entra ed esce solo dalle aperture.
-- La causa era nel motore. I pezzi dell'esterno (facciate, tetti, terrazze) avevano le ombre spente, per non lasciare ombre quando sfumano con lo zoom, e i muri dello scan (Laboratorio) non facevano ombra. Per sole e applique quei pezzi non esistevano.
-- Ora fanno ombra sempre, anche quando sono sfumati alla vista: l'ombra resta quella dell'edificio vero. I pavimenti e le finestre dello scan non fanno ombra.
-- Verificato con raggi dal pavimento della zona forni verso il sole (alle 8, alle 12 e alle 16): nessun punto riceve sole diretto attraverso muri o volta. Dalla porticina il sole entra solo quando arriva quasi di fronte, perché lo spessore del muro lo taglia. Dalla sala, la luce esce solo dall'arco e dalla porticina.
-- Di giorno la luce diffusa della sala è quella cotta in Blender con i rimbalzi (giro 84), che arriva dalle aperture.
+## Giro 170 — l'edificio come una struttura sola: i punti di contatto (26/12/2026)
+Francesco: «una revisione generale, trattando adesso il modello in maniera olistica, come una unica struttura». Giro completo da fuori a dentro, di giorno e di sera, da vicino sulle porte e sugli spigoli. I difetti stavano quasi tutti **tra** una sala e l'altra:
+- **Soglie P1 e P2, riga scura:** il pavimento del Laboratorio finisce 4 cm oltre la sua carta di luce, e lì l'immagine è nera. `orlo` in `carte_luce.js` legge l'ultimo punto buono. Pavimenti e luce calcolata non sono cambiati.
+- **Architravi di P1, P2 e P4, fascia bruna:** le facce in basso senza carta prendevano la luce dei sotto-tavoli. Sopra 1,8 m ora hanno quella che torna su dal pavimento.
+- **P3 vista dal patio:** sopra la porta si vedeva il bianco del Laboratorio, che di sera sembrava una lampada; mancava anche il soffitto del passaggio. Ora ci sono, dello stesso intonaco dei fianchi.
+- **P5:** fessura di 3 cm accanto all'anta, chiusa dal telaio. Gli ultimi due gradini della scala, oltre il muro nord, vanno via con lui; sotto gli altri la scala è piena.
+- **Portale (P7):** fessura tra il portale e il muro sulla strada, e il terreno accanto era 80 cm più basso della strada.
+- **Foglie:** si disegnavano prima dei muri, e dai bordi si vedeva il cielo. **Regola:** le foglie accanto a muri che sfumano vogliono `renderOrder=1`.
+- **Casa bianca oltre il vicolo:** ogni pezzo spariva per conto suo, e finestre e tettoia restavano in aria. Ora è un corpo solo, non si accorcia più passando nel vicolo e l'intonaco ha colature e piede sporco.
+- **Vicolo dall'alto:** la strada spariva a tratti ed era tagliata di netto. Strada, scarpate e muretto (`aTerra`) restano guardando dall'alto; guardando il Laboratorio il tratto accanto al patio non gli sta più davanti.
+- **Piccoli:** attacchi dei faretti grigi invece che neri (erano file di puntini sulla volta); via la finestra di sole disegnata sul terreno vuoto a destra dei forni; guardando il Deposito di sbieco dal retro gli oggetti del giardino restavano dopo il muro.
+- **Misure in un posto solo:** quota del terreno, ciglio ed estremi del retro in `giardino_muri.js` (`terra`, `g0`, `ripa`, `RETRO`); il cammino con lo zoom prende la quota dal modulo.
+- **Attrezzo:** `tools/verifica/aperta.js` tiene aperta la mappa e scatta a richiesta: 3 secondi a vista invece di 25.
+- **Materiali:** contati, quasi tutte le immagini sono già condivise tra le sale (tufo, intonaco, piastrelle, finiture). Niente da unire.
+- **Peso:** 1 592 800 triangoli, 108 programmi come la versione di prima misurata lo stesso giorno (la guida diceva 107), al massimo 10 texture. Nessun punto nero con l'imitazione dell'iPhone. Da provare sul telefono.
 
-### Giro 89 — ombre giuste sulla facciata, portone senza ombra dipinta, luce di sera che esce dritta (19 dicembre 2026)
+## Giro 171 — prova: la pianta dei muri a terra (26/12/2026)
+Con una sala aperta, al posto dei muri tolti restavano strisce di terreno grigio e le sale sembravano staccate. Francesco ha detto sì a una prova: con `?pianta=1` il terreno mostra la pianta dei muri in pietra chiara; le stanze non disegnate restano grigie. È un conto nel colore del terreno (`prova/stanze/dintorni.js`): nessun pezzo e nessuna immagine in più; misurati 109 programmi contro 108. Senza l'indirizzo la mappa non cambia. **In attesa della sua scelta:** se piace diventa fissa, altrimenti si toglie.
 
-Dalle foto di Francesco:
-- **Il rettangolo strano sulla facciata** era l'ombra del "tetto solo per il sole" del giro 46. Era una lastra invisibile sopra la sala forni, lunga 10 m, che sporgeva 2,4 m davanti alla facciata. L'ho trovato con raggi dalla facciata verso il sole e l'ho tolto: ora fa ombra il tetto vero (giro 88).
-- **Il portone:** la foto delle ante aveva l'ombra dell'arco "bruciata" (una fascia scura a sinistra e lungo la curva). L'ho schiarita nella foto, mantenendo le venature. Ora l'ombra la fanno le spalle in pietra, che seguono l'arco, e si muove con il sole.
-- **Di sera** le applique vicine al portone sono puntate verso il portone, quelle vicine all'arco verso il patio.
-- **La luce che esce:** la sola luce diretta passa dalla porticina in due fasci diagonali, uno per applique, e fisicamente è giusto. Il fascio "dritto" che si vede dal vero è la luce rimbalzata da muri, volta e pavimento chiari della sala. È cotta in Blender (Cycles) sull'edificio vero esportato dalla mappa, con le 4 applique come sorgenti (`tools/cuoci_notte_fuori.py`). Le unità sono controllate con la luce diretta: Cycles dà E/π come three.js. Si aggiunge al pavimento di patio e piazzale solo di sera (`forni_notte_rimbalzo.png`); dentro la sala restano le luci di prima. Non è una luce in più: non usa ombre né posti del telefono.
-- **Ombre della chiesa sul piazzale:** con il sole della mappa (pomeriggio da sud-ovest) la chiesa e l'ala fanno ombra soprattutto verso la facciata. I raggi dal piazzale lo confermano: ombra solo in una striscia vicino alla chiesa. Facciate e tetti fanno già ombra dal giro 88.
+## Giro 172 — la pianta dei muri per tutti (26/12/2026)
+Francesco, vista la prova del giro 171: «Sì». La pianta dei muri a terra è fissa; `?pianta=0` la toglie per confrontare. Gli interni delle sale sono scritti in `prova/stanze/dintorni.js`: **se una sala cambia misura o se ne aggiunge una, va aggiornato anche quell'elenco.** Lo spessore (62 cm, perimetro 50) è indicativo.
 
-### Giro 90 — applique verticali e fascio dalla porticina del giro 81 (19 dicembre 2026)
+## Giro 173 — il prato visto dall'alto (26/12/2026)
+Francesco: «sistema il prato visto dall'alto». Tre cause, tutte nel colore del terreno (`prova/stanze/dintorni.js`):
+- **Griglia:** la foto dell'erba si ripeteva ogni 2,3 m. Ora è letta a due misure, una girata, mescolate a chiazze; da lontano sfuma nel suo valore medio (1,37, misurato sull'immagine).
+- **Verde uniforme:** tinte larghe (umido, verde, paglia) più ciuffi, che si spengono prima di sfarfallare.
+- **Macchie chiare** dietro la chiesa e attorno al convento: terra nuda più scura e rotta ai bordi, prima sembravano macchie di luce.
+- Nessun pezzo o immagine in più; il conto del terreno è un po' più lungo: da guardare la fluidità sul telefono.
 
-Francesco: il pavimento del patio era lattiginoso e con un taglio netto sulla soglia, le applique sparavano a 45° e il fascio dalla porticina non si vedeva. Le sue foto notturne: le applique illuminano in verticale (volta sopra, muro sotto), il patio resta buio, dalla porticina esce un fascio centrato. Ha indicato come giusto il fascio del giro 81.
-- Le applique tornano verticali, su e giù. Quelle verso il basso fanno le ombre (cono 0,9).
-- Tolta la mappa del rimbalzo cotta al giro 89 (`forni_notte_rimbalzo.png`). Aggiungeva lo stesso grigio su lastre di colori diversi, e sbiancava il patio. Resta lo script `tools/cuoci_notte_fuori.py`, se un giorno servisse. Torna la luce propria del pavimento della sala, che sfuma verso l'arco (giro 60).
-- Torna il faretto del giro 81 dentro la sala davanti al portone, con le ombre, che esce solo da porticina e finestrella. È la settima luce con le ombre: sole, faretto del patio, 4 applique, questa.
+## Giro 174 — scala del patio, rettangolo nero dello Studio, prova dell'occhio al sole (26/12/2026)
+Francesco: «Vai» ai primi tre punti dell'elenco.
+- **Scala del patio:** la muffa delle alzate colorava di verde anche il fianco nascosto dal muro; aprendo la sala sembrava vuota. Ora il fianco è tufo.
+- **Studio, P6:** il vano buio era una scatola che dall'alto sporgeva oltre il muro; ora è una lastra nel vano.
+- **Prova, `?occhio=1`:** di giorno, da patio, zona forni, giardino e piazzetta, Laboratorio, Deposito e Studio si vedono più scuri (metà luce), come fa l'occhio di chi sta al sole; entrando si torna subito alla luce piena. Non cambia niente da dentro, dall'alto e di sera. È un numero solo (`OCCHIO` in `prova/attrezzi.js`, mosso dal motore; `chiusa:true` nelle tre sale). **In attesa della scelta di Francesco.**
 
-### Giro 91 — la luce delle applique esce anche dall'arco (19 dicembre 2026)
+## Giro 175 — l'occhio al sole per tutti (26/12/2026)
+Francesco, vista la prova del giro 174: «Sì, metti la luce nuova». Di giorno, da fuori, le sale chiuse si vedono più scure; `?occhio=0` lo spegne per confrontare. Una sala chiusa nuova va aggiunta a `CHIUSE` in `nuova/motore.js` e vuole `chiusa:true` in `luceFaretti`.
 
-Francesco: gli oggetti del patio di sera sono troppo scuri. Nella sua foto la luce delle applique passa dall'arco, illumina il patio e si vedono le ombre per terra. Chiede che la luce delle applique non resti chiusa nella sala ed esca da porticina e arco.
-- **Perché serve una luce che parte dall'apertura:** le applique sono sui muri laterali, quindi la loro luce diretta esce dalle aperture solo in diagonale. Il fascio centrato è la luce che la sala bianca rimanda fuori. Per questo è fatta come due luci dentro la sala, una davanti al portone (giro 81) e una davanti all'arco (come al giro 54), accese con le applique (18–7). Con le ombre passano solo dalle aperture, e sedie, bidoni e scala del patio fanno ombra per terra.
-- **Limite del telefono:** ora le luci con le ombre sono 8. Il programma più pesante arriva a 14 texture su 16, e lo script degli screenshot non segnala errori. La regola di CLAUDE.md passa da 7 a 8.
-
-### Giro 93 — si torna al giro 91, ombre più morbide, niente cono di faro sul portone (19 dicembre 2026)
-
-Francesco: il giro 92 (luce rimbalzata cotta in Blender al posto delle due luci davanti alle aperture) era peggio, quindi si torna al giro 91.
-- Ombre un po' più morbide (4 invece di 2) per le luci che escono dall'arco sul patio e dalla porticina sul piazzale.
-- **Il cono sul portone:** da dentro si vedeva il cono della luce della porticina proiettato sul portone. Ora la luce parte dal centro della sala (prima era a 1,4 m dal portone), con il cono largo (1,1) e tutto sfumato. Il portone è illuminato in modo uniforme, e la forma del fascio sul piazzale la fa solo il vano della porticina.
-
-### Giro 94 — fascio della porticina più largo e sfumato, ombre più morbide (19 dicembre 2026)
-
-Francesco: il fascio dalla porticina sul piazzale è troppo stretto. Lo vuole più largo, più sfumato e anche un po' più debole. Il taglio dell'ombra dall'arco sul patio è troppo netto.
-- La larghezza del fascio la decide quanto la luce è lontana dalla porticina: dal centro della sala (3,5 m) era largo circa 1 m a 3 m dalla porta. Ora la luce è a 1,2 m dalla porta, e il fascio è largo circa 2 m.
-- Intensità da 40 a 13: più vicina, a parità di valore sarebbe circa 2,4 volte più forte, e così risulta un po' più debole di prima.
-- Cono 1,3, con il bordo che cade fuori dal portone: da dentro non si vede il cerchio del faro (giro 93).
-- Ombre con sfumatura 8 (prima 4) sia per la porticina sia per l'arco.
-
-### Giro 95 — facciata alta del Laboratorio, terrazze e fianco sul vicolo (19 dicembre 2026)
-
-Francesco (screenshot cerchiato e video dal drone, che non entra nel progetto): la facciata alta deve avere la texture, l'altezza e le finestre della fascia centrale (quella sul patio); poi tetti e terrazze sopra i forni e il fianco sul vicolo, "che fa schifo". Dopo la prima prova: "il fianco si vede che sono foto incollate una di fianco all'altra; il terrazzo non è così chiaro, è un grigio più scuro, antico".
-- **Facciata alta (edificio del Laboratorio).** Le due fasce ai lati di quella del patio ora sono alte come lei, 13,85 m (prima 15), e anche il tetto, i fianchi e la cornice scendono. Il muro è la foto del muro alto del patio senza la colonna di finestre (`esterno_muro_lab.webp`, da `tools/muro_lab_da_foto.py`: le due strisce ai lati delle finestre a tutta altezza, accostate senza giunta), messa alla quota vera, così file dei conci e cornice continuano quelle della fascia centrale.
-- **Finestre delle fasce laterali:** ritagli della stessa foto (vetro, telaio, davanzale), nei vani veri con le spalle in pietra, come sul patio. Colonne invariate (foto dal drone: x = 1,85, −8, −9,68); quote della fascia centrale: in alto da 10,41 a 12,47 m, in basso con la cima a 8,93 m. Sopra la terrazza dietro la scala la finestra bassa è una porta finestra; sopra il tetto verso la chiesa (7,3 m) le finestre basse partono 15 cm sopra il tetto (più corte).
-- **Fianco sul vicolo:** la foto ripetuta lungo 30 m si vedeva incollata. Ora è intonaco consumato (Poly Haven, CC0) tinto del rosa della foto, a due scale mescolate a chiazze, con colature e l'umido che risale al piede.
-- **Terrazze e tetti:** lastre di pietra vecchie (Poly Haven, CC0) grigio scuro antico, girate e mescolate perché la tessera non si ripeta, con i licheni scuri. Parapetti e comignoli con il muro del convento e le copertine in pietra leccese (anche sul parapetto della terrazza dietro la scala, lungo il vicolo); marcapiano e copertine del fianco in pietra leccese.
-- Solo nella mappa nuova: in `stanze/esterno.js` i pezzi sono marcati (`terrazza`, `rosa`, `fianco`, `pietra`) e `prova/stanze/esterno.js` (funzione `convento`) cambia i materiali; la mappa disegnata non cambia.
-
-### Giro 96 — la mappa deve essere veloce: niente riflessi a 360° sul telefono (19 dicembre 2026)
-
-Francesco: "su PC carica ma è lento, sul telefono non carica più o è lentissimo: dev'essere veloce".
-- **Misure** (Chromium, iPhone simulato, numero di programmi di disegno compilati all'apertura e tempo fino a "pronto"):
-  - prima del giro 95: 233 programmi, 157 s; con il giro 95: 249 programmi, 171 s;
-  - senza le riprese a 360° dei vetri: 145 programmi (prima del giro 95) e 157 con il giro 95.
-  Il giro 95 aggiungeva poco (16 programmi, due texture a 1K e una ripresa in più per i vetri nuovi). Il grosso erano già le riprese a 360° dei vetri: una novantina di programmi in più e 12 disegni di tutta la mappa all'apertura. Probabilmente il giro 95 ha fatto superare all'iPhone il suo limite.
-- **Sul telefono niente riprese a 360°** (`riflesso()` in `prova/attrezzi.js`): i vetri restano lucidi (riflettono la luce d'ambiente) e quelli fatti con le foto mostrano i riflessi veri delle foto. Sul computer restano.
-- **Risoluzione di disegno sul telefono 1,5** (prima 2): quasi metà dei pixel da calcolare a ogni fotogramma. `?px=2` per confrontare.
-- **Esterno più leggero** (`prova/stanze/esterno.js`): un solo grafo di nodi per tipo di materiale (muro, fianco, pietra, terrazze), condiviso da tutti i pezzi; meno rumori calcolati per pixel; texture nuove in WebP con la versione a 512 px per il telefono; i vetri delle finestre nuove sono la foto, senza ripresa a 360°.
-- Da fare se serve ancora più velocità: ridurre i programmi (157) unendo materiali simili, e i pezzi (1528) unendo quelli fermi dello stesso materiale.
-
-### Giro 97 — meno programmi e meno pezzi: materiali simili e pezzi fermi uniti (19 dicembre 2026)
-
-Francesco: "unisci il grosso dei materiali simili (oggi 157 programmi), quelli con più impatto, e i pezzi fermi con lo stesso materiale".
-- **Misure** (Chromium, iPhone simulato, `?riflessi=0` come il telefono): programmi da 157 a **108**, pezzi disegnati da 1508 a **742**; apertura nel simulatore da ~82 s a ~41 s.
-- **Vernici in un solo programma** (`vernice()` in `prova/attrezzi.js`): ruvidezza, usura, polvere e buccia stavano scritte nel grafo dei nodi, quindi ogni combinazione (forni, scaffali, cabine) era un programma a sé: una quarantina. Ora la ruvidezza è quella del materiale e gli altri valori stanno in `userData` del materiale (letti con `materialReference`): un grafo solo per tutte. L'aspetto non cambia.
-- **Intonaco rosa e pietra della chiesa** (`prova/stanze/esterno.js`): un grafo per famiglia, la tinta nel colore del materiale.
-- **Pezzi fermi uniti** (`unisciFermi()` in `nuova/motore.js`, vale per tutte le stanze, prima della prima preparazione): i pezzi con lo stesso materiale, le stesse ombre e gli stessi lati dello spaccato diventano un pezzo solo, nell'antenato che conta (la stanza, una zona, un gruppo con dati propri). Due materiali con le stesse proprietà contano come uno (`mk()` del Laboratorio ne fa uno nuovo per ogni pezzo), ma non i trasparenti (sfumano) e quelli con un bagliore (selezione, luci della sera). Restano soli i pezzi cliccabili, muri e volte che sfumano, sospesi, oggetti con un nome, specchiati, con più materiali, geometrie oltre 20 000 vertici e i modelli che arrivano dopo. La selezione resta sul singolo elemento. `?unisci=0` lo spegne per confrontare: le schermate con e senza sono uguali.
-
-### Giro 98 — mappa pulita e muri che si comportano come un edificio solo (19 dicembre 2026)
-
-Francesco: "per il momento togli i riquadri evidenziati (arco, porta, ingresso) e i marcatori con i numeri: lascia solo la mappa pulita. Zoomando nel patio la facciata del patio non scompare e non si vede il Laboratorio: tutte le mura devono comportarsi come un'unica struttura".
-- **Mappa pulita** (`nuova/motore.js`, costante `ETICHETTE`): per ora niente etichette sopra la mappa (nomi delle porte, numeri delle zone, ripiani) e niente piastre delle porte; i suggerimenti non parlano più di numeri. Le zone restano nell'elenco a lato e gli oggetti restano cliccabili. `?etichette=1` rimette tutto (la decisione "etichette solo con lo zoom" vale quando torneranno).
-- **Facciata del patio**: nella mappa nuova la facciata alta del Laboratorio era solo un muro del patio, tolto dallo spaccato dal lato del Laboratorio ma sempre pieno dal lato del patio, mentre le sue fasce laterali (esterno) sfumavano con lo zoom. Ora facciata e fasce seguono la stessa regola dei muri dell'esterno addossati a una stanza (`'muro'`, copre il Laboratorio): dal lato del patio sfumano con lo zoom e lasciano vedere il Laboratorio; dal lato del Laboratorio lo spaccato del patio toglie facciata e fasce insieme (`M.lato(o,'patio:facciata')`: un pezzo di una stanza può stare sul lato di un'altra); dentro il Laboratorio e nella vista "Dentro" restano pieni.
-- **Muro dell'arco** tra patio e zona forni: stessa regola da entrambe le parti (nel patio copre la zona forni, nella zona forni copre il patio). Prima, guardando la zona forni dal patio (o il patio da sud) l'arco restava pieno e copriva la stanza dietro.
-- Regola unica, quindi: un muro esterno o di confine tra due stanze, visto dal lato opposto alla stanza che copre, sfuma con lo zoom; visto dall'altro lato lo toglie lo spaccato; da dentro resta.
-
-### Giro 99 — dal patio, da vicino, la facciata resta (20 dicembre 2026)
-
-Francesco: "dal patio da vicino la facciata non deve sparire". Facciata, fasce laterali e muro dell'arco coprono ora anche il patio (`['laboratorio','patio']`, `['zona-forni','patio']`): con la camera dentro il patio (sotto i 6,5 m, il suo riquadro "dentro") restano piene come i muri di una stanza; da sopra il patio o da fuori, avvicinandosi, sfumano ancora e lasciano vedere il Laboratorio e la zona forni (giro 98).
-
-### Giro 100 — Totore, il gioco della gatta: primo prototipo (20 dicembre 2026)
-
-Francesco: un minigioco in una pagina a parte in cui si è Totore, la gattina del convento, e si esplorano gli ambienti della mappa nuova a livello del pavimento, saltando su sedie, tavoli e ripiani.
-- **Pagina a parte che usa il motore della mappa** (`gatta/index.html`, `gatta/gioco.js`): la pagina mette `window.GIOCO` e carica `nuova/motore.js`, che costruisce le stesse stanze con gli stessi file. Così ogni miglioramento della mappa arriva anche al gioco. Nel motore c'è solo un aggancio generico (vale per qualunque gioco): con `window.GIOCO` niente OrbitControls, clic sugli oggetti, limiti della vista, sfumature dei muri e spaccato; `GIOCO.avvia(api)` riceve scena, camera, stanze e muri prima della preparazione dei programmi (i materiali della gatta si preparano con quelli della mappa), `GIOCO.passo(t)` a ogni fotogramma. La pagina del gioco ha, nascosti, gli elementi dell'interfaccia della mappa che il motore cerca per id.
-- **Movimento senza motore fisico** (`gatta/mondo.js`): la gatta è una capsula (raggio 12 cm, alta 24 cm) spinta fuori dai triangoli dei pezzi della mappa, a passi di al massimo 4 cm (non attraversa i muri sottili). Per i triangoli c'è **three-mesh-bvh** 0.10.1 (licenza MIT, da jsDelivr): un albero per pezzo, costruito solo quando la gatta ci si avvicina (all'apertura non costa nulla). Gli appoggi (normale verso l'alto) spingono solo in su, così sui pavimenti storti degli scan la gatta non scivola. Non si scontra con fasci di luce finti, piastre invisibili e vetri molto trasparenti; i modelli che arrivano dopo l'apertura entrano nel mondo man mano.
-- **Salto** fino a 1 m (sedie, panche, tavoli sì; un forno alto con due salti, da un appoggio intermedio). **Gradini** fino a 22 cm si salgono camminando (la scala del patio): un raggio dall'alto controlla che oltre l'urto ci sia davvero un piano, così un muro non diventa un gradino. Se cade sotto il terreno torna all'ultimo punto sicuro.
-- **Camera** in terza persona bassa (1,45 m dalla testa della gatta), torna pian piano dietro di lei quando cammina. Se tra la gatta e la camera c'è un muro, una volta o un lato dello spaccato, quel pezzo sfuma (o sparisce alla vista, se il suo materiale non sfuma: l'ombra resta); se c'è un mobile o un oggetto, la camera si ferma davanti.
-- **Comandi**: telefono, levetta che nasce dove si appoggia il pollice nella metà sinistra e pulsante "Salta" a destra; trascinando nella metà destra si gira la vista. Computer: WASD o frecce, spazio, Maiusc per correre, trascinando con il mouse si gira la vista, rotella per la distanza. Sul telefono la levetta spinta fino in fondo fa correre.
-- **Totore per ora** è una gattina fatta di forme (`gatta/totore.js`), con camminata, corsa, salto, seduta dopo un po' ferma e coda che ondeggia. Poi un gatto 3D animato con licenza libera, ricolorato come Totore dalle foto di Francesco (solo riferimento, mai nel repository). Il modello Sketchfab proposto ("Cat in Motion", CC-BY) non ha animazioni né scheletro ed è di 390 000 triangoli: non va bene come gatta animata.
-- **Misure** (Chromium, iPhone simulato, `?riflessi=0`, `tools/schermata_gatta.js`): gioco visibile in ~4,8 s con 55 programmi, mappa completa in ~72 s con 147 programmi (come la mappa: la gatta ne aggiunge 1–2). Provati: muro del patio (si ferma a 12 cm), salto sul tavolo della zona forni (atterra a 0,87 m), scala del patio salita camminando fino a 1,5 m.
-- Indirizzo: `gatta/?stanza=patio` (anche `zona-forni`, `esterno`).
-
-### Giro 101 — la gatta senza ombra, e la ricerca del gatto animato (20 dicembre 2026)
-
-Francesco: "cerca il gatto e rimuovi l'ombra del gatto per ora".
-- **Ombra:** la gattina non fa più ombra (`gatta/totore.js`); riceve ancora quelle della mappa.
-- **Gatto animato da Sketchfab** (ricerca con l'API: animati, scaricabili, CC0, CC-BY o CC-BY-SA). Quasi tutti hanno una sola animazione o sono personaggi (Cartoon Cat, Maxwell, Pop Cat…). I due adatti sono dello stesso autore (DreamNoms, CC-BY), quadrupedi realistici e leggeri:
-  - *Somali Cat Animated ver 1.2* (7 600 triangoli, scheletro di 35 ossa, una texture del pelo): Idle, WalkClean, SitDown, SittingIdle, StandUp;
-  - *Tuxedo Cat Animated 2.0* (6 400 triangoli, 47 ossa, nessuna texture: i colori sono materiali, si ricolora cambiando un colore): IdleNorm, WalkCycle, IdleTailSwoosh, SitDown, IdleSit, StandUp.
-  Nessuno dei due ha corsa e salto: la corsa sarà la camminata più veloce, il salto una posa fatta nel codice.
-- **Com'è Totore** (foto di Francesco, solo riferimento, non nel repository): tigrata "torbie", pelo bruno-grigio con strisce scure, chiazze color rame su fronte, muso, petto e fianchi, mento bianco, naso rosa, occhi verdi, corporatura snella. Il candidato giusto è quindi il **somalo**: ha una texture del pelo da ridipingere come lei (512 px). Il tuxedo ha i colori a zone nette e non farebbe le strisce.
-- Intanto la gattina semplice ha i colori di Totore.
-
-### Giro 102 — Totore diventa il gatto animato (20 dicembre 2026)
-
-Francesco: "vai" (carica il somalo animato e ridipingilo come Totore).
-- **Modello**: "Somali Cat Animated ver 1.2" di DreamNoms (Sketchfab, CC-BY 4.0, crediti in `prova/texture/FONTI.md` e `gatta/modelli/FONTE.txt`). `tools/prepara_totore.py` lo scarica (controllando la licenza) e scrive `gatta/modelli/totore.glb` (circa 900 KB, quasi tutto animazioni). Toglie la lastra sotto le zampe, il vetro trasparente degli occhi e i baffi trasparenti (ogni trasparente è un programma in più), le vernici lucide degli occhi e la luce propria del pelo.
-- **Pelo ridipinto come Totore** a 512 px. Il disegno non si fa sulla texture piatta, dove le parti del corpo sono sparse e tagliate, ma sul corpo: per ogni pixel della texture lo script trova il punto del gatto in posa di riposo e lì decide il colore. Strisce trasversali sul corpo (tigrato "mackerel"), riga scura sulla schiena, anelli su zampe e coda, punta della coda scura, righe sulla fronte, chiazze rame leggere su fianchi, petto e muso. Restano quelli del disegno originale: bianchi di mento e muso, cuscinetti, ombreggiature. Occhi verde chiaro.
-- **Animazioni** (`gatta/totore.js`): ferma (Idle), cammina (WalkClean, più veloce con la velocità: la corsa è la camminata accelerata), dopo 3 s ferma si siede (SitDown, poi SittingIdle). Il salto è una posa: camminata ferma a metà passo, corpo inclinato in su salendo e in giù scendendo. Alta 32 cm alle orecchie, nessuna ombra (giro 101).
-- Il modello si scarica insieme alla mappa, non dopo: all'avvio del gioco di solito è già arrivato. Se non arriva, o con `?gatta=semplice`, resta la gattina fatta di forme.
-- **Misure** (iPhone simulato, `?riflessi=0`): visibile in ~4,9 s con 58 programmi (3 in più, per i pezzi con le ossa), tutto pronto in ~73 s con 150 programmi.
-
-### Giro 103 — il pelo di Francesco e proporzioni giuste (20 dicembre 2026)
-
-Francesco: "usa questa mappa per la texture; il gatto ha il collo molto allungato e la coda un po' troppo paffuta". E sul collo: "invece di modificare ogni frame del gioco conviene modificare direttamente il modello".
-- **Pelo:** la mappa fornita da Francesco, con la stessa disposizione della texture del modello (tigrato realistico, petto e mento chiari, cuscinetti rosa). Si tiene in `gatta/modelli/pelo_totore.jpg` a 512 px; `tools/prepara_totore.py` la mette nel modello con i bordi delle isole allargati (niente nero sulle cuciture). Il pelo calcolato del giro 102 resta con `--disegnato`.
-- **Proporzioni nel modello, non nel gioco** (`tools/prepara_totore.py`): il collo è accorciato nello scheletro (la posizione dell'osso della testa rispetto al collo × 0,62, a riposo e in tutte le animazioni); la coda è assottigliata nella geometria (vertici avvicinati al suo asse, × 0,62, sfumando verso la radice). `gatta/totore.js` usa il modello così com'è. Altezza alle orecchie 30 cm.
-
-### Giro 104 — niente zoom per sbaglio, partenza dall'ingresso, occhi e coda (20 dicembre 2026)
-
-Francesco: "ho zoomato sulla pagina e mi ha zoomato pure il gioco e non riuscivo a dezoomare"; "fai partire il gatto da fuori, dall'ingresso, già in direzione della porticina"; "occhi meno verdi, sembra posseduta; coda un po' più corta".
-- **Zoom della pagina bloccato** (`gatta/index.html`): `maximum-scale=1` e `user-scalable=no` (che Safari sul telefono ignora), `touch-action:none` su tutta la pagina, e in più si fermano i gesti di pizzico di Safari, i pizzichi a due dita, il doppio tocco, Ctrl + rotella e Ctrl + / −. La distanza della camera resta sulla rotella del computer.
-- **Partenza:** senza `?stanza` si parte dal piazzale, 3,4 m davanti alla porticina del portone (x −3,56, z −19,09 nel mondo), girati verso di lei. Camminando dritti si entra nella zona forni.
-- **Occhi** verde oliva spento e poco lucidi (i colori dei materiali glTF sono lineari: il verde di prima sullo schermo era chiaro e acceso).
-- **Coda più corta** (× 0,72) nel modello: vertici e ossa della coda più vicini alla radice, nella posa di riposo, nella posa di legame (matrici inverse) e in tutte le animazioni.
-- Misure con la partenza da fuori (iPhone simulato): visibile in ~5,1 s con 66 programmi (si apre per primo l'esterno, come nella mappa).
-
-### Giro 105 — un salto da gatto (20 dicembre 2026)
-
-Francesco: "migliora l'animazione del salto". Prima era la camminata ferma a metà passo, inclinata.
-- Il modello non ha un'animazione di salto, e la camminata non ha momenti "distesi" o "raccolti" (andatura laterale: provato misurando le zampe lungo tutto il ciclo). Il salto si fa quindi nel gioco (`gatta/totore.js`, `salto()`), sopra la posa da ferma: le ossa delle gambe ruotano sul loro asse x seguendo la velocità verticale. Alla spinta le zampe davanti si piegano sotto il petto e quelle dietro si distendono all'indietro; in cima e scendendo quelle dietro si raccolgono sotto la pancia e quelle davanti si allungano verso il basso per atterrare. Il corpo si inclina seguendo la traiettoria.
-- Nel modello piedi e cuscinetti sono ossa a sé (i bersagli delle animazioni), non attaccate alle gambe: nel salto vengono riportati in fondo alla gamba, altrimenti restavano a terra staccati.
-- Piccolo allungamento alla spinta e schiacciamento all'atterraggio; il passaggio da terra all'aria e ritorno è sfumato.
-- Verificato: pose ferme alla spinta, in cima e in caduta; salto vero sul tavolo della zona forni (atterra a 0,87 m), nessun errore. Con `window.gatta.totore.diag` si possono bloccare e fotografare le pose.
-
-### Giro 106 — aggrapparsi, posti preferiti con le fusa, modello più leggero (20 dicembre 2026)
-
-Francesco ha provato il gioco e approvato il piano: aggrapparsi ai bordi, posti preferiti con le fusa, modello più leggero.
-- **Aggrapparsi** (`gatta/gioco.js`, `aggrappa()` e `tiraSu()`): se in aria Totore urta il fianco di un piano spingendo verso di esso, e il bordo è al massimo 30 cm sopra la sua testa, si tira su in 0,36 s (prima sale, poi avanza sul piano). Condizioni: posto per lei sul piano (sonda 28 cm oltre il fianco), niente sopra la testa, niente in mezzo (un muro più alto, una tramezza). Con il salto da 1 m arriva così a piani fino a ~1,5 m. Verificato con una cassa di prova alta 1,3 m nel patio: da vicino sale, da 60 cm non ci arriva e ricade.
-- **Posti preferiti** (`gatta/posti.js`): le sedie rosse del patio, il tavolo nero della zona forni, la cima della scaffalatura del Laboratorio, il muretto dall'altra parte del vicolo. Ferma lì per un secondo, Totore si accuccia, respira piano e fa le fusa; la prima volta un avviso ("Un posto preferito di Totore… (1 di 4)"), e i posti trovati restano salvati nel telefono (localStorage). Misure prese con sonde sui piani della mappa.
-- **Fusa sintetizzate** nel browser (WebAudio): rumore scuro filtrato, pulsato a 25 colpi al secondo come le fusa vere, con il respiro. Nessun file audio, quindi nessuna licenza né registrazioni con persone. L'audio si apre al primo tocco (regola dei browser) e resta acceso a volume zero (Safari sul telefono non lo riaccenderebbe fuori da un gesto); pulsante 🔊/🔇 accanto a "← Mappa", la scelta resta salvata.
-- **Modello più leggero** (`tools/prepara_totore.py`, `semplifica()`): nelle animazioni si tolgono i fotogrammi chiave che si ricavano interpolando i vicini (scarto ≤ 0,0005) e i canali fermi diventano un solo valore; i tempi uguali si condividono (corretto nel giro 107: lo scarto si sommava). Fotogrammi chiave 18 006 → 4 006, file 920 → 544 KB (~240 KB compresso). Scarto massimo rispetto a prima 0,005 sui quaternioni (sotto il grado), a vista identico.
-
-### Giro 107 — revisione del progetto (22 dicembre 2026)
-
-Francesco: "Rivedi questo progetto". Riletti il gioco e il motore della mappa nuova, provato il gioco sul telefono simulato. Corretto:
-- **Levetta indietro**: la camera inseguiva la gatta mentre veniva verso di lei, e Totore girava in tondo (cerchi di 25 cm). Ora la camera la segue sempre meno quanto più viene verso la camera: indietro torna davvero indietro.
-- **Fine del terreno**: oltre il bordo dei pavimenti (vicolo, piazzale, dietro il Laboratorio) la gatta cadeva nel vuoto e riappariva altrove. Ora il terreno del motore, a −3 cm, fa da fondo ovunque (`FONDO`), con un limite invisibile attorno al convento (`CONFINI`).
-- **Muretto del vicolo**: spesso 22 cm, la presa cercava il piano 28 cm avanti e non lo trovava. Seconda sonda a 23 cm: ora ci si aggrappa.
-- **Fusa su iPhone**: l'audio si apriva quando il dito si appoggia, ma Safari conta il gesto quando si alza. Aggiunti `pointerup`, `touchend` e `click`, e la ripresa dopo un'interruzione (una telefonata). Da confermare sul telefono vero.
-- **Salto premuto mentre si tira su**: non resta più in memoria (partiva un salto appena in piedi).
-- **Animazioni di Totore**: `semplifica()` controllava solo il fotogramma corrente e l'errore si sommava (fino a 0,005, dieci volte la soglia scritta). Ora controlla tutto il tratto: scarto massimo 0,0005, 4 119 fotogrammi chiave, 546 KB.
-- **GLTFLoader** si scaricava due volte (il precarico aggiungeva `?v=` all'indirizzo di jsDelivr).
-- Testi vecchi: la nota nella pagina della mappa diceva realistico solo il patio; il README parlava solo del Laboratorio.
-- Confermato: i muri tra camera e gatta sfumano (non era mai stato visto in uno screenshot); le fusa partono in tutti e quattro i posti; si arriva saltando su tutti e quattro (la scaffalatura dalla pressa, di corsa).
+## Giro 176 — il filmato del convento (26/12/2026)
+Francesco: «Riusciresti a fare un walk through cinematografico del convento?»
+- **Il giro** (94 secondi): un piano sequenza di 42 secondi dal cielo alla porticina, zona forni, patio e Laboratorio, senza stacchi; poi Studio, Deposito, la scala, il giardino mentre scende la sera, la facciata accesa.
+- **Attrezzi:** `tools/filmato/percorso.js` (inquadrature, tempi, ora del giorno) e `tools/filmato/gira.js` (disegna un fotogramma alla volta). Si gira con «da dentro», così l'edificio resta intero e i muri non sfumano. Il video non è nel progetto.
+- **Difetti della mappa visti girandolo**, corretti: accanto alla porta in cima alla scala del Deposito un buco nero nel muro (ora una lastra d'intonaco fino a terra, `SOTTO` in `prova/stanze/deposito.js`) e un filo bianco sulla parete di fronte.
+- Salendo la scala la volta si apriva come nelle viste dall'alto: solo nel filmato, `intero:true` nella scena.

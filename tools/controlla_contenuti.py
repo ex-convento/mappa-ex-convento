@@ -25,6 +25,9 @@ for path in sorted(glob.glob('contenuti/*.json')):
             problemi.append(f'la zona in posizione {i + 1} non ha "numero"')
         if not z.get('nome'):
             problemi.append(f'la zona {z.get("numero", i + 1)} non ha "nome"')
+    for z in d.get('zone', []):
+        if z.get('forno') and z['forno'] not in ('ROSSO', 'BLU', 'GRANDE', 'BIANCO'):
+            problemi.append(f'zona {z.get("numero")}: "forno" deve essere ROSSO, BLU, GRANDE o BIANCO')
     for modulo, ripiani in d.get('scaffali', {}).items():
         if modulo.startswith('_'):
             continue
