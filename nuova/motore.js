@@ -434,7 +434,7 @@ function avvicina(){const p=ray.intersectObject(S,true).find(i=>i.object.visible
 
 /* viste */
 let anim=null,inside=false;
-/* volo da drone (giri 177 e 178, nuova/volo.js): la camera la muove lui, e il fotogramma segue una strada corta. I muri sono tutti chiusi, le ombre si fanno una volta sola alla partenza e si
+/* volo da drone (giri 177 e 179, nuova/volo.js): la camera la muove lui, e il fotogramma segue una strada corta. I muri sono tutti chiusi, le ombre si fanno una volta sola alla partenza e si
    accendono solo le stanze che da lì si vedono (da fuori, con l'edificio chiuso, si disegnavano anche tutte le sale: un milione di triangoli) */
 function porteVolo(k,lontano=true){ANTE??=(()=>{const p=[];S.traverse(o=>{if(o.name?.startsWith('anteP5'))p.push(o)});return p})();ANTE.forEach(o=>{if(o.name==='anteP5_fuori')o.visible=lontano;else o.rotation.y=o.userData.apre*k*1.5})}
 /* [vale in questo punto?, stanze che si vedono]: conta la prima riga giusta. Se cambia la rotta o una porta, si ricontrolla con tools/verifica/volo.js (CONFRONTA=1) */

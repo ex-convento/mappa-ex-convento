@@ -712,7 +712,16 @@ Francesco, sul filmato del giro 176: «uno strazio aspettare così tanto […] u
 - **Porta in cima alla scala del Deposito:** le ante sono due pezzi col cardine (`anteP5`) e si aprono al passaggio; il muro dietro ha il suo vano. Fuori dal volo tutto è chiuso come prima.
 - Si parte solo quando tutto è arrivato e i programmi grafici sono pronti, per non avere scatti.
 
-## Giro 178 — il volo più fluido (26/12/2026)
+## Giro 178 — Totore fa cadere le cose, e va in giardino (26/12/2026)
+Francesco: «quanto sarebbe difficile fare in modo che gli oggetti, quando Totore li urta, cadano»; vista la proposta, «Vai».
+- **Oggetti:** 148 pezzi della zona forni scivolano, cadono, rotolano e si urtano. Restano fusi nella loro mesh finché non si toccano, così l'apertura non costa di più; staccarne uno non aggiunge programmi. Fisica scritta apposta (`gatta/fisica.js`): una libreria pronta sarebbe stata un altro file pesante da scaricare.
+- **Zampata:** pulsante nuovo, con la zampa davanti che si allunga. I colpi si sentono, sintetizzati come le fusa.
+- **Senza cocci:** le cose cadono ma non si rompono, perché sono copie di ceramiche vere. Da decidere con Francesco.
+- **Giardino:** i confini del gioco erano quelli di prima del giro 165 e la porta in cima alla scala del Deposito era chiusa. Ora nel gioco un'anta è aperta (quelle girevoli del giro 177); nella mappa resta chiusa come prima.
+- **Mappa normale:** geometria della zona forni e del Deposito identica a prima (confrontati vertici e indici).
+- Prima una stanza sola: le altre dopo la prova di fluidità sul telefono.
+
+## Giro 179 — il volo più fluido (26/12/2026)
 Francesco, dopo aver provato il volo sul suo iPhone: «Va un po' a scatti». Misurato qui che cosa si disegnava lungo la rotta:
 - **Stanze che non si vedono:** da fuori e dai forni si disegnavano anche tutte le sale chiuse (fino a 1 191 000 triangoli, 524 pezzi). Ora in ogni tratto si accendono solo quelle che si vedono (`SI_VEDE` nel motore): da fuori 546 000, nelle sale per lo più 250–550 000, picco circa 830 000 tornando dallo Studio. `CONFRONTA=1 node tools/verifica/volo.js` ridisegna ogni secondo con tutto acceso e conta i punti diversi.
 - **Prima volta che una sala entra in vista:** il telefono si fermava a caricarla. Ora, coperta da «Preparo il volo…», la rotta si fa una volta per intero prima di partire.
