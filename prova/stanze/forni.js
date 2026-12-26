@@ -31,6 +31,7 @@ export default {
 };
 
 function costruisci(M){
+if(window.GIOCO)M.S.userData.gioco={fermi:[[-1.369,1.041,-.561],[-1.285,1.036,-.607]]};   /* gioco della gatta (gatta/riconosci.js): tappi dei flaconi */
 const {THREE,S,MAT,parete,volta,fotoMuro,foto,grana,lato,std,B,faretto,allOra,fotoTassello,uvMetri,metti,luceFaretti}=M;
 /* muri: dietro le foto, con le facce interne sul filo del pavimento dello scan; esterni dove stavano i muri disegnati.
    La testata dell'arco è sottile: dietro c'è il muro del patio (faccia a x = −3,5), che sparisce guardando dalla zona forni */

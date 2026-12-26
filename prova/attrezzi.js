@@ -377,8 +377,13 @@ const MODELLI={};
 let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>{FARETTI.forEach(l=>l.shadow.needsUpdate=true);dopoModelli();sporca()},250)};
 const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf?v=${VER}`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
+/* gioco della gatta: un modello piccolo può essere spinto e rotto, e i suoi vertici devono essere numeri semplici (nei glTF sono compressi e intrecciati).
+   Si fa prima di disegnarlo, così il programma grafico è uno solo */
+function sciogli(m){const q=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());if(Math.max(q.x,q.y,q.z)>.75)return;
+  m.traverse(o=>{const g=o.geometry;if(!o.isMesh||g.userData.sciolta)return;g.userData.sciolta=true;for(const k in g.attributes){const a=g.attributes[k],z=a.itemSize;if(!a.isInterleavedBufferAttribute&&!a.normalized&&a.array instanceof Float32Array)continue;
+    const A=new Float32Array(a.count*z);for(let i=0;i<a.count;i++)for(let e=0;e<z;e++)A[i*z+e]=a.getComponent(i,e);g.setAttribute(k,new THREE.BufferAttribute(A,z))}})}
 function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);CARICHI.modelli++;
-  caricaModello(nome).then(sc=>{const m=sc.clone();if(window.GIOCO)m.userData.modello=nome;uso(m);if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);ombreFaretti();CARICHI.modelli--;return dopoModello(m)?.then(ombreFaretti)}).catch(e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);if(window.GIOCO){m.userData.modello=nome;sciogli(m)}if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);ombreFaretti();CARICHI.modelli--;return dopoModello(m)?.then(ombreFaretti)}).catch(e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 /* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
    pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
    o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello); o.fatto(copie): appena ci sono */

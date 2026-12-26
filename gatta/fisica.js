@@ -48,15 +48,22 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     const Ra=(b.h.x+b.h.z)/2,H=2*b.h.y,lato=12/(3*Ra*Ra+H*H);b.iI=new T.Vector3(lato,2/(Ra*Ra),lato).multiplyScalar(b.iM);mossi++}
 
   let quantiSvegli=0;
-  function sveglia(b){if(b.tolto||b.fisso)return false;if(b.sveglio){b.fermo=0;return true}
+  /* starebbe in piedi da solo? Se il centro non è sopra i suoi punti d'appoggio (scopa contro il muro, cosa agganciata) cadrebbe al primo sfioramento: resta fermo */
+  function stabile(b){const A=[],su=V3(),giu=V3().set(0,-1,0);for(const p of b.punti){su.copy(p).applyQuaternion(b.q);if(su.y>-b.h.y+.015)continue;const x=su.x,z=su.z;su.add(b.pos);const y0=su.y;su.y+=.012;
+      if(corpi.some(c=>c!==b&&!c.tolto&&Math.abs(c.pos.x-su.x)<c.h.x+.004&&Math.abs(c.pos.z-su.z)<c.h.z+.004&&c.pos.y+c.h.y>y0-.012&&c.pos.y-c.h.y<y0-.002)||mondo.raggio(su,giu,.03).length)A.push(Math.atan2(z,x))}
+    if(A.length<2)return false;A.sort((a,b)=>a-b);let m=A[0]+2*Math.PI-A[A.length-1];for(let i=1;i<A.length;i++)m=Math.max(m,A[i]-A[i-1]);return m<Math.PI*.97}
+  function sopra(b,alto){
+    for(const c of corpi)if(!c.sveglio&&!c.tolto&&!c.fisso&&c.pos.y>b.pos.y-b.h.y&&c.pos.y-c.h.y<alto+.012&&(c.pos.y>b.pos.y||c.R<b.R*.8)&&Math.abs(c.pos.x-b.pos.x)<b.h.x+.3*c.h.x&&Math.abs(c.pos.z-b.pos.z)<b.h.z+.3*c.h.z)sveglia(c,true);
+    for(const R of rotti)for(const c of R.cocci)if(c&&!c.sveglio&&!c.tolto&&Math.abs(c.pos.x-b.pos.x)<b.R+c.R&&Math.abs(c.pos.z-b.pos.z)<b.R+c.R&&c.pos.y>b.pos.y-b.h.y&&c.pos.y<alto+.08){c.sveglio=true;c.fermo=0;c.veglia=0}}
+  function sveglia(b,spinto=false){if(b.tolto||b.fisso)return false;if(b.sveglio){b.fermo=0;return true}
     if(quantiSvegli>=SVEGLI)return false;
     /* non si sapeva su cosa poggia: se sotto non c'è niente è appeso o avvitato, e resta lì */
     if(!b.verificato){b.verificato=true;v1.set(0,-1,0);let su=false;for(const [x,z] of [[0,0],[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){v2.set(x*b.h.x,0,z*b.h.z).applyQuaternion(b.q).add(b.pos);if(mondo.raggio(v2,v1,b.h.y+.02).some(k=>k.d>b.h.y-.012)){su=true;break}}
       if(!su){const y=b.pos.y-b.h.y;su=corpi.some(c=>c!==b&&!c.tolto&&c.pos.y+c.h.y>y-.012&&c.pos.y-c.h.y<y&&c.pos.y<b.pos.y&&Math.abs(c.pos.x-b.pos.x)<c.h.x+.2*b.h.x&&Math.abs(c.pos.z-b.pos.z)<c.h.z+.2*b.h.z)}
       if(!su){b.fisso=true;return false}}
-    const alto=b.pos.y+b.h.y;if(!b.me)stacca(b);b.sveglio=true;b.fermo=0;b.veglia=0;quantiSvegli++;
+    const alto=b.pos.y+b.h.y;if(!b.me){stacca(b);if(!spinto&&!stabile(b)){b.fisso=true;return false}}b.sveglio=true;b.fermo=0;b.veglia=0;quantiSvegli++;
     /* ciò che ci sta sopra o dentro resta senza appoggio */
-    for(const c of corpi)if(!c.sveglio&&!c.tolto&&!c.fisso&&c.pos.y>b.pos.y-b.h.y&&c.pos.y-c.h.y<alto+.012&&(c.pos.y>b.pos.y||c.R<b.R*.8)&&Math.abs(c.pos.x-b.pos.x)<b.h.x+.3*c.h.x&&Math.abs(c.pos.z-b.pos.z)<b.h.z+.3*c.h.z)sveglia(c);
+    sopra(b,alto);
     return true}
   const dormi=b=>{b.sveglio=false;b.v.set(0,0,0);b.w.set(0,0,0);b.prima=null;b.giro=0;if(!b.coccio)quantiSvegli--};
 
@@ -147,6 +154,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
       /* nasce dalla stessa parte dell'oggetto intero, non oltre il pavimento o il ripiano su cui è caduto */
       const L=rr.length();if(L>1e-3){v2.copy(rr).divideScalar(L);const k=mondo.raggio(b.pos,v2.clone(),L+.004).find(k=>k.o);if(k)x.pos.copy(b.pos).addScaledVector(v2,Math.max(0,k.d-.008))}
       R.cocci.push(x)});
+    b.me.children.forEach(m=>m.geometry.dispose());
     rotti.push(R);let tot=rotti.reduce((s,x)=>s+x.cocci.length,0);while(tot>COCCI_MAX){const v=rotti.shift();tot-=v.cocci.length;v.mesh.forEach(({m})=>{m.removeFromParent();m.geometry.dispose()})}
     suona({rotto:true,x:b.pos.x,y:b.pos.y,z:b.pos.z})}
   function disegna(R){const {inv}=stanza(R.st),M=R.cocci.map(c=>c&&m1.clone().compose(c.pos,c.q,UNO).premultiply(inv).multiply(m2.makeTranslation(-c.cl.x,-c.cl.y,-c.cl.z)).elements);
@@ -174,7 +182,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     const ox=b.pos.x,oy=b.pos.y,oz=b.pos.z;b.pos.addScaledVector(b.v,PASSO);const l=b.w.length();if(l>1e-5)b.q.premultiply(q1.setFromAxisAngle(v1.copy(b.w).divideScalar(l),l*PASSO)).normalize();
     mappa(b);oltre(b,ox,oy,oz);if(!b.coccio){sfereMondo(b);traLoro(b)}}
   /* dopo i passi di un fotogramma: cadute nel vuoto e sonno */
-  function riposa(b,dt){b.tri=null;if(b.daRompere)return;if(b.pos.y<-1.2){b.tolto=true;dormi(b);if(b.me)b.me.visible=false;return}
+  function riposa(b,dt){b.tri=null;if(b.daRompere)return;if(b.pos.y<-1.2){b.tolto=true;dormi(b);if(b.me){b.me.visible=false;b.me.children.forEach(m=>m.geometry.dispose())}return}
     b.fermo=b.v.length()<.09&&b.w.length()<(b.coccio?2:.9)?b.fermo+dt:0;
     /* in bilico su un bordo può tremare per sempre: se in 1,2 s non si è spostato di un centimetro si ferma lo stesso */
     b.giro=(b.giro||0)+dt;if(b.giro>(b.coccio?.7:1.2)){if(b.prima?.distanceTo(b.pos)<.01)b.fermo=1;b.prima=b.pos.clone();b.giro=0}
@@ -199,10 +207,10 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     /* p: i piedi di Totore. Se nessuno è sveglio si guardano solo le distanze */
     muovi(dt,p,dir,vel){const sx=Math.sin(dir),sz=Math.cos(dir);ga.set(p.x-sx*.09,p.y+.14,p.z-sz*.09);gb.set(p.x+sx*.17,p.y+.14,p.z+sz*.17);gv.set(vel.x,0,vel.z);gattaTocca(p.y);
       const S=corpi.filter(b=>b.sveglio);for(const R of rotti)for(const c of R.cocci)if(c?.sveglio)S.push(c);
-      if(S.length){mosso=true;S.forEach(b=>vicini(b,dt));resto=Math.min(.06,resto+dt);
+      if(S.length){mosso=true;S.forEach(b=>vicini(b,dt));resto=Math.min(.1,resto+dt);
         while(resto>=PASSO){resto-=PASSO;for(const b of S)if(b.sveglio&&!b.daRompere)passo(b);if(quantiSvegli){for(const b of corpi)if(b.sveglio&&!b.tri){vicini(b,dt);S.push(b)}}}
-        const tocchi=new Set();for(const b of S){if(!b.sveglio)continue;if(b.coccio)tocchi.add(b.rotto);riposa(b,dt);if(b.me){const s=stanza(b.o.st);b.me.position.copy(b.pos).applyMatrix4(s.inv);b.me.quaternion.copy(s.q).multiply(b.q)}}
-        for(let k=0;k<2&&daRompere.length;k++){rompi(daRompere.shift());tocchi.add(rotti[rotti.length-1])}
+        const tocchi=new Set();for(const b of S){if(!b.sveglio)continue;if(b.coccio)tocchi.add(b.rotto);riposa(b,dt);if(b.me){/* si è spostato: chi ci stava sopra, se intanto dormiva, se ne accorge */if(!b.dove)b.dove=b.pos.clone();else if(b.dove.distanceTo(b.pos)>.015){b.dove.copy(b.pos);sopra(b,b.pos.y+b.h.y)}const s=stanza(b.o.st);b.me.position.copy(b.pos).applyMatrix4(s.inv);b.me.quaternion.copy(s.q).multiply(b.q)}}
+        if(daRompere.length){rompi(daRompere.shift());tocchi.add(rotti[rotti.length-1])}
         tocchi.forEach(disegna)}
       else if(mosso){mosso=false;resto=0;fermi()}
       if(daAggiornare.size){daAggiornare.forEach(a=>{a.needsUpdate=true});daAggiornare.clear()}},
