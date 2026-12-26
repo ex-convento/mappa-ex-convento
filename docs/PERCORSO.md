@@ -791,3 +791,12 @@ Francesco ha approvato le prime due proposte: dare uno scopo al gioco e un final
 - **Bordi:** spingendo verso un piano mentre era in bilico, Totore restava appesa (tavolo dei forni, frigo). Ora sale.
 - La riga dei comandi sta sotto i pulsanti e sparisce dopo 20 secondi.
 - Prova: `tools/verifica/gatta_scoperte.js`. iPhone vero da provare, soprattutto il pulsante Condividi.
+
+## Giro 187 — Totore rifatta da capo (26/12/2026)
+Francesco: «Migliora sensibilmente il modello di Totore», con due foto e un video. Poi: occhi più vicini, e a Totore **manca la parte finale della zampa davanti a sinistra, dalla nascita**.
+- **Perché da capo:** il gatto somalo ridipinto aveva un'altra testa e un'altra corporatura; altri ritocchi non bastavano. Il corpo ora è scolpito con le nostre formule; restano scheletro, animazioni e pesi del corpo dell'originale.
+- **Dal vero:** la zampa davanti a sinistra finisce arrotondata e senza dita, con la punta scura; l'orecchio destro ha la punta tagliata; macchia arancio sul petto; occhi più vicini e verde grigio, con la pupilla a fessura.
+- **Colore dalle foto:** muso, fianco e lato presi dalle immagini di Francesco e portati sul corpo. Nel progetto ci sono solo le due immagini del pelo (512 px), non le foto. Il fianco sinistro è quello destro specchiato: di quel lato c'è solo il video, dietro un vetro.
+- **Pelo a strati** (sette) e palpebre che sbattono. Tutto in un materiale: tre programmi invece di quattro nella prova della sola gatta.
+- **Peso:** 104 000 triangoli invece di 5 300, file da 750 KB invece di 546. Se sull'iPhone rallenta si scende con `GUSCI` in `gatta/totore.js`.
+- Provato con i tre controlli del gioco. iPhone vero da provare.
