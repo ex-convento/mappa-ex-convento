@@ -677,3 +677,6 @@ Francesco: «una revisione generale, trattando adesso il modello in maniera olis
 
 ## Giro 171 — prova: la pianta dei muri a terra (26/12/2026)
 Con una sala aperta, al posto dei muri tolti restavano strisce di terreno grigio e le sale sembravano staccate. Francesco ha detto sì a una prova: con `?pianta=1` il terreno mostra la pianta dei muri in pietra chiara; le stanze non disegnate restano grigie. È un conto nel colore del terreno (`prova/stanze/dintorni.js`): nessun pezzo e nessuna immagine in più; misurati 109 programmi contro 108. Senza l'indirizzo la mappa non cambia. **In attesa della sua scelta:** se piace diventa fissa, altrimenti si toglie.
+
+## Giro 172 — la pianta dei muri per tutti (26/12/2026)
+Francesco, vista la prova del giro 171: «Sì». La pianta dei muri a terra è fissa; `?pianta=0` la toglie per confrontare. Gli interni delle sale sono scritti in `prova/stanze/dintorni.js`: **se una sala cambia misura o se ne aggiunge una, va aggiornato anche quell'elenco.** Lo spessore (62 cm, perimetro 50) è indicativo.
