@@ -31,7 +31,7 @@ const FONDO=-.75,ZONE=[[-22,12,-36,8],[-20.9,9.3,8,16.6],[1.7,8.9,16.6,20],[9.3,
 function limita(v){let d=1e9,x=v.x,z=v.z;for(const [a,b,c,e] of ZONE){const X=Math.max(a,Math.min(b,v.x)),Z=Math.max(c,Math.min(e,v.z)),k=(X-v.x)**2+(Z-v.z)**2;if(!k)return;if(k<d){d=k;x=X;z=Z}}v.x=x;v.z=z}
 /* punti di partenza nel mondo: x, z, direzione (0 = verso +z) */
 /* senza ?stanza si parte da fuori, sul piazzale, girati verso la porticina del portone (giro 104: porticina a x −3,56, z −19,09) */
-const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[-5.2,-15.4,Math.PI/2],laboratorio:[-0.5,0,-Math.PI/2],deposito:[-1.2,5.4,Math.PI/2],studio:[-8.6,-.6,-Math.PI/2],
+const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[-2.9,-14.3,Math.PI],laboratorio:[-0.5,0,-Math.PI/2],deposito:[-1.2,4.7,Math.PI/2],studio:[-8.6,-.6,-Math.PI/2],
   giardino:[-5.4,11.6,Math.PI/2,2.9]};   /* il quarto numero è la quota, se il terreno non è a zero */
 
 const $=id=>document.getElementById(id);
@@ -52,9 +52,10 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   api.S.traverse(o=>{if(o.name==='anteP5_fuori')o.visible=false;else if(o.name==='anteP5'&&o.userData.apre>0){o.rotation.y=o.userData.apre*1.5;o.updateMatrixWorld(true)}});
   const t0=performance.now(),COSE=(cerca=riconosci)(T,api.S);window.tempoCose=Math.round(performance.now()-t0);
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta,tolti:COSE.tolti});
+  mondo.prepara(1e9);
   oggetti=creaOggetti(T,mondo,COSE.oggetti,{suona:c=>FUSA.colpo({...c,lontano:Math.hypot(c.x-pos.x,c.y-pos.y,c.z-pos.z)}),fermi:()=>G.ombre()});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],p[3]??.5,p[1],p[2]);
-  window.gatta={cam,posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,oggetti,zampa,
+  window.gatta={cam,mondo,partenze:PARTENZE,posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,oggetti,zampa,
     /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);cose(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
   comandi();aggiornaCamera(1,true)}
@@ -78,14 +79,14 @@ function muovi(dt){
   vel.y=Math.max(-12,vel.y-GRAV*dt);
   /* passi da al massimo 4 cm: la capsula non salta oltre un muro sottile */
   const n=Math.max(1,Math.ceil(Math.hypot(vel.x,vel.y,vel.z)*dt/.04)),h=dt/n;
-  const aTerra=suolo;suolo=false;
+  const aTerra=suolo;suolo=false;let orlo=null;
   for(let i=0;i<n;i++){
     a3.set(pos.x+vel.x*h,pos.y+vel.y*h+RAGGIO,pos.z+vel.z*h);b3.set(a3.x,a3.y+ALTO-RAGGIO,a3.z);
     const c=mondo.urta(a3,b3,RAGGIO),vx=vel.x,vz=vel.z;let gr=null;
     limita(a3);
     if(a3.y-RAGGIO<FONDO){a3.y=FONDO+RAGGIO;suolo=true;if(vel.y<0)vel.y=0}
     for(const k of c){const n=k.n;
-      if(n.y>.55){suolo=true;if(vel.y<0)vel.y=0}
+      if(n.y>.55){suolo=true;if(vel.y<0)vel.y=0;if(n.y<.998&&(!orlo||n.y<orlo.y))orlo=n}
       else{const vn=vel.x*n.x+vel.y*n.y+vel.z*n.z;if(vn<0){vel.x-=n.x*vn;vel.y-=n.y*vn;vel.z-=n.z*vn}
         /* gradino (scale, soglie): urtato in basso camminando a terra; si guarda dall'alto se subito oltre c'è un piano entro 22 cm */
         if(!gr&&(aTerra||suolo)&&vel.y<.5&&k.y-pos.y<GRADINO&&-(n.x*vx+n.z*vz)>.05)gr=gradino(k,n)
@@ -94,9 +95,12 @@ function muovi(dt){
     if(presa)return;
     if(gr!==null&&gr!==false){pos.x=a3.x;pos.y=gr+.005;pos.z=a3.z;vel.x=vx;vel.z=vz;suolo=true;continue}
     pos.x=a3.x;pos.y=a3.y-RAGGIO;pos.z=a3.z}
+  /* in bilico su uno spigolo con il vuoto sotto la pancia: scivola giù invece di restare per aria */
+  if(orlo&&!presa){t3.set(pos.x,pos.y+RAGGIO,pos.z);if(!mondo.raggio(t3,gd,RAGGIO+.07).length){const l=Math.hypot(orlo.x,orlo.z)||1;pos.x+=orlo.x/l*dt*.9;pos.z+=orlo.z/l*dt*.9}}
   /* rete di sicurezza: se cade sotto il terreno torna all'ultimo punto sicuro */
-  if(suolo&&mag<.08)salvo=[pos.x,pos.y,pos.z];
-  if(pos.y<-1.5){const s=salvo||[...(PARTENZE[Q.get('stanza')]||PARTENZE.esterno)].slice(0,2);if(s.length===3)metti(s[0],s[1]+.3,s[2]);else metti(s[0],PARTENZE[Q.get('stanza')]?.[3]??.5,s[1])}
+  const sotto=pos.y<-.3&&pos.z>-26;   /* dentro e attorno al convento non c'è niente così in basso */
+  if(suolo&&mag<.08&&!sotto)salvo=[pos.x,pos.y,pos.z];
+  if(pos.y<-1.5||sotto){const s=salvo||[...(PARTENZE[Q.get('stanza')]||PARTENZE.esterno)].slice(0,2);if(s.length===3)metti(s[0],s[1]+.3,s[2]);else metti(s[0],PARTENZE[Q.get('stanza')]?.[3]??.5,s[1])}
 }
 
 /* ---------- le cose che cadono ---------- */
@@ -162,15 +166,16 @@ function preferiti(dt,v){
 function avviso(testo){const a=$('avviso');a.textContent=testo;a.classList.add('su');tAvviso=performance.now()+4500}
 
 /* ---------- a ogni fotogramma ---------- */
-let conta=0;
-function passo(t){const dt=Math.min(.05,ultimoT?(t-ultimoT)/1000:.016);ultimoT=t;
-  leggiTastiera();muovi(dt);cose(dt);
+let conta=0,alberi=false;
+/* passi da un sessantesimo al massimo: con pochi fotogrammi al secondo Totore corre e salta uguale */
+function passo(t){const dt=Math.min(.12,ultimoT?(t-ultimoT)/1000:.016);ultimoT=t;
+  leggiTastiera();const n=Math.max(1,Math.ceil(dt*60-.2));for(let i=0;i<n;i++)muovi(dt/n);cose(dt);
   gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;
   const v=presa?0:Math.hypot(vel.x,vel.z);preferiti(dt,v);
   gatta.anima(dt,{v,suolo:!presa&&suolo,vy:presa?V0*(.7-presa.t/PRESA*1.4):vel.y,v0:V0,fusa});
   aggiornaCamera(dt);
   /* i modelli che arrivano dopo l'apertura entrano nel mondo; una volta in più quando la mappa è pronta */
-  conta++;if(rifatto)return;
+  conta++;if(rifatto){if(!alberi)alberi=mondo.prepara(2);return}
   if(window.pronto||!G.AT.CARICHI.modelli){rifatto=true;const c=cerca(T,G.S,true);mondo.rifai(c.tolti);oggetti.aggiungi(c.oggetti)}else if(conta%60===0)mondo.aggiorna()}
 
 /* ---------- comandi ---------- */
@@ -187,6 +192,7 @@ function comandi(){
   au.addEventListener('click',()=>{au.blur();FUSA.muto=!FUSA.muto;segnaAudio();FUSA.fusa(fusa)});
   addEventListener('keydown',e=>{if(e.code==='Space'){ingresso.salta=true;e.preventDefault()}else if(e.code==='KeyE'||e.code==='KeyF')zampa();else if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)){tastiera.add(e.code);e.preventDefault()}});
   addEventListener('keyup',e=>{tastiera.delete(e.code);if(!tastiera.size&&!levetta){ingresso.x=ingresso.y=0;ingresso.corsa=false}});
+  addEventListener('resize',()=>{levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');base.style.left=base.style.top='';pomo.style.transform=''});
   addEventListener('blur',()=>{tastiera.clear();ingresso.x=ingresso.y=0});
   bt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ingresso.salta=true;bt.classList.add('giu')});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>bt.addEventListener(k,()=>bt.classList.remove('giu')));
@@ -202,7 +208,7 @@ function comandi(){
     if(levetta&&e.pointerId===levetta.id){const r=box.getBoundingClientRect();let dx=e.clientX-r.left-levetta.x,dy=e.clientY-r.top-levetta.y;const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l}
       pomo.style.transform=`translate(${dx}px,${dy}px)`;ingresso.x=dx/R;ingresso.y=-dy/R;ingresso.corsa=false;return}
     if(giro&&e.pointerId===giro.id){camYaw-=(e.clientX-giro.x)*.008;camPitch=Math.max(-.25,Math.min(.9,camPitch+(e.clientY-giro.y)*.005));giro.x=e.clientX;giro.y=e.clientY;tManuale=performance.now()}});
-  const fine=e=>{if(levetta&&e.pointerId===levetta.id){levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');pomo.style.transform=''}
+  const fine=e=>{if(levetta&&e.pointerId===levetta.id){levetta=null;ingresso.x=ingresso.y=0;base.classList.remove('su');base.style.left=base.style.top='';pomo.style.transform=''}
     if(giro&&e.pointerId===giro.id)giro=null};
   box.addEventListener('pointerup',fine);box.addEventListener('pointercancel',fine);
   box.addEventListener('wheel',e=>{camD=Math.max(.7,Math.min(3,camD*(1+Math.sign(e.deltaY)*.1)));e.preventDefault()},{passive:false});

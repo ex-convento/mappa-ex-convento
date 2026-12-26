@@ -28,6 +28,7 @@ export default {
 };
 
 function costruisci(M){
+if(window.GIOCO)M.S.userData.gioco={fermi:[[1.6,1.388,6.92],[.897,2.624,5.091],[-2.105,.71,5.405]]};   /* gioco della gatta (gatta/riconosci.js): seduta dello sgabello, foglie, spiedo */
 const {THREE,S,TSL:T,lato,parete,volta,metti,uvMetri,texture,pietra,piastrelle,luceFaretti,allOra,sporca,pezzi}=M;
 /* gli arredi per primi; allo spaccato non vanno per posizione: chi sta appeso a un muro dice da sé quale (lati) */
 {const prima=new Set(S.children);arredi(M);S.children.forEach(o=>{if(!prima.has(o))o.userData.lati??=[]})}

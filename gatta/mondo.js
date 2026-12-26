@@ -27,7 +27,7 @@ export function creaMondo(T,S,{escludi=()=>false,tolti=new Map()}={}){
   function aggiorna(){S.updateMatrixWorld(true);let nuovi=0;
     S.traverse(o=>{if(!o.isMesh||visti.has(o)||o.userData.contesto)return;   /* contesto: alberi e case attorno (giro 117) */
       visti.add(o);if(tolti.has(o)&&tolti.get(o).every(x=>x))return;
-      if(o.visible===false||o.isSkinnedMesh||escludi(o)||!o.geometry?.attributes?.position||!pieno(o.material))return;
+      if(o.visible===false||o.isSkinnedMesh||escludi(o)||!o.geometry?.attributes?.position||!pieno(o.material)&&!/^vetri_/.test(o.name))return;   /* vetri_…: ante e vetrine, solide */
       if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);aggiungi(o,new T.Matrix4().multiplyMatrices(o.matrixWorld,m))}}
       else aggiungi(o,o.matrixWorld.clone());nuovi++});
     return nuovi}
@@ -62,4 +62,6 @@ export function creaMondo(T,S,{escludi=()=>false,tolti=new Map()}={}){
       for(const h of albero(p).raycast(rL,T.DoubleSide)){const pw=h.point.applyMatrix4(p.mw),dd=pw.distanceTo(o);if(dd<=lontano)out.push({d:dd,o:p.o,p:pw})}}
     extra.raggio?.(o,dir,lontano,out);return out.sort((x,y)=>x.d-y.d)}
   aggiorna();
-  return {pezzi,aggiorna,rifai,urta,raggio,triangoli,extra}}
+  /* prepara gli alberi delle collisioni, a pezzi: ritorna true quando sono finiti. Farli al primo avvicinamento costava uno scatto (43 ms il più grande) */
+  function prepara(ms){const t=performance.now();for(const p of pezzi)if(!p.g.boundsTree){albero(p);if(performance.now()-t>ms)return false}return true}
+  return {pezzi,prepara,aggiorna,rifai,urta,raggio,triangoli,extra}}
