@@ -84,8 +84,9 @@ const ombre=()=>{sun.shadow.needsUpdate=true;sporco=true};
    il patio e l'arco si accendevano (giro 110) */
 /* il terzo riquadro è per Laboratorio e Deposito (giro 113): stessa misura del primo, spostato in fondo; senza, il sole entrava nel Deposito dal tetto */
 /* il quarto, da molto lontano, prende anche tutti gli Istituti (giro 117) */
-const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14],[-13,9,-20,12,14],[-41,14,-40,18,16]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
-function inquadraOmbre(forza){const d=cam.position.distanceTo(ctl.target),q=d>(riquadro===3?44:48)?3:d>(riquadro===1?18:21)?1:ctl.target.z>(riquadro===2?-3.6:-3)?2:0;
+let DRONE=null,ANTE=null,ultimoVolo=0,SCALA=null;   /* volo da drone: vedi più sotto. Qui perché le ombre e le misure si preparano prima */
+const RIQUADRI=[[-13,6,-30,4,14],[-22,12,-40,12,14],[-13,9,-20,12,14],[-41,14,-40,18,16],[-19,14,-31,19,16]],mSole=new THREE.Matrix4(),vSole=new THREE.Vector3();let riquadro=-1;
+function inquadraOmbre(forza,quale){if(DRONE&&!DRONE.attesa&&quale==null)return;const d=cam.position.distanceTo(ctl.target),q=quale??(d>(riquadro===3?44:48)?3:d>(riquadro===1?18:21)?1:ctl.target.z>(riquadro===2?-3.6:-3)?2:0);   /* il quinto, per il volo, prende tutto in una volta: niente ombre da rifare per strada */
   if(!forza&&q===riquadro)return;riquadro=q;
   const [x0,x1,z0,z1,h]=RIQUADRI[q],c=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2),mn=new THREE.Vector3(1e9,1e9,1e9),mx=mn.clone().negate();
   mSole.lookAt(dirSole,vSole.set(0,0,0),sun.up).transpose();
@@ -433,9 +434,29 @@ function avvicina(){const p=ray.intersectObject(S,true).find(i=>i.object.visible
 
 /* viste */
 let anim=null,inside=false;
-/* volo da drone (giro 177, nuova/volo.js): finché c'è, la camera la muove lui; le ante in cima alla scala del Deposito si aprono al passaggio */
-let DRONE=null,ANTE=null;
-function porteVolo(k){ANTE??=(()=>{const p=[];S.traverse(o=>{if(o.name?.startsWith('anteP5'))p.push(o)});return p})();ANTE.forEach(o=>{if(o.name==='anteP5_fuori')o.visible=!DRONE;else o.rotation.y=o.userData.apre*k*1.5})}
+/* volo da drone (giri 177 e 179, nuova/volo.js): la camera la muove lui, e il fotogramma segue una strada corta. I muri sono tutti chiusi, le ombre si fanno una volta sola alla partenza e si
+   accendono solo le stanze che da lì si vedono (da fuori, con l'edificio chiuso, si disegnavano anche tutte le sale: un milione di triangoli) */
+function porteVolo(k,lontano=true){ANTE??=(()=>{const p=[];S.traverse(o=>{if(o.name?.startsWith('anteP5'))p.push(o)});return p})();ANTE.forEach(o=>{if(o.name==='anteP5_fuori')o.visible=lontano;else o.rotation.y=o.userData.apre*k*1.5})}
+/* [vale in questo punto?, stanze che si vedono]: conta la prima riga giusta. Se cambia la rotta o una porta, si ricontrolla con tools/verifica/volo.js (CONFRONTA=1) */
+const TUTTE_SALE=['laboratorio','studio','deposito','patio','zona-forni'],SI_VEDE=[
+  [p=>p.x<-6.45&&p.y<3.3&&p.z>-3.3&&p.z<2.2,['studio','laboratorio','deposito','patio']],
+  [p=>p.z>-3.3&&p.z<2.7&&p.y<4.6&&p.x<6,TUTTE_SALE],
+  [p=>p.z>=2.7&&p.z<9&&p.y<4.8&&p.x<6.6,p=>p.x<-3.6&&p.y>2.35?['deposito','laboratorio','esterno','giardino']:['deposito','laboratorio','patio','studio']],
+  [p=>p.z>=9&&p.x<10,p=>p.z>11.8?['esterno','giardino']:['esterno','giardino','deposito']],
+  [p=>p.z>2,['esterno','giardino']],
+  [p=>p.z>-19.45&&p.z<=-3.3&&p.x<-.9,p=>p.z<-18.4?['esterno','zona-forni','patio','laboratorio']:p.z<-13.5?['zona-forni','patio','laboratorio']:p.z<-11.9?['esterno','zona-forni','patio','laboratorio']:['esterno','zona-forni','patio','laboratorio','deposito']],
+  [p=>p.z<-19,p=>p.y<12?['esterno','zona-forni','patio']:['esterno','patio','giardino']],[()=>true,['esterno']]];
+function fotogrammaVolo(t){if(DRONE.passo&&t-ultimoVolo<DRONE.passo-5)return;ultimoVolo=t;const k=DRONE.f(cam,ctl,t),p=cam.position;
+  let v=SI_VEDE.find(([f])=>f(p))[1];if(typeof v==='function')v=v(p);if(DRONE.tutto)v=Object.keys(AMB);Object.values(AMB).forEach(a=>{a.grp.visible=v.includes(a.id)});porteVolo(k,!v.includes('deposito'));
+  if(OCCHIO_SU){const g=Math.max(0,Math.min(1,(ORA_ORA-7)/2,(18-ORA_ORA)/2)),dentro=p.z<9&&p.y<4.8&&(p.x<-6.45&&p.z>-3.3||p.z>-2.9&&p.x<6),x=dentro?1:1-.5*g;AT.OCCHIO.value+=(x-AT.OCCHIO.value)*.1}
+  sporco=false;rp?rp.render():R.render(S,cam)}
+const VOLA={
+  /* f(cam, ctl, ora) mette la camera e dice quanto sono aperte le ante; la promessa si compie quando muri e ombre sono pronti */
+  async parti(f){if(ID!=='esterno')attiva('esterno');vistaDentro();anim=null;const giro=()=>new Promise(r=>requestAnimationFrame(r));DRONE={f,attesa:true};size();for(let i=0;i<50;i++)await giro();   /* finché i muri tornano pieni */
+    if(!DRONE)return;tolti.forEach(o=>{o.visible=true});tolti=[];Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!o.userData.svanito)o.layers.set(0)})));infissi();
+    inquadraOmbre(true,4);LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});DRONE.attesa=false;DRONE.tutto=true;for(let i=0;i<4;i++)await giro();if(DRONE)DRONE.tutto=false},
+  tutto(si){if(DRONE)DRONE.tutto=si},scala(x){SCALA=x;size()},definizione:()=>SCALA??pixel(),passo(ms){if(DRONE)DRONE.passo=ms},vuoto(si){if(DRONE)DRONE.vuoto=si},
+  ferma(){DRONE=null;SCALA=null;porteVolo(0);Object.values(AMB).forEach(a=>{a.grp.visible=true});cam.up.set(0,1,0);out();size();inquadraOmbre(true);vistaInsieme('insieme')}};
 /* la mappa è in uso: dita sullo schermo, o alzate da poco, o vista che vola. Mentre si carica, il lavoro pesante aspetta (giro 154) */
 const premute=new Set();let tUso=-1e9;const inUso=()=>!!anim||premute.size>0||performance.now()-tUso<350;
 cv.addEventListener('pointerdown',e=>premute.add(e.pointerId),true);cv.addEventListener('wheel',()=>{tUso=performance.now()},{passive:true,capture:true});
@@ -452,7 +473,7 @@ function vistaDentro(){setOn('occhio');clearSel();inside=true;size();ctl.minDist
   const {p,t}=cur.occhio||{p:room.viste.occhio},mondo=v=>cur.grp.localToWorld(new THREE.Vector3(...v)),o=mondo(p),g=t?mondo(t).sub(o).setLength(.2):new THREE.Vector3(-.2,0,0);
   fly(o.toArray(),o.clone().add(g).toArray())}
 
-function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(pixel());R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(SCALA??pixel());R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
   cam.fov=GIOCO?.fov?GIOCO.fov(w,h):inside?(w<560?62:50):(w<560?46:34);sposta()}
 /* la scheda aperta copre il basso della mappa: il centro della vista sale in ciò che resta scoperto (giro 168). coperto: punti, quello di adesso insegue quello voluto */
 let copertoV=0,coperto=0;
@@ -525,8 +546,9 @@ function frame(t){
   if(coperto!==copertoV){const d=copertoV-coperto;coperto=Math.abs(d)<1?copertoV:coperto+d*.22;sposta()}
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
+  if(DRONE&&!DRONE.attesa){if(!DRONE.vuoto)fotogrammaVolo(t);return}
   if(GIOCO){GIOCO.passo(t);inquadraOmbre();sporco=false;rp?rp.render():R.render(S,cam);return}
-  if(DRONE){porteVolo(DRONE(cam,ctl,t));inquadraOmbre();sporco=true}
+  if(DRONE){porteVolo(DRONE.f(cam,ctl,t));sporco=false}
   else{const r=cam.position.distanceTo(ctl.target);ctl.update();if(!anim&&!inside)cammina(rVista??r);rVista=cam.position.distanceTo(ctl.target)}
   /* il centro della vista resta sopra il convento */
   if(!anim&&!inside){const t=ctl.target,x=Math.max(LIMITI[0],Math.min(LIMITI[1],t.x)),z=Math.max(LIMITI[2],Math.min(LIMITI[3],t.z)),y=Math.max(0,Math.min(8,t.y));
@@ -683,10 +705,7 @@ function toglieCoperti(){
     const dc=k.n.dot(c)-k.d;if(Math.abs(dc)<.5)return;h.m??=mondo(b,[h.muro,...h.fori]);const [muro,...fori]=h.m.map(cono);
     Object.values(AMB).forEach(a=>{if(a.id!=='esterno')ciascuno(a,s=>-Math.sign(dc)*(k.n.dot(s.center)-k.d)>s.radius+.1&&contiene(muro,s)&&!fori.some(q=>tocca(q,s)))})}));
   tolti=[...via];tolti.forEach(o=>{o.visible=false});return false}
-/* in volo dentro l'edificio non si apre niente: né volte né muri */
-const chiuso=p=>p.x>-12.2&&p.x<8.6&&p.z>-19.45&&p.z<9.4&&p.y<5;
-function spaccato(){if(DRONE&&chiuso(cam.position)){Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>l.objs.forEach(o=>{if(!o.userData.svanito)o.layers.set(0)})));return}
-  Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
+function spaccato(){Object.values(AMB).forEach(a=>{if(a.LATI)AT.spaccaLati(a.LATI,a.grp.worldToLocal(camL.copy(cam.position)))})}
 /* porte aperte che stanno nello spessore di un muro con due facce, una per stanza (porticina del portone, P3; Francesco, giro 139): restano finché si
    vede almeno una delle due facce e se ne vanno solo quando sono sparite tutte e due. Prima seguivano solo la faccia della loro stanza, e dall'altra
    parte il vano restava senza porta. M.infisso(oggetto, nome) la porta; userData.vano = nome le facce del muro, in qualunque stanza */
@@ -757,7 +776,7 @@ window.MAPPA={
   zona(id,n){if(ID!==id)attiva(id);if(!ZBY[n]?.objs.length&&!(room.visteZona||{})[n]){attiva(id,true);selectZone(n,true)}else{if(inside)out();selectZone(n)}},
   ripiano(sl){window.MAPPA.zona(sl.amb,sl.zona);selectSlot(sl)},
   oggetto(o){if(inside)out();vaiOggetto(o)},
-  volo:{parti(f){if(ID!=='esterno')attiva('esterno');vistaDentro();anim=null;DRONE=f;size()},ferma(){DRONE=null;porteVolo(0);cam.up.set(0,1,0);out();size();vistaInsieme('insieme')}},
+  volo:VOLA,
   ripiani:()=>RIPIANI.filter(sl=>!sl.vuoto),
   oggetti(){const visti=new Map();pick.forEach(o=>{const c=conNome(o);if(c&&(c.e?.nome||NAMES[c.k])&&!visti.has(c.a.id+c.k))visti.set(c.a.id+c.k,{amb:c.a.id,o,nome:c.e?.nome||NAMES[c.k],testo:c.e?.descrizione||''})});return[...visti.values()]}};
 
