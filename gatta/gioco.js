@@ -8,11 +8,11 @@
      Computer: WASD o frecce, spazio per saltare, Maiusc per correre, trascinando con il mouse si gira la vista, rotella per la distanza.
    - Aggrapparsi (giro 106): un salto che arriva poco sotto un bordo finisce con Totore che si tira su.
    - Posti preferiti (posti.js, giro 106): fermandosi lì si accuccia e fa le fusa; quelli trovati si contano.
-   - Oggetti che cadono (fisica.js, giro 178): Totore urta tazze e vasi o li spinge giù con la zampa (pulsante, tasto E o F).
+   - Oggetti che cadono e si rompono (riconosci.js e fisica.js, giri 178 e 181): Totore li urta o li spinge giù con la zampa (pulsante, tasto E o F).
    Diagnostica: window.gatta (stato, comanda, salta, metti). ===== */
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 const Q=new URLSearchParams(location.search);
-const [{creaOggetti},{creaMondo},{creaTotore},{POSTI,postoIn,trovati,segnaTrovato,creaFusa},T0]=await Promise.all([import('./fisica.js?v='+V),import('./mondo.js?v='+V),import('./totore.js?v='+V),import('./posti.js?v='+V),import('three/webgpu')]);
+const [{creaOggetti},{riconosci},{creaMondo},{creaTotore},{POSTI,postoIn,trovati,segnaTrovato,creaFusa},T0]=await Promise.all([import('./fisica.js?v='+V),import('./riconosci.js?v='+V),import('./mondo.js?v='+V),import('./totore.js?v='+V),import('./posti.js?v='+V),import('three/webgpu')]);
 /* Totore si carica subito, insieme alla mappa: all'avvio del gioco di solito è già arrivata */
 const TOTORE=creaTotore(T0,{V});
 
@@ -35,7 +35,7 @@ const PARTENZE={esterno:[-3.56,-22.5,0],patio:[-4.1,-8.3,Math.PI],'zona-forni':[
   giardino:[-5.4,11.6,Math.PI/2,2.9]};   /* il quarto numero è la quota, se il terreno non è a zero */
 
 const $=id=>document.getElementById(id);
-let G,T,mondo,gatta,cam,oggetti,contati=0,tZampa=9;
+let G,T,mondo,gatta,cam,oggetti,cerca,tZampa=9;
 const pos={x:0,y:0,z:0},vel={x:0,y:0,z:0};
 let presa=null,suolo=false,tSuolo=0,yaw=0,camYaw=0,camPitch=.3,camD=CAMDIST,ultimoT=0,tManuale=-9,salvo=null,rifatto=false;
 const ingresso={x:0,y:0,corsa:false,salta:false};
@@ -50,10 +50,11 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   api.S.traverse(o=>{if(o.userData.infisso)segna(o)});   /* le porte aperte (giro 139) */
   /* porta in cima alla scala del Deposito (P5): un'anta aperta, o Totore non arriverebbe in giardino (giro 178) */
   api.S.traverse(o=>{if(o.name==='anteP5_fuori')o.visible=false;else if(o.name==='anteP5'&&o.userData.apre>0){o.rotation.y=o.userData.apre*1.5;o.updateMatrixWorld(true)}});
-  mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta});
-  oggetti=creaOggetti(T,mondo,{suona:c=>FUSA.colpo({...c,lontano:Math.hypot(c.x-pos.x,c.y-pos.y,c.z-pos.z)}),fermi:()=>G.ombre()});
+  const t0=performance.now(),COSE=(cerca=riconosci)(T,api.S);window.tempoCose=Math.round(performance.now()-t0);
+  mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta,tolti:COSE.tolti});
+  oggetti=creaOggetti(T,mondo,COSE.oggetti,{suona:c=>FUSA.colpo({...c,lontano:Math.hypot(c.x-pos.x,c.y-pos.y,c.z-pos.z)}),fermi:()=>G.ombre()});
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],p[3]??.5,p[1],p[2]);
-  window.gatta={posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,oggetti,zampa,
+  window.gatta={cam,posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,oggetti,zampa,
     /* per le prove senza scheda grafica (pochi fotogrammi al secondo): fa scorrere s secondi di gioco a 60 passi al secondo, senza disegnare */
     simula:s=>{for(let i=0;i<Math.round(s*60);i++){muovi(1/60);cose(1/60);aggiornaCamera(1/60)}gatta.grp.position.set(pos.x,pos.y,pos.z);gatta.grp.rotation.y=yaw;return stato()}};
   comandi();aggiornaCamera(1,true)}
@@ -98,8 +99,8 @@ function muovi(dt){
   if(pos.y<-1.5){const s=salvo||[...(PARTENZE[Q.get('stanza')]||PARTENZE.esterno)].slice(0,2);if(s.length===3)metti(s[0],s[1]+.3,s[2]);else metti(s[0],PARTENZE[Q.get('stanza')]?.[3]??.5,s[1])}
 }
 
-/* ---------- le cose che cadono: quelle dei modelli appena arrivati entrano, poi un passo della fisica ---------- */
-function cose(dt){if(mondo.mobili.length>contati){oggetti.aggiungi(mondo.mobili.slice(contati));contati=mondo.mobili.length}
+/* ---------- le cose che cadono ---------- */
+function cose(dt){
   /* il colpo arriva quando la zampa è avanti, 0,13 s dopo il tocco */
   const t=tZampa;tZampa+=dt;if(t<.13&&tZampa>=.13)oggetti.zampata(pos,yaw);
   oggetti.muovi(dt,pos,yaw,vel)}
@@ -169,7 +170,8 @@ function passo(t){const dt=Math.min(.05,ultimoT?(t-ultimoT)/1000:.016);ultimoT=t
   gatta.anima(dt,{v,suolo:!presa&&suolo,vy:presa?V0*(.7-presa.t/PRESA*1.4):vel.y,v0:V0,fusa});
   aggiornaCamera(dt);
   /* i modelli che arrivano dopo l'apertura entrano nel mondo; una volta in più quando la mappa è pronta */
-  if(++conta%60===0&&!rifatto){mondo.aggiorna();if(window.pronto){rifatto=true;mondo.aggiorna()}}}
+  conta++;if(rifatto)return;
+  if(window.pronto||!G.AT.CARICHI.modelli){rifatto=true;const c=cerca(T,G.S,true);mondo.rifai(c.tolti);oggetti.aggiungi(c.oggetti)}else if(conta%60===0)mondo.aggiorna()}
 
 /* ---------- comandi ---------- */
 const tastiera=new Set();

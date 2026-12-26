@@ -690,6 +690,7 @@ function unisciFermi(a){
   for(const {p,l,mt} of per.values()){if(l.length<2)continue;
     const geo=mergeGeometries(l.map((o,i)=>{const g=o.geometry.clone();g.applyMatrix4(mt[i]);return g}));if(!geo)continue;
     const o0=l[0],me=new THREE.Mesh(geo,o0.material);me.castShadow=o0.castShadow;me.receiveShadow=o0.receiveShadow;me.layers.mask=o0.layers.mask;if(o0.userData.lati)me.userData.lati=o0.userData.lati;
+    if(GIOCO){let da=0;me.userData.unite=l.map(({geometry:g})=>{const n=(g.index||g.attributes.position).count,r=[da,n,g.type];da+=n;return r})}   /* da quali pezzi è fatto: gatta/riconosci.js */
     p.add(me);const via=new Set(l);(lati.get(o0)||[]).forEach(lt=>{lt.objs=lt.objs.filter(o=>!via.has(o));lt.objs.push(me)});
     const sl=RIPIANI[ripianoDi.get(o0)];if(sl)sl.meshes=sl.meshes.filter(o=>!via.has(o)).concat(me);
     l.forEach(o=>o.removeFromParent());prima+=l.length;dopo++}
