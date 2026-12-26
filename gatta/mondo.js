@@ -7,29 +7,32 @@
    I modelli che arrivano dopo l'apertura entrano con aggiorna(). ===== */
 import {MeshBVH,ExtendedTriangle} from 'three-mesh-bvh';
 
-export function creaMondo(T,S,{escludi=()=>false}={}){
-  const pezzi=[],visti=new Set();
+export function creaMondo(T,S,{escludi=()=>false,tolti=new Map()}={}){
+  const pezzi=[],visti=new Set(),extra={};   /* extra: gli oggetti grandi che si muovono (fisica.js) */
   const tri=new ExtendedTriangle(),seg=new T.Line3(),bW=new T.Box3(),bL=new T.Box3(),pT=new T.Vector3(),pC=new T.Vector3(),d=new T.Vector3(),
     m=new T.Matrix4(),ray=new T.Ray(),rL=new T.Ray(),n=new T.Vector3();
   /* materiale "pieno"? Fasci di luce finti, piastre invisibili delle porte, vetri molto trasparenti: la gatta ci passa */
   const pieno=mat=>[].concat(mat).some(x=>x&&x.visible!==false&&x.blending===T.NormalBlending&&!(x.transparent&&(x.userData.op0??x.opacity)<.6)&&x.colorWrite!==false);
-  function aggiungi(o,mw){const g=o.userData.mobili?senzaMobili(o):o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+  function aggiungi(o,mw){const via=tolti.get(o),g=via?senzaMobili(o,via):o.geometry;if(!g.boundingBox)g.computeBoundingBox();
     const box=g.boundingBox.clone().applyMatrix4(mw);
     /* cielo e terreno lontano: riquadri enormi che non servono (il terreno lontano è piatto: lo fa FONDO in gioco.js); quello vicino,
        con le sue pendenze, sì (terreno, in prova/stanze/esterno.js, giro 116) */
     const sz=box.getSize(d);if((sz.x>120||sz.z>120)&&!o.userData.terreno)return;
     pezzi.push({o,g,mw,inv:mw.clone().invert(),box})}
-  /* mesh con oggetti che possono cadere (userData.mobili, giro 178): qui entra senza quelli, che vanno a fisica.js; la mesh disegnata non cambia */
-  const mobili=[];function senzaMobili(o){const g=new T.BufferGeometry(),I=o.geometry.index.array,L=[];let k=0;for(const [da,n] of o.userData.mobili){for(;k<da;k++)L.push(I[k]);k=da+n}for(;k<I.length;k++)L.push(I[k]);
-    g.setAttribute('position',o.geometry.attributes.position);g.setIndex(L);mobili.push(o);return g}
+  /* mesh con oggetti che possono cadere (riconosci.js): qui entra senza quelli, che vanno a fisica.js; la mesh disegnata non cambia */
+  function senzaMobili(o,via){const g=new T.BufferGeometry(),I=o.geometry.index?.array,L=[];for(let t=0;t<via.length;t++)if(!via[t])for(let c=t*3;c<t*3+3;c++)L.push(I?I[c]:c);
+    /* copia delle posizioni: quelle disegnate possono cambiare quando un oggetto si stacca */
+    g.setAttribute('position',new T.BufferAttribute(o.geometry.attributes.position.array.slice(),3));g.setIndex(L);return g}
   /* raccoglie i pezzi della scena non ancora visti (anche delle stanze non ancora accese: si scontrano lo stesso) */
   function aggiorna(){S.updateMatrixWorld(true);let nuovi=0;
     S.traverse(o=>{if(!o.isMesh||visti.has(o)||o.userData.contesto)return;   /* contesto: alberi e case attorno (giro 117) */
-      visti.add(o);
-      if(o.visible===false||o.isSkinnedMesh||escludi(o)||!o.geometry?.attributes?.position||!pieno(o.material))return;
+      visti.add(o);if(tolti.has(o)&&tolti.get(o).every(x=>x))return;
+      if(o.visible===false||o.isSkinnedMesh||escludi(o)||!o.geometry?.attributes?.position||!pieno(o.material)&&!/^vetri_/.test(o.name))return;   /* vetri_…: ante e vetrine, solide */
       if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);aggiungi(o,new T.Matrix4().multiplyMatrices(o.matrixWorld,m))}}
       else aggiungi(o,o.matrixWorld.clone());nuovi++});
     return nuovi}
+  /* oggetti riconosciuti più tardi: le loro mesh si rifanno senza */
+  function rifai(t){for(const [o,v] of t){tolti.set(o,v);visti.delete(o);for(let i=pezzi.length;i--;)if(pezzi[i].o===o)pezzi.splice(i,1)}aggiorna()}
   const albero=p=>p.g.boundsTree||(p.g.boundsTree=new MeshBVH(p.g,{indirect:true,targetLeafSize:12,verbose:false}));
   /* capsula (segmento a-b, raggio r, coordinate del mondo): la sposta fuori dai triangoli che tocca.
      Ritorna i contatti {n: direzione della spinta, y: quota del punto toccato} */
@@ -46,7 +49,7 @@ export function creaMondo(T,S,{escludi=()=>false}={}){
           if(d.y>.55){const s=k/d.y;seg.start.y+=s;seg.end.y+=s}
           else{seg.start.addScaledVector(d,k);seg.end.addScaledVector(d,k)}
           contatti.push({n:d.clone(),y:pT.y,o:p.o});return false}})}
-    a.copy(seg.start);b.copy(seg.end);return contatti}
+    extra.urta?.(seg,r,contatti);a.copy(seg.start);b.copy(seg.end);return contatti}
   /* i triangoli dei pezzi che toccano un riquadro del mondo (oggetti che cadono) */
   const tA=new T.Vector3(),tB=new T.Vector3(),tC=new T.Vector3();
   function triangoli(box,f){for(const p of pezzi){if(!p.box.intersectsBox(box))continue;bL.copy(box).applyMatrix4(p.inv);
@@ -57,6 +60,8 @@ export function creaMondo(T,S,{escludi=()=>false}={}){
     for(const p of pezzi){if(!p.box.intersectsBox(bW))continue;
       rL.copy(ray).applyMatrix4(p.inv);
       for(const h of albero(p).raycast(rL,T.DoubleSide)){const pw=h.point.applyMatrix4(p.mw),dd=pw.distanceTo(o);if(dd<=lontano)out.push({d:dd,o:p.o,p:pw})}}
-    return out.sort((x,y)=>x.d-y.d)}
+    extra.raggio?.(o,dir,lontano,out);return out.sort((x,y)=>x.d-y.d)}
   aggiorna();
-  return {pezzi,aggiorna,urta,raggio,triangoli,mobili}}
+  /* prepara gli alberi delle collisioni, a pezzi: ritorna true quando sono finiti. Farli al primo avvicinamento costava uno scatto (43 ms il più grande) */
+  function prepara(ms){const t=performance.now();for(const p of pezzi)if(!p.g.boundsTree){albero(p);if(performance.now()-t>ms)return false}return true}
+  return {pezzi,prepara,aggiorna,rifai,urta,raggio,triangoli,extra}}

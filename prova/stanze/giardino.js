@@ -7,6 +7,7 @@ export default {id:'giardino',suolo:GIA.g0,soloLuci:['sole'],titolo:'Giardino',t
   viste:{occhio:{p:[8.8,5.75,14.3],t:[-6,4.6,13.2]}},costruisci};
 
 function costruisci(M){
+if(window.GIOCO)M.S.userData.gioco={fermi:[[.62,3.901,16.35],[3.62,4.069,11.35],[.741,4.103,16.859]]};   /* gioco della gatta (gatta/riconosci.js): terra dei vasi, foglia della palma */
 const {THREE,S,TSL:T,pezzi,allOra,comune:{zone}}=M,PI=Math.PI,ZR=9.35,{g0}=GIA;
 const caso=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(165);
 const via=o=>{M.esterno?.(o,['deposito'],'muro',{es:GIA.RETRO,davanti:['laboratorio'],appeso:true});return o};

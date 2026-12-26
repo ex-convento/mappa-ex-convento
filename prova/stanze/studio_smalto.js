@@ -90,7 +90,9 @@ const MAPPA=new THREE.CanvasTexture(tela);MAPPA.colorSpace=THREE.SRGBColorSpace;
 /* ---------- il tornio ---------- */
 const V=[],N=[],U=[],TI=[],DA=[],I=[],col=new THREE.Color(),r8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
 /* posto del pezzo che si sta facendo: centro sul ripiano, quota, giro, luce che ci arriva; specchio: copia capovolta sotto il fondo */
-const VX=2.35,VZ=-.885,PO={},posto=o=>{Object.assign(PO,{u:0,d:0,y:0,ry:0,l:1,X:VX,Z:VZ,fine:0},o);if(o.giro!==undefined)PO.ry=1.5*PI-o.giro;return PO};posto({});
+const VX=2.35,VZ=-.885,PO={},posto=o=>{Object.assign(PO,{u:0,d:0,y:0,ry:0,l:1,X:VX,Z:VZ,fine:0},o);if(o.giro!==undefined)PO.ry=1.5*PI-o.giro;segna();return PO},
+  /* nel gioco della gatta ogni posto() comincia un pezzo (userData.parti, come in pezzi(); gatta/riconosci.js) */
+  PAR=[],segna=()=>{if(window.GIOCO)PAR.push([I.length,0,false,0,false])};posto({});
 let gRy=NaN,gS=0,gC=1;const TINTE=new Map(),vert=(x,y,z,nx,ny,nz,uv,c,om,ru,ri,to,ac=0)=>{if(PO.ry!==gRy){gRy=PO.ry;gS=Math.sin(gRy);gC=Math.cos(gRy)}const s=gS,k=gC,X=x*k-z*s+PO.u,Z=x*s+z*k+PO.d;V.push(PO.X-Z,PO.y+y,PO.Z+X);const a=nx*k-nz*s,b=nx*s+nz*k;N.push(-b,ny,a);U.push(uv[0],uv[1]);
   let q=TINTE.get(c);if(!q){col.set(c);TINTE.set(c,q=[r8(Math.sqrt(col.r)),r8(Math.sqrt(col.g)),r8(Math.sqrt(col.b))])}TI.push(q[0],q[1],q[2],r8(om*PO.l));DA.push(r8(ru),r8(ri),r8(to),r8(ac))};
 const uvDi=(k,u,v)=>{const [x,y,w,h]=CEL[k];return[(x+2+u*(w-4))/1024,1-(y+2+(1-v)*(h-4))/1536]};
@@ -105,7 +107,7 @@ const sm1=(k,c=0xffffff,l=c,o={})=>({k,c,l,ru:.2,ri:1,to:.5,...o}),
   NE=sm1('tinta',0x1d1c1f,0x4a3428),RO=sm1('tinta',0xa8161b,0x7c1014),IN=sm1('cotto',0x9a5b3a,0x8a4c2e,{ri:.7}),IB=sm1('bianco',0xf0eee8,0xd9d2c6),D=(k,o)=>sm1(k,0xffffff,0xffffff,o);
 /* p: profilo esterno [raggio 0–1, quota 0–1] dal piede al labbro; R e H in metri. onda: [numero, quanto sporge, quanto sale], becco: verso che direzione (radianti, π/2 = chi guarda),
    storto: quanto è ovale, chiuso: senza bocca, dentro: smalto interno, alto: l'interno si dipinge visto dall'alto, tutto: dall'alto anche fuori (piatti), mano: irregolarità */
-function vaso({p,R,H,f=B1,dentro=f,sp=.0045,seg=26,n=11,onda,becco,storto=.012,chiuso,alto,tutto,mano=.012,quadro}){
+function vaso({p,R,H,f=B1,dentro=f,sp=.0045,seg=26,n=11,onda,becco,storto=.012,chiuso,alto,tutto,mano=.012,quadro}){if(PAR.length)PAR[PAR.length-1][1]=1;
   /* quanti spicchi e anelli: meno in seconda e terza fila, che si vedono appena (la vetrina intera sta sotto i 100 000 triangoli) */
   const fine=PO.fine||(PO.d<-.06?.58:PO.d<.045?.7:.85);seg=Math.max(12,Math.round(seg*fine));n=Math.max(4,Math.round(n*(.5+fine*.4)));if(quadro)seg=32;
   const cu=new THREE.CatmullRomCurve3(p.map(([r,h])=>new THREE.Vector3(r*R,h*H,0)),false,'centripetal'),E=cu.getSpacedPoints(n).map(q=>[Math.max(0,q.x),q.y]),s1=Q()*7,s2=Q()*7,s3=Q()*7,bocca=E[n][0],
@@ -146,7 +148,7 @@ const v=(k,R,H,o={})=>vaso({p:PR[k],R,H,...o}),SMER=(n=11,a=.005,b=.005)=>[n,a,b
 
 /* chiude il mucchio in una mesh (via i triangoli schiacciati) e ricomincia */
 const chiudi=(nome,m=SMALTO,padre=S)=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(V,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setAttribute('tinta',new THREE.BufferAttribute(new Uint8Array(TI),4,true));q.setAttribute('dati',new THREE.BufferAttribute(new Uint8Array(DA),4,true));
-  const J=[];for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-20)J.push(I[i],I[i+1],I[i+2])}q.setIndex(J);[V,N,U,TI,DA,I].forEach(l=>{l.length=0});const o=metti(padre,q,m);o.name=nome;o.castShadow=o.receiveShadow=true;return o};
+  const J=[],TR=[];let kp=0;for(let i=0;i<I.length;i+=3){while(kp<PAR.length&&PAR[kp][0]===i){const [,...d]=PAR[kp++];TR.push([J.length,0,...d])}const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-20){J.push(I[i],I[i+1],I[i+2]);if(TR.length)TR[TR.length-1][1]+=3}}q.setIndex(J);PAR.length=0;[V,N,U,TI,DA,I].forEach(l=>{l.length=0});const o=metti(padre,q,m);o.name=nome;o.castShadow=o.receiveShadow=true;/* la vetrina è chiusa: lì niente si muove */if(TR.length&&nome!=='ceramiche')o.userData.parti=TR.filter(t=>t[1]);return o};
 
 /* ---------- la stanza riflessa: una formula (coordinate della stanza) ---------- */
 const {vec3,float,smoothstep,saturate}=T,W=T.positionWorld,PST=vec3(W.x.add(9.2).negate(),W.y,W.z.add(.52).negate()),GIORNO=T.uniform(1),
@@ -173,12 +175,12 @@ const SMALTO=lucido(MAPPA);
 /* vetro e plastica trasparente: ogni punto ha la sua velatura (attributo velo: colore e quanto copre); il riflesso si somma */
 const ve=T.attribute('velo','vec4'),Fv=taglio().pow(5).mul(.9).add(.042).toVar(),VETRO=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor});
 VETRO.colorNode=T.vec4(ve.rgb.mul(ve.a).add(stanza(float(.2)).mul(Fv)),1);VETRO.opacityNode=saturate(ve.a.add(Fv.mul(.6)));VETRO.mrtNode=T.mrt({normal:T.vec4(T.normalView,0)});VETRO.name='vetro';VETRO.opacity=.2;   /* il valore vero è opacityNode; questo dice al calcolo della luce che si passa */
-const vetri=()=>{const vp=[],vn=[],vv=[],vi=[],A={ini:()=>vp.length/3,pt:(x,y,z,a,b,c,velo)=>{vp.push(x,y,z);vn.push(a,b,c);vv.push(...velo)},tri:(...q)=>vi.push(...q),
+const vetri=()=>{const vp=[],vn=[],vv=[],vi=[],PV=[],A={ini:()=>{if(window.GIOCO)PV.push([vi.length,0,1,false,0,false]);return vp.length/3},pt:(x,y,z,a,b,c,velo)=>{vp.push(x,y,z);vn.push(a,b,c);vv.push(...velo)},tri:(...q)=>vi.push(...q),
     /* tornito attorno a (X, Z): profilo in metri [r, y] */
     giro:(prof,X,y,Z,seg,velo)=>{const k=A.ini(),n=prof.length;prof.forEach(([r,h],j)=>{const [r0,h0]=prof[Math.max(0,j-1)],[r1,h1]=prof[Math.min(n-1,j+1)],l=Math.hypot(r1-r0,h1-h0)||1,a=(h1-h0)/l,b=(r0-r1)/l;for(let i=0;i<=seg;i++){const f=i*2*PI/seg,c=Math.cos(f),s=Math.sin(f);A.pt(X+c*r,y+h,Z+s*r,c*a,b,s*a,velo)}});
       for(let j=0;j<n-1;j++)for(let i=0;i<seg;i++){const a=k+j*(seg+1)+i,b=a+seg+1;vi.push(a,b,a+1,a+1,b,b+1)}},
     chiudi:nome=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(vp,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(vn,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(vp.length/3*2),2));q.setAttribute('velo',new THREE.Float32BufferAttribute(vv,4));q.setIndex(vi);
-      const o=metti(S,q,VETRO,false);o.castShadow=o.receiveShadow=false;o.userData.senzaOmbra=true;o.name=nome;return o}};return A};
+      const o=metti(S,q,VETRO,false);o.castShadow=o.receiveShadow=false;o.userData.senzaOmbra=true;o.name=nome;if(PV.length&&nome!=='vetri_vetrina'){PV.forEach((p,i)=>{p[1]=(PV[i+1]?.[0]??vi.length)-p[0]});o.userData.parti=PV}return o}};return A};
 /* dopo che la luce della sala è pronta (studio.js): lo smalto e tutti gli oggetti fatti con pezzi() sommano il riflesso della stanza; negli angoli bui meno (aoNode) */
 const lucida=altri=>{const nv=taglio().toVar();LUCIDI.forEach(m=>{m.emissiveNode=T.vec3(m.emissiveNode).add(stanza(da.x).mul(nv.pow(5).mul(.75).add(.05)).mul(da.y).mul(ti.a)).add(m.userData.acceso)});
   altri.forEach(m=>{const f0=T.mix(vec3(.04),T.diffuseColor.rgb.sqrt().mul(1.15),T.metalness.mul(T.metalness)).toVar(),lis=saturate(float(1).sub(T.roughness)).toVar();m.emissiveNode=T.vec3(m.emissiveNode).add(stanza(T.roughness).mul(f0.add(nv.pow(5).mul(lis.mul(lis)).mul(.7))).mul(lis.mul(.8).add(.2)).mul(T.mix(saturate(T.float(m.aoNode)),float(1),T.metalness.mul(.6))))})};

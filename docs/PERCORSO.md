@@ -737,3 +737,23 @@ Francesco sul giro 179: «Peggio di prima». Due errori miei: la definizione si 
 - **Ritmo dal vivo:** definizione piena, più bassa solo se il tempo scende davvero; 30 regolari solo se il punto più lento sta tra 22 e 34 millesimi.
 - **Alla fine** la riga dice anche quanto è veloce lo schermo, il punto più lento e i blocchi.
 - La pagina del volo non torna indietro: per tornare alla mappa si ricarica.
+
+## Giro 181 — i cocci, e tutte le stanze (26/12/2026)
+Francesco: «quando fai la cosa con la zampa, poi la zampa rimane sminchiata e non tutti gli oggetti ancora si muovono, e mi piacerebbe che quando cadono gli oggetti si rompano».
+- **Zampa:** a gatta ferma l'animazione non riscrive gli ossi, e la rotazione aggiunta a ogni zampata si sommava. Ora si toglie prima di ogni fotogramma; valeva anche per il salto.
+- **Oggetti:** da 148 a circa 1 900, in tutte le stanze e nel patio. Segnarli a mano uno per uno sarebbe stato lungo e da rifare a ogni stanza nuova: `gatta/riconosci.js` li ricava dai pezzi che si toccano. Mobili e cose appese restano fermi.
+- **Cocci:** le ceramiche che cadono da circa 30 cm in su vanno in sette pezzi, tagliati sul momento con la forma e i colori veri. Decide così la domanda lasciata aperta nel giro 178. Plastica, metallo, cartone e scatole non si rompono.
+- **Muri:** prima di spostare qualcosa si guarda se c'è un muro o un vetro di mezzo.
+- **Mappa normale:** geometria di Laboratorio, Deposito e Studio identica a prima (confrontati vertici e indici).
+- **Da provare sul telefono:** la fluidità quando se ne rompono molti insieme. Nella prova a computer un oggetto costa in media 4 millesimi di secondo a rompersi.
+
+## Giro 182 — collaudo indipendente del gioco (26/12/2026)
+Francesco: «fai fare un test a un agente indipendente e migliora tutto quello che si può migliorare». Un agente che non aveva scritto il codice ha giocato in tutte le stanze: 14 difetti, quasi tutti con una prova.
+- **Partenza nella zona forni:** dal giro 100 Totore nasceva incastrata dietro il forno, e da lì usciva dal muro. Spostata al centro della sala; anche nel Deposito un po' più in là. La prova ora controlla che ogni partenza sia libera.
+- **Oggetti divisi male:** sedili delle sedie di vimini, base del monitor, manici, tappi, foglie. Un pezzo il cui centro è fuori da ciò che lo regge ora conta come attaccato; per i casi rimasti c'è un elenco di punti nel file della stanza.
+- **Frigo dello Studio:** si attraversava il vetro e le bottiglie si dividevano in guscio ed etichetta. Vetri solidi, bottiglie intere.
+- **Vasi e secchi del patio:** si muovono; i vasi delle aloe si rompono.
+- **Niente a mezz'aria:** chi stava sopra un oggetto spostato si sveglia, cocci compresi; Totore scivola giù dagli spigoli con il vuoto sotto; se finisce sotto il pavimento torna all'ultimo punto sicuro.
+- **Telefono lento:** corsa e salto uguali da 10 a 120 fotogrammi al secondo (passi fissi). Le collisioni si preparano durante il caricamento, non al primo avvicinamento; una rottura per fotogramma; la memoria delle cose rotte si libera.
+- **Levetta** che spariva girando il telefono: torna al suo posto.
+- **Resta:** alcune bottiglie strette e cose sul bordo cadono al primo tocco; le ombre calcolate restano dov'erano. Fluidità e suoni su un iPhone vero da provare.

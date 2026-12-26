@@ -43,8 +43,10 @@ export function creaFusa(){
     out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.setTargetAtTime(si?.9:0,t,si?.5:.2)}
   /* ---------- un coccio che batte (giro 178): tre toni smorzati, più acuti se è piccolo, e un colpo secco di rumore ---------- */
   let ultimi=[];
-  function colpo({forza,misura,lontano=1}){if(!ctx||muto||ctx.state!=='running')return;const t=ctx.currentTime;ultimi=ultimi.filter(x=>x>t);if(ultimi.length>9)return;
-    const vol=Math.min(1,forza/3)**1.3*.34/(1+lontano*lontano*.5);if(vol<.004)return;const f=Math.max(480,Math.min(3400,210/misura))*(.9+Math.random()*.2),dur=.09+.12*Math.min(1,misura/.25);ultimi.push(t+dur*2);
+  function colpo({forza,misura,lontano=1,rotto=false,sordo=false}){if(!ctx||muto||ctx.state!=='running')return;
+    if(rotto){/* cocci: uno schianto e una manciata di pezzi che saltano */[0,.035,.08,.15,.24].forEach((r,i)=>setTimeout(()=>colpo({forza:3.2/(1+i*.5),misura:.12/(1+i*.7),lontano}),r*1000));return}
+    const t=ctx.currentTime;ultimi=ultimi.filter(x=>x>t);if(ultimi.length>9)return;
+    const vol=Math.min(1,forza/3)**1.3*.34/(1+lontano*lontano*.5);if(vol<.004)return;const f=(sordo?.22:1)*Math.max(480,Math.min(3400,210/misura))*(.9+Math.random()*.2),dur=.09+.12*Math.min(1,misura/.25);ultimi.push(t+dur*2);
     [[1,1,1],[2.32,.5,.6],[4.25,.28,.35]].forEach(([k,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(vol*a,t);g.gain.exponentialRampToValueAtTime(1e-4,t+dur*d*2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur*d*2+.02)});
     const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=scoppio;b.type='bandpass';b.frequency.value=Math.min(5200,f*1.7);b.Q.value=.8;g.gain.setValueAtTime(vol*1.6,t);g.gain.exponentialRampToValueAtTime(1e-4,t+.045);s.connect(b).connect(g).connect(ctx.destination);s.start(t)}
   return{colpo,sblocca(){prepara();if(ctx&&ctx.state!=='running')ctx.resume()},fusa,

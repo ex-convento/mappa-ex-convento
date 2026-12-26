@@ -20,6 +20,7 @@ export default {
 };
 
 function costruisci(M){
+if(window.GIOCO)M.S.userData.gioco={fermi:[[1.76,1.257,1.22],[.291,.328,1.361],[-1.019,2.041,2.252],[-1.393,.944,1.469]]};   /* gioco della gatta (gatta/riconosci.js): manico del baule, falde delle scatole, pugnale, base del monitor */
 const {THREE,S,TSL:T,lato,metti,uvMetri,texture,pietra,piastrelle,luceFaretti,allOra,sporca,pezzi}=M;
 /* ---------- materiali ---------- */
 const N=T.mx_noise_float,W=T.positionWorld,C0=T.materialColor;

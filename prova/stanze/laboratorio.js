@@ -29,6 +29,7 @@ export default {
 };
 
 function costruisci(M){
+if(window.GIOCO)M.S.userData.gioco={fermi:[[2.052,.768,0],[-2.728,.768,.05],[3.293,1.616,-2.011],[-4.247,2.087,-2.42],[4.242,1.01,-2.185]],interi:[[4.24,1.39,-2.11]]};   /* gioco della gatta (gatta/riconosci.js): sedili di vimini, gambe del pupazzo, telecamera, flacone di colla; il barattolo di colore è di plastica */
 if(M.mappa)return vestiLaboratorio(M);
 const {MAT,volta,lato}=M;
 /* volta a botte ribassata lungo x: imposta 3,19 m, chiave 4,77 m (raggio 2,77 con centro a y = 2) */

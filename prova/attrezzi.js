@@ -31,7 +31,8 @@ export function allOra(fn){ASCOLTA_ORA.add(fn);fn(ORA_ATTUALE)}
 const TEX=new Map();
 /* texture e modelli che possono aspettare (giro 121): tra trattieni() e libera() le richieste si mettono in fila, così la rete serve prima ciò che si vede subito */
 let trattenuti=null;
-export const CARICHI={trattieni(){trattenuti??=[]},libera(){const f=trattenuti||[];trattenuti=null;f.forEach(g=>g())}};
+export const CARICHI={modelli:0,   /* modelli ancora in viaggio: li aspetta il gioco della gatta */
+  trattieni(){trattenuti??=[]},libera(){const f=trattenuti||[];trattenuti=null;f.forEach(g=>g())}};
 const quando=f=>trattenuti?trattenuti.push(f):f();
 /* le luci della mappa esistono, spente, prima delle stanze che le usano (giro 145): l'insieme delle luci entra nei programmi dei materiali, e così una stanza
    si può mostrare prima che le altre siano costruite. {nome: fa ombra?}; faretto({nome}) riempie quella riservata */
@@ -242,7 +243,8 @@ function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,
    Sostanza: {c: colore, r: ruvidezza, m: metallo, u: usura, p: polvere sulle facce in alto, g: [pino, cartone, truciolato]} oppure solo il colore.
    Ogni pezzo ha la base in (x, y0, z) e gira attorno a quel punto: rot = [y, x, z]. UV in metri, con la venatura lungo il lato più lungo.
    con(x, y, z, ry, f): dentro f le coordinate sono quelle di un oggetto spostato e girato; mesh(padre) chiude il gruppo.
-   mobile(f): ciò che disegna f è un oggetto solo, che nel gioco della gatta può cadere (gatta/fisica.js, giro 178); nella mappa non cambia niente */
+   Nel gioco della gatta la mesh ricorda i pezzi che la compongono, e gatta/riconosci.js ne ricava gli oggetti che possono cadere (giro 181). mobile(f, {intero}): ciò che
+   disegna f è un oggetto solo; intero: non si rompe (plastica, latta). Nella mappa non cambia niente */
 function materialePezzi(){const m=new THREE.MeshStandardNodeMaterial({roughness:1,metalness:1});m.name='pezzi';
   return Object.assign(m,nodo('pezzi',()=>{const T=TSL,P=positionWorld,t=T.attribute('tinta','vec4'),d=T.attribute('dati','vec4'),g=T.attribute('grana','vec4'),
     det=nodoTexture(texture('dep_dettagli.webp',{metri:.8,srgb:false})).rgb.mul(2).sub(1),k=T.dot(det,g.xyz).add(1),
@@ -253,8 +255,9 @@ function materialePezzi(){const m=new THREE.MeshStandardNodeMaterial({roughness:
 let MAT_PEZZI=null;
 function pezzi(){
   const V=[],N=[],U=[],TI=[],DA=[],GR=[],I=[],mx=new THREE.Matrix4(),mq=new THREE.Quaternion(),me=new THREE.Euler(),v=new THREE.Vector3(),uno=new THREE.Vector3(1,1,1),col=new THREE.Color(),mn=new THREE.Matrix3();
-  let base=new THREE.Matrix4(),MOB=[],inMobile=false;const b8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
+  let base=new THREE.Matrix4(),PAR=[],TIPO=0,GRU=0,inMobile=0,INTERO=false;const b8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
   function agg(g,s,x,y,z,rot=[0,0,0],scala){
+    if(window.GIOCO){PAR.push([I.length,TIPO||(g.type==='LatheGeometry'?1:0),(s.m??0)>.25,inMobile,INTERO]);TIPO=0}
     if(typeof s==='number')s={c:s};mx.compose(v.set(x,y,z),mq.setFromEuler(me.set(rot[1]||0,rot[0]||0,rot[2]||0,'YXZ')),uno).premultiply(base);mn.getNormalMatrix(mx);
     const q=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,k=V.length/3;col.set(s.c);
     const ti=[b8(Math.sqrt(col.r)),b8(Math.sqrt(col.g)),b8(Math.sqrt(col.b)),255],da=[b8(s.r??.65),b8(s.m??0),b8(s.u??.4),b8(s.p??.6)],gr=[...(s.g||[0,0,0]).map(b8),0];
@@ -271,11 +274,11 @@ function pezzi(){
     return g.translate(0,h/2,0)});
   const metriTondi=(g,r,h)=>{const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*r*6.28,uv.getY(i)*h);return g};
   const P={agg,
-    b:(w,h,d,s,x,y0,z,rot,smusso)=>agg(scatola(w,h,d,smusso),s,x,y0,z,rot),
+    b:(w,h,d,s,x,y0,z,rot,smusso)=>(TIPO=3,agg)(scatola(w,h,d,smusso),s,x,y0,z,rot),
     /* cilindro: rb raggio in basso, aperto: senza coperchi */
-    c:(r,h,s,x,y0,z,{rb=r,seg=14,rot,aperto=false}={})=>agg(geo(`pzc${r},${h},${rb},${seg},${aperto}`,()=>metriTondi(new THREE.CylinderGeometry(r,rb,h,seg,1,aperto),r,h).translate(0,h/2,0)),s,x,y0,z,rot),
+    c:(r,h,s,x,y0,z,{rb=r,seg=14,rot,aperto=false}={})=>(TIPO=rot?0:2,agg)(geo(`pzc${r},${h},${rb},${seg},${aperto}`,()=>metriTondi(new THREE.CylinderGeometry(r,rb,h,seg,1,aperto),r,h).translate(0,h/2,0)),s,x,y0,z,rot),
     /* tornito: profilo [[raggio, quota], ...] per la scala k (ceramiche, secchi) */
-    t:(prof,s,x,y0,z,k=1,{seg=k<.16?11:16,rot}={})=>agg(geo(`pzt${prof},${k},${seg}`,()=>metriTondi(new THREE.LatheGeometry(prof.map(([r,h])=>new THREE.Vector2(r*k,h*k)),seg),.1,.3)),s,x,y0,z,rot),
+    t:(prof,s,x,y0,z,k=1,{seg=k<.16?11:16,rot}={})=>(TIPO=1,agg)(geo(`pzt${prof},${k},${seg}`,()=>metriTondi(new THREE.LatheGeometry(prof.map(([r,h])=>new THREE.Vector2(r*k,h*k)),seg),.1,.3)),s,x,y0,z,rot),
     /* sacco, straccio, busta: una palla schiacciata e ammaccata con la base piana; pieghe morbide (giro 133), o a spigoli
        come la carta accartocciata (carta: true) */
     s:(w,h,d,s,x,y0,z,{ry=0,seme=1,ammacca=.22,quadro=.55,carta=false}={})=>agg(geo(`pzs${w},${h},${d},${seme},${ammacca},${quadro},${carta}`,()=>{const g=new THREE.SphereGeometry(1,...(Math.max(w,h,d)<.2?[10,7]:carta?[20,14]:ammacca>.4?[24,16]:[18,12])),q=g.attributes.position,p=x=>Math.sign(x)*Math.abs(x)**quadro;
@@ -287,13 +290,13 @@ function pezzi(){
     verso:ry=>ry+Math.atan2(base.elements[8],base.elements[0]),   /* il giro nella stanza di un pezzo che qui è girato di ry */
     punto:(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(base).toArray(),
     con(x,y,z,ry,f){const prima=base;base=prima.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z));f(P);base=prima;return P},
-    mobile(f){if(inMobile||!window.GIOCO)f(P);else{const da=I.length;inMobile=true;f(P);inMobile=false;if(I.length>da)MOB.push([da,I.length])}return P},
+    mobile(f,{intero=false}={}){if(inMobile||!window.GIOCO)f(P);else{inMobile=++GRU;INTERO=intero;f(P);inMobile=0;INTERO=false}return P},
     mesh(p=S){const g=new THREE.BufferGeometry(),a=(k,A,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,n)),u=(k,A)=>g.setAttribute(k,new THREE.BufferAttribute(new Uint8Array(A),4,true));
       a('position',V,3);a('normal',N,3);a('uv',U,2);u('tinta',TI);u('dati',DA);u('grana',GR);
       /* via i triangoli schiacciati (punte dei torniti, fondi piatti dei sacchi) */
-      const J=[],TR=[];let km=0;for(let i=0;i<I.length;i+=3){if(km<MOB.length){if(i===MOB[km][0])TR.push([J.length,0]);if(i+3===MOB[km][1])km++}const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-18){J.push(I[i],I[i+1],I[i+2]);if(TR.length&&i<MOB[TR.length-1][1])TR[TR.length-1][1]+=3}}
+      const J=[],TR=[];let kp=0;for(let i=0;i<I.length;i+=3){while(kp<PAR.length&&PAR[kp][0]===i){const [,...d]=PAR[kp++];TR.push([J.length,0,...d])}const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-18){J.push(I[i],I[i+1],I[i+2]);if(TR.length)TR[TR.length-1][1]+=3}}
       g.setIndex(J);
-      const o=metti(p,g,MAT_PEZZI??=materialePezzi());if(TR.length)o.userData.mobili=TR.filter(t=>t[1]);MOB=[];[V,N,U,TI,DA,GR,I].forEach(l=>{l.length=0});return o}};
+      const o=metti(p,g,MAT_PEZZI??=materialePezzi());if(TR.length)o.userData.parti=TR.filter(t=>t[1]);PAR=[];[V,N,U,TI,DA,GR,I].forEach(l=>{l.length=0});return o}};
   return P}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
@@ -374,8 +377,13 @@ const MODELLI={};
 let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>{FARETTI.forEach(l=>l.shadow.needsUpdate=true);dopoModelli();sporca()},250)};
 const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf?v=${VER}`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
-function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);
-  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);ombreFaretti();return dopoModello(m)?.then(ombreFaretti)}).catch(e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
+/* gioco della gatta: un modello piccolo può essere spinto e rotto, e i suoi vertici devono essere numeri semplici (nei glTF sono compressi e intrecciati).
+   Si fa prima di disegnarlo, così il programma grafico è uno solo */
+function sciogli(m){const q=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());if(Math.max(q.x,q.y,q.z)>.75)return;
+  m.traverse(o=>{const g=o.geometry;if(!o.isMesh||g.userData.sciolta)return;g.userData.sciolta=true;for(const k in g.attributes){const a=g.attributes[k],z=a.itemSize;if(!a.isInterleavedBufferAttribute&&!a.normalized&&a.array instanceof Float32Array)continue;
+    const A=new Float32Array(a.count*z);for(let i=0;i<a.count;i++)for(let e=0;e<z;e++)A[i*z+e]=a.getComponent(i,e);g.setAttribute(k,new THREE.BufferAttribute(A,z))}})}
+function modello(nome,uso,p=S){GESTORE.itemStart('modello-'+nome);CARICHI.modelli++;
+  caricaModello(nome).then(sc=>{const m=sc.clone();uso(m);if(window.GIOCO){m.userData.modello=nome;sciogli(m)}if(ILLUMINA)m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(ILLUMINA)});p.add(m);ombreFaretti();CARICHI.modelli--;return dopoModello(m)?.then(ombreFaretti)}).catch(e=>console.error(nome,e)).finally(()=>GESTORE.itemEnd('modello-'+nome))}
 /* tante copie di un modello in una chiamata di disegno per pezzo del modello (giro 80: le ceramiche degli scaffali).
    pose = [[posizione, rotazione (Euler), scala (numero o Vector3), colore?], ...]: il colore moltiplica la texture (bianco = com'è).
    o.materiale(m): per cambiare il materiale del modello prima delle copie (una volta sola per modello); o.fatto(copie): appena ci sono */
