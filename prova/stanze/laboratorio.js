@@ -165,7 +165,7 @@ function binario({THREE,S,comune:{sospesi,mk,std}}){
     curva=(k,P,r,n,m)=>metti(k,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),n,r,m)),
     barra=(a,b)=>{const d=b.clone().sub(a),l=d.length(),m=new THREE.Matrix4().lookAt(V(0,0,0),d,V(0,1,0)).setPosition(a.clone().addScaledVector(d,.5)),q=(k,w,h,x,y)=>metti(k,new THREE.BoxGeometry(w,h,l).translate(x,y,0),m);
       q('bianco',.035,.01,0,.012);q('bianco',.008,.026,-.0135,-.004);q('bianco',.008,.026,.0135,-.004);q('scuro',.019,.004,0,.004)},
-    volta=z=>2+Math.sqrt(2.77*2.77-z*z),cavetto=(x,z)=>{asta('scuro',V(x,Y+.02,z),V(x,volta(z),z),.002,4);asta('scuro',V(x,volta(z)-.02,z),V(x,volta(z)+.01,z),.013,8)},A=[V(xO,Y,zS),V(xS,Y,zS),V(xN,Y,zN),V(xO,Y,zN)];
+    volta=z=>2+Math.sqrt(2.77*2.77-z*z),cavetto=(x,z)=>{asta('campana',V(x,Y+.02,z),V(x,volta(z),z),.002,4);asta('campana',V(x,volta(z)-.02,z),V(x,volta(z)+.01,z),.013,8)}   /* grigi: neri, da lontano erano file di puntini sulla volta (giro 170) */,A=[V(xO,Y,zS),V(xS,Y,zS),V(xN,Y,zN),V(xO,Y,zN)];
   A.forEach((a,i)=>{barra(a,A[(i+1)%4]);metti('bianco',new THREE.BoxGeometry(.052,.04,.052).translate(a.x,a.y,a.z))});
   for(let k=0;k<9;k++){const x=-5.35+k*.91;cavetto(x,zS);cavetto(x+.05,zN)}for(const z of [-.75,.75]){cavetto(xS+(xN-xS)*(z-zS)/(zN-zS),z);cavetto(xO,z)}
   for(const [x,z,ax,az,,bx,bz] of FARETTI){const v=V(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),C=V(x,QUOTA,z),m=new THREE.Matrix4().compose(C,new THREE.Quaternion().setFromUnitVectors(V(0,-1,0),v),UNO),

@@ -20,13 +20,14 @@ Sono domande, non difetti accertati: prima si guarda, poi si corregge.
 4. **Materiali.** Intonaco, tufo, pietra, legno vecchio, ferro, corten, terracotta: lo stesso materiale vero deve avere la stessa grana, scala e tinta ovunque. Contare quante versioni ce ne sono e unire quelle uguali: toglie anche programmi.
 5. **Luce.** Stessa ora in tutte le sale: chiarezza, temperatura, ombre nella stessa direzione, sera. La luce calcolata del Laboratorio, dello Studio e dei forni è precedente al giardino: verificare che le loro finestre non siano tappate come quella del Deposito (`luce_sala.py` ora avvisa).
 6. **Livello di dettaglio.** Una sala molto più ricca di quella accanto si nota: scegliere dove aggiungere e dove alleggerire.
-7. **Struttura del codice.** Quote e misure scritte in più file (per esempio il terreno del giardino: `terra` in `esterno.js`, `g0` in `giardino_muri.js`, `suolo` in `stanze/giardino.js`) sono errori futuri. Portarle in un posto solo, senza cambiare ciò che si vede.
+7. **Struttura del codice.** Quote e misure scritte in più file (il terreno del giardino è in un posto solo dal giro 170; restano la parete obliqua, `.3295` e `.3286`, e la volta del Laboratorio, `2.77`) sono errori futuri. Portarle in un posto solo, senza cambiare ciò che si vede.
 8. **Documenti.** Schede delle stanze rimaste indietro rispetto ai giri recenti.
 
 ### Visti e non sistemati
+Il giro 170 ha sistemato i punti di contatto tra le sale (elenco in `PERCORSO.md`). Restano:
+- Con le sale aperte, il terreno grigio sotto l'edificio e le strisce tra una sala e l'altra al posto dei muri: capire con Francesco se vuole una pianta dei muri.
 - Oltre il portale del giardino la strada finisce nel prato; nella realtà prosegue verso nord-est.
 - Dall'alto, tra Laboratorio e Deposito, la sezione del muro si legge come una fascia bruna scura (schermata di Francesco, 25 dicembre): capire se è un difetto.
-- Accanto al telaio bianco dei faretti del Laboratorio, da lontano, i cavetti diventano una fila di puntini neri.
 - Dal giro 120: ripetizione del prato e chiazze chiare dietro la chiesa e sugli Istituti, visti da molto in alto.
 - Con l'interfaccia nuova il telefono disegna circa un terzo di punti in più: da provare se resta fluida.
 
@@ -47,6 +48,7 @@ Attrezzi in `tools/verifica/` (l'uso è nella prima riga di ognuno; immagini in 
 
 | Attrezzo | Controlla |
 |---|---|
+| `aperta.js` | tiene aperta la mappa: 3 secondi a schermata, con `"ricarica":true` dopo una modifica |
 | `viste.js` | schermate piccole e veloci, solo con le stanze che servono, a qualunque ora |
 | `peso.js` | pezzi, triangoli, programmi, texture per programma |
 | `passaggio.js` | dal Laboratorio al Deposito con lo zoom |

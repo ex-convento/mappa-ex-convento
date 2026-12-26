@@ -3,13 +3,13 @@
    Una mesh con pezzi() per zona. Persone, scritte e nomi delle foto non si riportano; BAR è l'insegna fatta a mano.
    Quando si guarda il Deposito dal retro sparisce tutto insieme al muro (vedi via) */
 const v=new URL(import.meta.url).search,GIA=await import('./giardino_muri.js'+v),{SAGOME,AVANTI,FINESTRA,STRATO}=await import('./giardino_sagome.js'+v);
-export default {id:'giardino',soloLuci:['sole'],titolo:'Giardino',tieni:['oggetti'],lati:[],
+export default {id:'giardino',suolo:GIA.g0,soloLuci:['sole'],titolo:'Giardino',tieni:['oggetti'],lati:[],
   viste:{occhio:{p:[8.8,5.75,14.3],t:[-6,4.6,13.2]}},costruisci};
 
 function costruisci(M){
-const {THREE,S,TSL:T,pezzi,allOra,comune:{zone}}=M,PI=Math.PI,ZR=9.35,g0=x=>Math.max(1.8,2.62+.096*(x+5.5));
+const {THREE,S,TSL:T,pezzi,allOra,comune:{zone}}=M,PI=Math.PI,ZR=9.35,{g0}=GIA;
 const caso=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(165);
-const via=o=>{M.esterno?.(o,['deposito'],'muro',{es:[{x:-5.5,z:ZR-.15},{x:9,z:ZR-.15}],davanti:['laboratorio'],appeso:true});return o};
+const via=o=>{M.esterno?.(o,['deposito'],'muro',{es:GIA.RETRO,davanti:['laboratorio'],appeso:true});return o};
 /* di sera gli oggetti prendono la luce delle lampade (due sul muro, una a cupola nel gazebo): lo stesso conto del muro e del terreno (giardino_muri.js), nessuna luce in più */
 const SERA=T.uniform(0),LAMPADE=GIA.luce(T,SERA,ZR).mul(T.diffuseColor.rgb);
 allOra(h=>{SERA.value=GIA.quantoSera(h)});
@@ -192,5 +192,5 @@ for(let i=0;i<20;i++){const x=-17+i*.42+caso()*.3;met(x,3.4+caso()*1.4,16.75+cas
 for(let i=0;i<9;i++)met(-7+i*1.05+caso()*.4,g0(-7+i)+2.55+caso()*.2,17.3+caso()*.4,1.0,.65,.9,[.52,.48,.28]);
 M.copieModello('cespuglio',S,L.map(([x,y,z,w,h,d])=>[new THREE.Vector3(x,y,z),new THREE.Euler(0,(caso()-.5)*(d<w*.6?.5:6),0),new THREE.Vector3(w,h,d)]),{
   materiale:m=>{let d=m.userData.giardino;if(!d){d=m.clone();d.normalNode=T.normalViewGeometry;m.userData.giardino=d}return d},
-  fatto(im){const c=new THREE.Color();L.forEach((b,i)=>im.setColorAt(i,c.setRGB(...b[6])));im.frustumCulled=false;im.castShadow=true;via(im)}})}
+  fatto(im){const c=new THREE.Color();L.forEach((b,i)=>im.setColorAt(i,c.setRGB(...b[6])));im.frustumCulled=false;im.castShadow=true;via(im);im.renderOrder=1}   /* dopo i muri: disegnate prima, dai bordi delle foglie si vedeva il cielo al posto del muro (giro 170) */})}
 }

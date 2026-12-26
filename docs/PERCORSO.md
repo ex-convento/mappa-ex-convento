@@ -658,3 +658,19 @@ Francesco: «avviamo una nuova chat […] e facciamole fare una revisione genera
 - `docs/REVISIONE-GENERALE.md` riscritta: stato di oggi, che cosa guardare tra una sala e l'altra, difetti già visti, domande aperte.
 - Nel progetto gli strumenti di prova nati ai giri 163–168: `iphone.js`, `tempi.js`, `interfaccia.js`, `gesti.js` in `tools/verifica/`; `viste.js` con immagini di ogni misura.
 - `tools/luce_sala.py` avvisa se di giorno in una sala entra quasi zero luce (era la causa delle macchie nel Deposito).
+
+## Giro 170 — l'edificio come una struttura sola: i punti di contatto (26/12/2026)
+Francesco: «una revisione generale, trattando adesso il modello in maniera olistica, come una unica struttura». Giro completo da fuori a dentro, di giorno e di sera, da vicino sulle porte e sugli spigoli. I difetti stavano quasi tutti **tra** una sala e l'altra:
+- **Soglie P1 e P2, riga scura:** il pavimento del Laboratorio finisce 4 cm oltre la sua carta di luce, e lì l'immagine è nera. `orlo` in `carte_luce.js` legge l'ultimo punto buono. Pavimenti e luce calcolata non sono cambiati.
+- **Architravi di P1, P2 e P4, fascia bruna:** le facce in basso senza carta prendevano la luce dei sotto-tavoli. Sopra 1,8 m ora hanno quella che torna su dal pavimento.
+- **P3 vista dal patio:** sopra la porta si vedeva il bianco del Laboratorio, che di sera sembrava una lampada; mancava anche il soffitto del passaggio. Ora ci sono, dello stesso intonaco dei fianchi.
+- **P5:** fessura di 3 cm accanto all'anta, chiusa dal telaio. Gli ultimi due gradini della scala, oltre il muro nord, vanno via con lui; sotto gli altri la scala è piena.
+- **Portale (P7):** fessura tra il portale e il muro sulla strada, e il terreno accanto era 80 cm più basso della strada.
+- **Foglie:** si disegnavano prima dei muri, e dai bordi si vedeva il cielo. **Regola:** le foglie accanto a muri che sfumano vogliono `renderOrder=1`.
+- **Casa bianca oltre il vicolo:** ogni pezzo spariva per conto suo, e finestre e tettoia restavano in aria. Ora è un corpo solo, non si accorcia più passando nel vicolo e l'intonaco ha colature e piede sporco.
+- **Vicolo dall'alto:** la strada spariva a tratti ed era tagliata di netto. Strada, scarpate e muretto (`aTerra`) restano guardando dall'alto; guardando il Laboratorio il tratto accanto al patio non gli sta più davanti.
+- **Piccoli:** attacchi dei faretti grigi invece che neri (erano file di puntini sulla volta); via la finestra di sole disegnata sul terreno vuoto a destra dei forni; guardando il Deposito di sbieco dal retro gli oggetti del giardino restavano dopo il muro.
+- **Misure in un posto solo:** quota del terreno, ciglio ed estremi del retro in `giardino_muri.js` (`terra`, `g0`, `ripa`, `RETRO`); il cammino con lo zoom prende la quota dal modulo.
+- **Attrezzo:** `tools/verifica/aperta.js` tiene aperta la mappa e scatta a richiesta: 3 secondi a vista invece di 25.
+- **Materiali:** contati, quasi tutte le immagini sono già condivise tra le sale (tufo, intonaco, piastrelle, finiture). Niente da unire.
+- **Peso:** 1 592 800 triangoli, 108 programmi come la versione di prima misurata lo stesso giorno (la guida diceva 107), al massimo 10 texture. Nessun punto nero con l'imitazione dell'iPhone. Da provare sul telefono.

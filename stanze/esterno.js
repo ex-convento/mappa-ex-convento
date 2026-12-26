@@ -41,8 +41,8 @@ registraStanza({
       XS=z=>z<ZR?VX(z):z<11.4?8.5+(z-ZR)*1.0:Math.min(12.95,10.55+(z-11.4)*.185);
     /* pezzo addossato al muro sul vicolo (finestre, vicolo in salita): sparisce e torna con quel tratto di muro.
        es, davanti: vedi esterno() nel motore */
-    const TRATTO={'zona-forni':[-19.45,-11.95],patio:[-11.95,-3.73],laboratorio:[-3.73,2.7],deposito:[2.7,ZR]},VICINO={'zona-forni':'patio',patio:'zona-forni',laboratorio:'deposito',deposito:'laboratorio'},
-      segue=(o,st,es=TRATTO[st].map(z=>({x:LO(z)-.2,z})),davanti=[VICINO[st]])=>esterno(o,[st],'muro',{es,davanti});
+    const TRATTO={'zona-forni':[-19.45,-11.95],patio:[-11.95,-3.73],laboratorio:[-3.73,2.7],deposito:[2.7,ZR]},VICINO={'zona-forni':'patio',patio:['zona-forni','laboratorio'],laboratorio:'deposito',deposito:'laboratorio'},
+      segue=(o,st,es=TRATTO[st].map(z=>({x:LO(z)-.2,z})),davanti=[].concat(VICINO[st]))=>esterno(o,[st],'muro',{es,davanti});
     /* finestre sul vicolo nella mappa nuova: [z del centro, larghezza, quota, altezza]. La prima è quella del Laboratorio */
     const FV={laboratorio:[[-.275,1.0,3.25,1.1],[1.5,.6,6.6,.95],[1.5,.75,10.65,1.3],[-.6,.42,10.9,.45]],deposito:[[5.17,1.03,3.72,.76]]};
     const ZT=-3.73,X0=-0.3,LO=z=>z<ZT?X0+(z-ZE)*(L(ZT)+.4-X0)/(ZT-ZE):L(z)+.4,XB=LO(ZE),KV=Math.hypot(.3295,1);   /* KV: metri di muro obliquo per metro di z */

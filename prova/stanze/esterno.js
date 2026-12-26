@@ -66,7 +66,9 @@ spalle(FIN,-.012,DV+.02,std(0xc99482,{roughness:.95}));
 /* davanzale in pietra, appena sporgente */
 B(G,w+.12,.05,.2,pietraVano,...W(c,y0-.05,-.06).map((v,i)=>i===1?y0-.05:v));
 {const vetro=riflesso({centro:[X0-c,1.8,ZE-4],min:[-16,0,-34],max:[2,14,ZE],colore:0x2c3238});
-  const g=new THREE.PlaneGeometry(w-.02,h-.02);g.rotateY(Math.PI);const v=new THREE.Mesh(g,vetro);v.position.set(...W(c,y0+h/2,DV+.01));G.add(v)}
+  const g=new THREE.PlaneGeometry(w-.02,h-.02);g.rotateY(Math.PI);const v=new THREE.Mesh(g,vetro);v.position.set(...W(c,y0+h/2,DV+.01));G.add(v);
+  /* dietro non c'è una sala: il sole disegnava una finestra sul terreno vuoto. Una lastra che vede solo il sole, come i solai (giro 170) */
+  const o=B(S,w,h,.02,ferro,...W(c,y0,DV+.04));o.name='scuro_finestra';o.layers.set(1);o.receiveShadow=false}
 /* telaio: cornice fissa 6 cm, due ante con i loro montanti, traverso a due terzi */
 const T=.06,t=.045,P=(a,y,ww,hh,d,dd=.05)=>{const [x,,z]=W(a,0,d);B(G,ww,hh,dd,legno,x,y,z)};
 P(c-w/2+T/2,y0,T,h,DV-.01);P(c+w/2-T/2,y0,T,h,DV-.01);P(c,y0+h-T,w,T,DV-.01);P(c,y0,w,T,DV-.01);
@@ -526,8 +528,8 @@ M.esterno?.(G,['laboratorio','patio'],'muro');M.lato?.(G,'patio:facciata');
    - Retro grigio, conci consumati; due scale in muratura: quella lunga a ovest (17 alzate) e quella corta accanto al portale (8).
    - In fondo un corpo basso con la terrazza, dietro la facciata alta con l'arco e la nicchia a punta, e il corpo alto a sud.
    Ciò che sta nel giardino (palco, gazebo, salottini, piante) è una stanza per conto suo: prova/stanze/giardino.js. */
-{const {LO,VX,VY,XS,BM,FV,ZR,KV,segue,E}=M.comune,XA=-10.97,Y0=2.6,CIMA=LAB_H;
-const terra=x=>Math.max(1.8,Y0+.096*(x+5.5)),ripa=x=>Math.max(4.9,5.4+.15*(x+4.4)),ZM=17.05,ZG=20.4,XF=-21.3,XG=1.2;   /* quote del giardino e del muro a secco lungo x; ZM filo del muro a secco, ZG fondo della rientranza del gazebo (da XG al portale), XF corpo basso in fondo */
+{const {LO,VX,VY,XS,BM,FV,ZR,KV,segue,E}=M.comune,XA=-10.97,CIMA=LAB_H;
+const {terra,ripa}=GIA,ZM=17.05,ZG=20.4,XF=-21.3,XG=1.2;   /* quote del giardino e del muro a secco lungo x; ZM filo del muro a secco, ZG fondo della rientranza del gazebo (da XG al portale), XF corpo basso in fondo */
 /* intonaco grigio consumato (giro 166): giardino_intonaco.webp a due scale: rosso l'intonaco con le sue crepe, verde la pietra sotto, blu dove l'intonaco resiste.
    In basso e a chiazze è caduto e si vede il tufo bruno a filari; colature scure dall'alto, muffa sul corpo in fondo */
 const intonaco2=(()=>{const t=M.texture('giardino_intonaco.webp',{srgb:false,metri:1});return T.mix(T.texture(t,T.vec2(lungo,p.y).div(2.5)).rgb,T.texture(t,T.vec2(lungo.negate(),p.y).div(3.7).add(.41)).rgb,T.smoothstep(-.12,.12,nL))})();
@@ -595,7 +597,7 @@ blocchi(M,LE,legno,R);blocchi(M,[...VE,...BU],scuro,R);blocchi(M,PI2,pietraL,R);
 /* giardino fino al muro a secco e al portale (non oltre: spuntava sul vicolo, giro 115). Dietro il muro a secco il terreno alto scende
    verso il vicolo e, tutto attorno, fino a terra; accanto al vicolo (e sotto, dove l'asfalto sfuma) una scarpata: prima muretto, muro e portale stavano a mezz'aria */
 const suolo=nodo(cortile,1,.03),sm=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b),VE0=VX(15)+3.1;
-const colle=(x,z)=>{const y=(ripa(Math.min(x,9))-.1+.8*sm(ZM,21.5,z)+(VY(15)-ripa(9)-.78)*sm(9.5,13,x))*(1-sm(VE0,VE0+11,x))*(1-sm(26,39,z))*sm(-40,-33,x)-.04;return [x,y,sm(-.02,.5,y),1]};
+const colle=(x,z)=>{const y=THREE.MathUtils.lerp(ripa(Math.min(x,9))-.1+.8*sm(ZM,21.5,z),VY(z),sm(9.5,13,x))*(1-sm(VE0,VE0+11,x))*(1-sm(26,39,z))*sm(-40,-33,x)-.04;return [x,y,sm(-.02,.5,y),1-.2*sm(11,13,x)*(1-sm(16.6,21,z))]};
 const Bx=z=>XS(Math.max(z,ZR))-.05;   /* il bordo del vicolo: la terra finisce 5 cm sotto l'asfalto */
 const piana=(c,z)=>{const x=Math.min(c,Bx(z));return [x,terra(x),1,.12*sm(3,-14,x)]};
 const teli=[telo(M,[XF-.1,-17,-14,-11,-8,-5.5,-3,0,3,6,8.6,10,11.5,12.9],[ZR-.05,10.2,11.4,14,ZM],piana,suolo,R),telo(M,[XG-.2,4,7,10,12.9],[ZM,18.8,ZG],piana,suolo,R),
@@ -630,7 +632,7 @@ const PO=new THREE.Group();M.S.add(PO);   /* per conto suo: sta di lato al retro
 M.parete({da:[8.62,ZR-.1],a:[10.4,11.3],h:7.75,base:2.5,sp:.4,mat:chiaro,padre:PO});
 M.parete({da:[4.6,ZG-.03],a:[12.5,ZG-.03],h:u=>5.35+.05*u,base:3,sp:.12,mat:chiaro,padre:R});M.parete({da:[XG,ZG+.18],a:[4.7,ZG+.18],h:u=>7.75+(u>1.4?.12:0),base:3,sp:.55,mat:chiaro,padre:R});
 /* dal portale il muro prosegue lungo la strada */
-M.parete({da:[12.45,17.2],a:[13.3,25.5],h:u=>7.9-.05*u-.55*Math.max(0,u-4.2),base:2.5,sp:.45,mat:chiaro,padre:PO});
+M.parete({da:[12.43,17.0],a:[13.3,25.5],h:u=>7.9-.05*u-.55*Math.max(0,u-4.2),base:2.5,sp:.45,mat:chiaro,padre:PO});
 const A0=[10.6,11.46],A1=[11.68,17.28],lp=Math.hypot(A1[0]-A0[0],A1[1]-A0[1]),ap=Math.atan2(-(A1[1]-A0[1]),A1[0]-A0[0]),uc=2.85,wp=2.7,yp=4.0,hp=4.67,cp=9.7;
 M.parete({da:A0,a:A1,h:cp-.75,base:2.5,sp:1.9,mat:chiaro,padre:PO,fori:[{u:uc,w:wp,y0:yp,h:hp,arco:true}]});
 {const PG=new THREE.Group();PG.position.set(A0[0],0,A0[1]);PG.rotation.y=ap;PO.add(PG);const imp=yp+hp-wp/2,L=[];
@@ -675,15 +677,15 @@ scala(R,chiaro,4.45,1,8,.181,.236,1.5,8.35);
 /* pluviale all'angolo della facciata alta, sopra la terrazza dietro la scala */
 blocchi(M,[[.11,6.6,.11,3.75,6.65,ZT-.17],[.24,.22,.2,3.75,13.2,ZT-.18]],ferro,G);
 /* il terreno non fa ombra, ed è disegnato prima dell'asfalto, che in fondo al vicolo sfuma e deve lasciarlo vedere */
-[...teli,...scarpate].forEach(t=>{t.userData.senzaOmbra=true;t.renderOrder=-1});
-fondi(M,PO);fondi(M,R);segue(PO,'deposito',[{x:10.6,z:11.46},{x:11.68,z:17.28}]);segue(R,'deposito',[{x:-5.5,z:ZR-.15},{x:x1,z:ZR-.15}]);segue(scarpate[0],'deposito');segue(scarpate[1],'patio');
+[...teli,...scarpate].forEach(t=>{t.userData.senzaOmbra=true;t.renderOrder=-1});scarpate.forEach(t=>{t.userData.aTerra=true});M.S.children.forEach(t=>{if(t.userData.asfalto)t.userData.aTerra=true});
+fondi(M,PO);fondi(M,R);segue(PO,'deposito',[{x:10.6,z:11.46},{x:11.68,z:17.28}]);segue(R,'deposito',GIA.RETRO);segue(scarpate[0],'deposito');segue(scarpate[1],'patio');
 /* muretto intonacato dall'altra parte del vicolo, con la copertina: segue la salita e la piega; sfuma in fondo */
 function muretto(){return {colore:T.mix(T.vec3(.80,.72,.63),T.vec3(.88,.82,.74),T.step(.5,N.y)).mul(nM.mul(.06).add(1)),rilievo:nM,alfa:T.smoothstep(10.4,8.7,p.z)}}
 {const m=nodo(muretto),A=[0,ZE-9],q=z=>[BM(z),z];
   [[[A[1],-26,-19.8]],[[-19.8,-16,-12,-8,-3.73],'patio'],[[-3.73,0,2.7],'laboratorio'],[[2.7,6.8,8.6,10.4],'deposito']].forEach(([zs,st])=>{const g=new THREE.Group();M.S.add(g);
     zs.slice(1).forEach((z1,i)=>{const z0=zs[i],da=q(z0),a=q(z1),l=Math.hypot(a[0]-da[0],z1-z0),su=y=>u=>VY(z0+(z1-z0)*u/l)+y;
       M.parete({da,a,h:su(.95),base:su(0),sp:.22,mat:m,padre:g});M.parete({da,a,h:su(1.03),base:su(.95),sp:.3,mat:m,padre:g})});
-    fondi(M,g);if(st)segue(g,st);else M.esterno(g,[])})}
+    fondi(M,g);g.traverse(o=>{o.userData.aTerra=true});if(st)segue(g,st);else M.esterno(g,[])})}
 /* i piani alti sopra Laboratorio e Deposito hanno i loro solai: dalle finestre di sopra il sole non scende nelle sale (Francesco, giro 121). Un volume pieno
    dentro i muri, da sopra le volte al tetto: lo vede solo il sole (livello 1, NASCOSTO in prova/attrezzi.js) */
 {const sh=new THREE.Shape([[-11.3,-3.4],[LO(-3.4)-.55,-3.4],[LO(8.9)-.55,8.9],[-11.3,8.9]].map(([x,z])=>new THREE.Vector2(x,-z))),
