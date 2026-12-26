@@ -39,10 +39,10 @@ export function avvia(){const M=window.MAPPA,cv=document.getElementById('c'),el=
   const box=el('div','');box.id='volo';document.body.append(box);document.documentElement.classList.add('in-volo');dispatchEvent(new Event('resize'));
   const pieno=Math.min(devicePixelRatio,1.5),giro=()=>new Promise(r=>requestAnimationFrame(r)),mediana=v=>[...v].sort((a,b)=>a-b)[v.length>>1],bottone=(t,f,c='')=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b},
     mostra=(titolo,...x)=>{box.hidden=false;box.innerHTML='';box.append(el('h2','',titolo),...x)},torna=()=>bottone('Torna alla mappa',()=>{location.href=location.pathname},'torna');
-  let fermo=null,oraVolo=12,scaldato=false,misura=null;cv.addEventListener('pointerdown',()=>fermo?.());
+  let fermo=null,oraVolo=9,scaldato=false,misura=null;cv.addEventListener('pointerdown',()=>fermo?.());
   const sveglio=()=>{const p=navigator.wakeLock?.request('screen').catch(()=>null);return()=>p?.then?.(w=>w?.release())};
   /* luce del volo: la si sceglie prima di partire, così in volo le ombre stanno ferme */
-  const luce=()=>{const l=el('div','luce');[['Giorno',12],['Tramonto',18.4],['Sera',20.5]].forEach(([n,h])=>{const q=bottone(n,()=>{oraVolo=h;window.ora(h);l.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===q))});q.setAttribute('aria-pressed',h===oraVolo);l.append(q)});return l};
+  const luce=()=>{const l=el('div','luce');[['Giorno',9],['Tramonto',18.4],['Sera',20.5]].forEach(([n,h])=>{const q=bottone(n,()=>{oraVolo=h;window.ora(h);l.querySelectorAll('button').forEach(z=>z.setAttribute('aria-pressed',z===q))});q.setAttribute('aria-pressed',h===oraVolo);l.append(q)});return l};
   const invito=(titolo='Volo nel convento',...extra)=>{const f=el('div','fila');f.append(bottone('Vola',vola),bottone('Crea il video',scegliVideo,'chiaro'));mostra(titolo,...(extra.length?extra:[el('p','','Un giro continuo di poco più di un minuto. Meglio con il telefono in orizzontale.')]),luce(),f,torna())};
 
   /* T: il secondo di volo da disegnare. Muri chiusi, pezzi fusi, ombre; poi la prova generale, coperta: tutta la rotta una volta, così in volo non si carica più niente */
@@ -91,4 +91,4 @@ export function avvia(){const M=window.MAPPA,cv=document.getElementById('c'),el=
   window.volo={vola,video,ferma:()=>fermo?.(),FINE};
   /* si parte quando tutto è arrivato e i programmi grafici sono pronti */
   mostra('Volo nel convento',el('p','','Carico tutto il convento…'));
-  const t1=performance.now(),aspetta=setInterval(()=>{if(window.pronto&&(window.preparato||performance.now()-t1>90000)){clearInterval(aspetta);invito()}},400)}
+  const t1=performance.now(),aspetta=setInterval(()=>{if(window.pronto&&(window.preparato||performance.now()-t1>90000)){clearInterval(aspetta);window.ora(oraVolo);invito()}},400)}
