@@ -56,6 +56,7 @@ export function creaSemplice(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,str
 /* ---------- il gatto animato ----------
    Animazioni del modello: Idle, WalkClean, SitDown, SittingIdle, StandUp. La corsa è la camminata accelerata; il salto una posa:
    la camminata ferma a metà passo, con il corpo che si inclina in su salendo e in giù scendendo. Dopo un po' ferma si siede. */
+const ZAMPA=[1.25,.35,-.8];   /* zampata: spalla in avanti, di lato, gomito (radianti) */
 const ALTEZZA=.3;    /* dalle zampe alla punta delle orecchie (m) */
 export async function creaTotore(T,{V='dev'}={}){
   if(new URLSearchParams(location.search).get('gatta')==='semplice')return creaSemplice(T);
@@ -96,7 +97,12 @@ export async function creaTotore(T,{V='dev'}={}){
         x.giu.rotation.x+=(x.dav>0?-1.1*(1-u)*(1-u):-.5*u)*aria;
         x.su.updateMatrixWorld(true);
         x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
-    const diag={mix,A,m,ferma:false,salto};
+    /* ---------- zampata (giro 178): la zampa davanti destra si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
+    let zampa=0;const ZA=GAMBE[1]?.dav>0?GAMBE[1]:null;
+    function colpisci(dt){if(!zampa||!ZA)return;zampa+=dt/.42;if(zampa>=1){zampa=0;return}const u=zampa,su=Math.sin(Math.PI*Math.min(1,u*1.25)),la=Math.sin(Math.PI*2*Math.min(1,Math.max(0,u-.15)/.75));
+      m.updateMatrixWorld(true);ZA.su.rotation.x+=ZAMPA[0]*su;ZA.su.rotation.z+=ZAMPA[1]*la*su;ZA.giu.rotation.x+=ZAMPA[2]*su;ZA.su.updateMatrixWorld(true);
+      ZA.piede.parent.worldToLocal(ZA.giu.localToWorld(w3.copy(ZA.off)));ZA.piede.position.lerp(w3,Math.min(1,su*1.5))}
+    const diag={mix,A,m,ferma:false,salto,zampa:()=>{zampa=1e-3},GAMBE,ZAMPA};
     function anima(dt,{v,suolo,vy,v0=6.3,fusa=false}){if(diag.ferma)return;
       ferma=v<.05&&suolo?ferma+dt:0;
       if(!suolo){vai('Idle',.1);seduta=false}
@@ -106,8 +112,8 @@ export async function creaTotore(T,{V='dev'}={}){
       /* in aria il corpo segue la traiettoria */
       const voluto=suolo?0:Math.max(-.45,Math.min(.45,-vy*.08));incl+=(voluto-incl)*Math.min(1,dt*10);perno.rotation.x=incl;
       perno.position.y=Math.max(0,incl)*.05;
-      mix.update(dt);salto(dt,suolo,vy,v0);
+      mix.update(dt);salto(dt,suolo,vy,v0);colpisci(dt);
       /* fusa: il respiro, il petto che si gonfia piano (0,4 al secondo, come il suono) */
       resp+=dt;fu+=((fusa?1:0)-fu)*Math.min(1,dt*2);if(fu>.01){const k=Math.sin(resp*2.513)*.018*fu;perno.scale.x*=1+k;perno.scale.y*=1+k*.6}}
-    return {grp,anima,altezza:ALTEZZA,diag}}
+    return {grp,anima,altezza:ALTEZZA,diag,zampa(){zampa=1e-3;ferma=0;if(seduta){seduta=false;vai('Idle',.12)}}}}
   catch(e){console.warn('Totore: modello non caricato, uso la gattina semplice',e);return creaSemplice(T)}}

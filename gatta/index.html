@@ -40,7 +40,9 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
   opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:3}
 #avviso.su{opacity:1;transform:translate(-50%,0)}
 .titolo button{font:16px Inter,system-ui,sans-serif;color:#f1ece4;background:rgba(20,18,15,.7);border:1px solid rgba(255,255,255,.18);border-radius:10px;min-width:42px;min-height:40px;cursor:pointer}
-#salta.giu{transform:scale(.92);background:var(--acc)}
+#salta.giu,#zampa.giu{transform:scale(.92);background:var(--acc)}
+#zampa{position:absolute;right:calc(112px + env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));z-index:3;width:68px;height:68px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.4);background:rgba(20,18,15,.6);color:#fff;font:700 14px Inter,system-ui,sans-serif;touch-action:none;box-shadow:0 3px 12px rgba(0,0,0,.35)}
 @media (pointer:fine){#levetta{display:none}#salta{width:76px;height:76px;font-size:14px}}
 </style>
 </head>
@@ -50,6 +52,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
   <div id="tags"></div>
   <div id="comandi" aria-hidden="true"><div id="levetta"><div id="pomo"></div></div></div>
   <button id="salta" type="button" aria-label="Salta">Salta</button>
+  <button id="zampa" type="button" aria-label="Dai una zampata">Zampa</button>
   <div class="titolo"><a href="../nuova/" aria-label="Torna alla mappa">← Mappa</a><button id="audio" type="button">🔊</button></div>
   <div id="avviso" role="status" aria-live="polite"></div>
   <div id="hint">Caricamento…</div>
@@ -71,11 +74,11 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js">
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261231z';
+const V='20261231z2';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div>Il gioco non si è caricato.<br><button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 16px">Riprova</button></div>'};
-['./gioco.js','./mondo.js','./totore.js','./posti.js','../nuova/motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
+['./gioco.js','./fisica.js','./mondo.js','./totore.js','./posti.js','../nuova/motore.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js'].forEach(f=>{const l=document.createElement('link');l.rel='modulepreload';l.href=f+'?v='+V;document.head.appendChild(l)});
 import('./gioco.js?v='+V).catch(guasto);
 </script>
 </body>

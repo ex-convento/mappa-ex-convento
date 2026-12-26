@@ -711,3 +711,12 @@ Francesco, sul filmato del giro 176: «uno strazio aspettare così tanto […] u
 - **Rotta** in `ROTTA` (secondi e punti), punti guardati in `GUARDA`, velocità in `RITMO`. `tools/verifica/volo.js` con `URTI=1` dice dove si passa a meno di 28 cm da qualcosa: solo la porticina.
 - **Porta in cima alla scala del Deposito:** le ante sono due pezzi col cardine (`anteP5`) e si aprono al passaggio; il muro dietro ha il suo vano. Fuori dal volo tutto è chiuso come prima.
 - Si parte solo quando tutto è arrivato e i programmi grafici sono pronti, per non avere scatti.
+
+## Giro 178 — Totore fa cadere le cose, e va in giardino (26/12/2026)
+Francesco: «quanto sarebbe difficile fare in modo che gli oggetti, quando Totore li urta, cadano»; vista la proposta, «Vai».
+- **Oggetti:** 148 pezzi della zona forni scivolano, cadono, rotolano e si urtano. Restano fusi nella loro mesh finché non si toccano, così l'apertura non costa di più; staccarne uno non aggiunge programmi. Fisica scritta apposta (`gatta/fisica.js`): una libreria pronta sarebbe stata un altro file pesante da scaricare.
+- **Zampata:** pulsante nuovo, con la zampa davanti che si allunga. I colpi si sentono, sintetizzati come le fusa.
+- **Senza cocci:** le cose cadono ma non si rompono, perché sono copie di ceramiche vere. Da decidere con Francesco.
+- **Giardino:** i confini del gioco erano quelli di prima del giro 165 e la porta in cima alla scala del Deposito era chiusa. Ora nel gioco un'anta è aperta (quelle girevoli del giro 177); nella mappa resta chiusa come prima.
+- **Mappa normale:** geometria della zona forni e del Deposito identica a prima (confrontati vertici e indici).
+- Prima una stanza sola: le altre dopo la prova di fluidità sul telefono.

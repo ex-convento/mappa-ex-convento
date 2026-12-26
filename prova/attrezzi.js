@@ -241,7 +241,8 @@ function piastrelle(dritte){const T=TSL,P=positionWorld,N=mx_noise_float,q=P.xz,
    usura e venatura (pino, cartone, truciolato: i tre canali di dep_dettagli.webp) stanno nei vertici. Un materiale, un programma, un disegno.
    Sostanza: {c: colore, r: ruvidezza, m: metallo, u: usura, p: polvere sulle facce in alto, g: [pino, cartone, truciolato]} oppure solo il colore.
    Ogni pezzo ha la base in (x, y0, z) e gira attorno a quel punto: rot = [y, x, z]. UV in metri, con la venatura lungo il lato più lungo.
-   con(x, y, z, ry, f): dentro f le coordinate sono quelle di un oggetto spostato e girato; mesh(padre) chiude il gruppo */
+   con(x, y, z, ry, f): dentro f le coordinate sono quelle di un oggetto spostato e girato; mesh(padre) chiude il gruppo.
+   mobile(f): ciò che disegna f è un oggetto solo, che nel gioco della gatta può cadere (gatta/fisica.js, giro 178); nella mappa non cambia niente */
 function materialePezzi(){const m=new THREE.MeshStandardNodeMaterial({roughness:1,metalness:1});m.name='pezzi';
   return Object.assign(m,nodo('pezzi',()=>{const T=TSL,P=positionWorld,t=T.attribute('tinta','vec4'),d=T.attribute('dati','vec4'),g=T.attribute('grana','vec4'),
     det=nodoTexture(texture('dep_dettagli.webp',{metri:.8,srgb:false})).rgb.mul(2).sub(1),k=T.dot(det,g.xyz).add(1),
@@ -252,7 +253,7 @@ function materialePezzi(){const m=new THREE.MeshStandardNodeMaterial({roughness:
 let MAT_PEZZI=null;
 function pezzi(){
   const V=[],N=[],U=[],TI=[],DA=[],GR=[],I=[],mx=new THREE.Matrix4(),mq=new THREE.Quaternion(),me=new THREE.Euler(),v=new THREE.Vector3(),uno=new THREE.Vector3(1,1,1),col=new THREE.Color(),mn=new THREE.Matrix3();
-  let base=new THREE.Matrix4();const b8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
+  let base=new THREE.Matrix4(),MOB=[],inMobile=false;const b8=x=>Math.max(0,Math.min(255,Math.round(x*255)));
   function agg(g,s,x,y,z,rot=[0,0,0],scala){
     if(typeof s==='number')s={c:s};mx.compose(v.set(x,y,z),mq.setFromEuler(me.set(rot[1]||0,rot[0]||0,rot[2]||0,'YXZ')),uno).premultiply(base);mn.getNormalMatrix(mx);
     const q=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,k=V.length/3;col.set(s.c);
@@ -286,12 +287,13 @@ function pezzi(){
     verso:ry=>ry+Math.atan2(base.elements[8],base.elements[0]),   /* il giro nella stanza di un pezzo che qui è girato di ry */
     punto:(x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(base).toArray(),
     con(x,y,z,ry,f){const prima=base;base=prima.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x,y,z));f(P);base=prima;return P},
+    mobile(f){if(inMobile||!window.GIOCO)f(P);else{const da=I.length;inMobile=true;f(P);inMobile=false;if(I.length>da)MOB.push([da,I.length])}return P},
     mesh(p=S){const g=new THREE.BufferGeometry(),a=(k,A,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(A,n)),u=(k,A)=>g.setAttribute(k,new THREE.BufferAttribute(new Uint8Array(A),4,true));
       a('position',V,3);a('normal',N,3);a('uv',U,2);u('tinta',TI);u('dati',DA);u('grana',GR);
       /* via i triangoli schiacciati (punte dei torniti, fondi piatti dei sacchi) */
-      const J=[];for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-18)J.push(I[i],I[i+1],I[i+2])}
+      const J=[],TR=[];let km=0;for(let i=0;i<I.length;i+=3){if(km<MOB.length){if(i===MOB[km][0])TR.push([J.length,0]);if(i+3===MOB[km][1])km++}const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,x=V[a],y=V[a+1],z=V[a+2],ex=V[b]-x,ey=V[b+1]-y,ez=V[b+2]-z,fx=V[c]-x,fy=V[c+1]-y,fz=V[c+2]-z,m=ey*fz-ez*fy,n=ez*fx-ex*fz,o=ex*fy-ey*fx;if(m*m+n*n+o*o>1e-18){J.push(I[i],I[i+1],I[i+2]);if(TR.length&&i<MOB[TR.length-1][1])TR[TR.length-1][1]+=3}}
       g.setIndex(J);
-      const o=metti(p,g,MAT_PEZZI??=materialePezzi());[V,N,U,TI,DA,GR,I].forEach(l=>{l.length=0});return o}};
+      const o=metti(p,g,MAT_PEZZI??=materialePezzi());if(TR.length)o.userData.mobili=TR.filter(t=>t[1]);MOB=[];[V,N,U,TI,DA,GR,I].forEach(l=>{l.length=0});return o}};
   return P}
 function pietra(nome,colore,o={}){return polvere(new THREE.MeshStandardNodeMaterial({map:tex(nome+'_diff',true),normalMap:tex(nome+'_nor',false),
   roughnessMap:tex(nome+'_rough',false),color:colore,normalScale:new THREE.Vector2(o.rilievo??1,o.rilievo??1),side:THREE.DoubleSide}))}
