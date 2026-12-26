@@ -680,3 +680,10 @@ Con una sala aperta, al posto dei muri tolti restavano strisce di terreno grigio
 
 ## Giro 172 — la pianta dei muri per tutti (26/12/2026)
 Francesco, vista la prova del giro 171: «Sì». La pianta dei muri a terra è fissa; `?pianta=0` la toglie per confrontare. Gli interni delle sale sono scritti in `prova/stanze/dintorni.js`: **se una sala cambia misura o se ne aggiunge una, va aggiornato anche quell'elenco.** Lo spessore (62 cm, perimetro 50) è indicativo.
+
+## Giro 173 — il prato visto dall'alto (26/12/2026)
+Francesco: «sistema il prato visto dall'alto». Tre cause, tutte nel colore del terreno (`prova/stanze/dintorni.js`):
+- **Griglia:** la foto dell'erba si ripeteva ogni 2,3 m. Ora è letta a due misure, una girata, mescolate a chiazze; da lontano sfuma nel suo valore medio (1,37, misurato sull'immagine).
+- **Verde uniforme:** tinte larghe (umido, verde, paglia) più ciuffi, che si spengono prima di sfarfallare.
+- **Macchie chiare** dietro la chiesa e attorno al convento: terra nuda più scura e rotta ai bordi, prima sembravano macchie di luce.
+- Nessun pezzo o immagine in più; il conto del terreno è un po' più lungo: da guardare la fluidità sul telefono.

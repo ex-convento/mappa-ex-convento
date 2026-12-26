@@ -27,7 +27,6 @@ Sono domande, non difetti accertati: prima si guarda, poi si corregge.
 Il giro 170 ha sistemato i punti di contatto tra le sale (elenco in `PERCORSO.md`). Restano:
 - Oltre il portale del giardino la strada finisce nel prato; nella realtà prosegue verso nord-est.
 - Dall'alto, tra Laboratorio e Deposito, la sezione del muro si legge come una fascia bruna scura (schermata di Francesco, 25 dicembre): capire se è un difetto.
-- Dal giro 120: ripetizione del prato e chiazze chiare dietro la chiesa e sugli Istituti, visti da molto in alto.
 - Con l'interfaccia nuova il telefono disegna circa un terzo di punti in più: da provare se resta fluida.
 
 ## Da chiedere a Francesco (non inventare)

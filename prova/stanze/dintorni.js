@@ -16,11 +16,21 @@ const STRADE=[[[-7,-37],[-34,-74],[-70,-150]],[[-4,-40],[58,-54],[190,-62]],[[11
 const suSegmento=(x,z,[ax,az],[bx,bz])=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-ax-dx*t,z-az-dz*t)};
 const terreno=new THREE.MeshStandardNodeMaterial({roughness:1});
 {const e=M.foto('erba_diff.webp');e.wrapS=e.wrapT=THREE.RepeatWrapping;
-  const n=(f,o)=>T.mx_noise_float(T.vec3(q.x.mul(f),o,q.y.mul(f))),a=n(.013,1.3),b=n(.06,4.1),c=n(.31,7.7),
-    filo=T.dot(T.texture(e,q.div(2.3)).rgb,T.vec3(.3,.5,.2)).mul(4).add(.45),
-    d=T.length(q.sub(T.vec2(-4,-11)));
-  let col=T.mix(T.vec3(.095,.115,.045),T.vec3(.19,.17,.085),T.smoothstep(.05,.5,a.add(b.mul(.6))));
-  col=T.mix(col,T.vec3(.42,.37,.28),T.smoothstep(.4,.65,b.add(c.mul(.35))).mul(.45));
+  const n=(f,o)=>T.mx_noise_float(T.vec3(q.x.mul(f),o,q.y.mul(f))),a=n(.013,1.3).toVar(),b=n(.06,4.1).toVar(),c=n(.31,7.7).toVar(),d0=T.length(q.sub(T.vec2(-4,-11))),
+    /* erba (giro 173): la stessa immagine a due misure e girata, mescolate a chiazze; da lontano sfuma nel suo valore medio (1,37, misurato). Una sola, ogni 2,3 m, dall'alto faceva una griglia */
+    r2=T.vec2(q.x.mul(.8).sub(q.y.mul(.6)),q.x.mul(.6).add(q.y.mul(.8))),ch=n(.8,2.2).toVar(),gr=T.vec3(.3,.5,.2),
+    lontano=T.smoothstep(.03,.22,T.max(T.length(T.fwidth(q)),d0.mul(.0004))),
+    filo=T.mix(T.mix(T.dot(T.texture(e,q.div(2.3)).rgb,gr),T.dot(T.texture(e,r2.div(3.7)).rgb,gr),T.smoothstep(-.2,.2,ch)).mul(4).add(.45),T.float(1.37),lontano).toVar(),
+    d=d0;
+  /* tinte del prato: verde scuro dove resta umido, verde, paglia dove il sole lo secca; più una grana larga pochi metri */
+  const cf=n(2.6,6.1).mul(T.smoothstep(.45,.12,T.length(T.fwidth(q)))).toVar(),   /* ciuffi: si spengono prima di sfarfallare */
+    m1=a.mul(.9).add(b.mul(.55)).add(c.mul(.28)).toVar(),m2=n(.022,9.3).add(n(.12,5.5).mul(.5)).add(ch.mul(.22)).toVar();
+  let col=T.mix(T.vec3(.098,.118,.045),T.vec3(.185,.168,.082),T.smoothstep(-.1,.6,m1));
+  col=T.mix(col,T.vec3(.068,.092,.038),T.smoothstep(.12,.6,m2).mul(.75));
+  col=T.mix(col,T.vec3(.20,.17,.088),T.smoothstep(.2,.7,m1.sub(m2.mul(.8))).mul(.55));
+  col=col.mul(ch.mul(.20).add(c.mul(.12)).add(cf.mul(.30)).add(1));
+  /* terra nuda: poca, rotta ai bordi e non più chiara di quella dei campi (prima sembravano macchie di luce) */
+  col=T.mix(col,T.vec3(.235,.19,.125),T.smoothstep(.40,.56,b.add(c.mul(.5)).add(ch.mul(.30)).add(cf.mul(.22))).mul(.6));
   let via=T.float(99);STRADE.forEach((S,k)=>S.slice(1).forEach((B,i)=>{const A=T.vec2(...S[i]),D=T.vec2(B[0]-S[i][0],B[1]-S[i][1]),r=q.sub(A);
     via=T.min(via,T.length(r.sub(D.mul(T.dot(r,D).div(T.dot(D,D)).clamp(0,1)))).sub(LARGA[k]))}));
   col=T.mix(T.vec3(.135,.122,.112),col.mul(filo),T.smoothstep(-.25,.35,via.add(c.mul(.5))));
@@ -36,7 +46,7 @@ const terreno=new THREE.MeshStandardNodeMaterial({roughness:1});
       dist=mn(...[[-5.32,-1.12,-19.05,-11.9],[-5.75,-1,-11.9,-3.79],[-5.95,null,-2.5,2.5],[-6,null,2.9,8.3],[-6,-4.95,7.7,8.95],[-11.81,-6.91,-2.79,1.28],[-10.93,-7.55,1.2,2.11],[-9.81,-8.55,-3.16,-2.7]].map(sala)).toVar(),
       giro=mn(z.sub(ZE),T.float(ZR-.1).sub(z),x.sub(T.mix(T.float(-11.2),T.float(-11.65),T.step(ZT,z))),filoV.sub(.1).sub(x)).toVar(),fw=T.fwidth(x).add(T.fwidth(z)).mul(.7).add(.004).toVar(),
       m=T.min(dist.sub(SPM),giro.sub(.5)).toVar(),muro=T.smoothstep(fw,fw.negate(),m).mul(dentro).toVar(),orlo=T.smoothstep(fw.add(.05),fw.mul(.3),m.abs()).mul(muro);
-    col=T.mix(col,T.vec3(.68,.56,.39).mul(n(2.1,3).mul(.10).add(n(9,5).mul(.07)).add(1)).mul(orlo.mul(-.45).add(1)),muro)}
+    col=T.mix(col,T.vec3(.68,.56,.39).mul(cf.mul(.10).add(ch.mul(.05)).add(1)).mul(orlo.mul(-.45).add(1)),muro)}
   terreno.colorNode=T.mix(col,T.vec3(.40,.47,.52),T.smoothstep(120,600,d).mul(.7))}
 
 /* --- si abbassa ciò che sta tra la camera e il punto guardato. F = piede (x,y,z) e cima (w): per copia, o per vertice nel tendone --- */
