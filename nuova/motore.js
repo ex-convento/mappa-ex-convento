@@ -485,7 +485,7 @@ function svanisci(m,via){if(!!m.userData.svanito===via)return;m.userData.svanito
    oltre il muro; si richiudono tornando indietro: mai a metà, giro 110) e la vista è abbastanza vicina: si aprono sotto `vicino` e si richiudono oltre `lontano`, senza restare mezzi
    trasparenti davanti a un edificio pieno (giro 114). k: opacità a cui tendono, 0,04 o 1; o: quella di adesso, per la dissolvenza */
 const CONFINE={apre:.4,chiude:0,vicino:15.5,lontano:17.5,tocco:21};
-const OCCHIO_SU=Q.get('occhio')==='1',CHIUSE=['laboratorio','deposito','studio'];let ORA_ORA=11;AT.allOra(h=>{ORA_ORA=h});
+const OCCHIO_SU=!GIOCO&&Q.get('occhio')!=='0',CHIUSE=['laboratorio','deposito','studio'];let ORA_ORA=11;AT.allOra(h=>{ORA_ORA=h});
 let CONFINI=null;const pW=new THREE.Vector3();
 function confini(cm){
   if(!CONFINI){CONFINI=[];Object.values(AMB).forEach(a=>(a.LATI||[]).forEach(l=>{if(!l.confine)return;
@@ -536,7 +536,7 @@ function frame(t){
   const cm=campo(),kEst=sfuma(cm,SFUMA.vicino,SFUMA.lontano),kMio=sfuma(cm,...SFUMA.mio),kTet=cur.id==='esterno'?kEst:sfuma(cm,SFUMA.vicino+SFUMA.tetti,SFUMA.lontano+SFUMA.tetti),ac=centro(cur),vx=ac.x-cam.position.x,vz=ac.z-cam.position.z,vl=vx*vx+vz*vz,lato=vl>(0.35*cam.position.y)**2;
   const qui=Object.keys(AMB).filter(dentroDi);   /* le stanze in cui sta la camera */
   confini(cm);
-  /* l'occhio al sole (giro 174, prova: ?occhio=1): da patio, forni, giardino e piazzetta, di giorno, le sale chiuse si vedono più scure; entrando si torna in un attimo alla luce piena */
+  /* l'occhio al sole (giri 174 e 175; ?occhio=0 lo spegne): da patio, forni, giardino e piazzetta, di giorno, le sale chiuse si vedono più scure; entrando si torna in un attimo alla luce piena */
   if(OCCHIO_SU){const h=ORA_ORA,g=Math.max(0,Math.min(1,(h-7)/2,(18-h)/2)),fuori=qui.length&&!qui.some(id=>CHIUSE.includes(id)),v=1-(fuori?.5*g:0),d=v-AT.OCCHIO.value;if(Math.abs(d)>.004){AT.OCCHIO.value+=d*.12;sporco=true}}
   Object.values(AMB).forEach(a=>{const lc=a.grp.worldToLocal(tmp2.copy(cam.position)),[ox,oz]=a.def.centro||[0,0];
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;let aperta=false;

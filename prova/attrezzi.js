@@ -19,7 +19,7 @@ const DIR=new URL('./',import.meta.url).href;
 /* versione: la decide la pagina (attrezzi.js?v=…) e vale per foto e texture, così Safari non riusa i file vecchi */
 const VER=new URL(import.meta.url).searchParams.get('v')||'dev';
 
-/* quanto si vede chiara, da fuori, una sala chiusa (giro 174, prova con ?occhio=1): chi sta al sole in cortile vede l'interno più scuro. 1 = come da dentro; lo muove il motore */
+/* quanto si vede chiara, da fuori, una sala chiusa (giri 174 e 175): chi sta al sole in cortile vede l'interno più scuro. 1 = come da dentro; lo muove il motore */
 export const OCCHIO=uniform(1);
 /* ora del giorno scelta con lo slider (oraDelGiorno, in fondo al file): le stanze la ascoltano con M.allOra(fn) per accendere le loro luci.
    fn riceve subito l'ora attuale (11 finché nessuno tocca lo slider) e poi ogni cambiamento */
