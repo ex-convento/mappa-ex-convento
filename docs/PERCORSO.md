@@ -771,3 +771,13 @@ Francesco: «Di notte adesso funziona bene. Di giorno, scegli un orario con una 
 - **Siepe blu a 0:43** (c'era a ogni ora): le foglie, mezze trasparenti per poter sfumare con i muri, si tingevano del cielo. Nel volo niente sfuma, quindi tornano piene (`fondiPerVolo`). La mappa normale non cambia.
 - **L'ora scelta ora vale subito:** «Giorno» risultava premuto, ma finché non lo si toccava il volo partiva con la luce delle 11.
 - Orario di partenza della mappa normale: sempre le 11.
+
+## Giro 185 — secondo collaudo del gioco (26/12/2026)
+Francesco: «fai rigiocare la versione corretta all'agente indipendente». Esito sul giro 182: 8 difetti risolti, 6 in parte, e alcuni nuovi nati dalle correzioni (148 oggetti bloccati, unioni sbagliate, aloe da 160 ms).
+- **Causa delle cose che cadevano da sole:** non era la forma, era il calcolo. I punti d'appoggio spingevano uno dopo l'altro, sempre nello stesso ordine, e una bottiglia ferma dondolava fino a cadere. Ora c'è prima una spinta sola al centro dell'appoggio. Bloccare gli oggetti (giro 182) copriva il difetto: tolto.
+- **Appoggio vero:** al primo tocco si guarda su cosa poggia l'oggetto (doghe del pallet, bordo, sassi in pendenza). Spostati di oltre 10 cm al solo risveglio: 53 → 20 su 1 700; fermi perché giudicati instabili: 148 → una decina.
+- **Pezzi di un oggetto:** manici dei secchi e anelli uniti al loro oggetto; barattoli in fila, piatti e ciotole impilati restano separati.
+- **Chi era legato si libera** quando si sposta ciò che lo regge.
+- **Patio:** secchi e vasi non riconosciuti per colpa del riquadro dell'erba, largo metri: ora si muovono. Aloe: vaso in cocci, pianta intera, 17–33 ms invece di 122–162. La vasca piena e il vaso del cactus grande restano fermi.
+- **Levetta:** girando il telefono con il dito appoggiato rinasce sotto il dito. Totore non resta più in bilico tra uno spigolo e un muro.
+- **Resta:** venti cose in bilico cadono al primo tocco; portapenne e scatola rossa dello Studio sono disegnati uno dentro l'altro e si muovono insieme. iPhone vero da provare.

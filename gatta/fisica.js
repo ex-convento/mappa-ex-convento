@@ -28,7 +28,10 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
   function estrai({o,tri},st,cl){
     /* le copie di un modello condividono la geometria: prima di toccarla se ne prende una sua */
     let mo=o;while(mo&&!mo.userData.modello)mo=mo.parent;if(mo&&!o.userData.sua){o.geometry=o.geometry.clone();o.userData.sua=true}
-    const g=o.geometry,I=g.index?.array,P=g.attributes.position,nuovi=new Map(),ix=[];
+    const g=o.geometry,I=g.index?.array,P=g.attributes.position;
+    /* tutta la mesh (un modello): basta una copia */
+    if(I&&tri.length*3===I.length){const G1=g.clone();G1.applyMatrix4(m1.makeTranslation(-cl.x,-cl.y,-cl.z).multiply(stanza(st).inv).multiply(o.matrixWorld));I.fill(0);daAggiornare.add(g.index);return G1}
+    const nuovi=new Map(),ix=[];
     for(const t of tri)for(let c=t*3;c<t*3+3;c++){const k=I?I[c]:c;let j=nuovi.get(k);if(j===undefined){j=nuovi.size;nuovi.set(k,j)}ix.push(j)}
     const N=nuovi.size,G2=new T.BufferGeometry();
     for(const nome in g.attributes){const a=g.attributes[nome];if(!a.array)continue;const z=a.itemSize,A=new a.array.constructor(N*z);for(const [k,j] of nuovi)for(let e=0;e<z;e++)A[j*z+e]=a.array[k*z+e];G2.setAttribute(nome,new T.BufferAttribute(A,z,a.normalized))}
@@ -38,7 +41,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     return G2}
   /* punti estremi in alto, a metà e in basso, in otto direzioni */
   function estremi(PP,h,quanti=8){const visti=new Set(),L=[];
-    for(const y of [-1,0,1])for(let i=0;i<quanti;i++){const a=i*2*Math.PI/quanti;v1.set(Math.cos(a)/Math.max(h.x,.002),y*3/Math.max(h.y,.002),Math.sin(a)/Math.max(h.z,.002));let m=-1e9,k=0;for(const P of PP)for(let j=0;j<P.length;j+=3){const s=P[j]*v1.x+P[j+1]*v1.y+P[j+2]*v1.z;if(s>m){m=s;v2.set(P[j],P[j+1],P[j+2])}}
+    for(const y of [-1,0,1])for(let i=0;i<quanti;i++){const a=i*2*Math.PI/quanti;v1.set(Math.cos(a)/Math.max(h.x,.002),y*3/Math.max(h.y,.002),Math.sin(a)/Math.max(h.z,.002));let m=-1e9,k=0;for(const P of PP)for(let j=0,u=3*Math.max(1,Math.floor(P.length/9000));j<P.length;j+=u){const s=P[j]*v1.x+P[j+1]*v1.y+P[j+2]*v1.z;if(s>m){m=s;v2.set(P[j],P[j+1],P[j+2])}}
       const c=Math.round(v2.x*400)+','+Math.round(v2.y*400)+','+Math.round(v2.z*400);if(!visti.has(c)){visti.add(c);L.push(v2.clone())}}
     return L}
   function stacca(b){const {st,fonti}=b.o,gr=b.me=new T.Group();
@@ -48,12 +51,29 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     const Ra=(b.h.x+b.h.z)/2,H=2*b.h.y,lato=12/(3*Ra*Ra+H*H);b.iI=new T.Vector3(lato,2/(Ra*Ra),lato).multiplyScalar(b.iM);mossi++}
 
   let quantiSvegli=0;
-  /* starebbe in piedi da solo? Se il centro non è sopra i suoi punti d'appoggio (scopa contro il muro, cosa agganciata) cadrebbe al primo sfioramento: resta fermo */
-  function stabile(b){const A=[],su=V3(),giu=V3().set(0,-1,0);for(const p of b.punti){su.copy(p).applyQuaternion(b.q);if(su.y>-b.h.y+.015)continue;const x=su.x,z=su.z;su.add(b.pos);const y0=su.y;su.y+=.012;
-      if(corpi.some(c=>c!==b&&!c.tolto&&Math.abs(c.pos.x-su.x)<c.h.x+.004&&Math.abs(c.pos.z-su.z)<c.h.z+.004&&c.pos.y+c.h.y>y0-.012&&c.pos.y-c.h.y<y0-.002)||mondo.raggio(su,giu,.03).length)A.push(Math.atan2(z,x))}
-    if(A.length<2)return false;A.sort((a,b)=>a-b);let m=A[0]+2*Math.PI-A[A.length-1];for(let i=1;i<A.length;i++)m=Math.max(m,A[i]-A[i-1]);return m<Math.PI*.97}
-  function sopra(b,alto){
-    for(const c of corpi)if(!c.sveglio&&!c.tolto&&!c.fisso&&c.pos.y>b.pos.y-b.h.y&&c.pos.y-c.h.y<alto+.012&&(c.pos.y>b.pos.y||c.R<b.R*.8)&&Math.abs(c.pos.x-b.pos.x)<b.h.x+.3*c.h.x&&Math.abs(c.pos.z-b.pos.z)<b.h.z+.3*c.h.z)sveglia(c,true);
+  /* Su cosa poggia, la prima volta che si sveglia: una griglia di punti sotto il fondo, ognuno con la superficie che ha sotto. L'oggetto si posa su quella più alta e i punti
+     dove c'è appoggio diventano suoi punti di contatto (gli spigoli da soli cadrebbero tra le doghe di un pallet o ai lati di un vaso stretto).
+     Risposta: 0 niente sotto, 1 il centro è fuori dall'appoggio (scopa contro il muro), 2 sta in piedi */
+  function posa(b){const V=[],tol=Math.min(.02,.004+b.h.y*.15);for(const m of b.me.children){const P=m.geometry.attributes.position.array;for(let i=0;i<P.length;i+=3)if(P[i+1]<-b.h.y+tol)V.push([P[i],P[i+2]])}
+    const inv=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),guscio=L=>{L=L.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const U=[];for(const R of [L,L.slice().reverse()]){const K=[];for(const p of R){while(K.length>1&&inv(K[K.length-2],K[K.length-1],p)<=1e-10)K.pop();K.push(p)}K.pop();U.push(...K)}return U};
+    const H=guscio(V);if(!H.length)return 0;let x0=9,x1=-9,z0=9,z1=-9;for(const [x,z] of H){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+    const in_=(H,x,z)=>H.length>2&&H.every((a,i)=>inv(a,H[(i+1)%H.length],[x,z])>=-1e-7),cx=(x0+x1)/2,cz=(z0+z1)/2,PT=H.filter((_,i)=>i%Math.ceil(H.length/12)===0).map(([x,z])=>[cx+(x-cx)*.97,cz+(z-cz)*.97]);
+    for(let i=0;i<7;i++)for(let k=0;k<7;k++){const x=x0+(x1-x0)*(i+.5)/7,z=z0+(z1-z0)*(k+.5)/7;if(in_(H,x,z))PT.push([x,z])}
+    const largo=Math.max(b.h.x,b.h.z),su=.015+largo*.03,giu=.012+largo*.1,A=[],p=V3(),d=V3().set(0,-1,0),sotto=corpi.filter(c=>c!==b&&!c.tolto&&Math.abs(c.pos.x-b.pos.x)<c.R+b.R&&Math.abs(c.pos.z-b.pos.z)<c.R+b.R&&Math.abs(c.pos.y+c.h.y-b.pos.y+b.h.y)<su+giu),reg=new Set();
+    for(const [x,z] of PT){p.set(x,-b.h.y,z).applyQuaternion(b.q).add(b.pos);const fondo=p.y;p.y+=su;let y=-1e9,chi=null;for(const k of mondo.raggio(p,d,su+giu))if(k.p?.y>y){y=k.p.y;chi=null}
+      for(const c of sotto){v1.copy(p).sub(c.pos).applyQuaternion(q2.copy(c.q).conjugate());const t=c.pos.y+c.h.y;if(Math.abs(v1.x)<c.h.x&&Math.abs(v1.z)<c.h.z&&t>y&&t<p.y&&t>fondo-giu){y=t;chi=c}}
+      if(y>-1e8){A.push([x,z,y-fondo]);if(chi)reg.add(chi)}}
+    if(!A.length)return 0;
+    const alto=Math.max(...A.map(a=>a[2])),B=A.filter(a=>a[2]>alto-Math.max(.004,Math.min(giu,b.h.y*.5))),G=guscio(B);b.pos.y+=alto;b.sotto=[...reg];
+    G.filter((_,i)=>i%Math.ceil(G.length/8)===0).forEach(([x,z])=>{const a=B.find(a=>a[0]===x&&a[1]===z);b.punti.push(V3().set(x,-b.h.y+a[2]-alto,z))});b.R=Math.max(b.R,...b.punti.map(p=>p.length()));
+    /* la stanza è disegnata, non misurata: un oggetto può entrare di un dito nel muro o nel vicino. Quei punti si accorciano e quel tanto con il vicino è permesso, altrimenti al
+       primo tocco salterebbe via. insieme: i riquadri si compenetrano (cose infilate, strette in fila), tra loro non si urtano */
+    b.insieme=new Set();for(const c of corpi)if(c!==b&&!c.tolto&&!b.sotto.includes(c)&&Math.min(b.h.x+c.h.x-Math.abs(b.pos.x-c.pos.x),b.h.y+c.h.y-Math.abs(b.pos.y-c.pos.y),b.h.z+c.h.z-Math.abs(b.pos.z-c.pos.z))>.015){b.insieme.add(c);c.tolto=true}
+    b.tolto=true;for(const p of b.punti){const l=p.length();if(l<1e-3)continue;d.copy(p).applyQuaternion(b.q).divideScalar(l);const k=mondo.raggio(b.pos,d,l)[0];if(k&&k.d<l-.001)p.multiplyScalar(Math.max(.15,(k.d-.001)/l))}b.tolto=false;for(const c of b.insieme)c.tolto=false;
+    b.pw=b.punti.map(V3);sfereMondo(b);b.agio=new Map();for(const c of corpi)if(c!==b&&!c.tolto&&c.pos.distanceTo(b.pos)<b.R+c.R){let m=0;for(const p of b.nel)for(const q of c.nel)m=Math.max(m,b.rs+c.rs-p.distanceTo(q));if(m>0)b.agio.set(c,m)}
+    return in_(G,0,0)?2:1}
+  function sopra(b,alto,spostato=false){
+    for(const c of corpi)if(!c.sveglio&&!c.tolto&&(!c.fisso||spostato)&&c.pos.y>b.pos.y-b.h.y&&c.pos.y-c.h.y<alto+.012&&(c.pos.y>b.pos.y||c.R<b.R*.8)&&Math.abs(c.pos.x-b.pos.x)<b.h.x+.3*c.h.x&&Math.abs(c.pos.z-b.pos.z)<b.h.z+.3*c.h.z){/* anche chi stava fermo perché legato a lui */if(c.fisso){if(c.pos.y<b.pos.y)continue;c.fisso=false}sveglia(c,true)}
     for(const R of rotti)for(const c of R.cocci)if(c&&!c.sveglio&&!c.tolto&&Math.abs(c.pos.x-b.pos.x)<b.R+c.R&&Math.abs(c.pos.z-b.pos.z)<b.R+c.R&&c.pos.y>b.pos.y-b.h.y&&c.pos.y<alto+.08){c.sveglio=true;c.fermo=0;c.veglia=0}}
   function sveglia(b,spinto=false){if(b.tolto||b.fisso)return false;if(b.sveglio){b.fermo=0;return true}
     if(quantiSvegli>=SVEGLI)return false;
@@ -61,7 +81,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     if(!b.verificato){b.verificato=true;v1.set(0,-1,0);let su=false;for(const [x,z] of [[0,0],[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]]){v2.set(x*b.h.x,0,z*b.h.z).applyQuaternion(b.q).add(b.pos);if(mondo.raggio(v2,v1,b.h.y+.02).some(k=>k.d>b.h.y-.012)){su=true;break}}
       if(!su){const y=b.pos.y-b.h.y;su=corpi.some(c=>c!==b&&!c.tolto&&c.pos.y+c.h.y>y-.012&&c.pos.y-c.h.y<y&&c.pos.y<b.pos.y&&Math.abs(c.pos.x-b.pos.x)<c.h.x+.2*b.h.x&&Math.abs(c.pos.z-b.pos.z)<c.h.z+.2*b.h.z)}
       if(!su){b.fisso=true;return false}}
-    const alto=b.pos.y+b.h.y;if(!b.me){stacca(b);if(!spinto&&!stabile(b)){b.fisso=true;return false}}b.sveglio=true;b.fermo=0;b.veglia=0;quantiSvegli++;
+    const alto=b.pos.y+b.h.y;if(!b.me){stacca(b);b.posa=posa(b);if(!spinto&&!b.posa){b.fisso=true;return false}}b.sveglio=true;b.fermo=0;b.veglia=0;quantiSvegli++;
     /* ciò che ci sta sopra o dentro resta senza appoggio */
     sopra(b,alto);
     return true}
@@ -75,8 +95,9 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
   function urto(b,forza){if(b.rompe&&!b.coccio&&forza>ROTTURA&&!b.daRompere){b.daRompere=true;daRompere.push(b);return}
     const t=performance.now();if(forza>.45&&t-b.suono>(b.coccio?160:70)){b.suono=t;suona({forza:b.coccio?forza*.35:forza,misura:b.R*2,sordo:!b.coccio&&!b.rompe,x:b.pos.x,y:b.pos.y,z:b.pos.z})}}
   /* contatto con qualcosa di fermo: rimbalzo solo se arriva forte, poi attrito */
-  function appoggio(b,r,n,rimbalzo=.22,mu=.5){const vn=velIn(b,r,v1).dot(n);if(vn>=0)return;
-    const j=-(1+(vn<-.5?rimbalzo:0))*vn/rigido(b,r,n);spinta(b,r,n,j);urto(b,-vn);
+  /* k: il contatto ricorda la spinta già data nel passo e può restituirne: senza, ogni punto spinge troppo e una bottiglia ferma comincia a dondolare finché cade */
+  function appoggio(b,r,n,rimbalzo=.22,mu=.5,k=null){const vn=velIn(b,r,v1).dot(n),prima=k?k[5]:0;if(vn>=0&&!prima)return;
+    const j=Math.max(-prima,-(1+(vn<-.5?rimbalzo:0))*vn/rigido(b,r,n));if(k)k[5]+=j;spinta(b,r,n,j);if(j<=0)return;urto(b,-vn);
     velIn(b,r,v1);v2.copy(v1).addScaledVector(n,-v1.dot(n));const l=v2.length();if(l>1e-4){v2.multiplyScalar(-1/l);const k=rigido(b,r,v2);spinta(b,r,v2,Math.min(l/k,mu*j))}}
 
   /* triangoli della mappa vicini a un corpo per questo fotogramma: [ax..cz, nx,ny,nz, d]; più le facce degli oggetti grandi */
@@ -84,8 +105,8 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
   function vicini(b,dt){const m=b.R+b.v.length()*dt+.03;bb.min.copy(b.pos).addScalar(-m);bb.max.copy(b.pos).addScalar(m);const L=[];
     const agg=(a,b2,c)=>{v1.subVectors(b2,a);v2.subVectors(c,a);n.crossVectors(v1,v2);const l=n.length();if(l<1e-9)return;n.divideScalar(l);L.push([a.x,a.y,a.z,b2.x,b2.y,b2.z,c.x,c.y,c.z,n.x,n.y,n.z,n.dot(a)])};
     mondo.triangoli(bb,agg);b.accanto=[];
-    for(const c of corpi){if(c===b||c.tolto)continue;const k=m+c.R+.04;if(Math.abs(c.pos.x-b.pos.x)>k||Math.abs(c.pos.y-b.pos.y)>k||Math.abs(c.pos.z-b.pos.z)>k)continue;
-      if(c.grande||c.fisso){const S=[];for(let i=0;i<8;i++)S.push(V3().set(i&4?c.h.x:-c.h.x,i&2?c.h.y:-c.h.y,i&1?c.h.z:-c.h.z).applyQuaternion(c.q).add(c.pos));for(const f of FACCE){agg(S[f[0]],S[f[1]],S[f[2]]);agg(S[f[0]],S[f[2]],S[f[3]])}}
+    for(const c of corpi){if(c===b||c.tolto||b.insieme?.has(c)||c.insieme?.has(b))continue;const k=m+c.R+.04;if(Math.abs(c.pos.x-b.pos.x)>k||Math.abs(c.pos.y-b.pos.y)>k||Math.abs(c.pos.z-b.pos.z)>k)continue;
+      if(c.grande||c.fisso||!c.sveglio&&b.sotto?.includes(c)){const S=[];for(let i=0;i<8;i++)S.push(V3().set(i&4?c.h.x:-c.h.x,i&2?c.h.y:-c.h.y,i&1?c.h.z:-c.h.z).applyQuaternion(c.q).add(c.pos));for(const f of FACCE){agg(S[f[0]],S[f[1]],S[f[2]]);agg(S[f[0]],S[f[2]],S[f[3]])}}
       if(!b.coccio)b.accanto.push(c)}
     b.tri=L}
   const dentro=(t,x,y,z)=>{/* il punto (sul piano) è nel triangolo? */for(let i=0;i<9;i+=3){const k=(i+3)%9,ex=t[k]-t[i],ey=t[k+1]-t[i+1],ez=t[k+2]-t[i+2],px=x-t[i],py=y-t[i+1],pz=z-t[i+2];
@@ -94,9 +115,12 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
   function mappa(b){cont.length=0;const c=b.pos;for(let i=0;i<b.punti.length;i++)b.pw[i].copy(b.punti[i]).applyQuaternion(b.q);
     for(const t of b.tri){const dc=c.x*t[9]+c.y*t[10]+c.z*t[11]-t[12];if(Math.abs(dc)>b.R)continue;const s=dc<0?-1:1;
       for(let i=0;i<b.pw.length;i++){const p=b.pw[i],dp=dc+p.x*t[9]+p.y*t[10]+p.z*t[11];if(dp*s>=0)continue;const u=dc/(dc-dp);
-        if(dentro(t,c.x+p.x*u,c.y+p.y*u,c.z+p.z*u))cont.push([i,s*t[9],s*t[10],s*t[11],-dp*s])}}
+        if(dentro(t,c.x+p.x*u,c.y+p.y*u,c.z+p.z*u))cont.push([i,s*t[9],s*t[10],s*t[11],-dp*s,0])}}
     let fuori=0,fx=0,fy=0,fz=0;
-    for(let giro=0;giro<(b.coccio?2:3);giro++)for(const k of cont){n.set(k[1],k[2],k[3]);appoggio(b,b.pw[k[0]],n);if(!giro&&k[4]>fuori){fuori=k[4];fx=k[1];fy=k[2];fz=k[3]}}
+    /* prima una spinta sola nel mezzo dei punti che poggiano: chi sta in piedi resta fermo, senza che un angolo spinga prima degli altri */
+    if(!b.coccio){let q=0;r.set(0,0,0);for(const k of cont)if(k[2]>.95){r.add(b.pw[k[0]]);q++}if(q>2){r.divideScalar(q);const M=[0,0,0,0,0,0];appoggio(b,r.clone(),n.set(0,1,0),.22,.5,M);for(const k of cont)if(k[2]>.95)k[5]=M[5]/q}}
+    b.pari=!b.pari;
+    for(let giro=0;giro<(b.coccio?2:4);giro++)for(let i=0;i<cont.length;i++){/* avanti e indietro: sempre lo stesso ordine farebbe girare l'oggetto */const k=cont[(giro&1)===(b.pari?1:0)?cont.length-1-i:i];n.set(k[1],k[2],k[3]);appoggio(b,b.pw[k[0]],n,.22,.5,k);if(!giro&&k[4]>fuori){fuori=k[4];fx=k[1];fy=k[2];fz=k[3]}}
     if(fuori>.0006){const s=Math.min(.01,(fuori-.0005)*.35);c.x+=fx*s;c.y+=fy*s;c.z+=fz*s}
     b.tocca=cont.length}
 
@@ -104,9 +128,9 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
   function oltre(b,ox,oy,oz){const c=b.pos;for(const t of b.tri){const d0=ox*t[9]+oy*t[10]+oz*t[11]-t[12],d1=c.x*t[9]+c.y*t[10]+c.z*t[11]-t[12];if(d0*d1>0||d0===d1)continue;const u=d0/(d0-d1);
       if(!dentro(t,ox+(c.x-ox)*u,oy+(c.y-oy)*u,oz+(c.z-oz)*u))continue;const s=d0<0?-1:1,k=s*.002-d1;c.x+=t[9]*k;c.y+=t[10]*k;c.z+=t[11]*k;const vn=b.v.x*t[9]+b.v.y*t[10]+b.v.z*t[11];if(vn*s<0){b.v.x-=t[9]*vn;b.v.y-=t[10]*vn;b.v.z-=t[11]*vn}}}
   const sfereMondo=b=>{for(let i=0;i<b.sfere.length;i++)b.nel[i].copy(b.sfere[i]).applyQuaternion(b.q).add(b.pos)};
-  function traLoro(a){for(const b of a.accanto){if(b.tolto||b.fisso||b.sveglio&&b.id<a.id)continue;const m=a.R+b.R;
+  function traLoro(a){for(const b of a.accanto){if(b.tolto||b.fisso||b.sveglio&&b.id<a.id||!b.sveglio&&a.sotto?.includes(b))continue;const m=a.R+b.R;
       if(Math.abs(a.pos.x-b.pos.x)>m||Math.abs(a.pos.y-b.pos.y)>m||Math.abs(a.pos.z-b.pos.z)>m)continue;
-      let meglio=0,A,B;for(const p of a.nel)for(const s of b.nel){const k=a.rs+b.rs-p.distanceTo(s);if(k>meglio){meglio=k;A=p;B=s}}
+      let meglio=a.agio?.get(b)||b.agio?.get(a)||0,A,B;const gia=meglio;for(const p of a.nel)for(const s of b.nel){const k=a.rs+b.rs-p.distanceTo(s);if(k>meglio){meglio=k;A=p;B=s}}
       if(!A)continue;n.subVectors(A,B);if(n.lengthSq()<1e-8)n.set(0,1,0);n.normalize();
       const ra=r.copy(A).addScaledVector(n,-a.rs).sub(a.pos).clone(),va=velIn(a,ra,V3());
       let rb=null;if(b.sveglio){rb=B.clone().addScaledVector(n,b.rs).sub(b.pos);va.sub(velIn(b,rb,v2))}
@@ -117,16 +141,28 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
         /* chi dorme si sveglia solo con un colpo vero, altrimenti fa da appoggio */
         if(!b.sveglio&&vn<-.35&&sveglia(b)){rb=B.clone().addScaledVector(n,b.rs).sub(b.pos)}
         if(b.sveglio&&rb){const j=-(1.25)*vn/(rigido(a,ra,n)+rigido(b,rb,n)),d=n.clone();spinta(a,ra,d,j);spinta(b,rb,d,-j);urto(a,-vn)}else appoggio(a,ra,n.clone(),.15,.3)}
-      const s=Math.min(.004,meglio*.15);a.pos.addScaledVector(n,b.sveglio?s/2:s);if(b.sveglio)b.pos.addScaledVector(n,-s/2)}}
+      const s=Math.min(.004,(meglio-gia)*.15);a.pos.addScaledVector(n,b.sveglio?s/2:s);if(b.sveglio)b.pos.addScaledVector(n,-s/2)}}
 
   /* ---------- rottura ---------- */
   /* taglia un poligono [vertici come vettori di numeri] con il piano n·p <= d (n sui primi tre numeri) */
   function taglia(L,nx,ny,nz,d){const out=[];for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length],da=a[0]*nx+a[1]*ny+a[2]*nz-d,db=b[0]*nx+b[1]*ny+b[2]*nz-d;if(da<=0)out.push(a);if(da<0&&db>0||da>0&&db<0){const t=da/(da-db);out.push(a.map((x,k)=>x+(b[k]-x)*t))}}return out}
   function rompi(b){b.tolto=true;if(b.sveglio)dormi(b);b.me.removeFromParent();
+    /* una pianta nel vaso è una mesh sola di migliaia di triangoli: tagliarla costa un decimo di secondo. L'orlo del vaso è dove, salendo, non c'è più superficie tutto attorno */
+    const pianta=b.me.children.find(m=>m.geometry.index.count>9000);let orlo=1e9;
+    if(pianta){const P=pianta.geometry.attributes.position.array,F=24,G=new Float32Array(F*8);for(let i=0;i<P.length;i+=3){const f=Math.min(F-1,Math.max(0,Math.floor((P[i+1]+b.h.y)/(2*b.h.y)*F))),k=f*8+(Math.floor((Math.atan2(P[i+2],P[i])/Math.PI+1)*4)&7);G[k]=Math.max(G[k],Math.hypot(P[i],P[i+2]))}
+      const giro=f=>Math.min(...G.subarray(f*8,f*8+8)),base=Math.max(giro(0),giro(1));let f=1;while(f<F&&giro(f)>base*.75)f++;if(f<F)orlo=-b.h.y+f/F*2*b.h.y}
     /* semi: punti a caso della superficie, lontani tra loro */
-    const P0=b.me.children.find(m=>m.userData.pezzi).geometry.attributes.position,SE=[];for(let k=0;k<COCCI;k++){let m=-1,sc=null;for(let g=0;g<6;g++){v1.fromBufferAttribute(P0,Math.random()*P0.count|0);const d=SE.length?Math.min(...SE.map(s=>s.distanceTo(v1))):Math.random();if(d>m){m=d;sc=v1.clone()}}SE.push(sc)}
-    const cocci=SE.map(()=>({P:[]})),mesh=[];
-    for(const me of b.me.children){const g=me.geometry,nomi=Object.keys(g.attributes),dim=nomi.map(k=>g.attributes[k].itemSize),I=g.index.array;nomi.sort((x,y)=>(y==='position')-(x==='position')||(y==='normal')-(x==='normal'));const DIM=nomi.map(k=>g.attributes[k].itemSize),OUT=[],CHI=[];
+    const P0=(pianta||b.me.children.find(m=>m.userData.pezzi)).geometry.attributes.position,SE=[];for(let k=0;k<COCCI;k++){let m=-1,sc=null;for(let g=0;g<6;g++){do v1.fromBufferAttribute(P0,Math.random()*P0.count|0);while(v1.y>orlo);const d=SE.length?Math.min(...SE.map(s=>s.distanceTo(v1))):Math.random();if(d>m){m=d;sc=v1.clone()}}SE.push(sc)}
+    const cocci=SE.map(()=>({P:[]})),mesh=[];if(pianta)cocci.push({P:[]});
+    for(const me of b.me.children){const g=me.geometry;
+      if(pianta){/* triangoli interi, ognuno al suo coccio; ciò che sta sopra l'orlo del vaso è la pianta, un pezzo solo */
+        const P=g.attributes.position.array,I=g.index.array,ix=new Uint32Array(I.length),da=[],chi=[],doppi=new Map();
+        for(let t=0;t<I.length;t+=3){const a=I[t]*3;let k=0,m=1e9;if(P[a+1]>orlo)k=COCCI;else for(let j=0;j<COCCI;j++){const s=SE[j],d=(P[a]-s.x)**2+(P[a+1]-s.y)**2+(P[a+2]-s.z)**2;if(d<m){m=d;k=j}}
+          for(let c=0;c<3;c++){const v=I[t+c],q=v*8+k;let u=doppi.get(q);if(u===undefined){u=da.length;doppi.set(q,u);da.push(v);chi.push(k);cocci[k].P.push(P[v*3],P[v*3+1],P[v*3+2])}ix[t+c]=u}}
+        const g2=new T.BufferGeometry();for(const nome in g.attributes){const a=g.attributes[nome],z=a.itemSize,A=new a.array.constructor(da.length*z);for(let i=0;i<da.length;i++)for(let e=0;e<z;e++)A[i*z+e]=a.array[da[i]*z+e];g2.setAttribute(nome,new T.BufferAttribute(A,z,a.normalized))}
+        g2.setIndex(new T.BufferAttribute(ix,1));const m=new T.Mesh(g2,me.material);m.castShadow=me.castShadow;m.receiveShadow=me.receiveShadow;m.renderOrder=me.renderOrder;m.frustumCulled=false;m.userData.gatta=true;b.o.st.add(m);
+        mesh.push({m,chi,p0:g2.attributes.position.array.slice(),n0:g2.attributes.normal?.array.slice()||null});continue}
+      const nomi=Object.keys(g.attributes),dim=nomi.map(k=>g.attributes[k].itemSize),I=g.index.array;nomi.sort((x,y)=>(y==='position')-(x==='position')||(y==='normal')-(x==='normal'));const DIM=nomi.map(k=>g.attributes[k].itemSize),OUT=[],CHI=[];
       const leggi=i=>{const v=[];nomi.forEach(k=>{const a=g.attributes[k];for(let e=0;e<a.itemSize;e++)v.push(a.array[i*a.itemSize+e])});return v};
       const VV=[];for(let i=0;i<g.attributes.position.count;i++)VV.push(leggi(i));const nrm=DIM[1]===3&&nomi[1]==='normal';
       /* le celle sono convesse: un triangolo coi tre vertici nella stessa ci sta tutto, senza tagli */
@@ -147,7 +183,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
     const R={st:b.o.st,mesh,cocci:[],sporco:true};
     cocci.forEach((c,k)=>{if(c.P.length<9){R.cocci.push(null);return}
       /* centro e misure del coccio; la forma resta nelle coordinate dell'oggetto intero */
-      bb.makeEmpty();for(let i=0;i<c.P.length;i+=3)bb.expandByPoint(v1.set(c.P[i],c.P[i+1],c.P[i+2]));const cl=bb.getCenter(V3()),h=bb.getSize(V3()).multiplyScalar(.5),P=c.P.map((x,i)=>x-cl.getComponent(i%3)),punti=estremi([P],h,4),rr=cl.clone().applyQuaternion(b.q),q=(h.x+h.y+h.z)/3,ine=2.5/(q*q+1e-6);
+      bb.makeEmpty();for(let i=0;i<c.P.length;i+=3)bb.expandByPoint(v1.set(c.P[i],c.P[i+1],c.P[i+2]));const cl=bb.getCenter(V3()),h=bb.getSize(V3()).multiplyScalar(.5),P=Float32Array.from(c.P,(x,i)=>x-cl.getComponent(i%3)),punti=estremi([P],h,4),rr=cl.clone().applyQuaternion(b.q),q=(h.x+h.y+h.z)/3,ine=2.5/(q*q+1e-6);
       const x={coccio:true,rotto:R,cl,h,R:Math.max(...punti.map(p=>p.length())),punti,pw:punti.map(V3),pos:rr.clone().add(b.pos),q:b.q.clone(),v:velIn(b,rr,V3()).multiplyScalar(.6),w:V3().set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(9),iM:1,mas:1,iI:V3().setScalar(ine),sveglio:true,fermo:0,suono:0,tolto:false};
       /* si apre: ogni coccio parte verso fuori */
       v1.set(rr.x,Math.abs(rr.y)*.3,rr.z).normalize().multiplyScalar(.35+Math.random()*.6);x.v.add(v1);x.v.y+=.25+Math.random()*.5;
@@ -209,7 +245,7 @@ export function creaOggetti(T,mondo,OGG,{suona=()=>{},fermi=()=>{}}={}){
       const S=corpi.filter(b=>b.sveglio);for(const R of rotti)for(const c of R.cocci)if(c?.sveglio)S.push(c);
       if(S.length){mosso=true;S.forEach(b=>vicini(b,dt));resto=Math.min(.1,resto+dt);
         while(resto>=PASSO){resto-=PASSO;for(const b of S)if(b.sveglio&&!b.daRompere)passo(b);if(quantiSvegli){for(const b of corpi)if(b.sveglio&&!b.tri){vicini(b,dt);S.push(b)}}}
-        const tocchi=new Set();for(const b of S){if(!b.sveglio)continue;if(b.coccio)tocchi.add(b.rotto);riposa(b,dt);if(b.me){/* si è spostato: chi ci stava sopra, se intanto dormiva, se ne accorge */if(!b.dove)b.dove=b.pos.clone();else if(b.dove.distanceTo(b.pos)>.015){b.dove.copy(b.pos);sopra(b,b.pos.y+b.h.y)}const s=stanza(b.o.st);b.me.position.copy(b.pos).applyMatrix4(s.inv);b.me.quaternion.copy(s.q).multiply(b.q)}}
+        const tocchi=new Set();for(const b of S){if(!b.sveglio)continue;if(b.coccio)tocchi.add(b.rotto);riposa(b,dt);if(b.me){/* si è spostato: chi ci stava sopra, se intanto dormiva, se ne accorge */if(!b.dove)b.dove=b.pos.clone();else if(b.dove.distanceTo(b.pos)>.015){b.dove.copy(b.pos);sopra(b,b.pos.y+b.h.y,true)}const s=stanza(b.o.st);b.me.position.copy(b.pos).applyMatrix4(s.inv);b.me.quaternion.copy(s.q).multiply(b.q)}}
         if(daRompere.length){rompi(daRompere.shift());tocchi.add(rotti[rotti.length-1])}
         tocchi.forEach(disegna)}
       else if(mosso){mosso=false;resto=0;fermi()}

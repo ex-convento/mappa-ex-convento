@@ -16,9 +16,9 @@ export function riconosci(T,S,dopo=false){
     const P=o.geometry?.attributes?.position;if(!P||P.isInterleavedBufferAttribute)return;const st=stanzaDi(o);if(!st||st===o)return;
     if(st.userData.amb==='esterno'||dopo&&(visti.has(o)||o.parent?.userData.gatta))return;
     if(!stanze.has(st))stanze.set(st,{pezzi:[],altre:[],conPezzi:false});if(o.userData.parti)stanze.get(st).conPezzi=true;
-    /* un modello piccolo (vaso, secchio) è un oggetto intero; le erbacce e le sedute della panca no */
-    let mo=o;while(mo&&!mo.userData.modello)mo=mo.parent;
-    if(mo&&!/weed|erba|seduta/.test(mo.userData.modello)){if(mo.userData.piccolo===undefined){const q=new T.Box3().setFromObject(mo).getSize(new T.Vector3());mo.userData.piccolo=Math.max(q.x,q.y,q.z)<=.7}
+    /* un modello piccolo (vaso, secchio) è un oggetto intero; le sedute della panca no */
+    let mo=o;while(mo&&!mo.userData.modello)mo=mo.parent;if(mo&&/weed|erba/.test(mo.userData.modello))return;   /* un prato è un riquadro di metri: terrebbe fermo tutto */
+    if(mo&&!/seduta/.test(mo.userData.modello)){if(mo.userData.piccolo===undefined){const q=new T.Box3().setFromObject(mo).getSize(new T.Vector3());mo.userData.piccolo=Math.max(q.x,q.y,q.z)<=.7}
       if(mo.userData.piccolo){stanze.get(st).pezzi.push([o,[[0,(o.geometry.index||P).count,0,false,'m'+mo.id,!/pot|vaso|tazza|cup|ceram|clay|aloe/.test(mo.userData.modello)]]]);return}}
     if(o.userData.parti)stanze.get(st).pezzi.push([o,o.userData.parti]);else stanze.get(st).altre.push(o)});
   const oggetti=[],tolti=new Map(),segna=(o,t)=>{let f=tolti.get(o);if(!f)tolti.set(o,f=new Uint8Array((o.geometry.index||o.geometry.attributes.position).count/3));f[t]=1};
@@ -54,15 +54,27 @@ export function riconosci(T,S,dopo=false){
     PA.forEach((a,i)=>celle(a,k=>{const L=griglia.get(k);if(!L){griglia.set(k,[i]);return}
       for(const j of L){if(visto[j]===i||j===i)continue;visto[j]=i;const b=PA[j];if(a.mobile&&b.mobile||a.gruppo&&b.gruppo)continue;const t=tocco(a,b);if(!t)continue;
         const [pl,py]=t,[su,giu]=a.y0>b.y0?[a,b]:[b,a],sopra=py<=.005&&su.y0>giu.y1-.0055;
-        if(a.mobile||b.mobile){const [p,mob]=a.mobile?[b,a]:[a,b];if(sopra&&p===su)p.poggia=true;else if(sopra){/* regge un mobile (gambe di una sedia, piedini) */if(pl>.004)p.fermo=true}else if(Math.min(pl,py)>(p.sottile?-.0015:typeof p.gruppo==='string'?.03:.0025))p.fermo=true;continue}
+        if(a.mobile||b.mobile){const [p,mob]=a.mobile?[b,a]:[a,b];if(sopra&&p===su)p.poggia=p.suMobile=true;else if(sopra){/* regge un mobile (gambe di una sedia, piedini) */if(pl>.004)p.fermo=true}else if(Math.min(pl,py)>(p.sottile?-.0015:typeof p.gruppo==='string'?.03:.0025))p.fermo=true;continue}
         if(sopra){su.poggia=true;if(su.sottile&&!giu.sottile&&!su.gruppo){unisci(i,j);continue}
           /* il centro è fuori da ciò che lo regge: non è appoggiato, è attaccato */
           (su.regge??=[]).push(j);const X=(su.x0+su.x1)/2,Z=(su.z0+su.z1)/2;if(X>giu.x0-.002&&X<giu.x1+.002&&Z>giu.z0-.002&&Z<giu.z1+.002)su.dritto=true;continue}
-        const lista=(a.sottile&&!a.gruppo)||(b.sottile&&!b.gruppo);if(Math.min(pl,py)>ATTACCO||lista)unisci(i,j)}
+        const lista=(a.sottile&&!a.gruppo)||(b.sottile&&!b.gruppo);/* due cose vicine disegnate un po' una dentro l'altra (barattoli in fila, tappi compresi) restano due */
+        const fianco=py>.0055&&(a.suMobile&&b.suMobile||a.tondo&&b.tondo)&&pl<.2*Math.min(a.x1-a.x0,a.z1-a.z0,b.x1-b.x0,b.z1-b.z0);
+        if(Math.min(pl,py)>ATTACCO&&!fianco||lista)unisci(i,j)}
       L.push(i)}));
-    PA.forEach((p,i)=>{if(!p.regge||p.dritto||p.gruppo||p.regge.some(j=>PA[j].gruppo))return;
+    const volume=p=>(p.x1-p.x0)*(p.y1-p.y0)*(p.z1-p.z0);
+    PA.forEach((p,i)=>{if(!p.regge||p.dritto||p.suMobile||p.gruppo||p.regge.some(j=>PA[j].gruppo||volume(p)>volume(PA[j])*.5))return;
       const x0=Math.min(...p.regge.map(j=>PA[j].x0)),x1=Math.max(...p.regge.map(j=>PA[j].x1)),z0=Math.min(...p.regge.map(j=>PA[j].z0)),z1=Math.max(...p.regge.map(j=>PA[j].z1)),X=(p.x0+p.x1)/2,Z=(p.z0+p.z1)/2;
       if(p.regge.length<2||X<x0||X>x1||Z<z0||Z>z1)p.regge.forEach(j=>unisci(i,j))});
+    /* chi non poggia su niente ma sfiora un oggetto (manico del secchio, anello di fil di ferro sull'attrezzo) è una sua parte */
+    for(let g=0;g<2;g++){const GR=new Map();PA.forEach((p,i)=>{const k=cima(i);let c=GR.get(k);if(!c)GR.set(k,c={k,L:[],su:false,v:0,m:0,y:1e9});c.L.push(p);c.y=Math.min(c.y,p.y0);c.v+=volume(p);c.m=Math.max(c.m,p.x1-p.x0,p.y1-p.y0,p.z1-p.z0);if(p.mobile||p.fermo||p.suMobile||p.gruppo||p.regge?.some(j=>cima(j)!==k))c.su=true});
+      const D=.004;for(const c of [...GR.values()]){if(c.su||c.m>.45)continue;let meglio=null,quanto=0;const conta=new Map();
+        for(const p of c.L){const v=new Set();celle(p,k=>griglia.get(k)?.forEach(j=>v.add(j)));for(const j of v){const q=PA[j],k=cima(j);if(k===c.k||q.mobile||q.gruppo)continue;
+          const t=Math.min(p.x1-q.x0,q.x1-p.x0,p.y1-q.y0,q.y1-p.y0,p.z1-q.z0,q.z1-p.z0)+D;if(t<=0)continue;const X=(p.x0+p.x1)/2,Z=(p.z0+p.z1)/2;
+          /* impilati (piatti, ciotole, libri): uno sopra l'altro, larghi: restano due cose. Un manico è largo e sottile */
+          if(Math.min(p.x1-p.x0,p.z1-p.z0)>.025&&X>q.x0&&X<q.x1&&Z>q.z0&&Z<q.z1&&Math.min(p.y1,q.y1)-Math.max(p.y0,q.y0)<.5*Math.min(p.y1-p.y0,q.y1-q.y0))continue;
+          const e=GR.get(k);if(!e||e.m*1.3<c.m||c.y<e.y+.02)continue;   /* stesso piano: sono solo vicini */conta.set(k,(conta.get(k)||0)+t)}}
+        for(const [k,t] of conta)if(t>quanto){quanto=t;meglio=k}if(meglio!==null)unisci(meglio,c.k)}}
     const M=new Map();PA.forEach((p,i)=>{const k=cima(i);if(!M.has(k))M.set(k,[]);M.get(k).push(p)});const nuovi=[];
     for(const L of M.values()){const dich=L.some(p=>p.gruppo),aMano=L.some(p=>typeof p.gruppo==='number'&&p.gruppo);if(L.some(p=>p.mobile)||!aMano&&L.some(p=>p.fermo))continue;
       const b={x0:1e9,y0:1e9,z0:1e9,x1:-1e9,y1:-1e9,z1:-1e9};let tri=0,torniti=0,metallo=0;for(const p of L){for(const k of['x','y','z']){b[k+0]=Math.min(b[k+0],p[k+0]);b[k+1]=Math.max(b[k+1],p[k+1])}tri+=p.n;if(p.tipo===1)torniti+=p.n;if(p.metallo)metallo+=p.n}
