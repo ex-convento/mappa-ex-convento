@@ -711,3 +711,12 @@ Francesco, sul filmato del giro 176: «uno strazio aspettare così tanto […] u
 - **Rotta** in `ROTTA` (secondi e punti), punti guardati in `GUARDA`, velocità in `RITMO`. `tools/verifica/volo.js` con `URTI=1` dice dove si passa a meno di 28 cm da qualcosa: solo la porticina.
 - **Porta in cima alla scala del Deposito:** le ante sono due pezzi col cardine (`anteP5`) e si aprono al passaggio; il muro dietro ha il suo vano. Fuori dal volo tutto è chiuso come prima.
 - Si parte solo quando tutto è arrivato e i programmi grafici sono pronti, per non avere scatti.
+
+## Giro 178 — il volo più fluido (26/12/2026)
+Francesco, dopo aver provato il volo sul suo iPhone: «Va un po' a scatti». Misurato qui che cosa si disegnava lungo la rotta:
+- **Stanze che non si vedono:** da fuori e dai forni si disegnavano anche tutte le sale chiuse (fino a 1 191 000 triangoli, 524 pezzi). Ora in ogni tratto si accendono solo quelle che si vedono (`SI_VEDE` nel motore): da fuori 546 000, nelle sale per lo più 250–550 000, picco circa 830 000 tornando dallo Studio. `CONFRONTA=1 node tools/verifica/volo.js` ridisegna ogni secondo con tutto acceso e conta i punti diversi.
+- **Prima volta che una sala entra in vista:** il telefono si fermava a caricarla. Ora, coperta da «Preparo il volo…», la rotta si fa una volta per intero prima di partire.
+- **Ombre:** si rifacevano due volte in volo cambiando riquadro. Ora un riquadro solo (il quinto), fatto alla partenza.
+- **Conti a ogni fotogramma** su muri, porte e pezzi coperti: in volo non servono, strada corta (`fotogrammaVolo`).
+- **Qualità scelta dal telefono:** nei punti più pesanti si misura il tempo tra due immagini; si tiene la definizione più alta che regge i 60 al secondo, altrimenti 30 regolari. Registrando, sempre 30.
+- **Alla fine** si legge quante immagini al secondo e quanti scatti: Francesco può mandare la schermata. Qui, senza scheda grafica, la fluidità vera non si può provare.
