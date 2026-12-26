@@ -29,9 +29,9 @@ const terreno=new THREE.MeshStandardNodeMaterial({roughness:1});
   const filoV=T.mix(q.x.mul(0).add(X0).add(q.y.sub(ZE).mul((LO(ZT)-X0)/(ZT-ZE))),q.y.sub(ZT).mul(.3295).add(LO(ZT)),T.step(ZT,q.y)),
     dentro=T.step(ZE,q.y).mul(T.step(q.y,ZR-.1)).mul(T.step(T.mix(T.float(-11.2),T.float(-11.65),T.step(ZT,q.y)),q.x)).mul(T.step(q.x,filoV.sub(.1)));
   col=T.mix(col,T.vec3(.28,.235,.18).mul(c.mul(.16).add(b.mul(.12)).add(filo.sub(1).mul(.12)).add(1)),dentro);
-  /* ?pianta=1 (giro 171, prova per Francesco): a terra la pianta dei muri in pietra chiara, dove i muri tolti lasciavano strisce grigie. Interni delle sale
+  /* giri 171 e 172 (?pianta=0 la toglie): a terra la pianta dei muri in pietra chiara, dove i muri tolti lasciavano strisce grigie. Interni delle sale
      [x0, x1, z0, z1] in coordinate della mappa; Laboratorio e Deposito hanno la parete est obliqua (LO è la faccia di fuori). Il Deposito arriva a 8,3: dietro il suo muro è spesso un metro e mezzo. Muro = entro SPM metri da una sala, o lungo il perimetro */
-  if(M.Q?.get('pianta')==='1'){const SPM=.62,x=q.x,z=q.y,mx=(...L)=>L.reduce((a,b)=>T.max(a,b)),mn=(...L)=>L.reduce((a,b)=>T.min(a,b)),
+  if(M.Q?.get('pianta')!=='0'){const SPM=.62,x=q.x,z=q.y,mx=(...L)=>L.reduce((a,b)=>T.max(a,b)),mn=(...L)=>L.reduce((a,b)=>T.min(a,b)),
       sala=([a,b,c,e])=>mx(b===null?x.sub(filoV.sub(.35)).mul(.95):x.sub(b),T.float(a).sub(x),T.float(c).sub(z),z.sub(e)),
       dist=mn(...[[-5.32,-1.12,-19.05,-11.9],[-5.75,-1,-11.9,-3.79],[-5.95,null,-2.5,2.5],[-6,null,2.9,8.3],[-6,-4.95,7.7,8.95],[-11.81,-6.91,-2.79,1.28],[-10.93,-7.55,1.2,2.11],[-9.81,-8.55,-3.16,-2.7]].map(sala)).toVar(),
       giro=mn(z.sub(ZE),T.float(ZR-.1).sub(z),x.sub(T.mix(T.float(-11.2),T.float(-11.65),T.step(ZT,z))),filoV.sub(.1).sub(x)).toVar(),fw=T.fwidth(x).add(T.fwidth(z)).mul(.7).add(.004).toVar(),

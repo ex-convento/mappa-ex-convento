@@ -39,3 +39,5 @@ Metodo emerso lavorando sul Laboratorio (il perché delle scelte è in `docs/PER
 ## Collegare i forni al gestionale (dopo)
 
 Quando la stanza dei forni esiste: ogni forno diventa un elemento cliccabile la cui scheda legge dal gestionale delle cotture (endpoint Apps Script che restituisce JSON) cosa c'è dentro e a che punto è la cottura.
+
+- **Pianta dei muri (giro 172):** aggiungere l'interno della stanza nuova all'elenco della pianta in `prova/stanze/dintorni.js`, in coordinate della mappa.
