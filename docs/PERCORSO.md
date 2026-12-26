@@ -757,3 +757,10 @@ Francesco: «fai fare un test a un agente indipendente e migliora tutto quello c
 - **Telefono lento:** corsa e salto uguali da 10 a 120 fotogrammi al secondo (passi fissi). Le collisioni si preparano durante il caricamento, non al primo avvicinamento; una rottura per fotogramma; la memoria delle cose rotte si libera.
 - **Levetta** che spariva girando il telefono: torna al suo posto.
 - **Resta:** alcune bottiglie strette e cose sul bordo cadono al primo tocco; le ombre calcolate restano dov'erano. Fluidità e suoni su un iPhone vero da provare.
+
+## Giro 183 — volo: niente stanze che si accendono a vista (26/12/2026)
+Francesco sul giro 180: «Molto meglio, però nella fase iniziale fino all'ingresso in Lab si nota che le stanze stanno ancora caricando, e nella fase finale verso 1:02 le luci della zona forni sembrano spegnersi durante lo zoom out».
+- **Causa, la stessa per entrambi:** non stava caricando niente. Per alleggerire, il volo accende solo le stanze vicine (`SI_VEDE` nel motore), ma dalla porticina si vede in fila fino al Deposito: Laboratorio e Deposito comparivano strada facendo, e in salita i forni si spegnevano di colpo a 12 metri di quota.
+- **Correzione:** forni e giardino sempre accesi davanti al convento; Patio, Laboratorio e Deposito si accendono a 5,2 s, quando la camera non è ancora allineata alla porticina e non si vedono. Corretto anche il Deposito, che si spegneva per un attimo a 51–52 s mentre gli si passa accanto.
+- **Controllo:** confronto con tutte le stanze accese appena prima e dopo ogni cambio, più l'intero inizio e l'intera fine, al tramonto; punti scelti anche di giorno e di sera. Al massimo 27 punti diversi su 90 000. `ISTANTI='5.16 5.24' CONFRONTA=1 node tools/verifica/volo.js 1 18.4` prova solo gli istanti indicati.
+- **Costo:** da lontano circa 150 pezzi (tenendo tutto acceso erano 330), tra 5 e 9 secondi circa 300. Da provare sull'iPhone se lì resta fluido.
