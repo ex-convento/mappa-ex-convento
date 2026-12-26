@@ -42,3 +42,5 @@ Calcolo unico delle camere di nove immagini (stessi punti visti da più posizion
 - Il lampadario del bar nelle foto non si distingue: forma e misura (44 cm) dalla descrizione di Francesco.
 - Palco, gazebo e sedute ci sono sempre (Francesco, giro 167).
 - **Da confermare con Francesco:** nome della porta del portale (P7); dove portano le due porte in cima alle scale; superficie (stimata).
+
+- **Giro 170:** quota del terreno, ciglio ed estremi del retro solo in `giardino_muri.js`; chiusa la fessura accanto al portale; foglie disegnate dopo i muri.

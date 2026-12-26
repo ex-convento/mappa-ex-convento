@@ -65,3 +65,5 @@ Si toccano da soli anche: estintore, tamburi, finestra. Nomi e descrizioni sono 
 | 6 stampi | 1 da 1,02 m, obliquo | 0,77 · 1,42 · 2,03 · 2,64 |
 | 8 vuoto (nord-est) | 1 da 0,92 m | 0,78 · 1,20 · 1,57 · 1,97 · 2,40 |
 - **Giro 167:** luce ricalcolata con la finestrella di nuovo aperta nel calcolo: via le macchie di giorno su pavimento e muri.
+
+- **Giro 170:** P5 con il telaio, scala piena sotto, ultimi due gradini sul lato nord; architravi e soglie di P1 e P2 schiarite.

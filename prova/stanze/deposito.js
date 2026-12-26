@@ -105,19 +105,23 @@ pedana([[X0,2.88],[-4.1,2.88],[-4.1,4.12],[-4.72,4.12],[-4.72,5.5],[XS,5.5],[XS,
 /* due gradini verso il pianerottolo */
 pedana([[-4.72,4.12],[-4.41,4.12],[-4.41,5.02],[-4.72,5.02]],.39,MURO);pedana([[-4.41,4.12],[-4.1,4.12],[-4.1,5.02],[-4.41,5.02]],.195,MURO);
 /* scala: 12 alzate intonacate, pedate in pietra con un filo di sporgenza */
-{const n=12,a=(2.62-PED)/n,z0=5.12,p=(8.45-z0)/(n-1),alz=[],ped=[],W=XS-X0,xc=(XS+X0)/2;
+{const n=12,a=(2.62-PED)/n,z0=5.12,p=(8.45-z0)/(n-1),alz=[],ped=[],pieno=[],W=XS-X0,xc=(XS+X0)/2;
   for(let i=0;i<n;i++){const y=PED+a*(i+1),z=z0+p*i,d=i===n-1?ZF-z:p;
     const g=new THREE.BoxGeometry(W,a+.02,d+.02);g.translate(xc,y-a/2-.03,z+d/2);alz.push(uvMetri(g));
-    const t=new THREE.BoxGeometry(W,.035,d+.03);t.translate(xc,y-.0175,z+d/2-.012);ped.push(uvMetri(t))}
-  alz.forEach(g=>metti(S,g,MURO));ped.forEach(g=>metti(S,g,PAV))}
+    const t=new THREE.BoxGeometry(W,.035,d+.03);t.translate(xc,y-.0175,z+d/2-.012);ped.push(uvMetri(t));
+    if(z+d<Z1+.1&&i)pieno.push(uvMetri(new THREE.BoxGeometry(W-.02,y-a-.05,d).translate(xc,(y-a-.05)/2,z+d/2+.02)))}   /* sotto è piena: togliendo il muro ovest i gradini stavano a mezz'aria (giro 170) */
+  pieno.forEach(g=>metti(S,g,MURO));
+  /* gli ultimi due gradini stanno oltre il muro nord: vanno via con lui, o restano appesi in aria (giro 170) */
+  const fuori=g=>{g.computeBoundingBox();return(g.boundingBox.min.z+g.boundingBox.max.z)/2>Z1};
+  [[alz,MURO],[ped,PAV]].forEach(([L,m])=>L.forEach(g=>{const o=metti(S,g,m);if(fuori(g))lato(o,'nord')}))}
 
 /* ---------- cose fisse: battiscopa, porta, finestra, binario ---------- */
 const BATT={c:0x6d5a45,r:.5,u:.5,p:.5},LEGNO={c:0x3a2219,r:.6,u:.7,p:.3,g:[.9,0,0]},BIANCO={c:0xf3f2ee,r:.4,u:.1,p:.3},INFISSO={c:0x2b2230,r:.5,u:.5,p:.4};
 {const p=pezzi(),b=(x0,z0,x1,z1)=>{const l=Math.hypot(x1-x0,z1-z0);p.b(l,.075,.014,BATT,(x0+x1)/2,0,(z0+z1)/2,[-Math.atan2(z1-z0,x1-x0)])};
   b(-4.1,NB-.006,EB,NB-.006);b(EB-.006,SB,EB-.006,NB);b(3.77,SB+.006,EB,SB+.006);b(-3.08,SB+.006,2.51,SB+.006);b(-3.08-.006,2.9,-3.08-.006,SB);b(-4.1+.006,2.9,-4.1+.006,4.12);b(2.51+.006,2.9,2.51+.006,SB);b(3.77-.006,2.9,3.77-.006,SB);b(-4.1+.006,5.02,-4.1+.006,NB);
   p.mesh()}
-/* porta in cima alla scala: due ante di legno scuro con una stanga */
-{const p=pezzi();p.b(.98,1.9,.05,LEGNO,-5.475,2.62,ZF-.04);[-.25,.25].forEach(x=>[.12,1.02].forEach(y=>p.b(.38,.76,.02,LEGNO,-5.475+x,2.62+y,ZF-.07)));p.b(.012,1.9,.06,0x0d0807,-5.475,2.62,ZF-.045);p.b(.05,1.0,.025,{c:0x7c5232,r:.6,g:[1,0,0]},-5.42,2.95,ZF-.085);
+/* porta in cima alla scala: due ante di legno scuro con una stanga, e il telaio che chiude fino ai muri (restava una fessura di 3 cm, giro 170) */
+{const p=pezzi();[-5.985,-4.962].forEach(x=>p.b(.05,1.93,.07,LEGNO,x,2.62,ZF-.035));p.b(1.07,.05,.07,LEGNO,-5.475,4.51,ZF-.035);p.b(.98,1.9,.05,LEGNO,-5.475,2.62,ZF-.04);[-.25,.25].forEach(x=>[.12,1.02].forEach(y=>p.b(.38,.76,.02,LEGNO,-5.475+x,2.62+y,ZF-.07)));p.b(.012,1.9,.06,0x0d0807,-5.475,2.62,ZF-.045);p.b(.05,1.0,.025,{c:0x7c5232,r:.6,g:[1,0,0]},-5.42,2.95,ZF-.085);
   lato(p.mesh(),'nord')}
 /* finestra: infisso scuro in fondo alla nicchia, davanzale inclinato; il vetro lascia passare il sole (non fa ombra) */
 const VETRO=new THREE.MeshStandardNodeMaterial({color:0x33414c,roughness:.2,emissive:0xc9dcee,emissiveIntensity:1});
@@ -134,7 +138,7 @@ const VETRO=new THREE.MeshStandardNodeMaterial({color:0x33414c,roughness:.2,emis
 const LENTE=new THREE.MeshStandardNodeMaterial({color:0xfff3c4,emissive:0xffe2ae,emissiveIntensity:.3});
 {const p=pezzi(),{y,x0,x1,z0,z1}=BIN,xe=x1+.12,bar=(a,b,c,d)=>p.b(Math.hypot(c-a,d-b),.035,.04,BIANCO,(a+c)/2,y,(b+d)/2,[-Math.atan2(d-b,c-a)]);
   bar(x0,z0,x1,z0);bar(x0,z1,xe,z1);bar(x0,z0,x0,z1);bar(x1,z0,xe,z1);
-  for(let x=x0+.7;x<x1;x+=2.1)[z0,z1].forEach(z=>{const h=vy(z)-y;p.c(.003,h,0x555555,x,y,z,{seg:4})});
+  for(let x=x0+.7;x<x1;x+=2.1)[z0,z1].forEach(z=>{const h=vy(z)-y;p.c(.003,h,0x9a968f,x,y,z,{seg:4})});
   [...FARETTI,[-1.6,3.36,.7,0],[3.4,7.05,-.6,0]].forEach(([x,z,ax,az],i)=>{p.b(.03,.1,.03,BIANCO,x,y-.1,z);
     const a=new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize(),r=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,-1,0),a),'YXZ'),c=new THREE.Vector3(x,y-.12,z);
     /* corpo a campana: stretto dietro, largo davanti */

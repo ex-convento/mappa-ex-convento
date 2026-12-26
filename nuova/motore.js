@@ -543,7 +543,8 @@ function frame(t){
         else if(w.tetto==='muro'&&w.copre.length>1&&CONFINI.length)op=confineDi(w).k;
         else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
           const mio=w.copre.includes(cur.id)||!!w.davanti?.includes(cur.id);
-          op=w.copre.some(id=>qui.includes(id))?1:(mio?[...w.copre,cur.id]:w.davanti?[]:w.copre).some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?(mio?kMio:kEst):1}
+          op=w.copre.some(id=>qui.includes(id))||w.me.userData.aTerra&&!lato?1:   /* strada, scarpate e muretto del vicolo (aTerra): dall'alto non coprono niente, e sparendo a tratti la strada restava tagliata (giro 170) */
+            (mio?[...w.copre,cur.id]:w.davanti?[]:w.copre).some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?(mio?kMio:kEst):1}
         else op=w.tetto?(high&&!lato?0.04:kTet):kEst;
         fade(w.me,op);svanisci(w.me,op<=0.05&&[].concat(w.me.material)[0].opacity<=0.05);return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
@@ -698,7 +699,7 @@ function soloLuci(a,o){const L=a.soloLuci;if(!L)return;const n=GRUPPILUCI[L.join
 let prepara=null;const preparaTardi=m=>{if(!prepara||!m.visible)return;m.visible=false;return prepara(m).catch(e=>console.warn('compileAsync',e)).then(()=>{m.visible=true;sporco=true})};
 const attrezziDi=a=>a.A||(a.A=AT.attrezzi({R,S:a.grp,telefono,sporca,smusso:Q.get('smusso')!=='0',dopoModello:m=>{m.updateMatrixWorld(true);classificaLati(a,m);AT.stessiIngredienti(m);soloLuci(a,m);sporca();return a.pronta&&preparaTardi(m)},dopoModelli:ombre}));
 async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.children);
-  a.LATI=AT.preparaLati(st.lati);
+  a.LATI=AT.preparaLati(st.lati);if(st.suolo)a.def.suolo=st.suolo;
   const A=attrezziDi(a);a.catturaRiflessi=A.catturaRiflessi;
   /* M.mappa: la stanza sa di stare nella mappa unica (niente scorci oltre le porte: ci sono le stanze vere); i fondali restano sempre visibili */
   const M={THREE,...A,S:a.grp,R,cam,Q,telefono,mappa:true,lato:AT.lato,fondale:()=>{},sporca,ombre,

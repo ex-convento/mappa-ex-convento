@@ -163,3 +163,5 @@ Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratori
 
 ## Giro 162
 - Scaffale (8), spianatrice (9) e tornio alto (12) usano `lab_dettagli.webp` (`python3 tools/dettagli_lab.py prova/texture`) tramite `prova/stanze/laboratorio_dettagli.js`. Ogni ripiano è fatto di due mesh, oggetti ed etichette, tutte e due in `sl.meshes`.
+
+- **Giro 170:** soglie e architravi senza righe scure; attacchi dei faretti grigi.
