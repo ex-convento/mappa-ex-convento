@@ -764,3 +764,10 @@ Francesco sul giro 180: «Molto meglio, però nella fase iniziale fino all'ingre
 - **Correzione:** forni e giardino sempre accesi davanti al convento; Patio, Laboratorio e Deposito si accendono a 5,2 s, quando la camera non è ancora allineata alla porticina e non si vedono. Corretto anche il Deposito, che si spegneva per un attimo a 51–52 s mentre gli si passa accanto.
 - **Controllo:** confronto con tutte le stanze accese appena prima e dopo ogni cambio, più l'intero inizio e l'intera fine, al tramonto; punti scelti anche di giorno e di sera. Al massimo 27 punti diversi su 90 000. `ISTANTI='5.16 5.24' CONFRONTA=1 node tools/verifica/volo.js 1 18.4` prova solo gli istanti indicati.
 - **Costo:** da lontano circa 150 pezzi (tenendo tutto acceso erano 330), tra 5 e 9 secondi circa 300. Da provare sull'iPhone se lì resta fluido.
+
+## Giro 184 — volo: il giorno è alle nove (26/12/2026)
+Francesco: «Di notte adesso funziona bene. Di giorno, scegli un orario con una luce più calda e con un angolo di ombre più interessante».
+- **«Giorno» passa da mezzogiorno alle 9:00.** Confrontati otto orari negli stessi punti del volo. La facciata guarda a sud: a mezzogiorno il sole la prende di fronte, piatta. Di mattina arriva di lato: muro sul vicolo arancio, ombra lungo la strada, sagoma della finestra sulla parete del Laboratorio, taglio diagonale di sole nel giardino. Alle 8:30 fuori è ancora più caldo, ma giardino e Laboratorio perdono il sole; alle 17 c'è una bella diagonale sulla chiesa, ma vicolo, giardino e sale restano spenti, e somiglia al tramonto. Il Patio di mattina è in ombra.
+- **Siepe blu a 0:43** (c'era a ogni ora): le foglie, mezze trasparenti per poter sfumare con i muri, si tingevano del cielo. Nel volo niente sfuma, quindi tornano piene (`fondiPerVolo`). La mappa normale non cambia.
+- **L'ora scelta ora vale subito:** «Giorno» risultava premuto, ma finché non lo si toccava il volo partiva con la luce delle 11.
+- Orario di partenza della mappa normale: sempre le 11.

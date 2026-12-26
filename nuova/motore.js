@@ -462,6 +462,8 @@ function fondiPerVolo(){if(fuso||Q.get('fondi')==='0')return;fuso=true;const nid
     firmaM=m=>{const o0=m.userData.op0??1,velo=m.transparent&&!(o0===1&&m.opacity>.97);if(velo||m.emissiveMap||m.emissive?.getHex()&&!m.emissiveNode)return m.uuid;
       return[m.type,m.transparent,m.color?.getHex(),m.emissive?.getHex(),m.emissiveIntensity,m.roughness,m.metalness,m.side,m.alphaTest,m.vertexColors,m.flatShading,m.normalScale?.x,m.normalScale?.y,m.bumpScale,m.envMapIntensity,...['map','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap','alphaMap'].map(k=>tela(m[k])),...NODI.map(k=>id(m[k])),m.userData.vena].join()},
     firmaG=g=>Object.keys(g.attributes).sort().map(k=>{const a=g.attributes[k];return a.isInterleavedBufferAttribute?null:k+a.itemSize+a.normalized+a.array.constructor.name}).join()+!!g.index;
+  /* foglie: mezze trasparenti (devono poter sfumare con i muri) si tingevano del cielo dietro, blu; qui niente sfuma, e tornano piene (giro 184) */
+  S.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(m.alphaTest>0&&m.transparent&&!m.opacityNode&&(m.userData.op0??1)===1&&m.opacity>.97){m.transparent=false;m.needsUpdate=true}})});
   let prima=0,dopo=0;S.updateMatrixWorld(true);
   Object.values(AMB).forEach(a=>{const per=new Map(),inv=a.grp.matrixWorld.clone().invert();
     a.grp.traverseVisible(o=>{const g=o.geometry,m=o.material;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(m)||o.children.length||o.name?.startsWith('anteP5')||o.renderOrder||!o.frustumCulled||o.customDepthMaterial||Object.keys(g.morphAttributes).length||!o.layers.isEnabled(0)||!(g.attributes.position.array instanceof Float32Array))return;   /* non i modelli compressi: con i numeri interi, spostarli li deforma */
