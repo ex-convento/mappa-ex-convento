@@ -827,7 +827,7 @@ Francesco: «il modello sembra molto figo, semplificalo se possibile senza rinun
 - **Archivio a parte, non nel gestionale:** chiunque può scrivere nella classifica, e non deve poter scrivere dove ci sono cassa e soci. È un Foglio Google con `tools/classifica.gs` (istruzioni: `docs/CLASSIFICA.md`). Finché `ARCHIVIO` in `gatta/classifica.js` è vuoto, la classifica non si vede.
 - **Orme:** sull'iPhone l'emoji è grigio scura e sul nero non si vedeva: ora sono disegnate, arancio. «Chiudi» resta in cima mentre si scorre.
 - **Difetto trovato provando:** tra due doghe Totore vibrava per sempre, quindi non si sedeva e il conto dei danni non si apriva. Ora, provate tutte le direzioni, si ferma.
-- iPhone vero e Google da provare.
+- **Accesa il 27/12/2026:** il foglio è nel Drive di Francesco. Provata davvero: entrare, record, nome già preso, togliersi. iPhone vero da provare.
 
 ## Giro 191 — la vista esplosa (27/12/2026)
 Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in ogni singola stanza»; poi: «continua con l'esplosione».
