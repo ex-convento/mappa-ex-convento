@@ -810,3 +810,11 @@ Francesco: far vedere «di come a poco abbiamo ridato vita a questo spazio», al
 - **Luce delle sale vuote** in `storia/luce/`: con quella di oggi restavano a terra le ombre dei tavoli. Si rifà con `tools/storia/luce_vuota.js`. Un'immagine in più nei materiali di quelle sale, solo in questa pagina.
 - **Sporco e sterpaglie sono immaginati:** in basso c'è sempre scritto che il «prima» è una ricostruzione. Testi in `contenuti/storia.json`.
 - **Prove:** `tools/storia/scatti.js` (immagini a istanti scelti). iPhone vero da provare: tempo di apertura e fluidità.
+
+## Giro 189 — «prima e dopo»: una ripresa sola e gli oggetti sospesi (27/12/2026)
+Francesco: «Non mi piace molto l'effetto luce e i tagli secchi da una stanza all'altra, fai qualcosa di più figo». E: quanto sarebbe difficile una vista esplosa di tutti gli oggetti di ogni stanza.
+- **Via la riga di luce e le dissolvenze.** La camera segue la rotta del volo da drone (`nuova/volo.js`), senza stacchi: portone, forni, Patio, Laboratorio, Studio, Deposito, scala, giardino, e la facciata dall'alto. In ogni ambiente si ferma su un'inquadratura sua (`cam`, `mira` in `AMBIENTI`).
+- **Vista esplosa al posto dell'onda:** lo sporco si scioglie a chiazze, foglie e calcinacci fanno un mulinello, gli oggetti compaiono sospesi e distanziati, poi scendono al loro posto, i mobili per primi. I faretti si accendono intanto.
+- **Oggetti riconosciuti da soli** (`raggruppa`): circa 2 200, dai pezzi che si toccano; ciò che è appoggiato su un mobile è un oggetto a sé. I posti in aria (`sospendi`) si calcolano all'apertura: si spingono finché c'è spazio, dentro la stanza e lontano dalla camera.
+- **Controllato:** nessun passaggio della camera attraverso muri o mobili; giri mai oltre 150 gradi al secondo.
+- **Vista esplosa nella mappa:** ora è fattibile, perché oggetti e posti in aria ci sono già. Da decidere con lui se e come farla (stanza, tocco sull'oggetto per la scheda).
