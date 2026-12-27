@@ -827,7 +827,7 @@ Francesco: «il modello sembra molto figo, semplificalo se possibile senza rinun
 - **Archivio a parte, non nel gestionale:** chiunque può scrivere nella classifica, e non deve poter scrivere dove ci sono cassa e soci. È un Foglio Google con `tools/classifica.gs` (istruzioni: `docs/CLASSIFICA.md`). Finché `ARCHIVIO` in `gatta/classifica.js` è vuoto, la classifica non si vede.
 - **Orme:** sull'iPhone l'emoji è grigio scura e sul nero non si vedeva: ora sono disegnate, arancio. «Chiudi» resta in cima mentre si scorre.
 - **Difetto trovato provando:** tra due doghe Totore vibrava per sempre, quindi non si sedeva e il conto dei danni non si apriva. Ora, provate tutte le direzioni, si ferma.
-- iPhone vero e Google da provare.
+- **Accesa il 27/12/2026:** il foglio è nel Drive di Francesco. Provata davvero: entrare, record, nome già preso, togliersi. iPhone vero da provare.
 
 ## Giro 191 — la vista esplosa (27/12/2026)
 Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in ogni singola stanza»; poi: «continua con l'esplosione».
@@ -837,7 +837,16 @@ Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in o
 - **Riconoscimento degli oggetti** ora in `storia/scena.js`, comune al «prima e dopo». Non è perfetto: qualche mobile si apre in assi (palco, bancali), per questo si legge «circa … pezzi».
 - **Prove:** `tools/storia/scatti_esplosa.js`. iPhone vero da provare.
 
-## Giro 192 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
+## Giro 192 — verso il fotorealismo: la facciata vera (27/12/2026)
+Francesco: «Vorrei arrivare ad averlo davvero fotorealistico, quindi smussando gli angoli e migliorando texture e tutto». Dopo una ricerca, «Vai» a una prova su facciata e portone; mentre la facevo ha mandato tre foto del portone, e: «Non dimenticare porticina e finestrella aperte nel portone».
+- **Che cosa dice la ricerca:** nessuna skill o modello pronto fa il salto. Contano gli spigoli (mai perfetti), il rilievo, un lucido che cambia e la grana da vicino. La luce con Blender l'avevamo già provata (giro 155): cambiava poco. CHORD di Ubisoft (materiali da una foto) è solo per ricerca: scartato.
+- **Difetto di partenza:** la facciata era una foto piatta. Arco, pluviale, cornici e targhe erano dipinti; il portone era una foto sfocata con dentro l'ombra dell'arco e una palma.
+- **Adesso** (`prova/stanze/facciata.js`): tutto questo è oggetto vero, con spigoli consumati e ombra propria. Legno e pietra vengono dalle foto nuove, raddrizzate e ripulite dall'ombra (`tools/portone_da_foto.py`); dalle stesse foto si ricava il rilievo. Porticina e finestrella aperte come prima.
+- **Trucchi da riusare nelle sale:** sui fianchi la foto continua a specchio, così lo spigolo non mostra stiramenti; foto larga per il colore più una grana ripetuta per il vicino (`esterno_grana.webp`), che sul telefono costa meno di una foto più grande; colore, normale e ruvido in due immagini sole.
+- **Peso:** 2 pezzi in più (663), 13 000 triangoli in più (1 606 000), un programma in più (110), sempre 10 texture al massimo. Circa 1,2 MB in più da scaricare. Nessun punto nero con l'imitazione dell'iPhone. Fluidità e apertura da provare sul telefono vero.
+- **Se piace:** la stessa cura a chiesa, muro sul vicolo e finestra, che adesso accanto sembrano più finti; poi le sale.
+
+## Giro 193 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
 Francesco: la vista esplosa «è bella ma non è per niente consultabile»; oggetti «disposti in un piano immaginario», «raggruppati più o meno per categoria».
 - **Tre modi per ogni stanza:** In stanza, Esplosa, **Catalogo** (quello con cui si apre). Nel catalogo gli oggetti stanno in file davanti a chi guarda, di tre quarti, sotto il titolo della categoria; si scorre con un dito come una pagina, si ingrandisce con due. In basso le categorie portano alla sezione. Il cursore è stato tolto.
 - **Riconoscibili:** le cose piccole sono ingrandite e le grandi rimpicciolite (non sono in scala tra loro); quelle uguali stanno una dietro l'altra e la scheda dice quante sono; cavi, assi e schegge non ci sono.
