@@ -17,7 +17,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&/^(Equal|Minus|NumpadA
 <script>/* il motore la legge (versione incorporata della mappa): il gioco non lo è */const EMBED=false;</script>
 <style>
 :root{color-scheme:dark;--acc:#d8642e;
-  /* orma disegnata: l'emoji sull'iPhone è grigio scuro e sul nero non si vedeva (giro 189) */
+  /* orma disegnata: l'emoji sull'iPhone è grigio scuro e sul nero non si vedeva (giro 190) */
   --orma:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f08a4f'%3E%3Cellipse cx='4.6' cy='11' rx='2.3' ry='3'/%3E%3Cellipse cx='9' cy='5.6' rx='2.4' ry='3.3'/%3E%3Cellipse cx='15' cy='5.6' rx='2.4' ry='3.3'/%3E%3Cellipse cx='19.4' cy='11' rx='2.3' ry='3'/%3E%3Cpath d='M12 11.2c3.3 0 6.3 3.9 6.3 6.8 0 2-1.5 3-3.200 3-1.200 0-2-.6-3.100-.6s-1.900.6-3.100.6c-1.700 0-3.200-1-3.200-3 0-2.900 3-6.800 6.300-6.800z'/%3E%3C/svg%3E") center/contain no-repeat}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa8dc;font:15px/1.4 Inter,system-ui,sans-serif;color:#f1ece4;
@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#6fa
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js">
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261232m';
+const V='20261232n';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('load');if(l)l.innerHTML='<div>Il gioco non si è caricato.<br><button type="button" onclick="location.reload()" style="margin-top:10px;min-height:44px;padding:0 16px">Riprova</button></div>'};

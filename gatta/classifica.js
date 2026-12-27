@@ -1,4 +1,4 @@
-/* ===== La classifica di Totore (giro 189) =====
+/* ===== La classifica di Totore (giro 190) =====
    Il record (più cose rotte in una partita) resta nel telefono. Chi sceglie un nome entra nella classifica comune, un Foglio Google con tools/classifica.gs.
    ARCHIVIO è l'indirizzo che Google dà alla pubblicazione dello script (finisce con /exec). Vuoto: la classifica non si vede, il record sì.
    ?prova: si prova tutto su questo telefono, con giocatori inventati. Usata dal gioco (scoperte.js) e dalla pagina gatta/classifica/. */
@@ -29,7 +29,8 @@ async function chiedi(q,resta){if(PROVA)return finto(q);const c=new AbortControl
 async function salva(nome,resta){const me=io()||{codice:codice()},rotte=record(),s=scoperte(),d=await chiedi({azione:'salva',codice:me.codice,nome,rotte,scoperte:s},resta);
   if(d.ok)scrivi(CASSETTO,{codice:me.codice,nome:d.nome||nome,rotte,scoperte:s});return d}
 /* quando si lascia il gioco: solo se c'è qualcosa di nuovo */
-export function aggiorna(){const me=io();if(ATTIVA&&me?.nome&&(record()>(me.rotte||0)||scoperte()>(me.scoperte||0)))salva(me.nome,true).catch(()=>{})}
+let inVolo=false;
+export function aggiorna(){const me=io();if(ATTIVA&&!inVolo&&me?.nome&&(record()>(me.rotte||0)||scoperte()>(me.scoperte||0))){inVolo=true;salva(me.nome,true).catch(()=>{}).finally(()=>{inVolo=false})}}
 
 /* ---------- la tabella e il modulo del nome, dentro l'elemento dato. quante: righe mostrate ---------- */
 const nodo=(tag,classe,testo)=>{const e=document.createElement(tag);if(classe)e.className=classe;if(testo!=null)e.textContent=testo;return e};

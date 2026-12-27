@@ -58,7 +58,7 @@ export function creaSemplice(T,{pelo=0x7d6c58,bianco=0xe9e2d8,scuro=0x2a221c,str
    bucati da un'immagine di puntini: restano le punte), l'occhio disegnato qui (iride verde grigia, pupilla a fessura, riflesso).
    Dal modello arriva _pelo: dove finisce la punta del pelo (unità del modello / 0,12) e, nel quarto numero, il tipo: 1 occhio, 2 palpebra, 3 baffo. */
 const GUSCI=6,FITTO=[270,190];   /* quanti gusci; peli per unità del modello (circa 10 cm) su viso e corpo */
-/* da lontano bastano tre gusci (giro 189): sono i primi nell'elenco dei triangoli, così si disegna solo l'inizio. LONTANO: metri dalla camera, con un po' di gioco */
+/* da lontano bastano tre gusci (giro 190): sono i primi nell'elenco dei triangoli, così si disegna solo l'inizio. LONTANO: metri dalla camera, con un po' di gioco */
 const ORDINE=[2,4,6,3,5,1],POCHI=3,LONTANO=1.05;
 async function impelliccia(T,m){
   const {attribute,texture,uv,float,vec3,mix,smoothstep,varying,length:lung,abs}=await import('three/tsl');
@@ -140,7 +140,7 @@ export async function creaTotore(T,{V='dev'}={}){
         x.giu.rotation.x+=(x.dav>0?-1.1*(1-u)*(1-u):-.5*u)*aria;
         x.su.updateMatrixWorld(true);
         x.piede.parent.worldToLocal(x.giu.localToWorld(w3.copy(x.off)));x.piede.position.lerp(w3,aria)}}
-    /* ---------- zampata (giro 178): la zampa davanti sinistra (quella senza piede, Totore usa quella: giro 189) si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
+    /* ---------- zampata (giro 178): la zampa davanti sinistra (quella senza piede, Totore usa quella: giro 190) si alza in avanti, spinge di lato e torna giù, in 0,42 s ---------- */
     const PULITE=GAMBE.flatMap(x=>[x.su,x.giu,x.piede]).map(o=>[o,o.quaternion.clone(),o.position.clone()]);
     /* ---------- palpebre (giro 187): le ossa degli occhi le girano attorno all'occhio. Ogni tanto sbatte; con le fusa e da seduta le socchiude ---------- */
     const LID=['EyeL','EyeR'].map(osso).filter(Boolean).map(o=>[o,o.quaternion.clone()]),gx=new T.Vector3(1,0,0),gq=new T.Quaternion();let chiusa=.52,batte=2;

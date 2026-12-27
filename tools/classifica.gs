@@ -1,6 +1,6 @@
 /**
  * @OnlyCurrentDoc
- * Classifica del gioco di Totore (giro 189). Va incollato in un Foglio Google: Estensioni → Apps Script. Istruzioni in docs/CLASSIFICA.md.
+ * Classifica del gioco di Totore (giro 190). Va incollato in un Foglio Google: Estensioni → Apps Script. Istruzioni in docs/CLASSIFICA.md.
  * La riga qui sopra limita il permesso a questo foglio soltanto.
  * Il foglio «Classifica» ha una riga per giocatore. Per togliere un nome sconveniente scrivi «sì» nella colonna Nascosto:
  * cancellando la riga, invece, il nome tornerebbe alla partita dopo.

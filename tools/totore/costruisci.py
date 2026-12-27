@@ -15,7 +15,7 @@ LATO=512
 v,f=forma.superficie(.0165);t=trimesh.Trimesh(v,f,process=False);t=max(t.split(only_watertight=False),key=lambda c:len(c.vertices))
 trimesh.smoothing.filter_taubin(t,iterations=4)
 v,f=np.asarray(t.vertices,np.float32),np.asarray(t.faces,np.int32)
-# meno triangoli, ma le ombreggiature restano quelle della superficie fitta (giro 189)
+# meno triangoli, ma le ombreggiature restano quelle della superficie fitta (giro 190)
 fitta=trimesh.Trimesh(v,f,process=False);fitta.vertex_normals
 v,f=fast_simplification.simplify(v,f,target_count=int(sys.argv[1]) if sys.argv[1:2] and sys.argv[1].isdigit() else 7000,agg=4)
 t=trimesh.Trimesh(v,f,process=True);P=np.array(t.vertices);F=np.array(t.faces);_,_dd,_ti=trimesh.proximity.closest_point(fitta,P);_b=trimesh.triangles.points_to_barycentric(fitta.triangles[_ti],P).clip(0,1);N=nrm((fitta.vertex_normals[fitta.faces[_ti]]*_b[:,:,None]).sum(1));print('corpo',len(P),len(F),t.is_watertight)

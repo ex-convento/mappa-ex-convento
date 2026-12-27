@@ -1,4 +1,4 @@
-/* Classifica del gioco (giro 189): esegue tools/classifica.gs con un Foglio Google finto, poi la pagina gatta/classifica/ e la scheda del gioco su telefoni simulati.
+/* Classifica del gioco (giro 190): esegue tools/classifica.gs con un Foglio Google finto, poi la pagina gatta/classifica/ e la scheda del gioco su telefoni simulati.
    Col server su 8123: node tools/verifica/gatta_classifica.js [cartella per le schermate]. Non prova Google: permessi e pubblicazione si controllano dopo averlo installato */
 const fs=require('fs'),path=require('path'),vm=require('vm');const {apri,errori,BASE,veloce}=require('../schermate_comune.js');const OUT=process.argv[2];
 const F={},fogli={},CACHE={};let blocchi=0;
@@ -44,7 +44,7 @@ let male=0;const vero=(n,c,x='')=>{console.log(c?'ok    ':'ERRORE',n,c?'':x);if(
   await p.tap('#chiudi');await p.evaluate(()=>{for(let i=0;i<92;i++)gatta.scoperte.rotto('piatto')});
   /* con tante cose rotte la scheda si apre da sola e aggiorna la classifica: si chiude e se ne rompe un'altra */
   await p.evaluate(()=>gatta.scoperte.guarda(true));vero('la scheda si apre da sola e la riga si aggiorna',await p.waitForFunction(()=>/99/.test(document.querySelector('.cl-tab .mia')?.textContent)).then(()=>true));await p.tap('#chiudi');await p.evaluate(()=>gatta.scoperte.rotto('piatto'));const n0=inviati;
-  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await p.waitForTimeout(600);
+  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('visibilitychange'))});await p.waitForFunction(()=>JSON.parse(localStorage.getItem('totore-io')).rotte===100);
   vero('uscendo manda il nuovo record',inviati===n0+1&&F.Classifica.find(r=>r[0]==='Wasd fe')[1]===100);
   await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(400);vero('niente di nuovo, niente invio',inviati===n0+1);
   await p.goto(BASE+'gatta/classifica/');await p.waitForSelector('.cl-tab .mia');vero('la pagina riconosce il giocatore, primo',/sei al 1° posto/.test(await x.testo()),await x.testo());await x.foto('mia');

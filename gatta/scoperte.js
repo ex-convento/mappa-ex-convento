@@ -1,7 +1,7 @@
 /* ===== Le scoperte e il conto dei danni (giro 186) =====
    Dieci cose da scoprire in tutto il convento: i posti preferiti (posti.js) e due bravate. Quelle trovate restano salvate nel telefono; le altre
    si vedono come indovinelli. Il conto dei danni vale per la partita: ricaricando la pagina tutto torna a posto. Resta il record, che con le scoperte
-   va nella classifica (classifica.js, giro 189). */
+   va nella classifica (classifica.js, giro 190). */
 const {POSTI,BRAVATE,trovati,segnaTrovato}=await import('./posti.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'));
 const CL=await import('./classifica.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'));
 export const TUTTE=[...POSTI.map(p=>({id:p.id,nome:p.nome,indizio:p.indizio})),...BRAVATE];

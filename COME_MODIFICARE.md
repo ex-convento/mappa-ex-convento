@@ -22,7 +22,7 @@ Nel file trovi:
 
 ## La pagina «prima e dopo»
 
-`contenuti/storia.json` contiene il titolo, la frase d'invito, le scritte «Agosto 2024» e «Oggi», la nota in basso e l'elenco **ambienti**: per ognuno il nome e due frasi, `prima` e `dopo`. Le scene seguono l'ordine dell'elenco: si possono spostare o togliere. Non cambiare `stanza`. La pagina è pubblica: niente nomi di persone né importi.
+`contenuti/storia.json` contiene il titolo, la frase d'invito, le scritte «Agosto 2024» e «Oggi», la nota in basso e l'elenco **ambienti**: per ognuno il nome e due frasi, `prima` e `dopo`. L’ordine delle scene è quello del volo della camera e non si cambia da qui. Non cambiare `stanza`. La pagina è pubblica: niente nomi di persone né importi.
 
 ## Come si modifica (su GitHub, dal browser)
 
