@@ -1,4 +1,4 @@
-/* Il «prima e dopo» come file video (giro 196), con il metodo del volo (nuova/volo.js, giro 180): il telefono disegna un'immagine alla volta, con calma, e la mette nell'MP4.
+/* Il «prima e dopo» come file video (giro 197), con il metodo del volo (nuova/volo.js, giro 180): il telefono disegna un'immagine alla volta, con calma, e la mette nell'MP4.
    Non può scattare e non dipende dallo schermo. Le scritte della pagina qui si disegnano sopra ogni immagine. */
 const CODEC=['avc1.640028','avc1.4d0028','avc1.42e028'],FPS=30,BIT=8e6;
 export async function codec(){if(!window.VideoEncoder)return null;for(const c of CODEC)if((await VideoEncoder.isConfigSupported({codec:c,width:1920,height:1080,bitrate:BIT,framerate:FPS}).catch(()=>null))?.supported)return c;return null}

@@ -34,7 +34,7 @@ const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanz
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
-/* una pagina che usa il motore può chiedere solo alcune stanze (GIOCO.ambienti), e con aTappe averne subito una e le altre dopo, una alla volta (esplosa/, giro 196) */
+/* una pagina che usa il motore può chiedere solo alcune stanze (GIOCO.ambienti), e con aTappe averne subito una e le altre dopo, una alla volta (esplosa/, giro 197) */
 const AMBIENTI=GIOCO?.ambienti||['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
