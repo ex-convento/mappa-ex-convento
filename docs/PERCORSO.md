@@ -853,3 +853,15 @@ Francesco: ogni volta che cade un oggetto deve uscire un «+1» con un'animazion
 - **Scoperta:** banner con l'orma che si stampa, le dieci orme che si riempiono, orme che schizzano e una melodia. Alla decima un secondo banner. Uno anche per il record superato, una volta a partita.
 - **Peso:** è tutto HTML sopra la scena (`gatta/feste.js`, `feste.css`): nessun programma in più. Con «Riduci movimento» del telefono compare e sparisce senza voli.
 - Prova: `tools/verifica/gatta_feste.js`. iPhone vero da provare.
+
+## Giro 194 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
+Francesco: la vista esplosa «è bella ma non è per niente consultabile»; oggetti «disposti in un piano immaginario», «raggruppati più o meno per categoria».
+- **Tre modi per ogni stanza:** In stanza, Esplosa, **Catalogo** (quello con cui si apre). Nel catalogo gli oggetti stanno in file davanti a chi guarda, di tre quarti, sotto il titolo della categoria; si scorre con un dito come una pagina, si ingrandisce con due. In basso le categorie portano alla sezione. Il cursore è stato tolto.
+- **Riconoscibili:** le cose piccole sono ingrandite e le grandi rimpicciolite (non sono in scala tra loro); quelle uguali stanno una dietro l'altra e la scheda dice quante sono; cavi, assi e schegge non ci sono.
+- **Categorie** in `contenuti/catalogo.json`: nomi, ordine, e a quale categoria va ogni zona. Per ciò che non ha zona decide la forma (`categoria` in `esplosa/esplosa.js`).
+- **Come si muovono:** ogni vertice ha partenza (`aria`), arrivo (`meta`) e grandezza (`scala`); cambiando modo si riscrivono, e il movimento lo fa la scheda grafica.
+- **«Prima e dopo», difetti segnalati da lui:**
+  - macchie nel Deposito vuoto: nel calcolo della luce la finestrella era tappata dal vetro degli infissi del vicolo, come al giro 167 (il segno `soloFuori` si perdeva fondendo i pezzi). Rifatte le quattro sale;
+  - pannelli della struttura in corten che sfarfallavano: stampa a 3 mm dal supporto, ora 2 cm (`prova/stanze/esterno.js`, vale anche nella mappa), e all'aperto il piano vicino della camera si allontana;
+  - facciata alta del patio che spariva nel finale: i muri in comune tra due stanze ora stanno fuori dal gruppo della stanza e si vedono sempre.
+- iPhone vero da provare.

@@ -9,6 +9,7 @@ Guida per Francesco e per i soci. **Non serve saper programmare**: tutti i testi
 | Patio | `contenuti/patio.json` (solo da vedere: niente zone, le sezioni zone e scaffali restano vuote) |
 | Deposito | `contenuti/deposito.json` (gli scaffali hanno quattro moduli: sinistro, centro sinistro, centro destro, destro) |
 | Esterno (facciata, piazzetta, vicolo) | `contenuti/esterno.json` (solo da vedere: niente porte né zone, contano solo nome, descrizione, numeri e caratteristiche) |
+| Catalogo della vista esplosa | `contenuti/catalogo.json` (fatto a modo suo: vedi sotto) |
 | Pagina «prima e dopo» | `contenuti/storia.json` (fatto a modo suo: vedi sotto) |
 
 Nel file trovi:
@@ -23,6 +24,10 @@ Nel file trovi:
 ## La pagina «prima e dopo»
 
 `contenuti/storia.json` contiene il titolo, la frase d'invito, le scritte «Agosto 2024» e «Oggi», la nota in basso e l'elenco **ambienti**: per ognuno il nome e due frasi, `prima` e `dopo`. L’ordine delle scene è quello del volo della camera e non si cambia da qui. Non cambiare `stanza`. La pagina è pubblica: niente nomi di persone né importi.
+
+## Il catalogo della vista esplosa
+
+`contenuti/catalogo.json` ha due parti. In **categorie** si cambiano i nomi a destra; l'ordine è quello della pagina. In **zone** si dice in quale categoria vanno gli oggetti di ogni zona: a destra va il nome breve della categoria, quello scritto a sinistra nella prima parte (per esempio `"8": "ceramiche"`).
 
 ## Come si modifica (su GitHub, dal browser)
 

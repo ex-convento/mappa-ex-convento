@@ -777,7 +777,7 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
 /* ---------- post-produzione (prova/attrezzi.js): GTAO negli angoli, bloom sulle alte luci (solo computer), tono ACES, grading caldo, vignettatura, FXAA.
    ?pp=0 la spegne, ?ao=0 spegne solo il GTAO. Sul telefono, da lontano (viste d'insieme), il GTAO sporcava di grigio i muri che si dissolvono:
    lì si attenua con aoForza, ed è pieno solo da vicino (camera entro 14 m dal punto guardato, nulla oltre 22 m) ---------- */
-const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:.2,aoForza});
+const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:GIOCO?.vignetta??.2,aoForza});
 /* ora del giorno (giro 52): lo slider sopra i pulsanti delle viste porta la luce dall'alba alla notte; alle 11 è la luce di sempre.
    ?ora=h la sceglie dall'indirizzo. Quando lo slider si ferma, i vetri riprendono il riflesso con la luce nuova */
 {const ORA=AT.oraDelGiorno({R,S,sole:SOLE,cielo:CIELO,emisfero:EMISFERO,caldo:rp?.caldo});let tR=0;

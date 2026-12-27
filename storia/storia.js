@@ -129,10 +129,12 @@ const SALE_TUTTE=['laboratorio','studio','deposito','patio','zona-forni'];
 const siVede=p=>p.x<-6.45&&p.y<3.3&&p.z>-3.3&&p.z<2.2?['studio','laboratorio','deposito','patio']:p.z>-3.3&&p.z<2.7&&p.y<4.6&&p.x<6?SALE_TUTTE
   :p.z>=2.7&&p.z<9&&p.y<4.8&&p.x<6.6?(p.x<-3.6&&p.y>2.35?['deposito','laboratorio','esterno','giardino']:['deposito','laboratorio','patio','studio'])
   :p.z>=9&&p.x<10?(p.z>11.8?['esterno','giardino']:['esterno','giardino','deposito']):p.z>2?['esterno','giardino','deposito']
-  :p.z<-17&&p.x>0&&ora>TOT/2?['esterno','zona-forni','giardino']:['esterno','zona-forni','patio','laboratorio','deposito'];
+  :p.z<-17&&p.x>0&&ora>TOT/2?['esterno','zona-forni','giardino','patio']:['esterno','zona-forni','patio','laboratorio','deposito'];
 function inquadra(){const u=uDi(ora),s=vista(ora),c=Math.cos(s.b),kP=Math.max(0,Math.min(1,(u-50.4)/1.7)),k=kP*kP*(3-2*kP);   /* k: ante in cima alla scala del Deposito, come in posa() del volo */
   /* rollio da drone solo quando si va veloci */
   const veloce=Math.min(1,(uDi(ora+.05)-uDi(ora-.05))/.1/VIAGGIO);cam.position.copy(s.p);ctl.target.set(s.p.x+Math.sin(s.y)*c*6,s.p.y+Math.sin(s.b)*6,s.p.z+Math.cos(s.y)*c*6);cam.up.set(0,1,0);cam.lookAt(ctl.target);cam.rotateZ(s.r*veloce*.75);
+  /* fuori il piano vicino si allontana: con 5 cm, a 60 metri, le superfici a pochi millimetri una dall'altra sfarfallavano */
+  {const p=s.p,n=p.z<-21?Math.min(1.5,.1+(-21-p.z)*.12):.05;if(Math.abs(cam.near-n)>n*.08){cam.near=n;cam.updateProjectionMatrix()}}
   const V=new Set(siVede(cam.position));Object.values(G.AMB).forEach(a=>{a.grp.visible=ombreA<3||V.has(a.id)});
   ANTE??=(()=>{const L=[];G.S.traverse(o=>{if(o.name?.startsWith('anteP5'))L.push(o)});return L})();ANTE.forEach(o=>{if(o.name==='anteP5_fuori')o.visible=!V.has('deposito');else o.rotation.y=o.userData.apre*k*1.5});
   /* scritte */
