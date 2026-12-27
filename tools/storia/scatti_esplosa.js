@@ -1,0 +1,5 @@
+/* Immagini della vista esplosa (esplosa/). node tools/storia/scatti_esplosa.js "laboratorio:0 laboratorio:1 studio:.5"   (tel=1: iPhone in verticale; laboratorio:1:t tocca al centro) */
+const {apri,pronto,errori,BASE,file}=require('../verifica/comune.js');
+(async()=>{const [quando='',w='900',h='600']=process.argv.slice(2),{b,p,err}=await apri(!!process.env.tel,[+w,+h]);await p.addInitScript(()=>{window.__prova=true});await p.goto(BASE+'esplosa/?riflessi=0');await pronto(p,err,200000);await p.waitForTimeout(1500);
+ for(const q of quando.split(' ')){const [id,k,t]=q.split(':');await p.evaluate(async([id,k,t])=>{esplosa.stanza(id,true);esplosa.metti(+k);const f=async n=>{for(let i=0;i<n;i++)await new Promise(r=>requestAnimationFrame(r))};await f(4);if(t){let g=null;for(let r=0;r<200&&!g;r+=6)for(let a=0;a<6&&!g;a++)g=esplosa.tocca(innerWidth/2+r*Math.cos(a),innerHeight*.45+r*Math.sin(a));if(g)esplosa.scegli(g);await f(20)}},[id,k,t]);await p.waitForTimeout(300);await p.screenshot({path:file('esplosa_'+q.replace(/:/g,'_')),timeout:90000});console.log(q)}
+ console.log(errori(err).slice(0,1500));await b.close()})();

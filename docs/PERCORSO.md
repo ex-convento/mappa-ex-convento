@@ -818,3 +818,11 @@ Francesco: «Non mi piace molto l'effetto luce e i tagli secchi da una stanza al
 - **Oggetti riconosciuti da soli** (`raggruppa`): circa 2 200, dai pezzi che si toccano; ciò che è appoggiato su un mobile è un oggetto a sé. I posti in aria (`sospendi`) si calcolano all'apertura: si spingono finché c'è spazio, dentro la stanza e lontano dalla camera.
 - **Controllato:** nessun passaggio della camera attraverso muri o mobili; giri mai oltre 150 gradi al secondo.
 - **Vista esplosa nella mappa:** ora è fattibile, perché oggetti e posti in aria ci sono già. Da decidere con lui se e come farla (stanza, tocco sull'oggetto per la scheda).
+
+## Giro 190 — la vista esplosa (27/12/2026)
+Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in ogni singola stanza»; poi: «continua con l'esplosione».
+- **Dove:** `esplosa/` (`?stanza=laboratorio`), pagina a parte, tutte e sei le stanze. Muri e volte spariti, fondo chiaro, resta il pavimento. Pulsante «Esplodi / Ricomponi» e cursore; si gira e si ingrandisce con le dita. La mappa non cambia.
+- **Tocco su un oggetto:** la camera ci va sopra, gli altri impallidiscono, compare la scheda. I nomi vengono da ciò che c'è già: `elementi` e zone di `contenuti/<stanza>.json`, più pochi modelli (`MODELLI`). Studio e Patio non hanno zone: quasi tutto dice «Oggetto senza scheda». Da decidere con Francesco quali nominare.
+- **Posti:** ognuno si allontana dal centro e soprattutto sale, poi si spingono finché c'è aria (`disponi`). L'inquadratura si calcola da sola per ogni schermo (`misura`); in verticale si guarda lungo la stanza.
+- **Riconoscimento degli oggetti** ora in `storia/scena.js`, comune al «prima e dopo». Non è perfetto: qualche mobile si apre in assi (palco, bancali), per questo si legge «circa … pezzi».
+- **Prove:** `tools/storia/scatti_esplosa.js`. iPhone vero da provare.
