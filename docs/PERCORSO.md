@@ -865,3 +865,12 @@ Francesco: la vista esplosa «è bella ma non è per niente consultabile»; ogge
   - pannelli della struttura in corten che sfarfallavano: stampa a 3 mm dal supporto, ora 2 cm (`prova/stanze/esterno.js`, vale anche nella mappa), e all'aperto il piano vicino della camera si allontana;
   - facciata alta del patio che spariva nel finale: i muri in comune tra due stanze ora stanno fuori dal gruppo della stanza e si vedono sempre.
 - iPhone vero da provare.
+
+## Giro 195 — chiesa e facciata dalle nuove foto (27/12/2026)
+Francesco ha mandato quattro foto («Altre reference per la facciata»): fronte nitido di giorno, tramonto dalla strada, portale della chiesa, scorcio di finestra e lesena.
+- **Muro vero:** la foto del giro 66 era ammorbidita; quella nuova è nitida e dà conci, fughe e buchi. Attorno alla finestra, che nella foto frontale non c'è, si usa lo scorcio raddrizzato: di quello solo il disegno fine, i toni restano quelli vecchi.
+- **Stessa pietra sulla chiesa e sugli altri muri rosa:** una tessera di 5,8 × 3,9 m composta con pezzi tranquilli della facciata. Ripetere una striscia intera non andava: le colature di malta si vedevano tornare.
+- **Portale:** da sagome lisce a pietra, nicchia e porta vere (`portale()` in `prova/stanze/facciata.js`).
+- **Dettagli dalle foto** e lastricato rifatto: elenco in `docs/stanze/esterno.md`. La targa bianca e azzurra è stata tolta, perché nelle foto nuove non c'è.
+- **Peso:** 664 pezzi (663), 1 622 000 triangoli (1 606 000), 113 programmi (110), sempre 10 texture al massimo. Nessun punto nero con l'imitazione dell'iPhone, di sera. Apertura e fluidità da provare sul telefono vero.
+- **Resta indietro:** ala arancione, Istituti, muro sul vicolo; poi le sale.
