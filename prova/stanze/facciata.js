@@ -30,8 +30,9 @@ const mPorta=radente(M,new THREE.MeshStandardNodeMaterial());
 /* ---------- pezzi ---------- */
 const MURO=[],PORTONE=[],uvM=(a,y)=>[a/LARGO,y/ALTO],uvP=(a,y)=>[(a-A0)/AW,y/AH];
 /* da una geometria in (a, y, s = quanto sporge) al mondo; f dà le coordinate nella foto. Sui fianchi la foto continua a specchio, così non si stira */
+let SPECCHIO=.13;   /* quanto della foto rilegge un fianco */
 function posa(g,f,L){const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2),sMax=(g.computeBoundingBox(),g.boundingBox.max.z);
-  for(let i=0;i<p.count;i++){const a=p.getX(i),y=p.getY(i),s=p.getZ(i),nz=Math.abs(n.getZ(i)),k=nz>.7?0:(sMax-s)*(1-nz);uv.set(f(a-Math.sign(n.getX(i))*(Math.abs(n.getX(i))>.3?k:0),y-Math.sign(n.getY(i))*(Math.abs(n.getY(i))>.3?k:0)),i*2)}
+  for(let i=0;i<p.count;i++){const a=p.getX(i),y=p.getY(i),s=p.getZ(i),nz=Math.abs(n.getZ(i)),k=nz>.7?0:Math.min(SPECCHIO,(sMax-s)*(1-nz));uv.set(f(a-Math.sign(n.getX(i))*(Math.abs(n.getX(i))>.3?k:0),y-Math.sign(n.getY(i))*(Math.abs(n.getY(i))>.3?k:0)),i*2)}
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   for(let i=0;i<p.count;i++){const [x,y,z]=W(p.getX(i),p.getY(i),FILO-p.getZ(i));p.setXYZ(i,x,y,z);n.setXYZ(i,-n.getX(i),n.getY(i),-n.getZ(i))}
   L.push(g.index?g.toNonIndexed():g)}
@@ -78,14 +79,18 @@ const quadro=(a0,y0,a1,y1)=>[[a0,y0],[a1,y0],[a1,y1],[a0,y1]];
 
 /* ---------- muro, cornici, targhe: tutto dalla stessa foto ---------- */
 {const v=P=>P.map(([a,y])=>new THREE.Vector2(a,y)),sh=new THREE.Shape(v(quadro(0,0,LARGO,ALTO)));[PORTA,FIN].forEach(f=>sh.holes.push(new THREE.Path(v(contorno(f)))));posa(new THREE.ShapeGeometry(sh,24),uvM,MURO);
+  /* il tratto fino alla lesena, dove la foto finisce: a specchio */
+  posa(new THREE.ShapeGeometry(new THREE.Shape(v(quadro(LARGO,0,10.5,ALTO)))),(a,y)=>uvM(2*LARGO-a,y),MURO);
   /* marcapiano (nella foto pende appena) e copertina */
   lastra([[0,py(181)],[LARGO,py(191)],[LARGO,py(139)],[0,py(131)]],-.05,.062,.016,uvM,MURO,[],3);
   lastra([[0,py(25)],[LARGO,py(27)],[LARGO,ALTO+.02],[0,ALTO+.02]],-.05,.05,.014,(a,y)=>uvM(a,Math.min(y,py(6))),MURO,[],3);
   const targa=(x0,y0,x1,y1,s,r)=>lastra(quadro(pa(x0),py(y1),pa(x1),py(y0)),0,s,r,uvM,MURO);
-  targa(1009,1154,1078,1223,.014,.004);targa(976,1443,1058,1486,.01,.003);targa(977,1498,1114,1607,.055,.008);targa(1409,651,1462,712,.085,.012)}
+  targa(977,1498,1114,1607,.055,.008);
+  /* cartello rosso e tre tastierini (metri) */
+  [[4.737,1.108,5.122,1.252,.01,.003],[4.778,1.60,4.888,1.70,.03,.006],[4.905,1.59,4.987,1.70,.03,.006],[5.01,1.60,5.092,1.69,.03,.006]].forEach(([a0,y0,a1,y1,s,r])=>lastra(quadro(a0,y0,a1,y1),0,s,r,uvM,MURO))}
 
 /* ---------- ferro: pluviale con l'imbuto, collari, cavo ---------- */
-const nero=std(0x17181a,{roughness:.48,metalness:.25}),grigio=std(0x6d6e70,{roughness:.7}),FERRO=[],mondo=g=>g.index?g.toNonIndexed():g;
+const nero=std(0x3a2b26,{roughness:.5,metalness:.2}),grigio=std(0x6d6e70,{roughness:.7}),FERRO=[],mondo=g=>g.index?g.toNonIndexed():g;
 {const tubo=(P,r,L,n=10,seg=P.length*4)=>L.push(mondo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(([a,y,d])=>new THREE.Vector3(...W(a,y,d)))),seg,r,n)));
   const a=y=>pa(1184)+(pa(1168)-pa(1184))*(y/5.4),rp=.055,D=FILO-rp-.018;
   tubo([[a(5.42),5.42,D],[a(4),4,D],[a(2),2,D],[a(.35),.35,D],[a(.14),.15,D-.01],[a(.05),.075,D-.09]],rp,FERRO,14,40);
@@ -93,8 +98,55 @@ const nero=std(0x17181a,{roughness:.48,metalness:.25}),grigio=std(0x6d6e70,{roug
   giro([[.05,0],[.062,.02],[.075,.09],[.165,.30],[.168,.42],[.16,.425],[.15,.40],[.05,.30]],5.38);
   [.95,2.35,3.9,5.1].forEach(y=>{giro([[.054,0],[.064,.004],[.064,.034],[.054,.038]],y);const g=new THREE.BoxGeometry(.03,.03,.06);const [x,yy,z]=W(a(y),y+.019,-.03);g.translate(x,yy,z);FERRO.push(mondo(g))});
   const cavo=[];tubo([[0,200],[95,194],[230,207],[500,212],[800,212],[1000,204],[1095,196],[1180,206],[1500,215],[1800,217],[2047,217]].map(([x,y])=>[pa(x),py(y),FILO-.014]),.0095,cavo,6,60);
-  G.add(new THREE.Mesh(cavo[0],grigio))}
+  /* i cavi che girano lo spigolo e la matassa appesa; il faro sullo spigolo */
+  const giri=(ac,yc,ra,ry,n,seme,L)=>{for(let i=0;i<n;i++){const P=[],da=(caso(i*7+seme,1)-.5)*.1,dy=(caso(i*5+seme,2)-.5)*.12,q=.75+caso(i*3+seme,3)*.5;for(let k=0;k<=14;k++){const t=k/14*Math.PI*2;P.push([ac+da+Math.sin(t)*ra*q,yc+dy+Math.cos(t)*ry*(.85+q*.2),FILO-.02-i*.006-caso(i+k*.4,seme)*.02])}tubo(P,.0055,L,5,28)}};
+  giri(.62,6.62,.13,.27,9,4,cavo);giri(.42,6.72,.17,.2,2,11,cavo);
+  tubo([[.62,7.36,-.02],[.61,7.1,-.03],[.63,6.88,-.035]],.006,cavo,5,12);
+  tubo([[1.3,7.22,FILO-.014],[.7,7.30,-.05],[.25,7.27,-.05],[-.03,7.2,-.06],[-.09,7.02,.1],[-.1,6.95,.35]],.0085,cavo,5,30);tubo([[1.1,7.24,FILO-.014],[.5,7.22,-.04],[.12,7.02,-.06],[-.05,6.88,-.07],[-.09,6.8,.12]],.006,cavo,5,30);
+  {const f=new THREE.BoxGeometry(.34,.07,.24);f.rotateX(.55);f.rotateZ(-.12);f.translate(...W(-.3,7.86,-.12));cavo.push(mondo(f));tubo([[.02,7.95,.05],[-.12,7.97,-.02],[-.24,7.9,-.08]],.014,cavo,6,10)}
+  una(cavo,grigio)}
 
-const una=(L,m,vano)=>{const g=mergeGeometries(L.map(q=>{Object.keys(q.attributes).forEach(k=>['position','normal','uv'].includes(k)||q.deleteAttribute(k));return q})),o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;if(vano)o.userData.vano=vano;G.add(o);return o};
+function una(L,m,vano){const g=mergeGeometries(L.map(q=>{Object.keys(q.attributes).forEach(k=>['position','normal','uv'].includes(k)||q.deleteAttribute(k));return q})),o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;if(vano)o.userData.vano=vano;G.add(o);return o}
+/* ---------- cose piccole, un pezzo solo con il colore nei vertici: sirena, adesivi, vaso con la palma, paracarro ---------- */
+const COSE=[],tinge=(g,h)=>{g=mondo(g);const c=new THREE.Color(h),n=g.attributes.position.count,C=new Float32Array(n*3);for(let i=0;i<n;i++)C.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(C,3));COSE.push(g);return g};
+{const s=new THREE.CylinderGeometry(.1,.1,.27,18,1,false,0,Math.PI);s.rotateY(Math.PI/2);s.scale(1,1,.85);s.translate(...W(6.95,4.97,FILO-.005));tinge(s,0x9c1019);
+  [[2.10,.07,0xe8e6df],[1.99,.05,0x2f3a5c],[1.90,.075,0xc8703a],[1.76,.07,0xdddcd6],[1.66,.07,0xe6e4de],[1.58,.05,0xd8d6cf],[1.49,.08,0xeae8e2]].forEach(([y,h,c])=>{const g=new THREE.CylinderGeometry(.0562,.0562,h,8,1,true,Math.PI-.62,1.05);g.translate(...W(pa(1184)-(y/5.4)*.078,y,FILO-.073));tinge(g,c)});
+  /* vaso di terracotta con la palma, e quello piccolo accanto (foto di Francesco) */
+  const X=-5.62,Z=-19.45-.36,vaso=(x,z,k,c)=>{const g=new THREE.LatheGeometry([[0,.012],[.125,0],[.18,.27],[.2,.275],[.205,.33],[.185,.335],[.175,.29],[0,.285]].map(([r,h])=>new THREE.Vector2(r*k,h*k)),22);g.translate(x,.02,z);tinge(g,c)};
+  vaso(X,Z,1.05,0xa9573a);vaso(X+.36,Z+.08,.42,0xb07350);
+  {const t=new THREE.CylinderGeometry(.075,.1,.22,9);t.translate(X,.42,Z);tinge(t,0x4a3a2a)}
+  const pos=[],foglia=(a,su,L)=>{const N=15,P=[];for(let k=0;k<=N;k++){const t=k/N,r=L*Math.sin(t*1.25)/Math.sin(1.25)*.95,y=.5+su*t*L-(t*t*t)*L*(.38+su*.3);P.push([X+Math.cos(a)*r,y,Z+Math.sin(a)*r])}
+    const la=[-Math.sin(a),Math.cos(a)],tri=(A,B,C)=>pos.push(...A,...B,...C);
+    for(let k=1;k<=N;k++){const A=P[k-1],B=P[k],l=.23*Math.sin(Math.min(1,(k+1.5)/N*1.25)*Math.PI*.86+.15);tri(A,B,[B[0]+la[0]*.006,B[1]+.004,B[2]+la[1]*.006]);
+      [-1,1].forEach(s=>{for(let q=0;q<2;q++){const u=q*.5,M0=[0,1,2].map(i=>A[i]+(B[i]-A[i])*u),M1=[0,1,2].map(i=>A[i]+(B[i]-A[i])*(u+.4)),v=[B[0]-A[0],B[1]-A[1],B[2]-A[2]];
+        tri(M0,M1,[M1[0]+la[0]*s*l+v[0]*1.3,M1[1]+l*.42+v[1]*1.3,M1[2]+la[1]*s*l+v[2]*1.3])}})}};
+  for(let i=0;i<34;i++){const a=i*2.39996,g=i/34;foglia(a,1.5-g*1.3,.74*(.8+caso(i,5)*.4)*(Math.sin(a)>.2?.5:1))}   /* verso il muro più corte */
+  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setY(i,Math.abs(n.getY(i))*.6+.4);g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n.count*2),2));tinge(g,0x4c6b2a)}
+  /* paracarro bianco sulla punta del gradone */
+  {const g=new THREE.CylinderGeometry(.115,.13,.27,16);g.translate(-.72,.12,-19.45-1.83);tinge(g,0xcfcabd)}}
 una(MURO,mMuro).name='facciata';una(PORTONE,mPorta,'portone').name='portone';una(FERRO,nero);
-return {muro:mMuro,porta:mPorta}}
+{COSE.forEach(g=>Object.keys(g.attributes).forEach(k=>['position','normal','uv','color'].includes(k)||g.deleteAttribute(k)));const m=radente(M,new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:.72,side:THREE.DoubleSide})),o=new THREE.Mesh(mergeGeometries(COSE),m);o.castShadow=o.receiveShadow=true;o.name='cose_facciata';G.add(o)}
+
+/* ---------- portale della chiesa (giro 195), dalla foto frontale: tools/portale_da_foto.py. b = metri dall'asse, verso destra di chi guarda ---------- */
+return {portale(padre,XC){SPECCHIO=.07;const Lp=[],c=-.3-XC,B0=-1.26,BW=1020/340,Y1=1612/340,uvT=(a,y)=>[(a-c-B0)/BW,y/Y1],q=P=>P.map(([b,y])=>[b+c,y]),
+    pezzo=(P,s0,s1,rg,fori=[],passi=2)=>lastra(q(P),s0,s1,rg,uvT,Lp,fori.map(q),passi),R=1.15,ys=3.51,giro=(r,n=32,y=ys)=>Array.from({length:n+1},(_,i)=>{const t=Math.PI*i/n;return[r*Math.cos(t),y+r*Math.sin(t)]}),
+    nicchia=(k=0)=>[[-.275-k,3.31-k],[.275+k,3.31-k],...Array.from({length:17},(_,i)=>{const t=Math.PI*i/16;return[(.275+k)*Math.cos(t),3.97+(.39+k)*Math.sin(t)]})];
+  pezzo([[-R,0],[-.7,0],[-.7,2.72],[.7,2.72],[.7,0],[R,0],...giro(R)],-.25,.055,.014,[nicchia()],3);
+  /* ghiera, gradino dei dentelli, mensole */
+  const anello=(r1,r0)=>[...giro(r1),...giro(r0).reverse()];pezzo(anello(R+.005,1.0),0,.125,.02,[],3);pezzo(anello(1.01,.935),0,.088,.008);
+  [-1,1].forEach(k=>{pezzo(quadro(k*1.055-.095,3.12,k*1.055+.095,3.44),0,.12,.018,[],3);pezzo(quadro(k*1.055-.11,3.44,k*1.055+.11,3.50),0,.145,.01)});
+  /* cornice della nicchia, fondo, mensolina con la ceramica rossa */
+  pezzo([[-.42,3.12],[.42,3.12],[.42,4.27],[.31,4.31],[.16,4.45],[0,4.51],[-.16,4.45],[-.31,4.31],[-.42,4.27]],0,.115,.026,[nicchia()],3);
+  pezzo(nicchia(.03),-.21,-.17,.004);pezzo(quadro(-.175,3.30,.175,3.43),-.18,-.03,.01);
+  [[-.035,3.545,.082,.112,.055],[.04,3.54,.068,.118,.055]].forEach(([b,y,rx,ry,rz])=>{const g=new THREE.SphereGeometry(1,14,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.8+caso(p.getX(i)*2.3+b*40,p.getY(i)*2.3+p.getZ(i))*.45;p.setXYZ(i,p.getX(i)*k*rx+c+b,p.getY(i)*k*ry+y,p.getZ(i)*k*rz-.09)}g.computeVertexNormals();posa(g,()=>uvT(c+b,y+.02),Lp)});
+  /* porta: due ante, ossatura in rilievo e borchie a punta */
+  const F=-.215;pezzo(quadro(-.705,.05,-.003,2.715),F-.03,F,.004);pezzo(quadro(.003,.05,.705,2.715),F-.03,F,.004);
+  const listello=(b0,y0,b1,y1,s=.022)=>pezzo(quadro(b0,y0,b1,y1),F-.02,F+s,.007);
+  [[-.70,-.585],[-.085,-.006],[.006,.066],[.585,.70]].forEach(([b0,b1])=>listello(b0,.05,b1,2.70,.02));
+  [[-.585,-.085],[.066,.585]].forEach(([b0,b1])=>{[[2.545,2.70],[1.905,2.035],[1.30,1.40],[.675,.785],[.07,.32]].forEach(([y0,y1])=>listello(b0,y0,b1,y1,y1-y0>.2?.014:.028));
+    const n=9;for(let i=0;i<n;i++){const w=(b1-b0)/n;listello(b0+i*w+.004,.325,b0+(i+1)*w-.004,.668,.012)}});
+  [[2.42,2.09],[1.80,1.48],[1.17,.85]].flat().forEach(y=>[-.51,-.195,.175,.49].forEach(b=>{const g=new THREE.ConeGeometry(.036,.024,4,1);g.rotateY(Math.PI/4);g.rotateX(Math.PI/2);g.translate(c+b,y,F+.012);posa(g.toNonIndexed(),()=>uvT(c+b,y),Lp)}));
+  /* soglia di marmo e targa */
+  pezzo(quadro(-.77,-.02,.77,.05),-.25,.075,.008);lastra([[c+1.375,1.735],[c+1.70,1.735],[c+1.70,1.915],[c+1.375,1.915]],0,.016,.003,uvT,Lp);
+  const m=radente(M,new THREE.MeshStandardNodeMaterial()),rl=T.texture(img('esterno_portale_ril.webp'),T.uv());m.colorNode=T.vec4(T.texture(img('esterno_portale.webp',true),T.uv()).rgb,1);m.normalNode=normale(rl,1.1);m.roughnessNode=rl.b;
+  const o=una(Lp,m);o.name='portale';padre.add(o);return o}}}

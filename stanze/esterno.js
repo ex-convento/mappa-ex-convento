@@ -116,7 +116,7 @@ registraStanza({
       grana(g,p,W,H,900,6,.16,.22);
       /* griglia davanti al portone */
       g.strokeStyle='rgba(60,55,50,.85)';g.lineWidth=2.5;g.strokeRect(X(-3.45),Y(ZE-1.0),.5*p,.34*p);g.fillStyle='rgba(120,115,108,.4)';g.fillRect(X(-3.45),Y(ZE-1.0),.5*p,.34*p)};
-    lastra(SAG,M.realistica?.015:.004,0,sagrato,M.realistica?{}:{x0:[0,6]},null,false,110);
+    lastra(SAG,M.realistica?.015:.004,0,sagrato,M.realistica?{}:{x0:[0,6]},null,false,110).userData.sagrato=true;
     /* bordo: cordolo basso fino al pluviale, poi il blocco di pietra */
     {const pz=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),std({map:pietraTX}));
       const tra=(a,b,h,w)=>{const m=pz.clone(),l=Math.hypot(b[0]-a[0],b[1]-a[1]);m.scale.set(l,h,w);m.position.set((a[0]+b[0])/2,h/2,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.castShadow=m.receiveShadow=true;S.add(m)};

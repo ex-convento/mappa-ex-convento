@@ -21,7 +21,7 @@ const PRESTO={};
   ['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'].forEach(id=>{link(`../stanze/${id}.js?v=${V}`,{rel:'preload',as:'script'});chiedi(`../contenuti/${id}.json`,{cache:'no-store'})});
   ['lab','forni','patio'].forEach(f=>chiedi(`../${f}.json`));
   if(!Q.get('stanza')||Q.get('stanza')==='esterno'){const tel=matchMedia('(pointer:coarse)').matches||innerWidth<700?'-tel':'';
-    ['esterno_facciata','esterno_intonaco_a','esterno_intonaco_b','esterno_portone'].forEach(f=>link(`../prova/texture/${f}${f==='esterno_portone'?'':tel}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous'}))}}
+    ['esterno_facciata','esterno_intonaco_a','esterno_intonaco_b','esterno_portone'].forEach(f=>link(`../prova/texture/${f}${/portone|_a$/.test(f)?'':tel}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous'}))}}
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
