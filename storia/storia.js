@@ -147,10 +147,26 @@ function inquadra(){const u=uDi(ora),s=vista(ora),c=Math.cos(s.b),kP=Math.max(0,
   $('nero').style.opacity=ora<=.02?0:Math.max(0,1-(TOT-ora)/.9)*(ora>=TOT-.02?0:1);
   TEMPO.value=ora;
   [...$('tratti').children].forEach((q,j)=>{const a=j?inizio(j-1):0,b=j>ORDINE.length?TOT:j?fine(j-1):INGRESSO,a2=j>ORDINE.length?fine(ORDINE.length-1):a;q.style.setProperty('--k',Math.max(0,Math.min(1,(ora-a2)/(b-a2)))*100+'%')})}
-function passo(t){if(!window.pronto||!partita&&!provaGenerale&&!window.__prova)return false;if(ultimo!=null&&suona){ora=Math.min(TOT,ora+Math.min(.1,(t-ultimo)/1000));if(ora>=TOT)ferma()}ultimo=t;
+let girando=false;
+function passo(t){if(girando||!window.pronto||!partita&&!provaGenerale&&!window.__prova)return false;if(ultimo!=null&&suona){ora=Math.min(TOT,ora+Math.min(.1,(t-ultimo)/1000));if(ora>=TOT)ferma()}ultimo=t;
   /* fermi: dopo qualche fotogramma non si ridisegna più (batteria) */
   const chiave=ora+' '+innerWidth+' '+innerHeight;fermi=chiave===prima?fermi+1:0;prima=chiave;if(fermi>5)return false;
   if(document.activeElement!==$('tempo')||suona)$('tempo').value=ora/TOT*1000;inquadra();document.body.classList.toggle('quieta',suona&&t-tocco>2600)}
+/* ---------- il video da scaricare ---------- */
+const bott=(t,f,c='')=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=c;b.onclick=f;return b};
+function pannello(titolo,testo,...x){const p=$('video');p.hidden=false;const h=document.createElement('h2'),d=document.createElement('p'),f=document.createElement('div');h.textContent=titolo;d.textContent=testo;f.className='fila';f.append(...x);p.replaceChildren(h,d,f);return d}
+const chiudiVideo=()=>{$('video').hidden=true;document.body.classList.remove('gira');fermi=0;prima=''};
+async function chiediVideo(){ferma();const m=await import('./video.js?v='+V),c=await m.codec();if(!c)return pannello('Scarica il video','Questo browser non sa creare il file. Prova da Safari o Chrome aggiornati, oppure registra lo schermo mentre scorre.',bott('Chiudi',chiudiVideo,'chiaro'));
+  const s=Math.round(TOT);pannello('Scarica il video',`Full HD, ${Math.floor(s/60)} minuto e ${s%60} secondi. Lo crea il telefono, un’immagine alla volta: ci mette qualche minuto. Tieni aperta questa pagina.`,bott('Orizzontale',()=>creaVideo(m,c,1920,1080)),bott('Verticale',()=>creaVideo(m,c,1080,1920)),bott('Annulla',chiudiVideo,'chiaro'))}
+async function creaVideo(m,c,w,h){let stop=false;const dice=pannello('Creo il video','Comincio…',bott('Annulla',()=>{stop=true},'chiaro')),era=ora,luceSu=navigator.wakeLock?.request('screen').catch(()=>null);document.body.classList.add('gira');girando=true;
+  const S=[{t:-1,data:DATI.prima,nome:'',testo:''}];ORDINE.forEach((id,i)=>{const a=DATI.ambienti.find(a=>a.stanza===id)||{nome:'',prima:'',dopo:''};S.push({t:inizio(i),data:DATI.prima,nome:a.nome,testo:a.prima},{t:ARRIVO[id]+VUOTO+CAMBIO,data:DATI.dopo,nome:a.nome,testo:a.dopo})});S.push({t:fine(ORDINE.length-1),data:DATI.dopo,nome:'',testo:''});
+  let file=null,errore=null;try{G.R.setPixelRatio(1);G.R.setSize(w,h,false);cam.aspect=w/h;cam.fov=window.GIOCO.fov(w,h);cam.updateProjectionMatrix();ombreA=0;
+    const scatta=t=>{ora=t;inquadra();G.disegna()};for(let i=0;i<6;i++)scatta(0);
+    file=await m.registra({w,h,codec:c,tela:$('c'),durata:TOT,ritmo:window.__ritmo||1,disegna:scatta,nero:t=>Math.max(0,1-(TOT-t)/.9),scritte:S,nota:DATI.nota,basta:()=>stop,avanti:(k,s)=>{dice.textContent=Math.round(k*100)+'% · '+(s>90?'ancora '+Math.round(s/60)+' minuti':'ancora '+Math.ceil(s)+' secondi')}})}
+  catch(e){errore=e;console.error('video',e)}
+  girando=false;ora=era;ombreA=0;fermi=0;prima='';document.body.classList.remove('gira');G.misure();luceSu?.then?.(x=>x?.release());window.ultimoVideo=file;
+  if(errore)return pannello('Il video non è riuscito','Riprova, oppure registra lo schermo mentre scorre. ('+(errore.message||errore)+')',bott('Chiudi',chiudiVideo,'chiaro'));if(!file)return chiudiVideo();
+  pannello('Video pronto','Salvalo sul telefono o mandalo a chi vuoi.',bott('Salva o condividi ('+Math.max(1,Math.round(file.size/1e6))+' MB)',()=>{if(navigator.canShare?.({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}}),bott('Chiudi',chiudiVideo,'chiaro'))}
 const ICONE={si:'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',no:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',capo:'<svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>'};
 let sveglio=null;
 function ferma(){suona=false;bottone();sveglio?.then?.(w=>w?.release());sveglio=null}
@@ -168,6 +184,7 @@ window.storia={vai,ferma,metti(t){ora=t;ultimo=null},get TOT(){return TOT},get o
 TESTI.then(d=>{document.title=d.titolo;$('invito').querySelector('h1').textContent=d.titolo;$('data').children[0].textContent=d.prima;$('data').children[1].textContent=d.dopo;$('nota').textContent=d.nota;
   $('tratti').innerHTML=[INGRESSO,...ORDINE.map((_,i)=>fine(i)-inizio(i)),TOT-fine(ORDINE.length-1)].map(s=>`<i style="flex:${s}"></i>`).join('')});
 const linea=$('tempo');linea.addEventListener('input',()=>{ferma();ora=linea.value/1000*TOT;tocco=performance.now();bottone()});
+$('scarica').onclick=chiediVideo;
 $('play').onclick=()=>suona?ferma():vai();let nascosti=false;addEventListener('pointerdown',()=>{nascosti=document.body.classList.contains('quieta');tocco=performance.now()},true);addEventListener('pointermove',()=>{tocco=performance.now()},true);
 $('stage').addEventListener('click',()=>{if(partita&&suona&&!nascosti)ferma()/* il primo tocco fa solo ricomparire i comandi */});
 addEventListener('keydown',e=>{if(!partita||e.target.closest?.('button,a'))return;if(e.code==='Space'){e.preventDefault();suona?ferma():vai()}

@@ -11,7 +11,7 @@
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script>
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261232v';
+const V='20261232w';
 /* ciò che serve all'avvio si chiede subito, tutto insieme (giro 121): prima ogni file aspettava il precedente. PRESTO: i dati già in viaggio, che motore.js
    ritira con leggi(); i moduli, le stanze disegnate e, se si parte da fuori, le foto della facciata */
 const PRESTO={};
@@ -75,6 +75,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .menu{position:absolute;right:56px;top:0;background:var(--calce);border-radius:14px;box-shadow:0 2px 14px rgba(10,20,28,.28)}
 #mluce{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;width:min(300px,calc(100vw - 92px))}
 #ora{flex:1;height:44px;margin:0;accent-color:var(--smalto)}#oratesto{font-weight:600;font-variant-numeric:tabular-nums;min-width:44px;text-align:end}
+#velo-esplosa{position:fixed;inset:0;z-index:30;background:#e5e1d6;opacity:0;transition:opacity .22s}
 #mvista{padding:6px;width:190px}
 #mvista button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:9px;font-weight:500;text-align:start}
 #mvista button[aria-pressed=true]{background:var(--smalto);color:#fff}
@@ -138,6 +139,7 @@ html:not(.embed) #bintera{display:none}
 <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
 <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></symbol>
 <symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.8 14.3A8.2 8.2 0 0 1 9.7 4.2a8.2 8.2 0 1 0 10.1 10.1Z"/></symbol>
+<symbol id="i-esplosa" viewBox="0 0 24 24"><path d="M9 9h6v6H9zM3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z"/></symbol>
 <symbol id="i-vista" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
 <symbol id="i-intera" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
 </defs></svg>
@@ -160,6 +162,7 @@ html:not(.embed) #bintera{display:none}
     <div class="menu" id="mluce" hidden><input id="ora" type="range" min="6" max="22" step="0.25" value="11" aria-label="Ora del giorno"><output id="oratesto" for="ora">11:00</output></div></div>
   <div class="riga"><button type="button" class="tondo" id="bvista" aria-label="Vista" aria-expanded="false" aria-controls="mvista"><svg aria-hidden="true"><use href="#i-vista"/></svg></button>
     <div class="menu" id="mvista" hidden><button type="button" data-vista="insieme" aria-pressed="true">Tutta la stanza</button><button type="button" data-vista="alto" aria-pressed="false">Dall'alto</button><button type="button" data-vista="occhio" aria-pressed="false">Da dentro</button></div></div>
+  <button type="button" class="tondo" id="besplosa" aria-label="Vista esplosa e catalogo degli oggetti"><svg aria-hidden="true"><use href="#i-esplosa"/></svg></button>
   <button type="button" class="tondo" id="bintera" aria-label="Apri la mappa a tutta pagina"><svg aria-hidden="true"><use href="#i-intera"/></svg></button>
 </div>
 <p class="ui" id="hint" role="status"></p>

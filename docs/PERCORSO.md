@@ -874,3 +874,10 @@ Francesco ha mandato quattro foto («Altre reference per la facciata»): fronte 
 - **Dettagli dalle foto** e lastricato rifatto: elenco in `docs/stanze/esterno.md`. La targa bianca e azzurra è stata tolta, perché nelle foto nuove non c'è.
 - **Peso:** 664 pezzi (663), 1 622 000 triangoli (1 606 000), 113 programmi (110), sempre 10 texture al massimo. Nessun punto nero con l'imitazione dell'iPhone, di sera. Apertura e fluidità da provare sul telefono vero.
 - **Resta indietro:** ala arancione, Istituti, muro sul vicolo; poi le sale.
+
+## Giro 196 — vista esplosa dalla mappa, e il video del «prima e dopo» da scaricare (27/12/2026)
+Francesco: «sarebbe molto figo includere l'opzione della mappa esplosa dentro quella», senza rovinare il caricamento della mappa, «al momento è molto buono»; per il prima e dopo «intanto un bottone per scaricarlo, come quello degli altri video, e poi vediamo come migliorarlo».
+- **Un pulsante, non un pezzo di mappa in più:** sotto la sala dall'alto c'è il pulsante della vista esplosa. Apre `esplosa/` sulla stanza che si sta guardando, e «Mappa» riporta alla stessa stanza. Tenere le due cose nella stessa pagina avrebbe raddoppiato gli oggetti in memoria. All'apertura la mappa non chiede nessun file della vista esplosa (provato).
+- **La vista esplosa si apre per tappe:** prima solo la stanza scelta, poi le altre mentre si guarda (`GIOCO.aTappe`, `stanza`, `prossima` in `nuova/motore.js`); se si tocca una stanza non ancora pronta, passa avanti. L'esterno non si costruisce. Telefono simulato: prima stanza dopo 2,2 s (prima circa 6).
+- **«Scarica il video»** nel «prima e dopo» (`storia/video.js`): stesso metodo del volo (giro 180), Full HD orizzontale o verticale, 30 immagini al secondo, circa 1 minuto e 42 e intorno ai 100 MB. Data, nome della stanza, frasi e nota «ricostruito a memoria» sono disegnate dentro il video, perché nella pagina sono testo sopra la scena.
+- **Prove:** file creato nei due formati e guardato a salti lungo tutto il percorso (`window.__ritmo=190`: un'immagine ogni 6 secondi). Da provare sull'iPhone: il video intero (tempo e memoria) e il salvataggio nelle foto.

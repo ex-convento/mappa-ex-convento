@@ -87,6 +87,9 @@ function menu(id){MENU.forEach(([b,m])=>{const su=b===id&&$(m).hidden;$(m).hidde
 MENU.forEach(([b])=>$(b).onclick=()=>menu(b));
 $('ora').addEventListener('input',e=>window.ora?.(+e.target.value));
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{menu(null);apri(false);M()?.vista(b.dataset.vista)});
+/* vista esplosa (esplosa/, giro 196): un'altra pagina, che si carica solo se la si chiede. Qui c'è solo il pulsante: la mappa non pesa di più. Da fuori si va al Laboratorio */
+$('besplosa').onclick=()=>{menu(null);const v=document.createElement('div');v.id='velo-esplosa';document.body.append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity=1}));
+  setTimeout(()=>{location.href='../esplosa/?modo=esplosa&stanza='+encodeURIComponent(!stanza||stanza==='esterno'?'laboratorio':stanza)},260);addEventListener('pageshow',()=>v.remove(),{once:true})};
 $('bintera').onclick=()=>open(location.pathname+'?stanza='+encodeURIComponent(stanza),'_blank','noopener');
 
 /* ---------- ricerca: zone, ripiani, oggetti e stanze, dai testi della mappa ---------- */

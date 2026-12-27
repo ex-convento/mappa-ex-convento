@@ -34,7 +34,8 @@ const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanz
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
-const AMBIENTI=['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'];
+/* una pagina che usa il motore può chiedere solo alcune stanze (GIOCO.ambienti), e con aTappe averne subito una e le altre dopo, una alla volta (esplosa/, giro 196) */
+const AMBIENTI=GIOCO?.ambienti||['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
 const CONTENUTI=id=>`../contenuti/${id}.json`;
@@ -848,10 +849,10 @@ try{
     tappa(id,'costruita');
     if(vecchi){confini(campo());vecchi.forEach(v=>{const n=CONFINI.find(c=>c.l===v.l);if(n)Object.assign(n,{aperto:v.aperto,vicino:v.vicino,k:v.k,o:v.o});if(n)n.l.nascosto=v.o<.06})}
     sporco=true}
-  const PRIMA=ID;for(const id of GIOCO?[PRIMA,...AMBIENTI]:PRIMA==='esterno'?['esterno','patio']:[PRIMA]){if(id!==PRIMA&&!GIOCO)AT.CARICHI.trattieni();await costruisciStanza(id)}   /* foto e modelli della seconda aspettano che la mappa si veda (giro 121) */
+  const PRIMA=ID;for(const id of GIOCO?(GIOCO.aTappe?[PRIMA]:[PRIMA,...AMBIENTI]):PRIMA==='esterno'?['esterno','patio']:[PRIMA]){if(id!==PRIMA&&!GIOCO)AT.CARICHI.trattieni();await costruisciStanza(id)}   /* foto e modelli della seconda aspettano che la mappa si veda (giro 121) */
   S.updateMatrixWorld(true);
   /* il gioco riceve la scena prima della preparazione dei programmi: i suoi materiali si preparano con quelli della mappa */
-  if(GIOCO){Object.values(AMB).forEach(a=>{a.grp.visible=true});await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO})}
+  if(GIOCO){Object.values(AMB).forEach(a=>{a.grp.visible=true});await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO,disegna:()=>rp?rp.render():R.render(S,cam),misure:size})}
   Object.values(AMB).forEach(a=>{a.grp.visible=a.id===PRIMA});
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
   prepara=rp?.prepara||(o=>{const v=o.visible;o.visible=true;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);o.visible=v;return p});
@@ -880,9 +881,9 @@ try{
   const finita=id=>{if(!DA_FARE.get(id)?.size){DA_FARE.delete(id);tappa(id,'pronta')}};
   /* se i programmi sono in memoria si finisce prima la stanza che si guarda; altrimenti prima tutte le stanze in bozza, poi una alla volta quelle vere */
   if(A_BOZZA){for(const L=DA_FARE.get(PRIMA);L.size&&await passo(L)<400;);finita(PRIMA)}else tappa(PRIMA,'pronta');
-  for(;;){const manca=Object.values(AMB).filter(a=>!a.grp.visible);if(!manca.length)break;await pausa();await quieto(800);
-    const a=vicina(manca),id=a.id;
-    await costruisciStanza(id,()=>pausa().then(()=>quieto(800)));
+  for(;;){const manca=Object.values(AMB).filter(a=>GIOCO?.aTappe?!a.pronta:!a.grp.visible);if(!manca.length)break;await pausa();await quieto(800);
+    const a=GIOCO?.prossima?.(manca)||vicina(manca),id=a.id;
+    await costruisciStanza(id,()=>pausa().then(()=>quieto(800)));if(GIOCO?.aTappe)await GIOCO.stanza(id);
     if(A_BOZZA)DA_FARE.set(id,await rp.abbozza(ATTESA,a.grp));else{await prepara(ATTESA).catch(()=>{});await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e))}
     [...ATTESA.children].forEach(o=>INTERO.attach(o));a.pronta=a.grp.visible=true;tutteLeOmbre();
     if(A_BOZZA)finita(id);else tappa(id,'pronta')}
