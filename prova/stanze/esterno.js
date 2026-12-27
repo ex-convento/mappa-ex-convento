@@ -31,7 +31,7 @@ function contorno({c,w,y0,h,arco}){const x0=c-w/2,x1=c+w/2,P=[[x0,y0],[x1,y0]];
   else P.push([x1,y0+h],[x0,y0+h]);return P}
 
 function costruisci(M){
-const {THREE,S,B,C,std,foto,riflesso}=M;
+const {THREE,S,B,C,std}=M;
 const G=new THREE.Group();S.add(G);
 /* da (a, quota, profondità dentro il muro) al mondo */
 const W=(a,y,d)=>[X0-a,y,ZE+d];
@@ -61,7 +61,7 @@ const {c,w,y0,h}=FIN,DV=.13,legno=std(0x5e3d27,{roughness:.6}),ferro=std(0x2e303
 spalle(FIN,-.012,DV+.02,std(0xc99482,{roughness:.95}));
 /* davanzale in pietra, appena sporgente */
 B(G,w+.12,.05,.2,pietraVano,...W(c,y0-.05,-.06).map((v,i)=>i===1?y0-.05:v));
-{const vetro=riflesso({centro:[X0-c,1.8,ZE-4],min:[-16,0,-34],max:[2,14,ZE],colore:0x44525f});
+{const vetro=vetroCielo(M);
   const g=new THREE.PlaneGeometry(w-.02,h-.02);g.rotateY(Math.PI);const v=new THREE.Mesh(g,vetro);v.position.set(...W(c,y0+h/2,DV+.01));G.add(v);
   /* dietro non c'è una sala: il sole disegnava una finestra sul terreno vuoto. Una lastra che vede solo il sole, come i solai (giro 170) */
   const o=B(S,w,h,.02,ferro,...W(c,y0,DV+.04));o.name='scuro_finestra';o.layers.set(1);o.receiveShadow=false}
@@ -108,6 +108,12 @@ function radente(M,m){if(!M.comune?.terra)return m;const T=M.TSL;
     RADENTE=T.materialEmissive.add(T.diffuseColor.rgb.mul(T.vec3(1,.84,.62)).mul(E.mul(acc)).mul(T.step(p.z,L[1][1]+1.6)));
     M.allOra(h=>{acc.value=2.6*sera(h);vetro.emissive.setHex(sera(h)?0xffe2b0:0x5a4a2a);vetro.emissiveIntensity=sera(h)?1+7*sera(h):1})}
   m.emissiveNode=RADENTE;return m}
+/* vetro delle finestre viste da fuori (giro 198): i riflessi a 360° sul telefono non ci sono e il vetro era un buco nero. Qui il riflesso è un conto: guarda in alto il cielo, in basso la
+   piazza, più forte di striscio; dietro, il buio della stanza. Di notte si spegne */
+let VETRO=null;
+function vetroCielo(M){if(VETRO)return VETRO;const T=M.TSL,g=T.uniform(1),V=T.cameraPosition.sub(T.positionWorld).normalize(),N=T.normalWorld,nv=T.abs(N.dot(V)),Ry=N.y.mul(N.dot(V)).mul(2).sub(V.y),k=nv.oneMinus(),onda=T.mx_noise_float(T.positionWorld.mul(2.1)).mul(.16),
+    f=k.mul(k).mul(k).mul(.75).add(.2),c=T.mix(T.vec3(.13,.10,.075),T.vec3(.30,.44,.60),T.smoothstep(-.12,.22,Ry.add(onda))),m=new M.THREE.MeshStandardNodeMaterial({color:0x14181b,roughness:.12});
+  m.emissiveNode=c.mul(f).mul(g);M.allOra(h=>{g.value=Math.max(.015,Math.min(1,(h-6)/2,(19.3-h)/2))});return VETRO=m}
 /* un solo pezzo per materiale in un gruppo che sta fermo e sfuma tutto insieme (giro 114): infissi, cornici e pietre sono centinaia di
    blocchi, e sul telefono ogni pezzo costa un disegno. Tiene il segno 'terrazza', che serve a convento() per la pietra dei tetti */
 function fondi(M,g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L={};
@@ -125,7 +131,8 @@ const infisso=(LE,VE,PI2,a,w,y,h,n0=0,cornice)=>{const s=w>.7?.07:.05;VE.push([w
 /* una fila di finestre [a, larghezza, quota, altezza, cornice]: tre pezzi, uno per materiale; restituisce i vetri, che sono
    lastre visibili solo da fuori: da dentro il Deposito si vede il vetro luminoso della sala */
 function finestre(M,padre,L,[legno,vetro,pietra],n0){const LE=[],VE=[],PI2=[];L.forEach(([a,w,y,h,c])=>infisso(LE,VE,PI2,a,w,y,h,n0,c));
-  blocchi(M,LE,legno,padre);blocchi(M,PI2,pietra,padre);return M.metti(padre,mergeGeometries(VE.map(([w,h,,x,y,z])=>new M.THREE.PlaneGeometry(w,h).translate(x,y+h/2,z))),vetro)}
+  blocchi(M,LE,legno,padre);
+  M.metti(padre,mergeGeometries(PI2.map(([w,h,d,x,y,z])=>new RoundedBoxGeometry(w,h,d,1,Math.min(.014,w*.3,h*.3,d*.3)).translate(x,y+h/2,z))),pietra);return M.metti(padre,mergeGeometries(VE.map(([w,h,,x,y,z])=>new M.THREE.PlaneGeometry(w,h).translate(x,y+h/2,z))),vetro)}
 /* superficie a maglia: xs, zs = colonne e righe crescenti; f(x, z) dà [x, quota, u, v] */
 function telo(M,xs,zs,f,m,padre){const {THREE}=M,P=[],I=[],UV=[],w=xs.length;zs.forEach(z=>xs.forEach(c=>{const [x,y,u=0,v=0]=f(c,z);P.push(x,y,z);UV.push(u,v)}));
   for(let j=0;j<zs.length-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i;I.push(a,a+w,a+1,a+1,a+w,a+w+1)}
@@ -168,6 +175,15 @@ function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({col
     NODI_PIE={colorNode:T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))).mul(bu.mul(2.4).add(1.02).min(1.12)),1),
       normalNode:T.bumpMap(g.mul(.4).add(T.mx_noise_float(p.mul(9)).mul(.6)).add(bu.mul(4.5)),T.float(.01))}}
   Object.assign(m,NODI_PIE);radente(M,m);return M.polvere?M.polvere(m,.3,.2):m}
+/* intonaco dipinto (giro 198): disegno della cazzuola e macchie a due scale (intonaco_diff.webp, CC0, media 0,6). d = 1 dove è pieno; u = metri lungo il muro */
+function scialbo(p,N){const t=M.foto('intonaco_diff.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x)));
+  return{u,d:T.texture(t,T.vec2(u,p.y).div(2.4)).r.div(.6).mul(.62).add(T.texture(t,T.vec2(u.negate(),p.y).div(.95).add(.37)).r.div(.6).mul(.38))}}
+/* il lato dell'ala sulla piazzetta, ridipinto da poco: arancione, ma con le pennellate, il sole che lo scolora, le colature sotto il cornicione e lo sporco al piede */
+function pitturato(){const m=new THREE.MeshStandardNodeMaterial({roughness:.92}),p=T.positionWorld,N=T.normalWorld,s=scialbo(p,N),bu=buchi(p,N),a=T.mx_noise_float(p.mul(T.vec3(.45,.35,.45)).add(2.7)),b=T.mx_noise_float(p.mul(1.7)),
+    cola=T.smoothstep(.02,.55,T.mx_noise_float(T.vec3(s.u.mul(4.2),p.y.mul(.3),1))).mul(T.smoothstep(2.4,5.1,p.y)),piede=T.smoothstep(.85,.05,p.y.add(b.mul(.35)));
+  let c=T.mix(T.vec3(.52,.185,.075),T.vec3(.58,.265,.135),T.smoothstep(-.3,.5,a).mul(.75)).mul(s.d.sub(1).mul(.6).add(1)).mul(bu.mul(.35).add(1));
+  c=c.mul(cola.mul(-.3).add(1));c=T.mix(c,T.vec3(.36,.25,.175),piede.mul(.55));
+  m.colorNode=T.vec4(c,1);m.normalNode=T.bumpMap(s.d.mul(.4).add(bu.mul(.7)),T.float(.01));return radente(M,m)}
 /* conci di pietra a vista (fianchi della chiesa, campanile, muretti del sagrato): filari da 31 cm sfalsati, ogni concio di un tono suo,
    licheni scuri; sopra i 12,9 m (solo il campanile) restano chiazze dell'intonaco rosso */
 let NODI_CON;
@@ -175,13 +191,14 @@ function conci(colore){const m=new THREE.MeshStandardNodeMaterial({color:colore,
   if(!NODI_CON){const v=p.y.div(.31),f=T.floor(v),u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))).div(.62).add(T.fract(f.mul(.5))).add(T.fract(f.mul(.37)).mul(.2)),su=T.step(.6,N.y),
       b=T.max(T.smoothstep(.42,.5,T.abs(T.fract(v).sub(.5))),T.smoothstep(.46,.5,T.abs(T.fract(u).sub(.5)))).mul(su.oneMinus()),tono=T.mx_noise_float(T.vec3(T.floor(u),f,0).mul(1.7)),
       n=T.mx_noise_float(p.mul(1.3)),g=T.mx_noise_float(p.mul(17)),l=T.smoothstep(.1,.6,n.add(g.mul(.35))),r=T.smoothstep(.0,.25,n.negate().add(g.mul(.3))).mul(T.step(12.9,p.y)).mul(T.step(p.y,15.75));
-    NODI_CON={colorNode:T.vec4(T.mix(T.materialColor.rgb,T.vec3(.36,.13,.075),r.mul(.6)).mul(tono.mul(.16).add(1)).mul(g.mul(.1).add(1)).mul(b.mul(-.3).add(1)).mul(l.mul(-.38).add(1)),1),
-      normalNode:T.bumpMap(g.mul(.5).sub(b),T.float(.012))}}
+    const bu=buchi(p,N),fu=b.mul(T.smoothstep(-.45,.25,T.mx_noise_float(p.mul(3.1))));   /* fughe rotte, buchi del tufo (giro 198) */
+    NODI_CON={colorNode:T.vec4(T.mix(T.materialColor.rgb,T.vec3(.36,.13,.075),r.mul(.6)).mul(tono.mul(.3).add(1)).mul(g.mul(.1).add(1)).mul(fu.mul(-.34).add(1)).mul(l.mul(-.38).add(1)).mul(bu.mul(2).add(1)),1),
+      normalNode:T.bumpMap(g.mul(.4).sub(fu).add(bu.mul(3.4)),T.float(.012))}}
   return Object.assign(m,NODI_CON)}
 const muretto=M.comune.conci=conci(0xb5a58a),ferroGrigio=M.std(0x9a9c9c,{roughness:.55,metalness:.4});
 const rosa=intonaco(),rosaVivo=intonaco(1.06),leccese=pietra(),tufoTorre=pietra(0xcdbd9c),
   crema=pietra(0xd8c7a4),legno=M.std(0x4a2f20,{roughness:.75}),legnoChiaro=M.std(0x6a4a30,{roughness:.65}),buio=M.std(0x14110f,{roughness:1}),
-  vetro=M.std(0x1f2a33,{roughness:.06,metalness:.3}),grigio=M.std(0x8d8a84,{roughness:.95});
+  vetro=vetroCielo(M),grigio=M.std(0x8d8a84,{roughness:.95});
 const g=new THREE.Group();G.add(g);g.userData.chiesa=true;
 /* sagoma di un vano con l'arco in cima (centro, larghezza, base, cima dell'arco), per cornici e porte */
 const arcata=(c,w,y0,top,n=20)=>{const r=w/2,yc=top-r,P=[[c-r,y0],[c+r,y0],[c+r,yc]];for(let i=1;i<n;i++){const t=Math.PI*i/n;P.push([c+r*Math.cos(t),yc+r*Math.sin(t)])}P.push([c-r,yc]);return P.map(([x,y])=>new THREE.Vector2(x,y))};
@@ -229,13 +246,16 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
 /* --- ala che viene avanti a destra della chiesa: porticina ad arco con la cornice di pietra, targa bianca, cornicione. Non è in squadra:
    va verso la piazzetta aprendosi di 4 gradi. Coordinate locali: x verso ovest negativa, z = 0 al filo della chiesa (giro 116) --- */
 {const a=new THREE.Group();a.position.set(XR,0,ZE);a.rotation.y=-.067;g.add(a);
-  const L=5.95,HW=5.1,A=[0,-L],W1=[-5.75,-4.75],W0=[-5.6,ZI-ZE],uz=1.9;
+  const pittura=pitturato();const L=5.95,HW=5.1,A=[0,-L],W1=[-5.75,-4.75],W0=[-5.6,ZI-ZE],uz=1.9;
   /* il lato sulla piazzetta è intonacato di nuovo: liscio e arancione, con la cornice crema (foto di Francesco) */
-  M.parete({da:[-.3,-L+.14],a:[-.3,0],h:HW,base:0,sp:.6,mat:pietra(0xc9734a),fori:[{u:L-.14-uz,w:.9,h:2.62,arco:true}],padre:a});
+  M.parete({da:[-.3,-L+.14],a:[-.3,0],h:HW,base:0,sp:.6,mat:pittura,fori:[{u:L-.14-uz,w:.97,h:2.655,arco:true}],padre:a});
   const f=new THREE.Group();f.position.set(0,0,-uz);f.rotation.y=-Math.PI/2;a.add(f);
-  lastra(cornice(0,1.45,2.86,.9,2.62,true),[],-.12,.13,leccese,f);lastra(arcata(0,.9,0,2.62),[],.2,.05,legno,f);
-  B(a,.04,.9,1.36,leccese,.01,2.17,-4.45);B(a,.05,.8,1.26,M.std(0xc9ccd0,{roughness:.6}),.015,2.22,-4.45);
-  M.parete({da:[W1[0],W1[1]+.13],a:[-.01,-L+.13],h:HW,base:-.8,sp:.3,mat:rosa,padre:a});M.parete({da:[W1[0]+.15,W1[1]],a:[W0[0]+.15,W0[1]],h:HW,base:-.8,sp:.3,mat:rosa,padre:a});
+  FACCIATA.porticina(f,.9,2.62);B(f,1.0,.05,.34,leccese,0,-.02,.03);
+  const tondoA=(w,h,d,m,x,y,z,r)=>{const o=M.metti(a,new RoundedBoxGeometry(w,h,d,2,r),m);o.position.set(x,y+h/2,z);return o};
+  /* spigolo verso la strada: la tinta nuova gira l'angolo di un palmo (prima si vedevano le teste dei muri, a strisce) */
+  tondoA(.36,HW,.4,pittura,-.172,0,-L-.02,.05);
+  tondoA(.05,.9,1.36,leccese,.012,2.17,-4.45,.012);tondoA(.05,.8,1.26,M.std(0xc3c4c2,{roughness:.6}),.022,2.22,-4.45,.006);[-1,1].forEach(i=>[-1,1].forEach(k=>tondoA(.016,.024,.024,buio,.05,2.608+i*.35,-4.45+k*.58,.006)));
+  M.parete({da:[W1[0],W1[1]+.13],a:[-.09,-L+.12],h:HW,base:-.8,sp:.3,mat:rosa,padre:a});M.parete({da:[W1[0]+.15,W1[1]],a:[W0[0]+.15,W0[1]],h:HW,base:-.8,sp:.3,mat:rosa,padre:a});
   const t=new THREE.ExtrudeGeometry(new THREE.Shape([[-.1,L-.15],[W1[0]+.1,-W1[1]-.15],[W0[0]+.1,-W0[1]],[-.1,-W0[1]]].map(q=>new THREE.Vector2(...q))),{depth:.1,bevelEnabled:false});t.rotateX(-Math.PI/2);t.translate(0,HW-.55,0);tetto(M.metti(a,t,grigio));
   /* cornicione: sporge sui due lati che si vedono dalla piazzetta */
   [[[-.25,-L-.12],[-.25,0],.74],[[W1[0]-.05,W1[1]+.1],[.1,-L+.1],.46],[[W1[0]+.15,W1[1]],[W0[0]+.15,W0[1]],.42]].forEach(([da,b,sp])=>M.parete({da,a:b,h:HW+.12,base:HW,sp,mat:leccese,padre:a}));
@@ -250,11 +270,16 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
    Finestre alte con la cornice chiara, la fascia della scritta, sul tetto le volte a cuscino con i canali scuri in mezzo. */
 {const x0=-17.7,x1=-34.75,HI=13.15,PE=0,ZF=-13.45,XI=-27.3;
   /* arancio bruciato, più scuro a chiazze e colature, con l'intonaco che manca (calce e tufo chiari) in basso e sul fianco */
-  const arancio=new THREE.MeshStandardNodeMaterial({roughness:.95});{const r=rosaFoto(1,0),p=T.positionWorld,l=T.dot(r.colore,T.vec3(.3,.5,.2)).div(.29),a=T.mx_noise_float(p.mul(T.vec3(.3,.22,.3)).add(7.3)),b=T.mx_noise_float(p.mul(T.vec3(1.3,.8,1.3))),c=T.mx_noise_float(p.mul(5)),
-      cola=T.smoothstep(.0,.6,T.mx_noise_float(p.mul(T.vec3(1.6,.12,1.6)))),nudo=T.smoothstep(.30,.42,a.add(b.mul(.35)).add(c.mul(.12)).add(T.smoothstep(4.5,.5,p.y).mul(.22)).sub(T.smoothstep(6.3,8,p.y).mul(.75)));
-    const t=T.vec3(.42,.135,.055).mul(T.mix(T.float(1),l,.8)).mul(b.mul(.22).add(1)).mul(cola.mul(-.35).add(1)).mul(T.mix(T.vec3(1.12,1.08,1.1),T.vec3(1.02,.96,1),T.smoothstep(7.6,7.9,p.y))),n=T.vec3(.50,.40,.30).mul(l.mul(.6).add(.4)).mul(c.mul(.2).add(1));
-    arancio.colorNode=T.vec4(T.mix(t,n,nudo.mul(.85)),1);arancio.normalNode=T.bumpMap(r.rilievo.sub(nudo.mul(.6)),T.float(.012))}
-  const calce=intonaco();calce.color.setRGB(1.15,1.6,1.75);
+  /* (giro 198) sano: intonaco dipinto, liscio, slavato dal sole; caduto: i conci sotto, con il labbro di calce sul bordo e lo scalino nel rilievo */
+  const arancio=new THREE.MeshStandardNodeMaterial({roughness:.95});{const p=T.positionWorld,N=T.normalWorld,s=scialbo(p,N),pi=T.texture(TESSERE[0],T.vec2(s.u.div(TA[0]),p.y.div(TA[1]))).rgb.div(T.vec3(...MEDIA_A)),l=T.dot(pi,T.vec3(.3,.5,.2)),bu=buchi(p,N),
+      a=T.mx_noise_float(p.mul(T.vec3(.3,.22,.3)).add(7.3)),b=T.mx_noise_float(p.mul(T.vec3(1.3,.8,1.3))),
+      cola=T.smoothstep(.05,.6,T.mx_noise_float(p.mul(T.vec3(2.1,.14,2.1)))),q=a.add(b.mul(.35)).add(s.d.sub(1).mul(.42)).add(l.sub(1).mul(.3)).add(T.smoothstep(4.5,.5,p.y).mul(.22)).sub(T.smoothstep(6.3,8,p.y).mul(.75))
+        /* caduto anche attorno alla porta sul tetto dell'ala */
+        .add(T.smoothstep(.45,-.35,T.max(T.abs(p.x.add(22.3)).sub(1.0),T.abs(p.y.sub(5.7)).sub(1.35))).mul(T.step(p.z,-17.9)).mul(.95)),
+      nudo=T.smoothstep(.36,.39,q),labbro=T.smoothstep(.29,.355,q).sub(nudo).max(0);
+    let t=T.mix(T.vec3(.40,.135,.062),T.vec3(.47,.215,.125),T.smoothstep(-.25,.5,a.negate().add(b.mul(.4))).mul(.7)).mul(s.d.sub(1).mul(.9).add(1)).mul(cola.mul(-.3).add(1)).mul(bu.mul(.5).add(1));
+    t=T.mix(t,T.vec3(.62,.53,.42),labbro.mul(.55));const n=T.vec3(.47,.385,.29).mul(l.sub(1).mul(1.3).add(1)).mul(bu.mul(1.6).add(1)).mul(b.mul(.15).add(1));
+    arancio.colorNode=T.vec4(T.mix(t,n,nudo),1);arancio.normalNode=T.bumpMap(T.mix(s.d.mul(.35).add(bu.mul(.8)).add(labbro.mul(.25)),l.mul(.32).add(bu.mul(3)).sub(1.1),nudo),T.float(.012))}
   /* fronte e fianco lungo: muri veri con i vani; dietro, i corpi pieni */
   const FF=[[-21.1,.95,9.16,1.36],[-26.05,.95,9.14,1.34],[-31.6,.95,9.12,1.34],[-19.55,.78,4.62,1.6],[-22.25,.9,4.62,1.65],[-24.95,.78,5.27,1.06],[-27.1,1.05,5.18,1.18],[-28.95,.84,5.25,1.15],[-31.35,.95,5.1,2.1],[-33.45,.84,5.3,1.17],[-26.6,.6,3.1,.7],[-29,.6,3.1,.7]],
     FL=[-17.2,-13,-8.6,-4.2,.3,5].map(z=>[z,1,9.2,1.4]).concat([-15,-11,-9.4,-5.8,-2.2,2.4,6.6].map((z,i)=>[z,i%3?.75:.9,5.2,i%3?1.2:2.1]),[-7.5,-.5].map(z=>[z,.6,3,.8]));
@@ -271,24 +296,24 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
   const TINTE=[legno,vetro,leccese];
   const fr=new THREE.Group();fr.rotation.y=Math.PI;fr.position.set(0,0,ZI);g.add(fr);finestre(M,fr,FF.map(([x,w,y,h],i)=>[-x,w,y,h,i<3]),TINTE,-.02);
   const fl=new THREE.Group();fl.rotation.y=-Math.PI/2;fl.position.set(x1,0,0);g.add(fl);finestre(M,fl,FL.map((f,i)=>[...f,i<6]),TINTE,-.02);
-  /* intonaco caduto e rappezzi chiari attorno alla porta sul tetto dell'ala */
-  {const V=P=>P.map(q=>new THREE.Vector2(...q)),sh=new THREE.Shape(V([[21.2,4.6],[23.42,4.6],[23.5,5.2],[23.4,5.8],[23.52,6.4],[23.44,7.1],[23.5,7.24],[22.6,7.28],[21.9,7.22],[21.1,7.26],[21.16,6.8],[21.02,6.3],[21.14,5.7],[21.06,5.1]]));sh.holes.push(new THREE.Path(V([[21.8,4.61],[21.8,6.27],[22.7,6.27],[22.7,4.61]])));
-    const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),calce);m.position.z=.008;m.receiveShadow=true;fr.add(m)}
   /* la scritta: lettere bianche strette e spaziate, consumate; la fascia ha gli angoli arrotondati */
   const fasciaTonda=(w,h,r)=>{const s=new THREE.Shape(),x=w/2,y=h/2;s.moveTo(r-x,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,r-y);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(r-x,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,r-y);s.quadraticCurveTo(-x,-y,r-x,-y);
     const G=new THREE.ShapeGeometry(s,6),p=G.attributes.position,u=G.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return G};
-  {const c=document.createElement('canvas');c.width=1024;c.height=112;const q=c.getContext('2d');q.fillStyle='#cdb896';q.fillRect(0,0,1024,112);
-    let k=7;const rn=()=>(k=(k*16807)%2147483647)/2147483647;
-    q.fillStyle='#fffaf0';q.strokeStyle='rgba(110,80,55,.35)';q.lineWidth=3;q.font='600 60px "Arial Narrow","Helvetica Neue",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
-    [...'ISTITUTI PROVINCIALI DI BENEFICENZA'].forEach((l,i,t)=>{const x=72+880*i/(t.length-1);q.strokeText(l,x+2,60,23);q.fillText(l,x,58,23)});
-    for(let i=0;i<900;i++){q.fillStyle=`rgba(${rn()<.6?'205,184,150':'150,92,58'},${.1+rn()*.25})`;q.beginPath();q.ellipse(rn()*1024,rn()*112,1+rn()*9,1+rn()*4,0,0,7);q.fill()}
+  {const c=document.createElement('canvas');c.width=2048;c.height=216;const q=c.getContext('2d');q.fillStyle='#c4ab86';q.fillRect(0,0,2048,216);
+    let k=7;const rn=()=>(k=(k*16807)%2147483647)/2147483647,macchie=(n,col,r0,r1,a0,a1)=>{for(let i=0;i<n;i++){const r=r0+rn()*rn()*(r1-r0);q.fillStyle=`rgba(${col},${a0+rn()*(a1-a0)})`;q.beginPath();q.ellipse(rn()*2048,rn()*216,r*(1+rn()),r,rn()*3,0,7);q.fill()}};
+    macchie(260,'226,206,170',14,60,.03,.09);macchie(260,'140,98,62',10,55,.02,.07);
+    q.fillStyle='#f3ead8';q.font='600 118px "Arial Narrow","Helvetica Neue",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';
+    [...'ISTITUTI PROVINCIALI DI BENEFICENZA'].forEach((l,i,t)=>{const x=144+1760*i/(t.length-1);q.globalAlpha=.78+rn()*.2;q.fillText(l,x,114,46)});q.globalAlpha=1;
+    /* vernice consumata: tanti puntini del fondo, qualche scrostatura fino all'arancio, colature */
+    macchie(5200,'196,171,134',.6,3.2,.35,.9);macchie(1500,'134,70,40',.5,2.2,.15,.45);
+    for(let i=0;i<150;i++){const x=rn()*2048,h=30+rn()*190,g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgba(92,62,42,${.05+rn()*.12})`);g.addColorStop(1,'rgba(92,62,42,0)');q.fillStyle=g;q.fillRect(x,0,1.5+rn()*7,h)}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
     const m=new THREE.Mesh(fasciaTonda(13.9,1.46,.3),M.std(0xffffff,{map:t,roughness:.95}));m.position.set(26.22,11.775,.03);m.receiveShadow=true;fr.add(m)}
   /* cornicione sottile e scuro, tetto a volte: quattro sul fronte, due file lungo l'ala */
   /* la gronda del fronte sale di 60 cm verso la chiesa */
   const sale=(h,y,d,m,z)=>{B(g,Math.hypot(x0-x1,PE)+.3,h,d,m,(x0+x1)/2,HI+PE/2+y,z).rotation.z=Math.atan(PE/(x0-x1))};sale(.16,0,.45,tufoTorre,ZI+.05);sale(.26,-.3,.1,tufoTorre,ZI-.03);
   B(g,.3,PE+.1,ZF-ZI-.3,arancio,x0-.15,HI-.05,(ZI+ZF)/2+.15);B(g,.45,.16,ZR-ZI,tufoTorre,x1+.05,HI,(ZI+ZR)/2);B(g,.35,.2,ZF-ZI,tufoTorre,x0-.1,HI+PE,(ZI+ZF)/2);
-  B(g,.1,.26,ZF-ZI,tufoTorre,x0+.03,HI+PE-.3,(ZI+ZF)/2);B(g,x0-x1-1.5,.07,.05,arancio,(x0+x1)/2,7.78,ZI-.02);   /* fascia chiara sotto la gronda, marcapiano */
+  B(g,.1,.26,ZF-ZI,tufoTorre,x0+.03,HI+PE-.3,(ZI+ZF)/2);B(g,x0-x1-.1,.075,.12,tufoTorre,(x0+x1)/2,7.78,ZI-.01);   /* fascia chiara sotto la gronda, marcapiano */
  B(g,.35,.3,ZR-ZF,tufoTorre,XI-.17,HI,(ZF+ZR)/2);B(g,XI*-1+x0,.3,.35,tufoTorre,(x0+XI)/2,HI,ZF-.17);
   const su=(x,c0)=>c0===ZI?PE*(x-x1)/(x0-x1):0;   /* le volte sul fronte seguono la gronda */
   const passi=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),gobba=t=>1-(2*(t%1)-1)**4;   /* gobba: 0 ai bordi della volta, 1 in mezzo */

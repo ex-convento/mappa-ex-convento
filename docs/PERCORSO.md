@@ -888,3 +888,13 @@ Francesco: «sarebbe molto figo includere l'opzione della mappa esplosa dentro q
 - **La vista esplosa si apre per tappe:** prima solo la stanza scelta, poi le altre mentre si guarda (`GIOCO.aTappe`, `stanza`, `prossima` in `nuova/motore.js`); se si tocca una stanza non ancora pronta, passa avanti. L'esterno non si costruisce. Telefono simulato: prima stanza dopo 2,2 s (prima circa 6).
 - **«Scarica il video»** nel «prima e dopo» (`storia/video.js`): stesso metodo del volo (giro 180), Full HD orizzontale o verticale, 30 immagini al secondo, circa 1 minuto e 42 e intorno ai 100 MB. Data, nome della stanza, frasi e nota «ricostruito a memoria» sono disegnate dentro il video, perché nella pagina sono testo sopra la scena.
 - **Prove:** file creato nei due formati e guardato a salti lungo tutto il percorso (`window.__ritmo=190`: un'immagine ogni 6 secondi). Da provare sull'iPhone: il video intero (tempo e memoria) e il salvataggio nelle foto.
+
+## Giro 198 — ala arancione e Istituti (27/12/2026)
+Francesco: «Finisci fuori con l'ala arancione e gli Istituti». Non ci sono foto nuove di questi due: forme e misure restano quelle dei giri 114–121, cambiano le superfici.
+- **Ala:** intonaco dipinto da poco ma vero (cazzuola, sole, colature sotto il cornicione, sporco al piede). Porticina con l'arco di pietra e le doghe del portone, in piccolo (`porticina()` in `facciata.js`). Sullo spigolo si vedevano le teste dei muri, a strisce: la tinta ora gira l'angolo. La targa resta bianca: non sappiamo che cosa c'è scritto.
+- **Istituti:** l'intonaco caduto mostra i conci, con il labbro di calce sul bordo; prima era una macchia sfumata. Rappezzo attorno alla porta sul tetto nello stesso modo, non più una sagoma ritagliata. Marcapiano vero al posto di una riga tratteggiata (due facce troppo vicine). Scritta consumata a puntini e colature.
+- **Vetri di chiesa, Istituti e facciata** (`vetroCielo()`): erano buchi neri, perché sul telefono i riflessi a 360° non ci sono. Il riflesso del cielo è un conto, senza immagini, e di notte si spegne.
+- **Muretti di conci:** buchi del tufo e fughe rotte.
+- **Prove cavillature:** tolte, sembravano capelli.
+- **Peso:** 665 pezzi, 1 638 000 triangoli (1 623 000), 116 programmi (112), sempre 10 texture al massimo. Apertura con il processore rallentato: 6,8 s contro 7,0 della versione di prima. Nessun punto nero con l'imitazione dell'iPhone.
+- **Strumenti:** dopo il giro 197 `soloStanze` (`tools/verifica/comune.js`) non trovava più l'elenco delle stanze e i controlli le caricavano tutte: corretto.
