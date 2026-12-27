@@ -152,3 +152,7 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 
 ## Giro 196: muro sul vicolo
 - `fianco()` in `esterno.js` usa la pietra della facciata. Lo spigolo con la facciata è un pezzo a parte (`spigolo` in `facciata.js`), costruito sull'inclinazione del muro: se cambia `LO` in `stanze/esterno.js`, va rifatto anche quello.
+
+## Giro 198: ala e Istituti
+- `pitturato()` (ala), `arancio` (Istituti), `vetroCielo()` (finestre viste da fuori) in `prova/stanze/esterno.js`; `porticina()` in `facciata.js`.
+- Da chiedere a Francesco: che cosa c'è scritto sulla targa bianca dell'ala; una foto dell'ala e una degli Istituti.

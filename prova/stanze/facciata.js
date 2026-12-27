@@ -44,9 +44,10 @@ function lastra(P,s0,s1,raggio,f,L,fori=[],passi=2){const v=P=>P.map(([a,y])=>ne
 const quadro=(a0,y0,a1,y1)=>[[a0,y0],[a1,y0],[a1,y1],[a0,y1]];
 
 /* ---------- arco di pietra: una sezione tonda fatta scorrere lungo il vano, spezzata nei conci ---------- */
-{const SP=.036,DENTRO=.132,passo=.05,L1=YS,LA=Math.PI*R,TOT=2*L1+LA;
+/* serve anche alla porticina dell'ala (giro 198), più piccola: r e ys sono raggio e imposta, mondo porta (a, y, d) nel suo posto; la pietra si legge sempre dall'arco del portone */
+function arcoPietra(Rv,ysv,mondo,LISTA,DENTRO=.132){const R=Rv,YS=ysv,SP=.036,passo=.05,L1=YS,LA=Math.PI*R,TOT=2*L1+LA;
   /* giunti (metri lungo il vano): gli stipiti hanno pezzi lunghi, l'arco nove conci */
-  const GI=[.62,1.31,1.98];const giunti=[...GI,...GI.map(y=>TOT-y),...[1,2,3,4.5,6,7,8].map(k=>L1+LA*k/9).filter(s=>Math.abs(s-TOT/2)>.12)];
+  const GI=[.62,1.31,1.98].filter(y=>y<YS-.2);const giunti=[...GI,...GI.map(y=>TOT-y),...[1,2,3,4.5,6,7,8].map(k=>L1+LA*k/9).filter(s=>Math.abs(s-TOT/2)>.12)];
   const S=[];for(let s=0;s<TOT;s+=passo)S.push(s);S.push(TOT);giunti.forEach(j=>S.push(j-.007,j-.002,j+.002,j+.007));S.sort((a,b)=>a-b);
   /* sezione: w = metri dall'orlo interno verso fuori, s = quanto sporge; m = dove legge nella foto (a specchio nelle spalle) */
   const r=.014,Q=[[0,-DENTRO],[0,-.08],[0,-.03],[0,SP-r]];for(let i=1;i<=3;i++){const t=i/4*Math.PI/2;Q.push([r-r*Math.cos(t),SP-r+r*Math.sin(t)])}
@@ -56,11 +57,12 @@ const quadro=(a0,y0,a1,y1)=>[[a0,y0],[a1,y0],[a1,y1],[a0,y1]];
     const g=Math.min(...giunti.map(j=>Math.abs(s-j))),fuga=g<.004?.007:0,destra=s>L1+LA*.62,mangia=destra&&cy<2.5?.011:.004;
     Q.forEach(([w,h])=>{const orlo=Math.exp(-((Math.min(w,LC-w)/.03)**2)),davanti=h>-.02,x=davanti?(caso(s*9+w*31,w*22+7)-.5)*mangia*2+(caso(s*31,w*60+3)-.5)*mangia-orlo*caso(s*14,w>.1?5:9)*.008-fuga:0;
       const hh=h+x,ww=w+(w<.02?1:w>LC-.02?-1:0)*(davanti?caso(s*17,w*9)*.004+fuga*.6:0);
-      const [px,yy,z]=W(ca+na*ww,cy+ny*ww,FILO-hh);pos.push(px,yy,z);
+      const [px,yy,z]=mondo(ca+na*ww,cy+ny*ww,-hh);pos.push(px,yy,z);
       /* nella foto l'orlo interno è in ombra: si legge da 2,5 cm in su, e le spalle rileggono la stessa pietra all'indietro */
-      const m=.026+(w<=0?Math.min(.2,SP-h):w)*(LC-.05)/LC;uv.push(...uvP(ca+na*m,Math.max(.02,cy+ny*m)))})});
+      const m=.026+(w<=0?Math.min(.2,SP-h):w)*(LC-.05)/LC;const arco=s>=L1&&s<=L1+LA,ra=1.17+m,yr=2.72;uv.push(...(arco?uvP(C+na*ra,yr+ny*ra):uvP(C+na*ra,Math.max(.02,cy*Math.min(1,2.55/YS)))))})});
   for(let i=0;i<S.length-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j,b=a+n;idx.push(a,b,a+1,a+1,b,b+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();PORTONE.push(g.toNonIndexed());
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();LISTA.push(g.toNonIndexed())}
+{arcoPietra(R,YS,(a,y,d)=>W(a,y,FILO+d),PORTONE);
   /* imposte e concio di chiave, appena più in fuori */
   [[C-R-LC-.025,C-R+.012],[C+R-.012,C+R+LC+.025]].forEach(([a0,a1])=>lastra(quadro(a0,2.605,a1,2.80),-.13,.066,.011,uvP,PORTONE));
   lastra([[C-.098,YS+R-.012],[C+.098,YS+R-.012],[C+.132,4.30],[C-.132,4.30]],-.13,.058,.011,uvP,PORTONE)}
@@ -141,7 +143,15 @@ una(MURO,mMuro).name='facciata';una(PORTONE,mPorta,'portone').name='portone';una
 {COSE.forEach(g=>Object.keys(g.attributes).forEach(k=>['position','normal','uv','color'].includes(k)||g.deleteAttribute(k)));const m=radente(M,new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:.72,side:THREE.DoubleSide})),o=new THREE.Mesh(mergeGeometries(COSE),m);o.castShadow=o.receiveShadow=true;o.name='cose_facciata';G.add(o)}
 
 /* ---------- portale della chiesa (giro 195), dalla foto frontale: tools/portale_da_foto.py. b = metri dall'asse, verso destra di chi guarda ---------- */
-return {portale(padre,XC){SPECCHIO=.07;const Lp=[],c=-.3-XC,B0=-1.26,BW=1020/340,Y1=1612/340,uvT=(a,y)=>[(a-c-B0)/BW,y/Y1],q=P=>P.map(([b,y])=>[b+c,y]),
+return {
+/* porticina ad arco dell'ala: cornice di pietra e anta a doghe, dalle stesse foto del portone. Centro in x = 0, filo del muro in z = 0, si guarda verso +z */
+porticina(padre,w,h){const Lp=[],r=w/2,ys=h-r,qui=(a,y,d)=>[C-a,y,d];arcoPietra(r,ys,qui,Lp,.2);
+  const cima=x=>ys+Math.sqrt(Math.max(0,r*r-x*x)),n=4;
+  for(let i=0;i<n;i++){const x0=-r+i*w/n+.003,x1=-r+(i+1)*w/n-.003,P=[[x0,.02],[x1,.02]];for(let k=0;k<=6;k++){const x=x1+(x0-x1)*k/6;P.push([x,cima(x*.999)])}
+    const g=new THREE.ExtrudeGeometry(new THREE.Shape(P.map(q=>new THREE.Vector2(...q))),{depth:.03,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelOffset:-.006,bevelSegments:1}),p=g.attributes.position,nn=g.attributes.normal,uv=g.attributes.uv,sfasa=[0,.13,.05,.2][i];
+    for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k);uv.setXY(k,...uvP(1.80+(x+r)*.98+(i%2)*.02,.25+(y*.62+sfasa)%1.72));p.setXYZ(k,-x,y,.16-p.getZ(k)+(i%2)*.004);nn.setXYZ(k,-nn.getX(k),nn.getY(k),-nn.getZ(k))}Lp.push(g)}
+  const o=una(Lp,mPorta);padre.add(o);return o},
+portale(padre,XC){SPECCHIO=.07;const Lp=[],c=-.3-XC,B0=-1.26,BW=1020/340,Y1=1612/340,uvT=(a,y)=>[(a-c-B0)/BW,y/Y1],q=P=>P.map(([b,y])=>[b+c,y]),
     pezzo=(P,s0,s1,rg,fori=[],passi=2)=>lastra(q(P),s0,s1,rg,uvT,Lp,fori.map(q),passi),R=1.15,ys=3.51,giro=(r,n=32,y=ys)=>Array.from({length:n+1},(_,i)=>{const t=Math.PI*i/n;return[r*Math.cos(t),y+r*Math.sin(t)]}),
     nicchia=(k=0)=>[[-.275-k,3.31-k],[.275+k,3.31-k],...Array.from({length:17},(_,i)=>{const t=Math.PI*i/16;return[(.275+k)*Math.cos(t),3.97+(.39+k)*Math.sin(t)]})];
   pezzo([[-R,0],[-.7,0],[-.7,2.72],[.7,2.72],[.7,0],[R,0],...giro(R)],-.25,.055,.014,[nicchia()],3);
