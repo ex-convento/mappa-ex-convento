@@ -907,6 +907,8 @@ try{
   for(;;){const manca=Object.values(AMB).filter(a=>GIOCO?.aTappe?!a.pronta:!a.grp.visible);if(!manca.length)break;await pausa();await quieto(800);
     const a=GIOCO?.prossima?.(manca)||vicina(manca),id=a.id;
     await costruisciStanza(id,()=>pausa().then(()=>quieto(800)));if(GIOCO?.aTappe)await GIOCO.stanza(id);
+    /* le sale hanno le lampade: di sera la loro bozza non è buia come fuori (giro 199) */
+    if(SNELLA&&(CHIUSE.includes(id)||id==='zona-forni'))a.grp.traverse(m=>{if(m.isMesh)[].concat(m.material).forEach(x=>{x.userData.sala=true})});
     if(A_BOZZA)DA_FARE.set(id,await rp.abbozza(ATTESA,a.grp));else{await prepara(ATTESA).catch(()=>{});await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e))}
     [...ATTESA.children].forEach(o=>INTERO.attach(o));a.pronta=a.grp.visible=true;tutteLeOmbre();poiVai(id);
     if(A_BOZZA)finita(id);else tappa(id,'pronta')}

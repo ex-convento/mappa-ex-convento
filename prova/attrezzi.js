@@ -754,7 +754,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
     MEDIE.set(im,c);return c};
   function bozza(x){let b=BOZZE.get(x);if(!b){const T=[];if(x.map&&x.map!==BIANCA)T.push(x.map);x.colorNode?.traverse?.(n=>{if(n.isTextureNode&&n.value?.colorSpace===THREE.SRGBColorSpace)T.push(n.value)});
       const m=new THREE.MeshLambertNodeMaterial({side:THREE.DoubleSide});m.name='bozza';if(luciBozza)m.lightsNode=luciBozza;BOZZE.set(x,b={m,T,nodo:!!x.colorNode,fatta:false})}
-    if(!b.fatta){let c=null;const buio=c=>c.r+c.g+c.b<.03;for(const t of b.T){c=media(t.image);if(c&&!buio(c))break;c=null}b.fatta=!!c||!b.T.length;b.m.color.copy(x.color||b.m.color);if(c)b.m.color.multiply(c);if(b.nodo&&(!c||buio(b.m.color)))b.m.color.setHex(0xb3a48c);b.m.emissive.copy(b.m.color).multiplyScalar(.3*LUCE_ORA)}   /* un po' di luce propria: alla bozza mancano i riflessi del cielo, e le facce in ombra erano nere */
+    if(!b.fatta){let c=null;const buio=c=>c.r+c.g+c.b<.03;for(const t of b.T){c=media(t.image);if(c&&!buio(c))break;c=null}b.fatta=!!c||!b.T.length;b.m.color.copy(x.color||b.m.color);if(c)b.m.color.multiply(c);if(b.nodo&&(!c||buio(b.m.color)))b.m.color.setHex(0xb3a48c);b.m.emissive.copy(b.m.color).multiplyScalar(x.userData.sala?.45:.3*LUCE_ORA)}   /* un po' di luce propria: alla bozza mancano i riflessi del cielo, e le facce in ombra erano nere */
     /* foglie ritagliate, vetri e muri che stanno svanendo: senza bozza */
     return x.alphaTest>0||x.alphaTestNode||x.opacityNode||x.opacity<.5?null:b.m}
   const vero=R.renderObject;R.renderObject=function(o,sc,c,g,x,...r){if(NON.size&&sc===S&&!S.overrideMaterial){if(solo){if(!solo.has(x))return}else if(NON.has(x)&&!(x=bozza(x)))return}return vero.call(this,o,sc,c,g,x,...r)};

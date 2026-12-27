@@ -913,3 +913,4 @@ La mappa sta nella Home del gestionale (solo su computer, si apre al clic). Fran
 - **Rotella:** sulla mappa incorporata la pagina non scorreva (`overscroll-behavior:none`, che Chrome oggi applica anche ai riquadri). Corretto.
 - **Alla pagina che la contiene** la mappa dice `{mappa:'visibile'}` e `{mappa:'pronta'}` con `postMessage`; il gestionale tiene davanti una foto fino ad allora.
 - **Prove:** telefono simulato, esterno identico punto per punto alla versione di prima. Da provare: il computer Windows della sede.
+- **Bozza di sera:** fuori segue il buio; nelle sale resta chiara (`userData.sala`), perché lì ci sono le lampade: con la ricerca, di sera, si vedeva un riquadro nero finché non arrivavano i materiali.
