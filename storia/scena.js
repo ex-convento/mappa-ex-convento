@@ -1,4 +1,4 @@
-/* ===== DALLE STANZE AGLI OGGETTI (giri 188–190): smonta i pezzi della mappa, riconosce gli oggetti e li fonde per materiale, con il movimento scritto nei vertici.
+/* ===== DALLE STANZE AGLI OGGETTI (giri 188–191): smonta i pezzi della mappa, riconosce gli oggetti e li fonde per materiale, con il movimento scritto nei vertici.
    Lo usano la pagina «prima e dopo» (storia/storia.js) e la vista esplosa (esplosa/esplosa.js). Attributi: 'nasce' (centro dell'oggetto, istante), 'aria' (spostamento / VASTO, numero libero) ===== */
 import * as T3 from 'three/webgpu';
 import * as TSL from 'three/tsl';

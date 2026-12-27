@@ -1,4 +1,4 @@
-/* ===== VISTA ESPLOSA (esplosa/, giro 190): una stanza senza muri, e i suoi oggetti che si allontanano l'uno dall'altro.
+/* ===== VISTA ESPLOSA (esplosa/, giro 191): una stanza senza muri, e i suoi oggetti che si allontanano l'uno dall'altro.
    Le stanze sono quelle della mappa (window.GIOCO, come il gioco e il «prima e dopo»); gli oggetti li riconosce storia/scena.js.
    Tutto dipende da QUANTO (0 al loro posto, 1 esploso): il movimento lo fa la scheda grafica. Toccando un oggetto si legge la scheda della sua zona (contenuti/<stanza>.json).
    Indirizzo: ?stanza=laboratorio ===== */

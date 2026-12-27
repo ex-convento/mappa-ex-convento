@@ -819,7 +819,17 @@ Francesco: «Non mi piace molto l'effetto luce e i tagli secchi da una stanza al
 - **Controllato:** nessun passaggio della camera attraverso muri o mobili; giri mai oltre 150 gradi al secondo.
 - **Vista esplosa nella mappa:** ora è fattibile, perché oggetti e posti in aria ci sono già. Da decidere con lui se e come farla (stanza, tocco sull'oggetto per la scheda).
 
-## Giro 190 — la vista esplosa (27/12/2026)
+## Giro 190 — Totore più leggera, zampata sinistra, record e classifica (27/12/2026)
+Francesco: «il modello sembra molto figo, semplificalo se possibile senza rinunciare alla qualità»; salvare il record di rotture; una pagina con la classifica; la zampata con la **sinistra**, quella senza piede, perché nella realtà usa quella.
+- **Modello:** da 104 000 a 29 000 triangoli in gioco e 50 000 da vicino, file da 750 a 589 KB. Metà triangoli sul corpo, con le ombreggiature prese dalla superficie fitta; sei strati di pelo da vicino e tre oltre un metro circa dalla camera (`LONTANO` in `gatta/totore.js`). Alla distanza del gioco non si vede differenza.
+- **Le rotture non si salvavano apposta:** ricaricando, gli oggetti tornano interi. Ora resta il record: più cose rotte in una sola partita.
+- **Classifica** (`gatta/classifica/`, e nella scheda del gioco): nome, cose rotte, scoperte. Ordine: rotture, poi scoperte. Si entra solo scegliendo un nome, anche inventato, e ci si può togliere.
+- **Archivio a parte, non nel gestionale:** chiunque può scrivere nella classifica, e non deve poter scrivere dove ci sono cassa e soci. È un Foglio Google con `tools/classifica.gs` (istruzioni: `docs/CLASSIFICA.md`). Finché `ARCHIVIO` in `gatta/classifica.js` è vuoto, la classifica non si vede.
+- **Orme:** sull'iPhone l'emoji è grigio scura e sul nero non si vedeva: ora sono disegnate, arancio. «Chiudi» resta in cima mentre si scorre.
+- **Difetto trovato provando:** tra due doghe Totore vibrava per sempre, quindi non si sedeva e il conto dei danni non si apriva. Ora, provate tutte le direzioni, si ferma.
+- iPhone vero e Google da provare.
+
+## Giro 191 — la vista esplosa (27/12/2026)
 Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in ogni singola stanza»; poi: «continua con l'esplosione».
 - **Dove:** `esplosa/` (`?stanza=laboratorio`), pagina a parte, tutte e sei le stanze. Muri e volte spariti, fondo chiaro, resta il pavimento. Pulsante «Esplodi / Ricomponi» e cursore; si gira e si ingrandisce con le dita. La mappa non cambia.
 - **Tocco su un oggetto:** la camera ci va sopra, gli altri impallidiscono, compare la scheda. I nomi vengono da ciò che c'è già: `elementi` e zone di `contenuti/<stanza>.json`, più pochi modelli (`MODELLI`). Studio e Patio non hanno zone: quasi tutto dice «Oggetto senza scheda». Da decidere con Francesco quali nominare.
