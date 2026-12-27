@@ -818,3 +818,13 @@ Francesco: «Non mi piace molto l'effetto luce e i tagli secchi da una stanza al
 - **Oggetti riconosciuti da soli** (`raggruppa`): circa 2 200, dai pezzi che si toccano; ciò che è appoggiato su un mobile è un oggetto a sé. I posti in aria (`sospendi`) si calcolano all'apertura: si spingono finché c'è spazio, dentro la stanza e lontano dalla camera.
 - **Controllato:** nessun passaggio della camera attraverso muri o mobili; giri mai oltre 150 gradi al secondo.
 - **Vista esplosa nella mappa:** ora è fattibile, perché oggetti e posti in aria ci sono già. Da decidere con lui se e come farla (stanza, tocco sull'oggetto per la scheda).
+
+## Giro 190 — Totore più leggera, zampata sinistra, record e classifica (27/12/2026)
+Francesco: «il modello sembra molto figo, semplificalo se possibile senza rinunciare alla qualità»; salvare il record di rotture; una pagina con la classifica; la zampata con la **sinistra**, quella senza piede, perché nella realtà usa quella.
+- **Modello:** da 104 000 a 29 000 triangoli in gioco e 50 000 da vicino, file da 750 a 589 KB. Metà triangoli sul corpo, con le ombreggiature prese dalla superficie fitta; sei strati di pelo da vicino e tre oltre un metro circa dalla camera (`LONTANO` in `gatta/totore.js`). Alla distanza del gioco non si vede differenza.
+- **Le rotture non si salvavano apposta:** ricaricando, gli oggetti tornano interi. Ora resta il record: più cose rotte in una sola partita.
+- **Classifica** (`gatta/classifica/`, e nella scheda del gioco): nome, cose rotte, scoperte. Ordine: rotture, poi scoperte. Si entra solo scegliendo un nome, anche inventato, e ci si può togliere.
+- **Archivio a parte, non nel gestionale:** chiunque può scrivere nella classifica, e non deve poter scrivere dove ci sono cassa e soci. È un Foglio Google con `tools/classifica.gs` (istruzioni: `docs/CLASSIFICA.md`). Finché `ARCHIVIO` in `gatta/classifica.js` è vuoto, la classifica non si vede.
+- **Orme:** sull'iPhone l'emoji è grigio scura e sul nero non si vedeva: ora sono disegnate, arancio. «Chiudi» resta in cima mentre si scorre.
+- **Difetto trovato provando:** tra due doghe Totore vibrava per sempre, quindi non si sedeva e il conto dei danni non si apriva. Ora, provate tutte le direzioni, si ferma.
+- iPhone vero e Google da provare.
