@@ -2,7 +2,7 @@
    Il record (più cose rotte in una partita) resta nel telefono. Chi sceglie un nome entra nella classifica comune, un Foglio Google con tools/classifica.gs.
    ARCHIVIO è l'indirizzo che Google dà alla pubblicazione dello script (finisce con /exec). Vuoto: la classifica non si vede, il record sì.
    ?prova: si prova tutto su questo telefono, con giocatori inventati. Usata dal gioco (scoperte.js) e dalla pagina gatta/classifica/. */
-const ARCHIVIO='';
+const ARCHIVIO='https://script.google.com/macros/s/AKfycbzWQnmwsXzvz3ESe9P2yj5xQHj5e4Pj7VDbrNPJZ6q-AsKjOgYMOlhQBF3WLwPfG1Iy/exec';
 export const PROVA=new URLSearchParams(location.search).has('prova'),ATTIVA=PROVA||!!ARCHIVIO;
 const {trovati,POSTI,BRAVATE}=await import('./posti.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'));
 const leggi=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch(e){return v}},scrivi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

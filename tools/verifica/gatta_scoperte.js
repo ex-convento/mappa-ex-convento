@@ -2,7 +2,7 @@
    l'aloe conta quando si rompe, la scheda si apre da sola dopo dieci cose rotte, il conto resta salvato.
    uso: node tools/verifica/gatta_scoperte.js [cartella per la schermata] */
 const {apri,errori,BASE,veloce}=require('../schermate_comune.js');let male=0;const dice=(ok,t,d='')=>{if(!ok)male++;console.log(ok?'ok   ':'ERRORE',t,d)};
-(async()=>{const {b,p,err}=await apri(true);await p.goto(BASE+'gatta/'+veloce('?stanza=laboratorio'));
+(async()=>{const {b,p,err}=await apri(true);/* mai l'archivio vero della classifica */await p.route('https://script.google.com/**',r=>r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true,"righe":[],"giocatori":0,"posto":0}'}));await p.goto(BASE+'gatta/'+veloce('?stanza=laboratorio'));
  await p.waitForFunction(()=>window.gatta&&!document.getElementById('load'),null,{timeout:80000});
  await p.waitForFunction(()=>gatta.oggetti.corpi.some(c=>c.o.st.userData.amb==='patio'),null,{timeout:60000}).catch(()=>{});
  const r=await p.evaluate(()=>{const g=gatta,R={};/* il ciclo vero si ferma: il tempo lo diamo noi */window.passoVero=window.GIOCO.passo;window.TT=performance.now();window.GIOCO.passo=()=>{};
