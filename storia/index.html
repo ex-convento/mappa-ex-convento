@@ -23,7 +23,7 @@ h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padd
 #velosu{top:0;height:min(150px,24vh);background:linear-gradient(rgba(20,26,30,.55),transparent)}#velogiu{bottom:0;height:min(300px,48vh);background:linear-gradient(transparent,rgba(20,26,30,.55) 55%,rgba(20,26,30,.8))}
 #data{position:fixed;left:20px;top:calc(18px + var(--sopra));font-weight:700;font-size:clamp(34px,8vw,68px);line-height:1;letter-spacing:-.02em;display:grid}
 #data span{grid-area:1/1;transition:opacity .45s,transform .45s}#data .via{opacity:0;transform:translateY(-.35em)}#data .dopo.via{transform:translateY(.35em)}
-#torna{position:fixed;right:14px;top:calc(14px + var(--sopra));min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;background:rgba(20,27,31,.6);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
+#alto{position:fixed;right:14px;top:calc(14px + var(--sopra));display:flex;gap:8px}#alto>*{min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;background:rgba(20,27,31,.6);color:#fff;text-decoration:none;font-size:15px;font-weight:500}
 #testo{position:fixed;left:20px;right:20px;bottom:calc(106px + var(--sotto));max-width:34em}
 #testo h2{font-size:clamp(22px,4.4vw,38px);line-height:1.15;letter-spacing:-.01em;font-weight:700}#testo p{font-size:clamp(16px,2.2vw,22px);margin-top:4px;min-height:2.8em}
 #comandi{position:fixed;left:14px;right:14px;bottom:calc(34px + var(--sotto));display:flex;gap:14px;align-items:center}
@@ -36,7 +36,12 @@ h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padd
 #nota{position:fixed;left:20px;right:20px;bottom:calc(8px + var(--sotto));font-size:13px;opacity:.75}
 #invito{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#1b2327;z-index:5}
 #invito h1{text-wrap:balance;font-size:clamp(32px,8vw,60px);line-height:1.05;letter-spacing:-.02em}#invito p{max-width:32ch}#invito button{min-height:52px;padding:0 26px;border-radius:14px;font-weight:700;font-size:18px;background:#fff;color:var(--inchiostro)}
-.quieta .velo,.quieta #comandi,.quieta #torna,.quieta #nota{opacity:0;transition:opacity .6s}.quieta #velogiu{opacity:1}.velo,#comandi,#torna,#nota{transition:opacity .3s}
+.quieta .velo,.quieta #comandi,.quieta #alto,.quieta #nota{opacity:0;transition:opacity .6s}.quieta #velogiu{opacity:1}.velo,#comandi,#alto,#nota{transition:opacity .3s}
+#video{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:rgba(27,35,39,.86)}#video h2{font-size:30px;line-height:1.1;letter-spacing:-.01em}#video p{max-width:36ch;font-variant-numeric:tabular-nums}
+#video .fila{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}#video button{min-height:52px;padding:0 24px;border-radius:14px;background:#fff;color:var(--inchiostro);font-weight:700;font-size:18px}#video .chiaro{background:rgba(255,255,255,.16);color:#fff;font-weight:500}
+/* mentre si crea: dietro si vede l'immagine che si sta disegnando */
+.gira #c{object-fit:contain}.gira #video{place-content:end center;background:linear-gradient(rgba(27,35,39,0) 45%,rgba(27,35,39,.94) 78%)}.gira #data,.gira #testo,.gira #comandi,.gira #alto,.gira #nota,.gira .velo{display:none}
+@media(max-width:480px){#data{top:calc(72px + var(--sopra))}}
 @media(min-width:900px){#data{left:40px;top:34px}#testo{left:40px}#comandi{left:36px;right:36px}#nota{left:40px}}
 @media(max-height:480px){#testo{bottom:calc(84px + var(--sotto))}#testo p{min-height:0}#comandi{bottom:calc(20px + var(--sotto))}}
 @media(prefers-reduced-motion:reduce){#data span{transition:none}}
@@ -46,7 +51,8 @@ h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padd
 <section id="stage"><canvas id="c" aria-label="Gli ambienti dell'Ex Convento, prima e dopo"></canvas><div id="tags"></div></section>
 <div id="nero"></div><div class="velo" id="velosu"></div><div class="velo" id="velogiu"></div>
 <div id="data" aria-live="polite"><span class="prima"></span><span class="dopo via"></span></div>
-<a id="torna" href="../nuova/">Mappa</a>
+<div id="alto"><button id="scarica" type="button">Scarica il video</button><a id="torna" href="../nuova/">Mappa</a></div>
+<div id="video" role="dialog" aria-label="Video" hidden></div>
 <div id="testo"><h2></h2><p></p></div>
 <div id="comandi"><button id="play" type="button" aria-label="Pausa"></button><div id="linea"><input id="tempo" type="range" min="0" max="1000" step="1" value="0" aria-label="Avanzamento"><div id="tratti"></div></div></div>
 <p id="nota"></p>
@@ -62,7 +68,7 @@ h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padd
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261232w';
+const V='20261232x';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('invito');if(l){l.hidden=false;l.innerHTML='<p>La pagina non si è caricata.</p><button type="button" onclick="location.reload()">Riprova</button>'}};
 import('./storia.js?v='+V).catch(guasto);

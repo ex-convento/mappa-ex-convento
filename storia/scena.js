@@ -55,8 +55,8 @@ export function raggruppa(L,insieme=()=>false){const n=L.length,pd=L.map((_,i)=>
       if(Math.min(ox,oy,oz)>.003||fino(a)||fino(b)||piccolo(a)||piccolo(b))unisci(i,j)}vivi.push(i)}
   const R=new Map();L.forEach((p,i)=>{const k=cima(i);if(!R.has(k))R.set(k,{b:B[k],pezzi:[]});R.get(k).pezzi.push(p)});return[...R.values()]}
 /* sale: gli ambienti da smontare; resta: che cosa resta fermo (RESTA o niente); veste(materiale, stanza, gruppo): cambia il materiale di un gruppo;
-   disponi(stanza, oggetti): dà a ogni oggetto c (centro), aria (spostamento / VASTO, più un numero libero) e t */
-export function smonta({AMB,S},{sale,resta:RESTANO={},veste,disponi}){const LIBERI={},B=new T3.Box3(),v=new T3.Vector3(),nid=new Map(),id_=x=>x?(nid.has(x)||nid.set(x,nid.size+1),nid.get(x)):0,cose=window.cose={};
+   solo: le altre stanze non si toccano; disponi(stanza, oggetti): dà a ogni oggetto c (centro), aria (spostamento / VASTO, più un numero libero) e t */
+export function smonta({AMB,S},{sale,solo=false,resta:RESTANO={},veste,disponi}){const LIBERI={},B=new T3.Box3(),v=new T3.Vector3(),nid=new Map(),id_=x=>x?(nid.has(x)||nid.set(x,nid.size+1),nid.get(x)):0,cose=window.cose={};
   const NODI=['colorNode','normalNode','roughnessNode','metalnessNode','aoNode','emissiveNode','positionNode','opacityNode','mrtNode','alphaTestNode','lightsNode','castShadowPositionNode'],
     firmaM=m=>{const velo=m.transparent&&!((m.userData.op0??1)===1&&m.opacity>.97);if(velo||m.emissiveMap||m.emissive?.getHex()&&!m.emissiveNode)return m.uuid;
       return[m.type,m.transparent,m.color?.getHex(),m.emissive?.getHex(),m.emissiveIntensity,m.roughness,m.metalness,m.side,m.alphaTest,m.vertexColors,m.flatShading,m.normalScale?.x,m.normalScale?.y,m.bumpScale,m.envMapIntensity,...['map','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap','alphaMap'].map(k=>m[k]?.uuid),...NODI.map(k=>id_(m[k])),m.userData.vena].join()},
@@ -69,7 +69,7 @@ export function smonta({AMB,S},{sale,resta:RESTANO={},veste,disponi}){const LIBE
   const aggiungi=(a,gruppo,o,m,g)=>{let comune=true,fuori=false;for(let q=o;q;q=q.parent){if(q===a.grp)comune=false;if(q.userData.soloFuori)fuori=true}const k=[a.id,gruppo,comune,fuori,firmaM(m),firmaG(g),o.castShadow,o.receiveShadow,o.renderOrder].join('/');if(!per.has(k))per.set(k,{a,gruppo,m,o,comune,fuori,l:[]});per.get(k).l.push(g)};
   const variante=(m,id,gruppo)=>{const q=m.clone();q.name=m.name;q.userData={...m.userData};if(m.lightsNode)q.lightsNode=m.lightsNode;if(q.transparent&&/^(wall|vault)$/.test(m.name))q.transparent=false;if(q.alphaTest>0&&q.transparent&&!q.opacityNode)q.transparent=false;
     if(sale.has(id))veste(q,id,gruppo);return q};
-  S.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const id=stanza(o);if(!id)return;const a=AMB[id];
+  S.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const id=stanza(o);if(!id||solo&&!sale.has(id))return;const a=AMB[id];
     for(let q=o;q&&q!==a.grp&&q!==S;q=q.parent)if(!q.visible)return void togli.push(o);if(/_LOD[1-9]/.test(o.name))return void togli.push(o);
     let mod=null,radice=o;for(let q=o;q&&q!==a.grp;q=q.parent)if(q.userData.modello){mod=q.userData.modello;radice=q}
     if(o.name?.startsWith('anteP5')||o.userData.cielo||o.userData.contesto||o.userData.terreno)return;

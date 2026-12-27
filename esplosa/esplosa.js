@@ -80,21 +80,21 @@ function catalogo(id){const D=DATI[id],{OG,c}=D,a=innerWidth/innerHeight,W=a<1?2
 
 /* ---------- la scena ---------- */
 let G,CAT,cam,ctl,cur=null,modo='stanza',k=1,scelto=null,velo=0,sporco=3,ultimo=0,vola=null,DA=null,A=null,inizio=null;const FATTI={};
-async function avvia(api){G=api;cam=api.cam;ctl=api.ctl;CAT=await CATALOGO;await tuttoArrivato(G.AT);window.ora?.(11);
-  smonta(G,{sale:new Set(ORDINE),veste,disponi(id,OG){disponi(id,OG)}});for(const d of Object.values(DATI))d.OG.forEach(g=>{delete g.pezzi});
+async function avvia(api){G=api;cam=api.cam;ctl=api.ctl;CAT=await CATALOGO;window.ora?.(11);G.S.background=new T3.Color(0xe7ebea);await monta(G.ID)}
+/* una stanza alla volta: prima quella che si vuole vedere, le altre mentre la si guarda (il motore chiama GIOCO.stanza) */
+async function monta(id){await tuttoArrivato(G.AT);smonta(G,{sale:new Set([id]),solo:true,veste,disponi});if(!DATI[id])return;DATI[id].OG.forEach(g=>{delete g.pezzi});
   /* a che oggetto appartiene ogni vertice (arriva in aria.w), e i posti di partenza e arrivo */
-  for(const id of ORDINE){const L=FATTI[id]=[];G.AMB[id].grp.traverse(o=>{const g=o.geometry,q=g?.attributes.aria;if(!q||!g.attributes.nasce)return;const n=q.count,chi=new Uint16Array(n);for(let i=0;i<n;i++)chi[i]=q.array[i*4+3];const nuovo=(A,s)=>q.isInstancedBufferAttribute?new T3.InstancedBufferAttribute(A,s,true):new T3.BufferAttribute(A,s,true),
+  {const L=FATTI[id]=[];G.AMB[id].grp.traverse(o=>{const g=o.geometry,q=g?.attributes.aria;if(!q||!g.attributes.nasce)return;const n=q.count,chi=new Uint16Array(n);for(let i=0;i<n;i++)chi[i]=q.array[i*4+3];const nuovo=(A,s)=>q.isInstancedBufferAttribute?new T3.InstancedBufferAttribute(A,s,true):new T3.BufferAttribute(A,s,true),
       B=nuovo(new Int16Array(n*4),4),M=nuovo(new Int16Array(n*4),4),C=nuovo(new Int16Array(n*2).fill(Math.round(32767/GRANDE)),2);for(const x of[B,M,C])x.setUsage(T3.DynamicDrawUsage);g.setAttribute('aria',B);g.setAttribute('meta',M);g.setAttribute('scala',C);L.push({chi,B,M,C,g})})}
   /* via cielo, terreno e muri in comune: della scena restano le luci e le stanze */
   for(const o of [...G.S.children])if(!o.isLight&&!o.isCamera&&!Object.values(G.AMB).some(a=>a.grp===o)){let l=false;o.traverse(q=>{if(q.isLight)l=true});if(l)o.traverse(q=>{if(q.isMesh)q.visible=false});else o.visible=false}
-  G.S.background=new T3.Color(0xe7ebea);
   /* dei muri resta solo il pavimento */
-  for(const id of ORDINE){const via=[],T=STANZE[id].terra;G.AMB[id].grp.traverse(o=>{if(!o.isMesh||o.userData.gruppo==='dopo')return;if(o.isInstancedMesh){if(!o.geometry.attributes.nasce)via.push(o);return}if(o.geometry.attributes.nasce)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,m=b.max,n=b.min;if(m.y-n.y>.75||m.y>.75||(m.x-n.x)*(m.z-n.z)<6||o.name?.startsWith('anteP5'))via.push(o)});via.forEach(o=>o.removeFromParent())}
+  {const via=[],T=STANZE[id].terra;G.AMB[id].grp.traverse(o=>{if(!o.isMesh||o.userData.gruppo==='dopo')return;if(o.isInstancedMesh){if(!o.geometry.attributes.nasce)via.push(o);return}if(o.geometry.attributes.nasce)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,m=b.max,n=b.min;if(m.y-n.y>.75||m.y>.75||(m.x-n.x)*(m.z-n.z)<6||o.name?.startsWith('anteP5'))via.push(o)});via.forEach(o=>o.removeFromParent())}
   /* un piano chiaro sotto tutto, che prende le ombre: la stanza non galleggia nel vuoto */
-  for(const id of ORDINE){const D=DATI[id];if(!D)continue;const r=Math.max(D.I[3]-D.I[0],D.I[5]-D.I[2])*1.15,g=new T3.CircleGeometry(r,72).rotateX(-Math.PI/2),T=STANZE[id].terra;if(typeof T==='function'){const q=g.attributes.position;for(let i=0;i<q.count;i++)q.setY(i,T(q.getX(i)+D.c[0])-D.c[1])}
+  {const D=DATI[id],r=Math.max(D.I[3]-D.I[0],D.I[5]-D.I[2])*1.15,g=new T3.CircleGeometry(r,72).rotateX(-Math.PI/2),T=STANZE[id].terra;if(typeof T==='function'){const q=g.attributes.position;for(let i=0;i<q.count;i++)q.setY(i,T(q.getX(i)+D.c[0])-D.c[1])}
     const m=new T3.MeshStandardNodeMaterial({color:0xe7ebea,roughness:1}),d=TSL.positionLocal.xz.length().div(r);m.colorNode=TSL.vec3(.80,.83,.82);m.opacityNode=TSL.smoothstep(1,.45,d);m.transparent=true;let ln=null;G.AMB[id].grp.traverse(o=>{ln??=o.material?.lightsNode});if(ln)m.lightsNode=ln;
     const o=new T3.Mesh(g,m);o.position.set(D.c[0],D.c[1]-(id==='giardino'?0:.035),D.c[2]);o.receiveShadow=true;o.renderOrder=-1;G.AMB[id].grp.add(o);o.userData.gruppo='piano'}
-  for(const id of ORDINE){const L=PAVIMENTI[id]=[];G.AMB[id].grp.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.nasce)L.push(o)})}}
+  {const L=PAVIMENTI[id]=[];G.AMB[id].grp.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.nasce)L.push(o)})}}
 const PAVIMENTI={};
 const v1=new T3.Vector3(),v2=new T3.Vector3();
 const posti=(id,m)=>DATI[id].modi[m]??=m==='esplosa'?esplodi(id):m==='catalogo'?catalogo(id):FERMO(DATI[id].OG);
@@ -129,10 +129,14 @@ function scorri(v){scegli(null);const p=posa(cur,'catalogo',A,v);limita(p);vola=
 const locale=(p,w)=>{const D=DATI[cur];G.AMB[cur].grp.worldToLocal(w.copy(p));const x=w.x-D.C0[0],y=w.y-D.C0[1],z=w.z-D.C0[2];return[x,y*GIU[1]+z*GIU[2]]};
 function limita(p){const D=DATI[cur],c=cornice(cur),l=p.p.distanceTo(p.t),z=l/c.l,[u,v]=locale(p.t,v1),mez=c.mezza*z,alt=c.sopra*z,bas=c.sotto*z,v0=mez-alt,v2_=Math.max(v0,D.alto-mez+bas),V=Math.max(v0,Math.min(v2_,v)),lu=Math.max(0,D.W/2*(1-z)),Uc=Math.max(D.W/2-lu,Math.min(D.W/2+lu,u));if(Math.abs(V-v)+Math.abs(Uc-u)<1e-4)return false;
   suPiano(cur,Uc,V,v1);suPiano(cur,u,v,v2);v1.sub(v2);p.t.add(v1);p.p.add(v1);return true}
-function stanza(id,subito){cur=DATI[id]?id:ORDINE[0];id=cur;scegli(null);Object.values(G.AMB).forEach(a=>{a.grp.visible=a.id===id});window.GIOCO.riquadro=STANZE[id].quadro;const m=modo;A=posti(id,'stanza');k=1;modo='stanza';PIANO.value=0;
+function stanza(id,subito){if(!DATI[id]||!PAVIMENTI[id]||!G.AMB[id].pronta){attendi(id);return}cur=id;velo_('');$('torna').href='../nuova/?stanza='+id;scegli(null);window.GIOCO.riquadro=STANZE[id].quadro;const m=modo;A=posti(id,'stanza');k=1;modo='stanza';PIANO.value=0;
   $('nome').textContent=G.AMB[id].CT.stanza?.nome||id;[...$('stanze').children].forEach(b=>b.dataset.id===id?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));$('stanze').querySelector('[aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});
   if(!subito&&m!=='stanza')posti(id,m);   /* i posti si calcolano adesso, a stanza ferma: dopo farebbero uno scatto */
   vai('stanza',{subito:true});if(!subito&&m!=='stanza'){const c=cur;setTimeout(()=>{if(cur===c&&modo==='stanza')vai(m)},650)}}
+/* una stanza non ancora smontata passa davanti alle altre; intanto lo si dice */
+let voluta=null;
+function velo_(t){$('invito').classList.toggle('via',!t);if(t){$('invito').querySelector('h1').textContent=t;$('dice').textContent='Un momento, metto in ordine gli oggetti…'}}
+function attendi(id){voluta=id;velo_(G.AMB[id].CT.stanza?.nome||id);const q=setInterval(()=>{if(voluta!==id)return clearInterval(q);if(PAVIMENTI[id]&&G.AMB[id].pronta){clearInterval(q);voluta=null;stanza(id)}},150)}
 function scegli(g){scelto=g;$('scheda').hidden=!g;if(!g){sporco=4;return}SCELTO.value.set(...g.c,1);const [n,t]=descrivi(cur,g);$('scheda').children[0].textContent=n;$('scheda').children[1].textContent=t;$('scheda').children[1].hidden=!t;sporco=4;
   const q=adesso(g),p=G.AMB[cur].grp.localToWorld(new T3.Vector3(...g.c.map((c,i)=>c+q.e[i]))),l=cam.position.distanceTo(ctl.target),d=Math.min(l,Math.max(modo==='catalogo'?1.5:2.4,g.r*q.s*(innerWidth<innerHeight?8:5.5))),v=cam.position.clone().sub(ctl.target).normalize(),su=new T3.Vector3(0,1,0).applyQuaternion(cam.quaternion);
   /* un po' più in alto del centro: sotto c'è la scheda */
@@ -146,24 +150,25 @@ function tocca(x,y){rc.setFromCamera(new T3.Vector2(x/innerWidth*2-1,1-y/innerHe
 /* i titoli delle categorie stanno sul piano, scritti dalla pagina */
 function titoli(){const D=DATI[cur],on=modo==='catalogo'&&k>.6;$('titoli').style.opacity=on&&!scelto?1:0;if(!on)return;let vicina=0;D.sezioni.forEach((s,i)=>{suPiano(cur,0,s.v,v1).project(cam);const x=(v1.x+1)/2*innerWidth,y=(1-v1.y)/2*innerHeight,h=$('titoli').children[i];if(h)h.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;if(y<innerHeight*.42)vicina=i});
   [...$('categorie').children].forEach((b,i)=>{const s=i===vicina;if((b.getAttribute('aria-current')==='true')!==s){s?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');if(s){const p=$('categorie');p.scrollTo({left:b.offsetLeft-p.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}}})}
-function passo(t){if(!window.pronto||!cur)return false;const dt=Math.min(.05,(t-ultimo)/1000);ultimo=t;ctl.enabled=true;
+function passo(t){if(!cur)return false;for(const id in G.AMB)G.AMB[id].grp.visible=id===cur;const dt=Math.min(.05,(t-ultimo)/1000);ultimo=t;ctl.enabled=true;
   if(k<1){k=Math.min(1,k+dt/inizio.durata);QUANTO.value=k;PIANO.value=inizio.p0+(inizio.p1-inizio.p0)*liscio(Math.min(1,k*1.3));pavimento();G.ombre();sporco=6}
   if(vola){vola.t=Math.min(1,vola.t+dt/vola.d);const e=liscio(vola.t);ctl.target.lerpVectors(vola.a,vola.b,e);cam.position.lerpVectors(vola.c,vola.d1,e);if(vola.t>=1)vola=null;sporco=4}
   const w=scelto?1:0;if(velo!==w){velo=Math.abs(w-velo)<dt/.3?w:velo+Math.sign(w-velo)*dt/.3;VELO.value=velo;sporco=4}
   if(ctl.update())sporco=4;if(modo==='catalogo'&&!vola&&!scelto&&limita({p:cam.position,t:ctl.target}))sporco=4;
   if(sporco<=0)return false;if(sporco===6)G.ombre();sporco--;cam.updateMatrixWorld();titoli()}
 
-window.GIOCO={storia:true,luce,vignetta:0,riquadro:2,avvia,passo,fov:()=>38};
+window.GIOCO={storia:true,ambienti:ORDINE,aTappe:true,stanza:monta,prossima:L=>L.find(a=>a.id===voluta),luce,vignetta:0,riquadro:2,avvia,passo,fov:()=>38};
 window.esplosa={stanza,vai,tocca,scegli,scorri,get k(){return k},get modo(){return modo},DATI,STANZE};
 [...$('modi').children].forEach(b=>{b.onclick=()=>{if(b.dataset.modo!==modo)vai(b.dataset.modo)}});
 $('chiudi').onclick=()=>scegli(null);addEventListener('keydown',e=>{if(e.key==='Escape')scegli(null)});
 /* girando il telefono le file si rifanno */
-let largo=innerWidth;addEventListener('resize',()=>{sporco=8;if(!cur||Math.abs(innerWidth-largo)<40)return;largo=innerWidth;Object.values(DATI).forEach(d=>{delete d.modi.catalogo});if(!window.pronto)return;setTimeout(()=>{if(modo==='catalogo')A=posti(cur,'catalogo');vai(modo,{subito:true})},120)});
+let largo=innerWidth;addEventListener('resize',()=>{sporco=8;if(!cur||Math.abs(innerWidth-largo)<40)return;largo=innerWidth;Object.values(DATI).forEach(d=>{delete d.modi.catalogo});setTimeout(()=>{if(modo==='catalogo')A=posti(cur,'catalogo');vai(modo,{subito:true})},120)});
 {const cv=$('c');let giu=null,dita=0;cv.addEventListener('pointerdown',e=>{dita++;giu=dita===1?[e.clientX,e.clientY,performance.now()]:null;vola=null;sporco=4});cv.addEventListener('pointercancel',()=>{dita=Math.max(0,dita-1);giu=null});
   cv.addEventListener('pointerup',e=>{dita=Math.max(0,dita-1);if(giu&&Math.hypot(e.clientX-giu[0],e.clientY-giu[1])<9&&performance.now()-giu[2]<500)scegli(tocca(e.clientX,e.clientY));giu=null});
   /* nel catalogo la rotella scorre, come in una pagina; con Ctrl (o il pizzico) ingrandisce */
   cv.addEventListener('wheel',e=>{if(modo!=='catalogo'||e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();const g=2*Math.tan(cam.fov*Math.PI/360)*cam.position.distanceTo(ctl.target)/innerHeight;suPiano(cur,0,e.deltaY*g,v1).sub(suPiano(cur,0,0,v2));ctl.target.add(v1);cam.position.add(v1);vola=null;sporco=4},{capture:true,passive:false})}
-await import('../nuova/motore.js?v='+V);
-const attesa=setInterval(()=>{if(!window.pronto)return;clearInterval(attesa);
-  $('stanze').append(...ORDINE.filter(id=>DATI[id]).map(id=>{const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=G.AMB[id].CT.stanza?.nome||id;b.onclick=()=>stanza(id);return b}));
-  modo=['stanza','esplosa','catalogo'].includes(Q.get('modo'))?Q.get('modo'):'catalogo';stanza(Q.get('stanza')||'laboratorio',!!window.__prova);setTimeout(()=>$('invito').classList.add('via'),150)},200);
+/* senza aspettarlo: il motore finisce solo quando ha tutte le stanze, e la prima si può già guardare */
+import('../nuova/motore.js?v='+V).catch(window.guasto);
+const attesa=setInterval(()=>{if(!window.tempoVisibile||window.__prova&&!window.pronto)return;clearInterval(attesa);
+  $('stanze').append(...ORDINE.map(id=>{const b=document.createElement('button');b.type='button';b.dataset.id=id;b.textContent=G.AMB[id].CT.stanza?.nome||id;b.onclick=()=>{voluta=null;stanza(id)};return b}));
+  modo=['stanza','esplosa','catalogo'].includes(Q.get('modo'))?Q.get('modo'):'catalogo';stanza(G.ID,!!window.__prova)},60);
