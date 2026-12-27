@@ -17,6 +17,24 @@ for path in sorted(glob.glob('contenuti/*.json')):
         ok = False
         continue
     problemi = []
+    if path.endswith('storia.json'):   # pagina «prima e dopo»: struttura sua
+        for k in ('titolo', 'invito', 'prima', 'dopo', 'nota', 'ambienti'):
+            if not d.get(k):
+                problemi.append(f'manca "{k}"')
+        STANZE = ('zona-forni', 'patio', 'laboratorio', 'deposito', 'studio', 'giardino')
+        for i, a in enumerate(d.get('ambienti', [])):
+            if a.get('stanza') not in STANZE:
+                problemi.append(f'ambiente {i + 1}: "stanza" deve essere una tra ' + ', '.join(STANZE))
+            for k in ('nome', 'prima', 'dopo'):
+                if not a.get(k):
+                    problemi.append(f'ambiente {i + 1}: manca "{k}"')
+        if len({a.get('stanza') for a in d.get('ambienti', [])}) != len(d.get('ambienti', [])):
+            problemi.append('una stanza compare due volte')
+        print(('✗ ' if problemi else '✓ ') + path + (':' if problemi else ': tutto in ordine'))
+        for p in problemi:
+            print('  -', p)
+        ok = ok and not problemi
+        continue
     for k in ('stanza', 'porte', 'zone', 'elementi'):
         if k not in d:
             problemi.append(f'manca la sezione "{k}"')

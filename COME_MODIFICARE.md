@@ -9,6 +9,7 @@ Guida per Francesco e per i soci. **Non serve saper programmare**: tutti i testi
 | Patio | `contenuti/patio.json` (solo da vedere: niente zone, le sezioni zone e scaffali restano vuote) |
 | Deposito | `contenuti/deposito.json` (gli scaffali hanno quattro moduli: sinistro, centro sinistro, centro destro, destro) |
 | Esterno (facciata, piazzetta, vicolo) | `contenuti/esterno.json` (solo da vedere: niente porte né zone, contano solo nome, descrizione, numeri e caratteristiche) |
+| Pagina «prima e dopo» | `contenuti/storia.json` (fatto a modo suo: vedi sotto) |
 
 Nel file trovi:
 - **stanza**: il nome è quello del pulsante sotto la mappa; la descrizione apre la scheda della stanza (scrivi a cosa serve, in una o due frasi); numeri e caratteristiche stanno in fondo, sotto «Misure e dettagli»;
@@ -18,6 +19,10 @@ Nel file trovi:
 - **ricerca**: la casella in alto cerca nei nomi e nelle descrizioni di stanze, zone, ripiani e oggetti. Se un socio non trova una cosa, aggiungi la parola nella descrizione giusta;
 - **scaffali**: cosa c'è su ogni ripiano. Nel Laboratorio è rimasto un solo scaffale: i suoi testi sono sotto `"sinistro"` (`centrale` e `destro` servono solo alla mappa vecchia);
 - **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore e finestre.
+
+## La pagina «prima e dopo»
+
+`contenuti/storia.json` contiene il titolo, la frase d'invito, le scritte «Agosto 2024» e «Oggi», la nota in basso e l'elenco **ambienti**: per ognuno il nome e due frasi, `prima` e `dopo`. Le scene seguono l'ordine dell'elenco: si possono spostare o togliere. Non cambiare `stanza`. La pagina è pubblica: niente nomi di persone né importi.
 
 ## Come si modifica (su GitHub, dal browser)
 
