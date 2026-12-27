@@ -59,6 +59,6 @@ Serata di stand-up (`serata/`, giro 122):
 - `serata/frisa.webp`: ridisegno del roll-up di Frisa Comedy Club; marchio e grafica sono loro. Caratteri usati: Jost e Nunito (licenza OFL).
 - `studio_truciolato.webp` (giro 157): truciolato del bancone dello Studio, disegnato con `tools/truciolato.js`.
 
-Facciata, giro 191:
+Facciata, giro 192:
 - `esterno_grana.webp`: [white_stucco_02](https://polyhaven.com/a/white_stucco_02) di Dimitrios Savva (Poly Haven, CC0, tessera 1,8 m): rilievo e tono, si vede solo da vicino. Preparata con `tools/facciata_rilievo.py`.
 - `esterno_portone.webp` e `esterno_portone_ril.webp` (non scaricate): legno e pietra dalle foto di Francesco del 27 dicembre 2026, con `tools/portone_da_foto.py`. `esterno_facciata.webp` è la foto del giro 66 senza ciò che ora è un oggetto; `esterno_facciata_ril.webp` è il suo rilievo.

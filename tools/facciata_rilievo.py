@@ -1,4 +1,4 @@
-"""Facciata del convento, giro 191: dalla foto già ritagliata (esterno_facciata.webp del giro 66) toglie ciò che ora è un oggetto vero
+"""Facciata del convento, giro 192: dalla foto già ritagliata (esterno_facciata.webp del giro 66) toglie ciò che ora è un oggetto vero
 (pluviale, vecchio contorno del portone, lampada) e ne ricava il rilievo; dallo stucco CC0 prepara la grana da vicino.
 
 Uso: python3 tools/facciata_rilievo.py <esterno_facciata.webp di prima> <cartella con stucco_diff.jpg e stucco_nor_gl.jpg> [uscita, di serie prova/texture]

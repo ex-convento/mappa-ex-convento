@@ -3,7 +3,7 @@
    disegnato in stanze/esterno.js: il modulo tiene geo, struttura e oggetti e aggiunge solo la facciata.
    - La foto copre il muro dallo spigolo sul vicolo (x = -0,3) alla lesena (x = -10,22), da terra alla copertina (8,27 m).
    - Portone e finestra sono vani veri: la foto ha i buchi, dentro ci sono le spalle e il fondo.
-     Portone, arco, pluviale, cornici e targhe: oggetti veri in facciata.js (giro 191).
+     Portone, arco, pluviale, cornici e targhe: oggetti veri in facciata.js (giro 192).
      Finestra: come quelle del patio, telaio in legno e vetro che specchia la piazzetta, 13 cm dentro; davanti l'inferriata
      di barre antracite opache (Francesco, 19 dicembre 2026).
    Misure in "a" = metri dallo spigolo sul vicolo verso la chiesa (x = -0,3 - a), quote da terra. La foto, presa da terra, accorcia
@@ -47,7 +47,7 @@ function spalle(f,d0,d1,mat,sotto=false){const P=contorno(f),pos=[];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const me=new THREE.Mesh(g,mat);me.receiveShadow=true;G.add(me);return me}
 
-/* facciata, arco, ante, pluviale e cornici: oggetti veri in facciata.js (giro 191) */
+/* facciata, arco, ante, pluviale e cornici: oggetti veri in facciata.js (giro 192) */
 facciata({M,G,W,contorno,radente,PORTA,FIN,PORTICINA,FINESTRELLA});
 const pietraVano=std(0xd8cdb8,{roughness:.9});
 /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */

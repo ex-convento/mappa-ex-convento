@@ -1,4 +1,4 @@
-"""Portone e arco di pietra della facciata dalle foto di Francesco del 27 dicembre 2026 (giro 191).
+"""Portone e arco di pietra della facciata dalle foto di Francesco del 27 dicembre 2026 (giro 192).
 
 Uso: python3 tools/portone_da_foto.py <foto da vicino> <foto con l'arco> [cartella di uscita, di serie prova/texture]
      (serve: pip install opencv-python-headless scipy)

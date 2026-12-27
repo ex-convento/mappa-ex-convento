@@ -1,4 +1,4 @@
-/* La facciata sulla piazzetta, vera e non dipinta (giro 191): arco di pietra, ante, pluviale, cornici, targhe e cavo sono oggetti, con gli spigoli
+/* La facciata sulla piazzetta, vera e non dipinta (giro 192): arco di pietra, ante, pluviale, cornici, targhe e cavo sono oggetti, con gli spigoli
    consumati e la loro ombra. I colori vengono dalle foto di Francesco: esterno_facciata.webp (muro, tools/facciata_rilievo.py) ed esterno_portone.webp
    (legno e pietra, tools/portone_da_foto.py); i file _ril portano la normale (rosso, verde) e quanto la superficie è ruvida (blu).
    esterno_grana.webp è lo stucco bucherellato CC0 che si vede solo da vicino.
