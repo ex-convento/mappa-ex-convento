@@ -874,3 +874,10 @@ Francesco ha mandato quattro foto («Altre reference per la facciata»): fronte 
 - **Dettagli dalle foto** e lastricato rifatto: elenco in `docs/stanze/esterno.md`. La targa bianca e azzurra è stata tolta, perché nelle foto nuove non c'è.
 - **Peso:** 664 pezzi (663), 1 622 000 triangoli (1 606 000), 113 programmi (110), sempre 10 texture al massimo. Nessun punto nero con l'imitazione dell'iPhone, di sera. Apertura e fluidità da provare sul telefono vero.
 - **Resta indietro:** ala arancione, Istituti, muro sul vicolo; poi le sale.
+
+## Giro 196 — il muro sul vicolo come la facciata (27/12/2026)
+Francesco: «fai matchare la qualità del muro del vicolo quantomeno a quello della facciata».
+- **Pietra della facciata** (`esterno_intonaco_a.webp` più i buchi da vicino) al posto dell'intonaco liscio, su tutto il fianco. Per 30 m si ripeterebbe: due copie, una a specchio e spostata, si alternano a grandi zone. Restano chiazze slavate e annerite, umido al piede e il crema dell'edificio alto (giro 116).
+- **Spigolo con la facciata:** la testa del muro obliquo sporgeva liscia. Ora una fascia di intonaco consumata lo avvolge (`facciata.js`): fino allo spigolo la foto, dopo la pietra del vicolo. Girare l'angolo con la foto a specchio faceva una «farfalla».
+- **Marcapiani e copertine** hanno i buchi della pietra.
+- **Peso:** 665 pezzi (664), 1 623 000 triangoli, 112 programmi (113), sempre 10 texture al massimo. Nessun punto nero con l'imitazione dell'iPhone.

@@ -149,3 +149,6 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 - **Dettagli aggiunti:** faro e matassa di cavo sullo spigolo, pluviale marrone con gli adesivi (senza marchi), sirena rossa, tre tastierini, cartello rosso, vaso con la palma (`x = -5,62`), paracarro sulla punta del gradone, capitelli delle lesene a gradini. **Tolta** la targa bianca e azzurra: nelle foto nuove non c'è.
 - **Lastricato** unico davanti a facciata e chiesa: lastre di circa 1 m × 47 cm, grigio beige puntinato, stuccate chiare, con il tombino.
 - **Non aggiunti:** lastre di marmo appoggiate, cavi sulla chiesa, scooter. Il gatto sulla soglia è stato tolto dalla foto.
+
+## Giro 196: muro sul vicolo
+- `fianco()` in `esterno.js` usa la pietra della facciata. Lo spigolo con la facciata è un pezzo a parte (`spigolo` in `facciata.js`), costruito sull'inclinazione del muro: se cambia `LO` in `stanze/esterno.js`, va rifatto anche quello.
