@@ -13,7 +13,7 @@
    Diagnostica: window.gatta (stato, comanda, salta, metti). ===== */
 const V=new URL(import.meta.url).searchParams.get('v')||'dev';
 const Q=new URLSearchParams(location.search);
-const [{creaOggetti},{riconosci},{creaMondo},{creaTotore},{postoIn,trovati,creaFusa},{creaScoperte,comeSiChiama},T0]=await Promise.all([import('./fisica.js?v='+V),import('./riconosci.js?v='+V),import('./mondo.js?v='+V),import('./totore.js?v='+V),import('./posti.js?v='+V),import('./scoperte.js?v='+V),import('three/webgpu')]);
+const [{creaOggetti},{riconosci},{creaMondo},{creaTotore},{postoIn,trovati,creaFusa},{creaScoperte,comeSiChiama},{creaFeste},T0]=await Promise.all([import('./fisica.js?v='+V),import('./riconosci.js?v='+V),import('./mondo.js?v='+V),import('./totore.js?v='+V),import('./posti.js?v='+V),import('./scoperte.js?v='+V),import('./feste.js?v='+V),import('three/webgpu')]);
 /* Totore si carica subito, insieme alla mappa: all'avvio del gioco di solito è già arrivata */
 const TOTORE=creaTotore(T0,{V});
 
@@ -40,7 +40,11 @@ let G,T,mondo,gatta,cam,oggetti,cerca,tZampa=9;
 const pos={x:0,y:0,z:0},vel={x:0,y:0,z:0};
 let presa=null,suolo=false,tSuolo=0,yaw=0,camYaw=0,camPitch=.3,camD=CAMDIST,ultimoT=0,tManuale=-9,salvo=null,rifatto=false;
 const ingresso={x:0,y:0,corsa:false,salta:false};
-const SCO=creaScoperte({avviso:t=>avviso(t),spostate:()=>oggetti?oggetti.corpi.filter(b=>b.me&&!b.tolto&&b.cl.clone().applyMatrix4(b.o.st.matrixWorld).distanceTo(b.pos)>.05).length:0,
+/* un punto della scena sullo schermo, tenuto lontano dai bordi e dai pulsanti in alto; se è dietro la camera, dov'è Totore */
+function sulloSchermo(p){const w=innerWidth,h=innerHeight,m={x:w/2,y:h*.58};if(!p||!cam)return m;const q=new T.Vector3(p.x,p.y,p.z).project(cam);if(q.z>1||Math.abs(q.x)>1.6||Math.abs(q.y)>1.6)return m;
+  return{x:Math.min(w-44,Math.max(44,(q.x+1)/2*w)),y:Math.min(h-60,Math.max(190,(1-q.y)/2*h))}}
+const FESTE=creaFeste({strato:$('feste'),rotte:$('rotte'),scoperte:$('scoperte'),dove:sulloSchermo,suona:(che,k)=>FUSA.note(che,k),ferme:()=>SCO.aperta||document.hidden});
+const SCO=creaScoperte({feste:FESTE,spostate:()=>oggetti?oggetti.corpi.filter(b=>b.me&&!b.tolto&&b.cl.clone().applyMatrix4(b.o.st.matrixWorld).distanceTo(b.pos)>.05).length:0,
   ferma(){tastiera.clear();if(levetta)$('levetta').classList.remove('su');levetta=null;ingresso.x=ingresso.y=0;ingresso.corsa=false}});
 let gomitolo=null,tFermo=0;
 const sfumabili=new Map(),sfumati=new Set(),FUSA=creaFusa();
@@ -58,7 +62,7 @@ async function avvia(api){G=api;T=api.THREE;cam=api.cam;cam.near=.03;cam.updateP
   mondo=creaMondo(T,api.S,{escludi:o=>o.userData.gatta,tolti:COSE.tolti});
   mondo.prepara(1e9);
   oggetti=creaOggetti(T,mondo,COSE.oggetti,{suona:c=>FUSA.colpo({...c,lontano:Math.hypot(c.x-pos.x,c.y-pos.y,c.z-pos.z)}),fermi:()=>G.ombre(),
-    rotto:b=>{const aloe=b.o.fonti.some(f=>{let o=f.o;while(o&&!o.userData.modello)o=o.parent;return o?.userData.modello==='aloe'});SCO.rotto(aloe?'aloe':comeSiChiama(2*Math.max(b.h.x,b.h.z),2*b.h.y));if(aloe)SCO.scoperta('aloe')}});
+    rotto:b=>{const aloe=b.o.fonti.some(f=>{let o=f.o;while(o&&!o.userData.modello)o=o.parent;return o?.userData.modello==='aloe'});SCO.rotto(aloe?'aloe':comeSiChiama(2*Math.max(b.h.x,b.h.z),2*b.h.y),b.pos);if(aloe)SCO.scoperta('aloe')}});
   const qui=api.S.getObjectByName('gomitolo');if(qui)gomitolo=oggetti.corpi.find(b=>b.o.fonti.some(f=>f.o===qui));
   const st=Q.get('stanza'),p=PARTENZE[st]||PARTENZE.esterno;metti(p[0],p[3]??.5,p[1],p[2]);
   window.gatta={cam,mondo,partenze:PARTENZE,posti:()=>({posto:posto?.id||null,t:+tPosto.toFixed(2),fusa,suono:FUSA.attive,trovati:trovati()}),T,totore:gatta,stato,distanza:(d,p)=>{camD=d;if(p!==undefined)camPitch=p},giraVista:a=>{camYaw=a;tManuale=performance.now()+1e9},comanda:o=>Object.assign(ingresso,o),salta:()=>{ingresso.salta=true},metti,mondo,oggetti,zampa,scoperte:SCO,gomitolo:()=>gomitolo,

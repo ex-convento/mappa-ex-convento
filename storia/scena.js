@@ -40,16 +40,18 @@ function isole(g){const A=g.attributes.position,n=A.count,I=g.index.array,H=new 
   for(let t=0;t<I.length;t+=3){const a=cima(I[t]);pd[cima(I[t+1])]=a;pd[cima(I[t+2])]=a}
   const R=new Map(),N=[];for(let t=0;t<I.length;t+=3){const c=cima(I[t]);if(!R.has(c))R.set(c,[]);R.get(c).push(I[t],I[t+1],I[t+2])}
   const P=[];for(const l of R.values()){P.push([N.length,l.length]);for(const x of l)N.push(x)}g.setIndex(N);return P}
+/* nel giardino palco e sedute sono pile di assi: restano interi */
+const INSIEME=Object.assign((a,b)=>a.z===b.z&&(a.z==='2'||a.z==='3'),{lungo:5.2});
 export const sorte=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
 /* da pezzi a oggetti: tavola e gambe insieme, il vaso appoggiato sopra no. Un pezzo: riquadro b [x0,y0,z0,x1,y1,z1] e chiave (gruppo dichiarato dalla stanza, o modello) */
-export function raggruppa(L){const n=L.length,pd=L.map((_,i)=>i),B=L.map(p=>[...p.b]),cima=i=>{while(pd[i]!==i)i=pd[i]=pd[pd[i]];return i},LUNGO=2.7,
+export function raggruppa(L,insieme=()=>false){const n=L.length,pd=L.map((_,i)=>i),B=L.map(p=>[...p.b]),cima=i=>{while(pd[i]!==i)i=pd[i]=pd[pd[i]];return i},LUNGO=insieme.lungo||2.7,
     unisci=(i,j,forza)=>{i=cima(i);j=cima(j);if(i===j)return;const a=B[i],b=B[j],c=[0,1,2].map(k=>Math.min(a[k],b[k])).concat([3,4,5].map(k=>Math.max(a[k],b[k])));if(!forza&&Math.max(c[3]-c[0],c[4]-c[1],c[5]-c[2])>LUNGO)return;pd[j]=i;B[i]=c};
   const chi=new Map();L.forEach((p,i)=>{if(p.chiave){if(chi.has(p.chiave))unisci(chi.get(p.chiave),i,true);else chi.set(p.chiave,i)}});
   const S=L.map((_,i)=>i).sort((i,j)=>L[i].b[0]-L[j].b[0]);let vivi=[];
   for(const i of S){const a=L[i].b;vivi=vivi.filter(j=>L[j].b[3]>a[0]-.004);if(!L[i].solo)for(const j of vivi){const b=L[j].b;if(L[j].solo||L[i].chiave&&L[j].chiave)continue;
       const oz=Math.min(a[5],b[5])-Math.max(a[2],b[2]),oy=Math.min(a[4],b[4])-Math.max(a[1],b[1]),ox=Math.min(a[3],b[3])-Math.max(a[0],b[0]);if(oz<-.004||oy<-.004||ox<-.004)continue;
       const [su,giu]=a[1]>b[1]?[a,b]:[b,a],piccolo=q=>Math.max(q[3]-q[0],q[4]-q[1],q[5]-q[2])<.035,fino=q=>Math.min(q[3]-q[0],q[4]-q[1],q[5]-q[2])<.007;
-      if(oy<.008&&su[1]>giu[4]-.008){if(Math.min(giu[3]-giu[0],giu[5]-giu[2])<.12&&giu[4]-giu[1]>.2||piccolo(su)||piccolo(giu)||fino(su))unisci(i,j);continue}
+      if(oy<.008&&su[1]>giu[4]-.008){if(Math.min(giu[3]-giu[0],giu[5]-giu[2])<.12&&giu[4]-giu[1]>.2||piccolo(su)||piccolo(giu)||fino(su)||insieme(L[i],L[j]))unisci(i,j);continue}
       if(Math.min(ox,oy,oz)>.003||fino(a)||fino(b)||piccolo(a)||piccolo(b))unisci(i,j)}vivi.push(i)}
   const R=new Map();L.forEach((p,i)=>{const k=cima(i);if(!R.has(k))R.set(k,{b:B[k],pezzi:[]});R.get(k).pezzi.push(p)});return[...R.values()]}
 /* sale: gli ambienti da smontare; resta: che cosa resta fermo (RESTA o niente); veste(materiale, stanza, gruppo): cambia il materiale di un gruppo;
@@ -62,7 +64,9 @@ export function smonta({AMB,S},{sale,resta:RESTANO={},veste,disponi}){const LIBE
   S.updateMatrixWorld(true);
   const per=new Map(),tardi=[],togli=[],stanza=o=>{let r=null;for(let q=o;q;q=q.parent)if(q.userData.amb&&AMB[q.userData.amb])r=q.userData.amb;return r};
   const zone=new Map();Object.values(AMB).forEach(a=>a.ZONES.forEach(z=>z.objs.forEach(o=>o.traverse(m=>zone.set(m,String(z.n))))));
-  const aggiungi=(a,gruppo,o,m,g)=>{const k=[a.id,gruppo,firmaM(m),firmaG(g),o.castShadow,o.receiveShadow,o.renderOrder].join('/');if(!per.has(k))per.set(k,{a,gruppo,m,o,l:[]});per.get(k).l.push(g)};
+  /* dove: i muri in comune tra due stanze (facciata alta del patio, arco) stanno fuori dal gruppo della stanza e si vedono sempre, anche se la stanza è spenta;
+     fuori: vetri e infissi visti solo dal vicolo, che il calcolo della luce salta (soloFuori, giro 167) */
+  const aggiungi=(a,gruppo,o,m,g)=>{let comune=true,fuori=false;for(let q=o;q;q=q.parent){if(q===a.grp)comune=false;if(q.userData.soloFuori)fuori=true}const k=[a.id,gruppo,comune,fuori,firmaM(m),firmaG(g),o.castShadow,o.receiveShadow,o.renderOrder].join('/');if(!per.has(k))per.set(k,{a,gruppo,m,o,comune,fuori,l:[]});per.get(k).l.push(g)};
   const variante=(m,id,gruppo)=>{const q=m.clone();q.name=m.name;q.userData={...m.userData};if(m.lightsNode)q.lightsNode=m.lightsNode;if(q.transparent&&/^(wall|vault)$/.test(m.name))q.transparent=false;if(q.alphaTest>0&&q.transparent&&!q.opacityNode)q.transparent=false;
     if(sale.has(id))veste(q,id,gruppo);return q};
   S.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const id=stanza(o);if(!id)return;const a=AMB[id];
@@ -87,21 +91,21 @@ export function smonta({AMB,S},{sale,resta:RESTANO={},veste,disponi}){const LIBE
     for(const f of fette){if(!f.m||f.m.visible===false||f.n<3)continue;
       const h=g.clone();h.setIndex(Array.from(g.index.array.slice(f.da,f.da+f.n)));if(W.determinant()<0){const I=h.index.array;for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]]}
       if(ed){aggiungi(a,'edificio',o,f.m,taglia(h));continue}
-      const A=h.attributes.position,PZ=parti&&fette.length===1?parti.map(([da,n,,,gr])=>[da,n,gr]):mod?[[0,h.index.count]]:isole(h),I=h.index.array,ti=h.attributes.tinta,dopo=[],resta=[],R=RESTANO[id],w=new Float32Array(A.count*4),e=new Int16Array(A.count*4);
+      const A=h.attributes.position,PZ=parti&&fette.length===1?parti.map(([da,n,tipo,,gr])=>[da,n,gr,tipo]):mod?[[0,h.index.count]]:isole(h),I=h.index.array,ti=h.attributes.tinta,dopo=[],resta=[],R=RESTANO[id],w=new Float32Array(A.count*4),e=new Int16Array(A.count*4);
       /* un mobile fatto di una mesh sola senza elenco dei pezzi (i tavoli del Laboratorio) è un oggetto; etichette e plastiche no */
       g.computeBoundingBox();const D=g.boundingBox.getSize(new T3.Vector3()),intero=!parti&&Math.max(D.x,D.y,D.z)<2.4&&!/dettagli/.test(f.m.map?.image?.src||'')&&f.m.color?.getHex()!==0xc3cacd&&!/disegni|smalto|vetro/.test(f.m.name);
-      for(const [da,n,gr] of PZ){B.makeEmpty();for(let i=da;i<da+n;i++)B.expandByPoint(v.fromBufferAttribute(A,I[i]));const c=B.getCenter(new T3.Vector3()),d=B.getSize(new T3.Vector3());
+      for(const [da,n,gr,tipo] of PZ){B.makeEmpty();for(let i=da;i<da+n;i++)B.expandByPoint(v.fromBufferAttribute(A,I[i]));const c=B.getCenter(new T3.Vector3()),d=B.getSize(new T3.Vector3());
         if(R&&R(z,c,d,ti?[0,1,2].map(e=>ti.array[I[da]*4+e]).join():'',parti?.length,n)){for(let i=da;i<da+n;i++)resta.push(I[i]);continue}
-        const VV=new Set();for(let i=da;i<da+n;i++){VV.add(I[i]);dopo.push(I[i])}(LIBERI[id]??=[]).push({b:[...B.min.toArray(),...B.max.toArray()],chiave:mod?'m'+radice.id:gr?o.id+' '+gr:intero?'k'+o.id:'',V:[...VV],A:w,H:e,z,k:o.userData.k,mod:nome})}
+        const VV=new Set();for(let i=da;i<da+n;i++){VV.add(I[i]);dopo.push(I[i])}(LIBERI[id]??=[]).push({b:[...B.min.toArray(),...B.max.toArray()],chiave:mod?'m'+radice.id:gr?o.id+' '+gr:intero?'k'+o.id:'',V:[...VV],A:w,H:e,z,k:o.userData.k,mod:nome,tondo:tipo===1,n,mesh:o.name||o.parent?.name||'',tinta:ti?[0,1,2].map(e=>ti.array[I[da]*4+e]>>4).join():f.m.color?.getHexString()})}
       if(resta.length){const r=h.clone();r.setIndex(resta);aggiungi(a,'resta',o,f.m,taglia(r))}
       if(dopo.length){h.setIndex(dopo);h.setAttribute('nasce',new T3.BufferAttribute(w,4));h.setAttribute('aria',new T3.BufferAttribute(e,4,true));tardi.push([a,o,f.m,h])}}});
   /* oggetti, posti in aria e istanti: scritti in ogni vertice */
-  for(const [id,L] of Object.entries(LIBERI)){const OG=raggruppa(L);disponi(id,OG);cose[id+' oggetti']=OG.length;
+  for(const [id,L] of Object.entries(LIBERI)){const OG=raggruppa(L,id==='giardino'?INSIEME:undefined);disponi(id,OG);cose[id+' oggetti']=OG.length;
     for(const g of OG){const q=g.aria.map(x=>Math.round(x*32767));for(const p of g.pezzi){if(p.solo){p.A[p.copia*4+3]=g.t;p.H.set(q,p.copia*4)}else for(const v of p.V){p.A.set([...g.c,g.t],v*4);p.H.set(q,v*4)}}}}
   tardi.forEach(([a,o,m,h])=>aggiungi(a,'dopo',o,m,taglia(h)));
   togli.forEach(o=>o.removeFromParent());
-  per.forEach(({a,gruppo,m,o,l})=>{const g=l.length>1?mergeGeometries(l):l[0];if(!g)return console.error('storia: non si fondono',a.id,gruppo,m.name);const me=new T3.Mesh(g,variante(m,a.id,gruppo));
-    me.castShadow=o.castShadow;me.receiveShadow=o.receiveShadow;me.renderOrder=o.renderOrder;me.userData.gruppo=gruppo;me.frustumCulled=gruppo!=='dopo';me.name='storia_'+gruppo;a.grp.add(me);cose[a.id+' '+gruppo]=(cose[a.id+' '+gruppo]||0)+1});
+  per.forEach(({a,gruppo,m,o,comune,fuori,l})=>{const g=l.length>1?mergeGeometries(l):l[0];if(!g)return console.error('storia: non si fondono',a.id,gruppo,m.name);const me=new T3.Mesh(g,variante(m,a.id,gruppo));
+    me.castShadow=o.castShadow;me.receiveShadow=o.receiveShadow;me.renderOrder=o.renderOrder;me.userData.gruppo=gruppo;me.frustumCulled=gruppo!=='dopo';me.name='storia_'+gruppo;a.grp.add(me);if(fuori)me.userData.soloFuori=true;if(comune&&gruppo==='edificio'){me.userData.amb=a.id;S.attach(me)}cose[a.id+' '+gruppo]=(cose[a.id+' '+gruppo]||0)+1});
   return per}
 /* solo i vertici usati */
 function taglia(g){const I=g.index.array,M=new Map(),J=new Uint32Array(I.length);for(let i=0;i<I.length;i++){let k=M.get(I[i]);if(k===undefined)M.set(I[i],k=M.size);J[i]=k}

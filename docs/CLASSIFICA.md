@@ -1,8 +1,11 @@
 # Classifica di Totore: preparare l'archivio
 
-Serve una volta sola, circa cinque minuti, meglio **da un computer**. Nomi e punteggi finiscono in un tuo Foglio Google, separato dal gestionale.
+**Fatto il 27/12/2026:** il foglio «Classifica Totore» è nel Drive di Francesco. I passaggi restano qui se va rifatto.
 
-1. Apri **sheets.new** con l'account Google dell'associazione e chiama il foglio «Classifica Totore».
+Serve una volta sola, circa cinque minuti, **da un computer**. Nomi e punteggi finiscono in un tuo Foglio Google, separato dal gestionale.
+
+1. Crea un foglio vuoto da https://docs.google.com/spreadsheets/create (va bene qualsiasi account Google) e chiamalo «Classifica Totore».
+   Se poi Apps Script dice «Impossibile aprire il file», in Chrome ci sono più account: rifai tutto in una finestra in incognito, entrando solo con uno.
 2. Menu **Estensioni → Apps Script**. Cancella quello che c'è e incolla tutto il testo di [`tools/classifica.gs`](https://raw.githubusercontent.com/ex-convento/mappa-ex-convento/main/tools/classifica.gs). Salva.
 3. In alto a destra **Esegui il deployment → Nuovo deployment**. Con l'ingranaggio scegli **App web**, poi:
    - Esegui come: **Me**

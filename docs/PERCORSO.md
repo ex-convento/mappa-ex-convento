@@ -827,7 +827,7 @@ Francesco: «il modello sembra molto figo, semplificalo se possibile senza rinun
 - **Archivio a parte, non nel gestionale:** chiunque può scrivere nella classifica, e non deve poter scrivere dove ci sono cassa e soci. È un Foglio Google con `tools/classifica.gs` (istruzioni: `docs/CLASSIFICA.md`). Finché `ARCHIVIO` in `gatta/classifica.js` è vuoto, la classifica non si vede.
 - **Orme:** sull'iPhone l'emoji è grigio scura e sul nero non si vedeva: ora sono disegnate, arancio. «Chiudi» resta in cima mentre si scorre.
 - **Difetto trovato provando:** tra due doghe Totore vibrava per sempre, quindi non si sedeva e il conto dei danni non si apriva. Ora, provate tutte le direzioni, si ferma.
-- iPhone vero e Google da provare.
+- **Accesa il 27/12/2026:** il foglio è nel Drive di Francesco. Provata davvero: entrare, record, nome già preso, togliersi. iPhone vero da provare.
 
 ## Giro 191 — la vista esplosa (27/12/2026)
 Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in ogni singola stanza»; poi: «continua con l'esplosione».
@@ -845,3 +845,23 @@ Francesco: «Vorrei arrivare ad averlo davvero fotorealistico, quindi smussando 
 - **Trucchi da riusare nelle sale:** sui fianchi la foto continua a specchio, così lo spigolo non mostra stiramenti; foto larga per il colore più una grana ripetuta per il vicino (`esterno_grana.webp`), che sul telefono costa meno di una foto più grande; colore, normale e ruvido in due immagini sole.
 - **Peso:** 2 pezzi in più (663), 13 000 triangoli in più (1 606 000), un programma in più (110), sempre 10 texture al massimo. Circa 1,2 MB in più da scaricare. Nessun punto nero con l'imitazione dell'iPhone. Fluidità e apertura da provare sul telefono vero.
 - **Se piace:** la stessa cura a chiesa, muro sul vicolo e finestra, che adesso accanto sembrano più finti; poi le sale.
+
+## Giro 193 — «+1» e banner nel gioco di Totore (27/12/2026)
+Francesco: ogni volta che cade un oggetto deve uscire un «+1» con un'animazione, e per ogni nuova scoperta un banner.
+- **+1:** parte dal punto della rottura e vola su un contatore nuovo in alto (vaso rotto), che apre il conto dei danni. Più rotture insieme fanno un numero solo («+3»); di fila crescono e il suono sale.
+- **Conta ciò che si rompe, non ciò che cade soltanto:** è lo stesso numero del record e della classifica.
+- **Scoperta:** banner con l'orma che si stampa, le dieci orme che si riempiono, orme che schizzano e una melodia. Alla decima un secondo banner. Uno anche per il record superato, una volta a partita.
+- **Peso:** è tutto HTML sopra la scena (`gatta/feste.js`, `feste.css`): nessun programma in più. Con «Riduci movimento» del telefono compare e sparisce senza voli.
+- Prova: `tools/verifica/gatta_feste.js`. iPhone vero da provare.
+
+## Giro 194 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
+Francesco: la vista esplosa «è bella ma non è per niente consultabile»; oggetti «disposti in un piano immaginario», «raggruppati più o meno per categoria».
+- **Tre modi per ogni stanza:** In stanza, Esplosa, **Catalogo** (quello con cui si apre). Nel catalogo gli oggetti stanno in file davanti a chi guarda, di tre quarti, sotto il titolo della categoria; si scorre con un dito come una pagina, si ingrandisce con due. In basso le categorie portano alla sezione. Il cursore è stato tolto.
+- **Riconoscibili:** le cose piccole sono ingrandite e le grandi rimpicciolite (non sono in scala tra loro); quelle uguali stanno una dietro l'altra e la scheda dice quante sono; cavi, assi e schegge non ci sono.
+- **Categorie** in `contenuti/catalogo.json`: nomi, ordine, e a quale categoria va ogni zona. Per ciò che non ha zona decide la forma (`categoria` in `esplosa/esplosa.js`).
+- **Come si muovono:** ogni vertice ha partenza (`aria`), arrivo (`meta`) e grandezza (`scala`); cambiando modo si riscrivono, e il movimento lo fa la scheda grafica.
+- **«Prima e dopo», difetti segnalati da lui:**
+  - macchie nel Deposito vuoto: nel calcolo della luce la finestrella era tappata dal vetro degli infissi del vicolo, come al giro 167 (il segno `soloFuori` si perdeva fondendo i pezzi). Rifatte le quattro sale;
+  - pannelli della struttura in corten che sfarfallavano: stampa a 3 mm dal supporto, ora 2 cm (`prova/stanze/esterno.js`, vale anche nella mappa), e all'aperto il piano vicino della camera si allontana;
+  - facciata alta del patio che spariva nel finale: i muri in comune tra due stanze ora stanno fuori dal gruppo della stanza e si vedono sempre.
+- iPhone vero da provare.

@@ -3,41 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e7ebea">
+<meta name="theme-color" content="#e5e1d6">
 <title>Ex Convento, vista esplosa</title>
 <meta name="claude:search" content="Le stanze dell'Ex Convento di Grottaglie smontate in tutti i loro oggetti: si aprono, si girano e si toccano per sapere che cosa sono.">
 <script>const EMBED=false;</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light;--calce:#f3f5f4;--fondo:#e7ebea;--inchiostro:#1b2327;--grigio:#56636a;--smalto:#1f4fa0;--sotto:env(safe-area-inset-bottom,0px);--sopra:env(safe-area-inset-top,0px)}
+:root{color-scheme:light;--calce:#f3f5f4;--fondo:#e5e1d6;--inchiostro:#1b2327;--grigio:#56636a;--smalto:#1f4fa0;--sotto:env(safe-area-inset-bottom,0px);--sopra:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--fondo);color:var(--inchiostro);font:400 17px/1.4 "Familjen Grotesk",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--smalto);outline-offset:2px}
 #stage{position:fixed;inset:0}#c{display:block;width:100%;height:100%;touch-action:none}#tags{display:none}
 #capo{position:fixed;left:18px;right:14px;top:calc(14px + var(--sopra));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}#capo>*{pointer-events:auto}
-#capo h1{font-size:clamp(28px,7vw,52px);line-height:1;letter-spacing:-.02em;font-weight:700;pointer-events:none}#capo p{color:var(--grigio);font-size:15px;margin-top:4px}
+#capo h1{font-size:clamp(28px,7vw,52px);line-height:1;letter-spacing:-.02em;font-weight:700;pointer-events:none}
 #torna{min-height:44px;padding:0 14px;display:flex;align-items:center;border-radius:12px;background:var(--calce);color:var(--inchiostro);text-decoration:none;font-size:15px;font-weight:500}
 #sotto{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sotto));display:grid;gap:12px;pointer-events:none}#sotto>*{pointer-events:auto}
 #scheda{background:var(--calce);border-radius:14px;padding:14px 52px 14px 16px;position:relative;max-width:460px}#scheda h2{font-size:21px;line-height:1.15;letter-spacing:-.01em}#scheda p{margin-top:4px;font-size:16px;color:var(--grigio)}
 #chiudi{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;font-size:24px;line-height:1}
-#apri{display:flex;align-items:center;gap:14px;max-width:560px}#esplodi{flex:none;min-height:54px;min-width:132px;padding:0 20px;border-radius:14px;background:var(--smalto);color:#fff;font-weight:700;font-size:18px}
-#quanto{flex:1;min-width:0;height:54px;margin:0;accent-color:var(--smalto);touch-action:none}
-#stanze{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}#stanze::-webkit-scrollbar{display:none}
+#modi{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--calce);width:100%;max-width:420px}#modi button{flex:1;min-height:46px;border-radius:12px;font-weight:600;font-size:17px}#modi [aria-pressed=true]{background:var(--smalto);color:#fff}
+.fila{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.fila::-webkit-scrollbar{display:none}
+#categorie button{flex:none;min-height:44px;padding:0 10px;font-weight:500;color:var(--grigio);border-bottom:3px solid transparent}#categorie [aria-current]{color:var(--inchiostro);font-weight:700;border-color:var(--smalto)}
+body[data-modo=catalogo]::before{content:"";position:fixed;z-index:1;left:0;right:0;top:0;height:calc(74px + var(--sopra));background:linear-gradient(var(--fondo) 72%,transparent)}body[data-modo=catalogo]::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(206px + var(--sotto));background:linear-gradient(transparent,var(--fondo) 24%)}
+#capo,#sotto{z-index:2}
+#titoli{position:fixed;inset:0;overflow:hidden;pointer-events:none;transition:opacity .25s;opacity:0}#titoli h2{position:absolute;left:0;top:0;white-space:nowrap;font-size:clamp(20px,2.2vw,30px);line-height:1;letter-spacing:-.01em;font-weight:700}#titoli span{margin-left:.45em;font-weight:500;color:var(--grigio);font-size:.72em}
 #stanze button{flex:none;min-height:46px;padding:0 16px;border-radius:12px;background:var(--calce);font-weight:500}#stanze [aria-current]{background:var(--inchiostro);color:#fff;font-weight:700}
 #invito{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:var(--fondo);z-index:5;transition:opacity .5s}#invito.via{opacity:0;pointer-events:none}#invito h1{font-size:clamp(32px,8vw,60px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}#invito p{color:var(--grigio)}#invito button{min-height:50px;padding:0 24px;border-radius:14px;background:var(--smalto);color:#fff;font-weight:700}
-@media(min-width:900px){#capo{left:36px;right:28px;top:28px}#sotto{padding:0 36px 28px}#stanze{margin:0;padding:0;flex-wrap:wrap}}
-@media(max-height:480px){#sotto{gap:8px;grid-template-columns:auto 1fr;align-items:end}#scheda{grid-column:1/-1}}
+@media(min-width:900px){#capo{left:36px;right:28px;top:28px}#sotto{padding:0 36px 28px}#stanze{margin:0;padding:0;flex-wrap:wrap}#categorie{margin:0;padding:0}body[data-modo=catalogo]::before{height:120px}}
+@media(max-height:480px){#capo{top:10px}#capo h1{font-size:24px;line-height:44px}#sotto{gap:6px 12px;grid-template-columns:310px minmax(0,1fr);padding-bottom:calc(8px + var(--sotto))}#scheda,#categorie{grid-column:1/-1}#modi button{min-height:38px;font-size:16px}#stanze{align-items:center;margin-left:0;padding-left:0;flex-wrap:nowrap}#categorie button{min-height:36px}
+  body[data-modo=catalogo]::before{height:62px}body[data-modo=catalogo]::after{height:calc(118px + var(--sotto))}}
 </style>
 </head>
 <body>
 <section id="stage"><canvas id="c" aria-label="Gli oggetti di una stanza dell'Ex Convento, che si aprono e si richiudono"></canvas><div id="tags"></div></section>
-<div id="capo"><div><h1 id="nome"></h1><p id="conto"></p></div><a id="torna" href="../nuova/">Mappa</a></div>
+<div id="titoli"></div>
+<div id="capo"><h1 id="nome"></h1><a id="torna" href="../nuova/">Mappa</a></div>
 <div id="sotto">
   <div id="scheda" role="status" hidden><h2></h2><p></p><button id="chiudi" type="button" aria-label="Chiudi la scheda">×</button></div>
-  <div id="apri"><button id="esplodi" type="button">Esplodi</button><input id="quanto" type="range" min="0" max="100" value="0" aria-label="Quanto sono distanti gli oggetti"></div>
-  <nav id="stanze" aria-label="Stanze"></nav>
+  <nav id="categorie" class="fila" aria-label="Categorie" hidden></nav>
+  <div id="modi" role="group" aria-label="Come si vedono gli oggetti"><button type="button" data-modo="stanza">In stanza</button><button type="button" data-modo="esplosa">Esplosa</button><button type="button" data-modo="catalogo">Catalogo</button></div>
+  <nav id="stanze" class="fila" aria-label="Stanze"></nav>
 </div>
 <div id="load" hidden></div>
 <div id="invito"><h1>Ex Convento, vista esplosa</h1><p id="dice">Smonto le stanze…</p></div>
@@ -52,7 +58,7 @@ h1,h2,p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padd
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 /* versione dei file: la stessa della mappa (nuova/index.html), da cambiare a ogni modifica */
-const V='20261232q';
+const V='20261232u';
 window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);if(Q.get('gl')!=='1'){Q.set('gl','1');location.search=Q;return}
   const l=document.getElementById('invito');if(l){l.className='';l.innerHTML='<p>La pagina non si è caricata.</p><button type="button" onclick="location.reload()">Riprova</button>'}};
 import('./esplosa.js?v='+V).catch(guasto);

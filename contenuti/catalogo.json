@@ -1,0 +1,34 @@
+{
+  "_leggimi": "Categorie della vista esplosa (esplosa/). Si possono cambiare i nomi a destra in «categorie» e la categoria di ogni zona in «zone». L'ordine delle categorie è l'ordine nella pagina. Guida completa: COME_MODIFICARE.md",
+
+  "categorie": {
+    "macchine": "Forni e macchine",
+    "mobili": "Mobili e piani",
+    "ceramiche": "Ceramiche",
+    "smalti": "Smalti e colori",
+    "argille": "Argille",
+    "stampi": "Stampi e gesso",
+    "infornata": "Per l'infornata",
+    "attrezzi": "Attrezzi",
+    "kit": "Kit dei soci",
+    "bar": "Bar",
+    "palco": "Palco",
+    "salottini": "Salottini",
+    "sedute": "Sedute",
+    "piante": "Piante e vasi",
+    "bevande": "Bottiglie",
+    "musica": "Batteria",
+    "cuscini": "Cuscini e borse",
+    "imballaggi": "Scatole e imballaggi",
+    "contenitori": "Secchi e contenitori",
+    "impianti": "Luci e impianti",
+    "varie": "Altro"
+  },
+
+  "zone": {
+    "laboratorio": { "1": "kit", "2": "attrezzi", "3–4": "stampi", "5": "argille", "6–7": "argille", "8": "smalti", "9": "macchine", "10": "attrezzi", "11": "stampi", "12": "macchine", "13": "macchine", "14": "attrezzi" },
+    "zona-forni": { "1": "macchine", "2": "macchine", "3": "macchine", "4": "macchine", "5": "attrezzi", "6": "smalti", "7": "infornata", "8": "ceramiche", "9": "infornata" },
+    "deposito": { "1": "ceramiche", "2": "cuscini", "3": "cuscini", "4": "ceramiche", "5": "musica", "6": "stampi", "7": "stampi", "8": "imballaggi", "9": "varie", "10": "attrezzi" },
+    "giardino": { "1": "bar", "2": "palco", "3": "salottini" }
+  }
+}
