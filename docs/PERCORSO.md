@@ -828,3 +828,11 @@ Francesco: «il modello sembra molto figo, semplificalo se possibile senza rinun
 - **Orme:** sull'iPhone l'emoji è grigio scura e sul nero non si vedeva: ora sono disegnate, arancio. «Chiudi» resta in cima mentre si scorre.
 - **Difetto trovato provando:** tra due doghe Totore vibrava per sempre, quindi non si sedeva e il conto dei danni non si apriva. Ora, provate tutte le direzioni, si ferma.
 - iPhone vero e Google da provare.
+
+## Giro 191 — la vista esplosa (27/12/2026)
+Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in ogni singola stanza»; poi: «continua con l'esplosione».
+- **Dove:** `esplosa/` (`?stanza=laboratorio`), pagina a parte, tutte e sei le stanze. Muri e volte spariti, fondo chiaro, resta il pavimento. Pulsante «Esplodi / Ricomponi» e cursore; si gira e si ingrandisce con le dita. La mappa non cambia.
+- **Tocco su un oggetto:** la camera ci va sopra, gli altri impallidiscono, compare la scheda. I nomi vengono da ciò che c'è già: `elementi` e zone di `contenuti/<stanza>.json`, più pochi modelli (`MODELLI`). Studio e Patio non hanno zone: quasi tutto dice «Oggetto senza scheda». Da decidere con Francesco quali nominare.
+- **Posti:** ognuno si allontana dal centro e soprattutto sale, poi si spingono finché c'è aria (`disponi`). L'inquadratura si calcola da sola per ogni schermo (`misura`); in verticale si guarda lungo la stanza.
+- **Riconoscimento degli oggetti** ora in `storia/scena.js`, comune al «prima e dopo». Non è perfetto: qualche mobile si apre in assi (palco, bancali), per questo si legge «circa … pezzi».
+- **Prove:** `tools/storia/scatti_esplosa.js`. iPhone vero da provare.

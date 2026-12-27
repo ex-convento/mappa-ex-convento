@@ -177,7 +177,7 @@ function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=
     NF=qui(TSL.normalWorldGeometry.mul(TSL.faceDirection)),VISTA=qui(TSL.cameraPosition.sub(positionWorld)).normalize();
   /* pagina «prima e dopo» (storia/, giro 188): ONDA va da 0 (sala vuota, faretti ancora da montare) a 1 (com'è oggi). Nella mappa non c'è */
   const STORIA=window.GIOCO?.storia?window.GIOCO.luce(file):null;
-  const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),ACCESI=STORIA?SERA.mul(STORIA.onda):SERA,
+  const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),ACCESI=STORIA?SERA.mul(STORIA.accesi??STORIA.onda):SERA,
     /* si legge un passo (12 cm, o meno se il volume è fitto) davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
     V=leggiVolume(PS.add(NF.mul(passo))),
     /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
