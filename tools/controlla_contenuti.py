@@ -17,6 +17,19 @@ for path in sorted(glob.glob('contenuti/*.json')):
         ok = False
         continue
     problemi = []
+    if path.endswith('catalogo.json'):   # categorie della vista esplosa
+        C = d.get('categorie') or {}
+        if 'varie' not in C:
+            problemi.append('manca la categoria "varie"')
+        for s, zone in (d.get('zone') or {}).items():
+            for z, c in zone.items():
+                if c not in C:
+                    problemi.append(f'{s}, zona {z}: la categoria "{c}" non esiste')
+        print(('✗ ' if problemi else '✓ ') + path + (':' if problemi else ': tutto in ordine'))
+        for p in problemi:
+            print('  -', p)
+        ok = ok and not problemi
+        continue
     if path.endswith('storia.json'):   # pagina «prima e dopo»: struttura sua
         for k in ('titolo', 'invito', 'prima', 'dopo', 'nota', 'ambienti'):
             if not d.get(k):

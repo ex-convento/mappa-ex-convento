@@ -359,7 +359,7 @@ function piazzetta(gr,z0){
   /* pannelli: una tela per ciascuno, sul lato che si legge; il retro è bianco */
   const pannello=(w,h,W,H,dis,x,y,z,ry,retro)=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;dis(cv.getContext('2d'),W,H);
     const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const o=new THREE.Group();o.position.set(x,y,z);o.rotation.y=ry;gr.add(o);
-    M.metti(o,new THREE.PlaneGeometry(w,h).translate(0,h/2,.013),M.std(0xffffff,{map:t,roughness:.6}));B(o,w,h,.02,retro,0,0,0)};
+    M.metti(o,new THREE.PlaneGeometry(w,h).translate(0,h/2,.028),M.std(0xffffff,{map:t,roughness:.6}));B(o,w,h,.02,retro,0,0,0)};
   pannello(za-zb-.1,1.5,512,384,cantiere,x0-.05,yb+.76,(za+zb)/2,Math.PI/2,M.std(0xe9e7e2,{roughness:.6}));
   pannello(x0-x1-.12,yt-yb,384,880,striscione,(x0+x1)/2,yb,zb+.05,Math.PI,M.std(0xd9694c,{roughness:.7}));
   /* palo con i fari, accanto al blocco di destra */

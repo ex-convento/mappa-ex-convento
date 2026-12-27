@@ -836,3 +836,15 @@ Francesco: «quanto sarebbe difficile creare un exploded view degli oggetti in o
 - **Posti:** ognuno si allontana dal centro e soprattutto sale, poi si spingono finché c'è aria (`disponi`). L'inquadratura si calcola da sola per ogni schermo (`misura`); in verticale si guarda lungo la stanza.
 - **Riconoscimento degli oggetti** ora in `storia/scena.js`, comune al «prima e dopo». Non è perfetto: qualche mobile si apre in assi (palco, bancali), per questo si legge «circa … pezzi».
 - **Prove:** `tools/storia/scatti_esplosa.js`. iPhone vero da provare.
+
+## Giro 192 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
+Francesco: la vista esplosa «è bella ma non è per niente consultabile»; oggetti «disposti in un piano immaginario», «raggruppati più o meno per categoria».
+- **Tre modi per ogni stanza:** In stanza, Esplosa, **Catalogo** (quello con cui si apre). Nel catalogo gli oggetti stanno in file davanti a chi guarda, di tre quarti, sotto il titolo della categoria; si scorre con un dito come una pagina, si ingrandisce con due. In basso le categorie portano alla sezione. Il cursore è stato tolto.
+- **Riconoscibili:** le cose piccole sono ingrandite e le grandi rimpicciolite (non sono in scala tra loro); quelle uguali stanno una dietro l'altra e la scheda dice quante sono; cavi, assi e schegge non ci sono.
+- **Categorie** in `contenuti/catalogo.json`: nomi, ordine, e a quale categoria va ogni zona. Per ciò che non ha zona decide la forma (`categoria` in `esplosa/esplosa.js`).
+- **Come si muovono:** ogni vertice ha partenza (`aria`), arrivo (`meta`) e grandezza (`scala`); cambiando modo si riscrivono, e il movimento lo fa la scheda grafica.
+- **«Prima e dopo», difetti segnalati da lui:**
+  - macchie nel Deposito vuoto: nel calcolo della luce la finestrella era tappata dal vetro degli infissi del vicolo, come al giro 167 (il segno `soloFuori` si perdeva fondendo i pezzi). Rifatte le quattro sale;
+  - pannelli della struttura in corten che sfarfallavano: stampa a 3 mm dal supporto, ora 2 cm (`prova/stanze/esterno.js`, vale anche nella mappa), e all'aperto il piano vicino della camera si allontana;
+  - facciata alta del patio che spariva nel finale: i muri in comune tra due stanze ora stanno fuori dal gruppo della stanza e si vedono sempre.
+- iPhone vero da provare.
