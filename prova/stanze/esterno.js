@@ -3,13 +3,14 @@
    disegnato in stanze/esterno.js: il modulo tiene geo, struttura e oggetti e aggiunge solo la facciata.
    - La foto copre il muro dallo spigolo sul vicolo (x = -0,3) alla lesena (x = -10,22), da terra alla copertina (8,27 m).
    - Portone e finestra sono vani veri: la foto ha i buchi, dentro ci sono le spalle e il fondo.
-     Portone: le ante sono la foto ravvicinata del portone (esterno_portone.webp), 12 cm dentro il muro.
+     Portone, arco, pluviale, cornici e targhe: oggetti veri in facciata.js (giro 191).
      Finestra: come quelle del patio, telaio in legno e vetro che specchia la piazzetta, 13 cm dentro; davanti l'inferriata
      di barre antracite opache (Francesco, 19 dicembre 2026).
    Misure in "a" = metri dallo spigolo sul vicolo verso la chiesa (x = -0,3 - a), quote da terra. La foto, presa da terra, accorcia
    le altezze: è stirata del 13% per arrivare agli 8,27 m, confermati dalla porticina misurata (circa 2 m, giro 78). */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const dintorni=(await import('./dintorni.js'+new URL(import.meta.url).search)).default;   /* stessa versione (?v=) di questo file */
+const facciata=(await import('./facciata.js'+new URL(import.meta.url).search)).default;
 const GIA=await import('./giardino_muri.js'+new URL(import.meta.url).search);
 const ZE=-19.45,X0=-.3,LARGO=9.92,ALTO=8.27;
 const PORTA={c:2.95,w:2.34,y0:0,h:3.89,arco:true},FIN={c:8.365,w:.93,y0:2.16,h:1.55};
@@ -46,17 +47,11 @@ function spalle(f,d0,d1,mat,sotto=false){const P=contorno(f),pos=[];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const me=new THREE.Mesh(g,mat);me.receiveShadow=true;G.add(me);return me}
 
-/* facciata: la foto, con i due vani bucati (niente ombre: a un dito dal muro prenderebbe quella del muro stesso) */
-const fac=radente(M,new THREE.MeshStandardNodeMaterial({map:foto('esterno_facciata.webp'),roughness:.92}));
-piano([[0,0],[LARGO,0],[LARGO,ALTO],[0,ALTO]],[PORTA,FIN],-.012,fac,[0,LARGO,0,ALTO]);
-
-/* portone: spalle e intradosso in pietra chiara come la cornice, ante dalla foto 12 cm dentro */
+/* facciata, arco, ante, pluviale e cornici: oggetti veri in facciata.js (giro 191) */
+facciata({M,G,W,contorno,radente,PORTA,FIN,PORTICINA,FINESTRELLA});
 const pietraVano=std(0xd8cdb8,{roughness:.9});
-spalle(PORTA,-.012,.12,pietraVano);
-{const ante=new THREE.MeshStandardNodeMaterial({map:foto('esterno_portone.webp'),roughness:.8});
-  const me=piano(contorno(PORTA),[PORTICINA,FINESTRELLA],.12,ante,[PORTA.c-PORTA.w/2,PORTA.c+PORTA.w/2,0,PORTA.h]);me.receiveShadow=true;me.userData.vano='portone';   /* la porticina resta finché si vede questa faccia o quella interna (giro 139) */
-  /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
-  const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.12,.33,sp);spalle(FINESTRELLA,.12,.33,sp,true);
+/* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
+{const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.13,.33,sp);spalle(FINESTRELLA,.13,.33,sp,true);
   /* soglia in pietra tra il lastricato e il pavimento dei forni: c'era una striscia d'erba. Resta anche quando la facciata sfuma */
   B(S,PORTA.w,.05,.42,pietraVano,X0-PORTA.c,-.039,ZE+.205)}
 
@@ -80,7 +75,6 @@ for(let i=0;i<6;i++){const [x,,z]=W(c-w/2+.1+i*(w-.2)/5,0,.04);C(G,.011,h-.02,fe
 [1/3,2/3].forEach(k=>{const [x,,z]=W(c,0,.04);B(G,w-.02,.035,.012,ferro,x,y0+h*k,z)});
 
 /* sfuma con lo zoom come il resto dell'esterno */
-G.traverse(o=>{if(o.isMesh&&o.material===fac)o.receiveShadow=false});
 /* ---------- chiesa, ala con la porticina, palazzo degli Istituti e campanile (giro 75) ----------
    Forme e proporzioni dalla foto frontale del sagrato e dalle viste dal drone (servono solo per le misure, non sono nel progetto):
    il portone (2,34 m) fa da metro in orizzontale. In verticale la foto, presa da terra, accorcia le altezze (dice 7,13 m dove

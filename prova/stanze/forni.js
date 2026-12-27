@@ -46,12 +46,12 @@ lato(parete({da:[3.535,-2.1],a:[3.535,2.1],h:u=>vy(u-W),sp:.07,mat:MAT.intonaco,
 /* aperte verso dentro, girate sul lato verso la chiesa (−z), un po' oltre la perpendicolare come nel video di Francesco (24/12/2026): l'anta della
    porticina e lo sportellino della finestrella. La faccia interna ha i riquadri della foto della testata (giro 69), quella esterna, che da aperte
    guarda il vano, le doghe verticali della foto del portone. Restano finché si vede il muro da una delle due parti (giro 139) */
-{const ANTE=[[PORTICINA,.045,.17,[.715,.925]],[FINESTRELLA,.03,.12,[.30,.46]]],facce=(fuori,uv)=>mergeGeometries(ANTE.map(([[c,w,y0,h],sp,ang,U])=>{
+{const ANTE=[[PORTICINA,.045,.17,[2.98,3.54]],[FINESTRELLA,.03,.12,[3.63,4.02]]],facce=(fuori,uv)=>mergeGeometries(ANTE.map(([[c,w,y0,h],sp,ang,U])=>{
     const g=fuori?new THREE.PlaneGeometry(w,h-.01).translate(0,0,sp/2+.001):new THREE.BoxGeometry(w,h-.01,sp),q=g.attributes.uv;for(let i=0;i<q.count;i++)q.setXY(i,...uv(q.getX(i),q.getY(i),[c,w,y0,h],U));
     return g.translate(-w/2,y0+h/2,sp/2+.002).rotateY(-ang).translate(3.49,0,c-w/2)})),
-    dentro=(u,v,[c,w,y0,h])=>[(c-w/2+W+u*w)/(2*W),(y0+v*h)/HK],doghe=(u,v,[,,y0,h],[u0,u1])=>[u0+u*(u1-u0),(y0+v*h)/3.89];
+    dentro=(u,v,[c,w,y0,h])=>[(c-w/2+W+u*w)/(2*W),(y0+v*h)/HK],doghe=(u,v,[,,y0,h],[a0,a1])=>[(a0+u*(a1-a0)-1.4)/3.1,(y0+v*h)/4.361];
   [['forni_muro_portone.webp',facce(false,dentro)],['esterno_portone.webp',facce(true,doghe)]].forEach(([file,g])=>{
-    const o=metti(S,g,new THREE.MeshStandardNodeMaterial({map:foto(file),color:file[0]==='e'?0xb79c92:0xffffff,roughness:.75}));M.infisso?M.infisso(o,'portone'):lato(o,'portone')})}
+    const o=metti(S,g,new THREE.MeshStandardNodeMaterial({map:file[0]==='e'?M.texture(file,{srgb:true}):foto(file),roughness:.75}));M.infisso?M.infisso(o,'portone'):lato(o,'portone')})}
 /* foto (tools/forni_da_foto.py): muri lunghi 7,0 × 3,0 m fino all'imposta, testate 4,2 × 5,2 m tagliate sul profilo della volta.
    Il portone chiuso e la porta bianca a doghe sono nella foto */
 const FOTO=[lato(fotoMuro({file:'forni_muro_forni.webp',asse:'z',val:-2.098,a0:-3.5,a1:3.5,H:IMP}),'forni'),

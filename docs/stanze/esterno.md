@@ -136,3 +136,9 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 - **Faro attenuato e tagliato (giro 138, disegno di Francesco):** mezza luna di circa 7 m davanti al muretto (`FARO()`, raggio `RF`), intensità 0,24 invece di 0,8; niente luce sul prato dietro. Sostituisce le distanze scritte sopra come limite della luce.
 
 - **Giro 170:** casa bianca come corpo solo (`dintorni.js`); strada, scarpate e muretto restano visti dall'alto (`aTerra`).
+
+## Giro 191: facciata vera, non più una foto piatta (`prova/stanze/facciata.js`)
+- **Oggetti veri**, con spigoli consumati e ombra propria: arco di pietra (nove conci, imposte, chiave; lo stipite destro è più eroso), ante, pluviale con l'imbuto, marcapiano, copertina, cavo, targhe, sirena, cassetta. Il muro resta la foto, con il rilievo e una grana da vicino.
+- **Portone dalle foto di Francesco del 27/12/2026:** due ante sopra la traversa, quattro sotto, zoccolo separato, borchie, campanello. La porticina è la terza anta, **aperta**, come la finestrella in alto a destra; dall'altra parte c'è lo sportello chiuso, solo disegnato. Quella vera a destra è 5 cm più verso lo stipite: il vano della mappa non è stato spostato, perché coincide con quello dei forni.
+- **Misure:** vano 2,34 × 3,89 m (`a` da 1,78 a 4,12), cornice larga 30 cm che sporge 3,6 cm, imposte da 2,605 a 2,80 m, traversa a 2,01 m. `a` = metri dallo spigolo sul vicolo.
+- **Non aggiunto:** il pezzo di marmo appoggiato a destra del portone nelle foto.
