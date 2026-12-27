@@ -8,6 +8,7 @@
      di barre antracite opache (Francesco, 19 dicembre 2026).
    Misure in "a" = metri dallo spigolo sul vicolo verso la chiesa (x = -0,3 - a), quote da terra. La foto, presa da terra, accorcia
    le altezze: è stirata del 13% per arrivare agli 8,27 m, confermati dalla porticina misurata (circa 2 m, giro 78). */
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const dintorni=(await import('./dintorni.js'+new URL(import.meta.url).search)).default;   /* stessa versione (?v=) di questo file */
 const facciata=(await import('./facciata.js'+new URL(import.meta.url).search)).default;
@@ -48,7 +49,7 @@ function spalle(f,d0,d1,mat,sotto=false){const P=contorno(f),pos=[];
   const me=new THREE.Mesh(g,mat);me.receiveShadow=true;G.add(me);return me}
 
 /* facciata, arco, ante, pluviale e cornici: oggetti veri in facciata.js (giro 192) */
-facciata({M,G,W,contorno,radente,PORTA,FIN,PORTICINA,FINESTRELLA});
+const FACCIATA=facciata({M,G,W,contorno,radente,PORTA,FIN,PORTICINA,FINESTRELLA});
 const pietraVano=std(0xd8cdb8,{roughness:.9});
 /* lo spessore del portone attorno alle aperture, dalle ante fino al muro dei forni (filo interno a 33 cm) */
 {const sp=std(0x3e2418,{roughness:.8});spalle(PORTICINA,.13,.33,sp);spalle(FINESTRELLA,.13,.33,sp,true);
@@ -60,7 +61,7 @@ const {c,w,y0,h}=FIN,DV=.13,legno=std(0x5e3d27,{roughness:.6}),ferro=std(0x2e303
 spalle(FIN,-.012,DV+.02,std(0xc99482,{roughness:.95}));
 /* davanzale in pietra, appena sporgente */
 B(G,w+.12,.05,.2,pietraVano,...W(c,y0-.05,-.06).map((v,i)=>i===1?y0-.05:v));
-{const vetro=riflesso({centro:[X0-c,1.8,ZE-4],min:[-16,0,-34],max:[2,14,ZE],colore:0x2c3238});
+{const vetro=riflesso({centro:[X0-c,1.8,ZE-4],min:[-16,0,-34],max:[2,14,ZE],colore:0x44525f});
   const g=new THREE.PlaneGeometry(w-.02,h-.02);g.rotateY(Math.PI);const v=new THREE.Mesh(g,vetro);v.position.set(...W(c,y0+h/2,DV+.01));G.add(v);
   /* dietro non c'è una sala: il sole disegnava una finestra sul terreno vuoto. Una lastra che vede solo il sole, come i solai (giro 170) */
   const o=B(S,w,h,.02,ferro,...W(c,y0,DV+.04));o.name='scuro_finestra';o.layers.set(1);o.receiveShadow=false}
@@ -79,7 +80,7 @@ for(let i=0;i<6;i++){const [x,,z]=W(c-w/2+.1+i*(w-.2)/5,0,.04);C(G,.011,h-.02,fe
    Forme e proporzioni dalla foto frontale del sagrato e dalle viste dal drone (servono solo per le misure, non sono nel progetto):
    il portone (2,34 m) fa da metro in orizzontale. In verticale la foto, presa da terra, accorcia le altezze (dice 7,13 m dove
    la facciata è 8,27, confermati al giro 78 dalla porticina misurata): le quote lette sulla foto sono moltiplicate per K. Muri d'intonaco rosa dalle foto della facciata e del muro alto del patio (giro 77), pietra leccese procedurale. */
-chiesa(M,G);
+chiesa(M,G,FACCIATA);
 M.esterno?.(G,['zona-forni']);
 /* chiesa, ala, Istituti e campanile restano pieni anche da vicino: si aprono solo se coprono la stanza che si guarda (giro 114) */
 G.children.filter(o=>o.userData.chiesa).forEach(o=>aFianco(M,o,'zona-forni',['patio'],[-19.4,-6]));
@@ -132,26 +133,30 @@ function telo(M,xs,zs,f,m,padre){const {THREE}=M,P=[],I=[],UV=[],w=xs.length;zs.
   return M.metti(padre,g,m)}
 
 const ZI=-18.3;   /* filo del fronte degli Istituti */
-const MEDIA_A=[.415,.239,.196],MEDIA_B=[.542,.259,.181];
-function chiesa(M,G){
+const TA=[5.81,3.93];   /* metri della tessera A */
+const MEDIA_A=[.424,.216,.160],MEDIA_B=[.542,.259,.181];
+function chiesa(M,G,FACCIATA){
 const {THREE,TSL:T}=M,{ZR}=M.comune;
 const B=(padre,w,h,d,m,x,y0,z)=>{const o=M.metti(padre,new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y0+h/2,z);return o};   /* come M.B, senza smusso: vedi blocchi() */
 /* intonaco rosa dalle foto (giro 77): le stesse superfici della facciata sulla piazzetta (tessera A, 3,83 × 3,02 m) e del muro
    alto del patio (tessera B, 3 × 7,83 m, contrasto ridotto al 60%: è più segnata), da tools/intonaco_da_foto.py. UV in metri sul piano del muro (x o z, e la quota);
    le due tessere si alternano a grandi chiazze, così la ripetizione non si vede. Il colore è quello medio della facciata
    (tinta lo schiarisce o lo scurisce), la tessera porta solo il disegno; in basso resta il tufo dove l'intonaco è caduto. */
+/* i buchi del tufo, che si vedono solo da vicino (giro 195): lo stucco CC0 della facciata, più largo che alto come gli strati della pietra. 0 = pieno, negativo = buco */
+const GRANA=M.texture('esterno_grana.webp',{srgb:false,metri:1}),buchi=(p,N)=>T.texture(GRANA,T.vec2(T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))).div(2.3),p.y.div(1.5))).b.sub(.5);
+M.comune.buchi=buchi;
 let TESSERE;
 function rosaFoto(tinta=1,tufo=1){const p=T.positionWorld,N=T.normalWorld;
-  if(!TESSERE){TESSERE=['a','b'].map(f=>{const t=M.foto('esterno_intonaco_'+f+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})}
+  if(!TESSERE){TESSERE=['a','b'].map(f=>{const t=f==='a'?M.texture('esterno_intonaco_a.webp'):M.foto('esterno_intonaco_b.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})}
   const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
-    a=T.texture(TESSERE[0],T.vec2(u.div(3.83),p.y.div(3.02))).rgb.div(T.vec3(...MEDIA_A)),
+    a=T.texture(TESSERE[0],T.vec2(u.div(TA[0]),p.y.div(TA[1]))).rgb.div(T.vec3(...MEDIA_A)),
     b=T.texture(TESSERE[1],T.vec2(u.div(3.0).add(.37),p.y.div(7.83).add(.21))).rgb.div(T.vec3(...MEDIA_B)).sub(1).mul(.6).add(1),
     n1=T.mx_noise_float(p.mul(T.vec3(.17,.23,.17))),n2=T.mx_noise_float(p.mul(1.4)),n3=T.mx_noise_float(p.mul(7)),
-    k=T.smoothstep(-.25,.25,n1),
+    k=T.smoothstep(-.1,.4,n1).mul(.4),
     basso=T.smoothstep(1.4,.2,p.y.add(n2.mul(.6))).mul(T.smoothstep(-.1,.5,n2.add(n1).add(n3.mul(.3)))).mul(tufo);
   let c=T.mix(a,b,k).mul(T.mix(T.vec3(...MEDIA_A),T.vec3(...MEDIA_B),k.mul(.2))).mul(tinta);
-  c=T.mix(c,T.vec3(.72,.64,.54),basso.mul(.7));
-  return {colore:c,rilievo:T.dot(T.mix(a,b,k),T.vec3(.3,.5,.2)).mul(.5).add(n3.mul(.5)).add(T.mx_noise_float(p.mul(30)).mul(.3))}}
+  c=T.mix(c,T.vec3(.72,.64,.54),basso.mul(.4));const bu=buchi(p,N);c=c.mul(bu.mul(1.5).add(1)).mul(1.13);
+  return {colore:c,rilievo:T.dot(T.mix(a,b,k),T.vec3(.3,.5,.2)).mul(.32).add(n3.mul(.3)).add(bu.mul(3.2))}}
 /* intonaco e pietra: la tinta sta nel colore del materiale e il grafo è uno solo per famiglia, quindi un programma solo (giro 97) */
 let NODI_INT,NODI_PIE;
 function intonaco(tinta=1){const m=new THREE.MeshStandardNodeMaterial({color:new THREE.Color(tinta,tinta,tinta),roughness:.95});
@@ -159,9 +164,9 @@ function intonaco(tinta=1){const m=new THREE.MeshStandardNodeMaterial({color:new
   Object.assign(m,NODI_INT);radente(M,m);return M.polvere?M.polvere(m,.3,.2):m}
 /* pietra leccese delle lesene e delle cornici: crema, grana, qualche macchia */
 function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({color:colore,roughness:.9}),p=T.positionWorld;
-  if(!NODI_PIE){const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26));
-    NODI_PIE={colorNode:T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))),1),
-      normalNode:T.bumpMap(g.add(T.mx_noise_float(p.mul(9)).mul(.6)),T.float(.01))}}
+  if(!NODI_PIE){const n=T.mx_noise_float(p.mul(2.2)),g=T.mx_noise_float(p.mul(26)),bu=buchi(p,T.normalWorld);
+    NODI_PIE={colorNode:T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))).mul(bu.mul(2.4).add(1.02).min(1.12)),1),
+      normalNode:T.bumpMap(g.mul(.4).add(T.mx_noise_float(p.mul(9)).mul(.6)).add(bu.mul(4.5)),T.float(.01))}}
   Object.assign(m,NODI_PIE);radente(M,m);return M.polvere?M.polvere(m,.3,.2):m}
 /* conci di pietra a vista (fianchi della chiesa, campanile, muretti del sagrato): filari da 31 cm sfalsati, ogni concio di un tono suo,
    licheni scuri; sopra i 12,9 m (solo il campanile) restano chiazze dell'intonaco rosso */
@@ -198,25 +203,16 @@ const tetto=o=>(o.userData.terrazza=true,o);
 const XL=-10.75,XA=-11.35,XB=-17.72,XR=-18.3,XC=-14.4,SP=.6,AP=11.62,BT=10.5,PW=1.4,PH=2.72,FY=5.74,FH=2.02,FW=1.32;
 const colmo=x=>BT+(AP-BT)*(1-Math.abs(x-XC)/(x>XC?XL-XC:XC-XR));
 {const V=P=>P.map(([x,y])=>new THREE.Vector2(x,y)),r=(w,y0,y1)=>V([[XC-w/2,y0],[XC+w/2,y0],[XC+w/2,y1],[XC-w/2,y1]]);
-  lastra(V([[XA,0],[XB,0],[XB,colmo(XB)],[XC,AP],[XA,colmo(XA)]]),[r(PW,0,PH),r(FW,FY,FY+FH)],ZE,SP,rosaVivo)}
+  lastra(V([[XA,0],[XB,0],[XB,colmo(XB)],[XC,AP],[XA,colmo(XA)]]),[r(PW,0,PH),r(FW,FY,FY+FH),V([[XC-.31,3.28],[XC+.31,3.28],...Array.from({length:13},(_,i)=>{const t=Math.PI*i/12;return[XC+.31*Math.cos(t),3.97+.43*Math.sin(t)]})])],ZE,SP,rosaVivo)}   /* porta, finestra, nicchia */
+const tondo=(w,h,d,x,y,z)=>{const o=M.metti(g,new RoundedBoxGeometry(w,h,d,2,Math.min(.018,h*.3)),leccese);o.position.set(x,y+h/2,z);return o};
 /* lesene con zoccolo e capitello, fascia tra le lesene, cornici inclinate del timpano */
 [[XL,XA],[XB,XR]].forEach(([x0,x1])=>{const xc=(x0+x1)/2,w=Math.abs(x1-x0);
-  B(g,w+.08,.5,.56,leccese,xc,0,ZE+.12);B(g,w,10,.5,leccese,xc,0,ZE+.13);B(g,w+.14,.5,.62,leccese,xc,10,ZE+.1)});
+  tondo(w+.05,.5,.53,xc,0,ZE+.12);tondo(w,10,.5,xc,0,ZE+.13);[[.05,.52,.16],[.1,.57,.12],[.18,.64,.16],[.1,.58,.06]].reduce((y,[k,d,h])=>(tondo(w+k,h,d,xc,y,ZE+.12),y+h),10)});   /* capitello a gradini (foto al tramonto) */
 B(g,XA-XB,.4,.24,leccese,(XA+XB)/2,9.62,ZE+.02);
 [[XL+.06,XC],[XR-.06,XC]].forEach(([x0,xc])=>{const y0=BT-.02,dx=xc-x0,dy=AP-y0,L=Math.hypot(dx,dy)+.25,hh=.3;
   B(g,L,hh,.62,leccese,(x0+xc)/2,(y0+AP)/2-hh/2+.02,ZE+.08).rotation.z=Math.atan(dy/dx)});
-/* portale: cornice di pietra con l'arco e la nicchia nella lunetta, porta di legno a riquadri 25 cm dentro */
-{const CT=4.66,ombraNicchia=pietra(0x8d7a5c);lastra(cornice(XC,2.3,CT,PW,PH),[arcata(XC,.55,CT-1.35,CT-.5)],ZE-.12,.13,leccese);
-  B(g,.5,.8,.12,ombraNicchia,XC,CT-1.33,ZE+.05);
-  /* dalla foto di Francesco: ghiera sporgente con i dentelli su due mensoline, cornice della nicchia con il davanzale */
-  const yi=CT-1.15,giro=(r,n)=>Array.from({length:n+1},(_,i)=>{const t=Math.PI*i/n;return new THREE.Vector2(XC+r*Math.cos(t),yi+r*Math.sin(t))});
-  lastra([...giro(1.17,24),...giro(1.03,24).reverse()],[],ZE-.19,.08,leccese);
-  for(let i=0;i<=22;i++){const t=Math.PI*i/22;B(g,.05,.05,.04,leccese,XC+.99*Math.cos(t),yi+.99*Math.sin(t)-.025,ZE-.14)}
-  [-1,1].forEach(k=>{B(g,.16,.12,.1,leccese,XC+k*1.09,yi-.12,ZE-.16);B(g,.12,.12,.07,leccese,XC+k*1.09,yi-.24,ZE-.145)});
-  lastra(arcata(XC,.85,CT-1.42,CT-.34),[arcata(XC,.55,CT-1.35,CT-.5)],ZE-.16,.05,leccese);B(g,.95,.07,.14,leccese,XC,CT-1.47,ZE-.15);
-  B(g,PW,PH,.06,legno,XC,0,ZE+.25);
-  [-1,1].forEach(s=>[.25,.62,.97].forEach(k=>B(g,.52,.3,.03,legnoChiaro,XC+s*.34,PH*k-.15,ZE+.215)));
-  B(g,.02,PH,.03,buio,XC,0,ZE+.215)}
+/* portale: pietra, nicchia, porta a riquadri e targa in facciata.js (giro 195); dietro, il buio delle fessure */
+FACCIATA.portale(g,XC);B(g,PW,PH,.03,buio,XC,0,ZE+.27);
 /* finestra: telaio di legno a due ante, vetro, davanzale */
 B(g,FW,FH,.02,vetro,XC,FY,ZE+.3);
 [-FW/2+.05,FW/2-.05,0].forEach(d=>B(g,.1,FH,.07,legnoChiaro,XC+d,FY,ZE+.26));
@@ -403,10 +399,17 @@ function cantiere(q,W,H){const Y=H*.73;q.fillStyle='#f3f2ee';q.fillRect(0,0,W,H)
   q.fillStyle='#fff';q.font='700 14px Arial,sans-serif';q.fillText('www.fameroad.eu',W*.72,Y-20,130)}
 
 /* --- sagrato davanti alla chiesa e all'ala (a terra: non sfuma con lo zoom): lastre chiare in file parallele alla facciata, giunti sfalsati, gradino sul davanti --- */
-{const m=new THREE.MeshStandardNodeMaterial({color:0xdad3c5,roughness:.85}),p=T.positionWorld,u=p.x.div(.62),v=p.z.div(.42),
-    fila=T.floor(v),uu=u.add(T.fract(fila.mul(.37)).mul(.9)),giunto=T.max(T.smoothstep(.035,0,T.fract(uu)).add(T.smoothstep(.965,1,T.fract(uu))),T.smoothstep(.05,0,T.fract(v)).add(T.smoothstep(.95,1,T.fract(v)))),
-    tono=T.mx_noise_float(T.vec3(T.floor(uu),fila,0).mul(.7)).mul(.06),n=T.mx_noise_float(p.mul(3)).mul(.05);
-  m.colorNode=T.vec4(T.materialColor.rgb.mul(T.float(1).add(tono).add(n)).mul(T.float(1).sub(T.min(giunto,1).mul(.22))),1);
+/* un lastricato solo, anche davanti al portone (giro 195, foto di Francesco): lastre da un metro circa, grigio beige puntinato, stuccate chiare */
+{const p=T.positionWorld,v=p.z.div(.47),fila=T.floor(v),uu=p.x.div(1.02).add(T.fract(fila.mul(.379)).mul(1.7)),lung=T.fract(T.floor(uu).mul(.61).add(fila.mul(.23))),
+    q=T.texture(GRANA,T.vec2(p.x,p.z).div(.9)),q2=T.texture(GRANA,T.vec2(p.z,p.x).div(.31).add(.4)),fu=T.fract(uu),fv=T.fract(v),
+    giunto=T.max(T.smoothstep(.007,.002,T.min(fu,fu.oneMinus())),T.smoothstep(.015,.005,T.min(fv,fv.oneMinus()))),
+    tono=lung.sub(.5).mul(.2).add(T.mx_noise_float(T.vec3(p.x,p.z,1).mul(.5)).mul(.09)),punti=q.b.sub(.5).mul(2.1).add(q2.b.sub(.5).mul(1.5)).clamp(-.5,.4),
+    /* tombino davanti al portone */
+    tx=T.abs(p.x.add(3.2)).sub(.27),tz=T.abs(p.z.sub(ZE-.83)).sub(.19),tomb=T.smoothstep(.014,.008,T.abs(T.max(tx,tz))),
+    m=new THREE.MeshStandardNodeMaterial({roughness:.86});let c=T.mix(T.vec3(.455,.432,.392),T.vec3(.50,.46,.385),T.smoothstep(.88,.97,lung)).mul(tono.add(1)).mul(punti.add(1));
+  c=T.mix(c,T.vec3(.62,.57,.46),giunto.mul(.8));c=T.mix(c,T.vec3(.07,.065,.06),tomb);
+  m.colorNode=T.vec4(c,T.materialColor.a);m.normalNode=T.bumpMap(punti.mul(.7).sub(giunto.mul(.6)),T.float(.006));
+  M.S.traverse(o=>{if(o.userData.sagrato)[].concat(o.material).forEach(k=>{if(k.isNodeMaterial){k.colorNode=m.colorNode;k.normalNode=m.normalNode;k.roughness=.86;k.color?.set(0xffffff);k.needsUpdate=true}})});
   const xe=-8.75,xo=-18.4,pr=10.7,xg=-9.65,s=new THREE.Mesh(new THREE.PlaneGeometry(xe-xo,pr),m);s.rotation.x=-Math.PI/2;s.position.set((xe+xo)/2,.015,ZE-pr/2);s.receiveShadow=true;M.S.add(s);
   /* gradinata: quattro gradini che scendono, pedata chiara e alzata più scura (foto dalla strada) */
   const alz=pietra(0x9c8779),gr=new THREE.Group();M.S.add(gr);for(let i=0;i<5;i++){const y=-.15*i,z=ZE-pr-.17-.34*(i-.5);B(gr,xg-xo,.05,.36,leccese,(xg+xo)/2,y-.05+.012,z);B(gr,xg-xo,.75+y,.3,alz,(xg+xo)/2,-.8,z)}
@@ -469,8 +472,8 @@ function fianco(){const d=consumato,
   let c=T.vec3(...MEDIA_B).mul(.9).mul(d.sub(1).mul(1.25).add(1)).mul(nM.mul(.08).add(1));
   c=T.mix(c,T.vec3(.68,.40,.32),slavato.mul(.45));c=T.mix(c,c.mul(T.vec3(.7,.66,.64)),annerito.mul(.5));
   c=T.mix(c,T.vec3(.60,.47,.35).mul(d.sub(1).mul(.9).add(1)),T.step(-3.75,p.z).mul(T.smoothstep(.45,-.2,nM.mul(.7).add(nL.mul(.6))).mul(.55).add(.35)));
-  c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));
-  return {colore:c,rilievo:d}}
+  c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));const bu=M.comune.buchi(p,N);
+  return {colore:c.mul(bu.mul(.9).add(1)),rilievo:d.add(bu.mul(1.6))}}
 /* asfalto vecchio (giro 115): grigio, schiarito a chiazze. La tela disegnata da vicino sembrava ghiaia: resta solo per
    le sfumature ai bordi */
 function asfaltato(){const t=tess('intonaco_diff.webp'),q=T.vec2(p.x,p.z),a=T.texture(t,q.div(2.7)).r.div(.6),b=T.texture(t,T.vec2(p.z,p.x).div(.8).add(.3)).r.div(.6),

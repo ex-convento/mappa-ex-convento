@@ -142,3 +142,10 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 - **Portone dalle foto di Francesco del 27/12/2026:** due ante sopra la traversa, quattro sotto, zoccolo separato, borchie, campanello. La porticina è la terza anta, **aperta**, come la finestrella in alto a destra; dall'altra parte c'è lo sportello chiuso, solo disegnato. Quella vera a destra è 5 cm più verso lo stipite: il vano della mappa non è stato spostato, perché coincide con quello dei forni.
 - **Misure:** vano 2,34 × 3,89 m (`a` da 1,78 a 4,12), cornice larga 30 cm che sporge 3,6 cm, imposte da 2,605 a 2,80 m, traversa a 2,01 m. `a` = metri dallo spigolo sul vicolo.
 - **Non aggiunto:** il pezzo di marmo appoggiato a destra del portone nelle foto.
+
+## Giro 195: chiesa, muro e dettagli dalle nuove foto
+- **Muro:** dalla foto frontale nitida (conci, fughe e buchi veri); attorno alla finestra i toni vecchi con il disegno di una foto di scorcio raddrizzata. La stessa pietra, in una tessera composta di 5,81 × 3,93 m, veste chiesa, muretto e gli altri muri rosa (`TA` e `MEDIA_A` in `esterno.js`: se si rifà la tessera, lo strumento stampa i valori nuovi).
+- **Portale della chiesa** (`portale()` in `facciata.js`): ghiera, mensole, nicchia incassata con la ceramica rossa, porta a riquadri con le borchie, soglia di marmo, targa. Misure del giro 116; asse `x = -14,4`.
+- **Dettagli aggiunti:** faro e matassa di cavo sullo spigolo, pluviale marrone con gli adesivi (senza marchi), sirena rossa, tre tastierini, cartello rosso, vaso con la palma (`x = -5,62`), paracarro sulla punta del gradone, capitelli delle lesene a gradini. **Tolta** la targa bianca e azzurra: nelle foto nuove non c'è.
+- **Lastricato** unico davanti a facciata e chiesa: lastre di circa 1 m × 47 cm, grigio beige puntinato, stuccate chiare, con il tombino.
+- **Non aggiunti:** lastre di marmo appoggiate, cavi sulla chiesa, scooter. Il gatto sulla soglia è stato tolto dalla foto.
