@@ -15,9 +15,10 @@ LATO=512
 v,f=forma.superficie(.0165);t=trimesh.Trimesh(v,f,process=False);t=max(t.split(only_watertight=False),key=lambda c:len(c.vertices))
 trimesh.smoothing.filter_taubin(t,iterations=4)
 v,f=np.asarray(t.vertices,np.float32),np.asarray(t.faces,np.int32)
-# la testa tiene più dettaglio: si alleggeriscono separatamente? no: un peso solo, la curvatura decide
-v,f=fast_simplification.simplify(v,f,target_count=int(sys.argv[1]) if sys.argv[1:2] and sys.argv[1].isdigit() else 13000,agg=4)
-t=trimesh.Trimesh(v,f,process=True);P=np.array(t.vertices);F=np.array(t.faces);N=np.array(t.vertex_normals);print('corpo',len(P),len(F),t.is_watertight)
+# meno triangoli, ma le ombreggiature restano quelle della superficie fitta (giro 189)
+fitta=trimesh.Trimesh(v,f,process=False);fitta.vertex_normals
+v,f=fast_simplification.simplify(v,f,target_count=int(sys.argv[1]) if sys.argv[1:2] and sys.argv[1].isdigit() else 7000,agg=4)
+t=trimesh.Trimesh(v,f,process=True);P=np.array(t.vertices);F=np.array(t.faces);_,_dd,_ti=trimesh.proximity.closest_point(fitta,P);_b=trimesh.triangles.points_to_barycentric(fitta.triangles[_ti],P).clip(0,1);N=nrm((fitta.vertex_normals[fitta.faces[_ti]]*_b[:,:,None]).sum(1));print('corpo',len(P),len(F),t.is_watertight)
 # ---------- ossa ----------
 J,B=apri('orig.glb');sk=J['skins'][0];nomi=[J['nodes'][j]['name'].rsplit('_',1)[0] for j in sk['joints']];ix={n:i for i,n in enumerate(nomi)}
 I=acc(J,B,sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1).astype(float);LEG=np.linalg.inv(I)

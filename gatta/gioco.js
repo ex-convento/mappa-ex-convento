@@ -106,8 +106,10 @@ function muovi(dt){
   const sale=orlo&&wx*orlo.x+wz*orlo.z<-.5*Math.hypot(wx,wz)*Math.hypot(orlo.x,orlo.z);
   if(orlo&&!presa&&!sale){t3.set(pos.x,pos.y+RAGGIO,pos.z);if(!mondo.raggio(t3,gd,RAGGIO+.07).length){const l=Math.hypot(orlo.x,orlo.z)||1;let ox=orlo.x/l,oz=orlo.z/l;
       /* se un muro dall'altra parte la tiene lì, si gira la spinta finché trova dove scendere */
-      if(fermaDa&&Math.hypot(pos.x-fermaDa[0],pos.z-fermaDa[1])>.06)fermaDa=null;fermaDa??=[pos.x,pos.z,0];fermaDa[2]+=dt;const g=Math.floor(fermaDa[2]/.35);if(g){const a=Math.atan2(ox,oz)+(g%2?1:-1)*Math.ceil(g/2)*.7;ox=Math.sin(a);oz=Math.cos(a)}
-      pos.x+=ox*dt*.9;pos.z+=oz*dt*.9}else fermaDa=null}else fermaDa=null
+      if(fermaDa&&Math.hypot(pos.x-fermaDa[0],pos.z-fermaDa[1])>.06)fermaDa=null;fermaDa??=[pos.x,pos.z,0];fermaDa[2]+=dt;const g=Math.floor(fermaDa[2]/.35),basta=(incastro??=[pos.x,pos.z,0])[2]>3;if(Math.hypot(pos.x-incastro[0],pos.z-incastro[1])>.4)incastro=null;else incastro[2]+=dt;if(g){const a=Math.atan2(ox,oz)+(g%2?1:-1)*Math.ceil(g/2)*.7;ox=Math.sin(a);oz=Math.cos(a)}
+      /* provate tutte le direzioni non c'è dove scendere (tra due doghe): resta lì ferma, prima vibrava per sempre (giro 189) */
+      if(!basta){pos.x+=ox*dt*.9;pos.z+=oz*dt*.9}}else fermaDa=incastro=null}
+  else if(suolo||mag>.08)fermaDa=incastro=null;   /* un attimo in aria tra una spinta e l'altra non azzera il conto */
   /* rete di sicurezza: se cade sotto il terreno torna all'ultimo punto sicuro */
   const sotto=pos.y<-.3&&pos.z>-26;   /* dentro e attorno al convento non c'è niente così in basso */
   if(suolo&&mag<.08&&!sotto)salvo=[pos.x,pos.y,pos.z];
@@ -162,6 +164,7 @@ function aggiornaCamera(dt,subito){
   v3.copy(t3).addScaledVector(d3,dist);
   if(subito)cam.position.copy(v3);else cam.position.lerp(v3,Math.min(1,dt*10));
   cam.lookAt(t3.x,t3.y+.04,t3.z);G.ctl.target.copy(t3);
+  gatta.dettaglio?.(cam.position.distanceTo(t3));   /* pelo fitto solo da vicino (giro 189) */
   /* sfumano i muri colpiti; gli altri tornano pieni piano piano */
   via.forEach(o=>sfumati.add(o));
   for(const o of sfumati){const dentro=via.has(o);
@@ -196,7 +199,7 @@ const tastiera=new Set();
 function leggiTastiera(){if(!tastiera.size&&!levetta)return;if(levetta)return;
   const k=c=>tastiera.has(c);ingresso.x=(k('KeyD')||k('ArrowRight')?1:0)-(k('KeyA')||k('ArrowLeft')?1:0);ingresso.y=(k('KeyW')||k('ArrowUp')?1:0)-(k('KeyS')||k('ArrowDown')?1:0);
   ingresso.corsa=k('ShiftLeft')||k('ShiftRight')}
-let levetta=null,persa=null,fermaDa=null;   /* fermaDa: in bilico su uno spigolo, da dove e da quanto */
+let levetta=null,persa=null,fermaDa=null,incastro=null;   /* fermaDa: in bilico su uno spigolo, da dove e da quanto; incastro: lo stesso, ma in un raggio più largo */
 function comandi(){
   const box=$('comandi'),base=$('levetta'),pomo=$('pomo'),bt=$('salta'),au=$('audio');
   /* l'audio si apre al primo gesto (regola dei browser: con il dito vale quando si alza, non quando si appoggia); il pulsante toglie e rimette le fusa */
