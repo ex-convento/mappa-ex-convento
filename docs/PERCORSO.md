@@ -845,3 +845,11 @@ Francesco: «Vorrei arrivare ad averlo davvero fotorealistico, quindi smussando 
 - **Trucchi da riusare nelle sale:** sui fianchi la foto continua a specchio, così lo spigolo non mostra stiramenti; foto larga per il colore più una grana ripetuta per il vicino (`esterno_grana.webp`), che sul telefono costa meno di una foto più grande; colore, normale e ruvido in due immagini sole.
 - **Peso:** 2 pezzi in più (663), 13 000 triangoli in più (1 606 000), un programma in più (110), sempre 10 texture al massimo. Circa 1,2 MB in più da scaricare. Nessun punto nero con l'imitazione dell'iPhone. Fluidità e apertura da provare sul telefono vero.
 - **Se piace:** la stessa cura a chiesa, muro sul vicolo e finestra, che adesso accanto sembrano più finti; poi le sale.
+
+## Giro 193 — «+1» e banner nel gioco di Totore (27/12/2026)
+Francesco: ogni volta che cade un oggetto deve uscire un «+1» con un'animazione, e per ogni nuova scoperta un banner.
+- **+1:** parte dal punto della rottura e vola su un contatore nuovo in alto (vaso rotto), che apre il conto dei danni. Più rotture insieme fanno un numero solo («+3»); di fila crescono e il suono sale.
+- **Conta ciò che si rompe, non ciò che cade soltanto:** è lo stesso numero del record e della classifica.
+- **Scoperta:** banner con l'orma che si stampa, le dieci orme che si riempiono, orme che schizzano e una melodia. Alla decima un secondo banner. Uno anche per il record superato, una volta a partita.
+- **Peso:** è tutto HTML sopra la scena (`gatta/feste.js`, `feste.css`): nessun programma in più. Con «Riduci movimento» del telefono compare e sparisce senza voli.
+- Prova: `tools/verifica/gatta_feste.js`. iPhone vero da provare.

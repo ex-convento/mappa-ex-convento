@@ -21,6 +21,7 @@ Pagina `gatta/index.html` (giro 100). Usa le stanze della mappa nuova tramite `n
 - Prova degli oggetti: `node tools/verifica/gatta_oggetti.js`. Prova delle scoperte: `node tools/verifica/gatta_scoperte.js`.
 - Scoperte (giro 186): i posti stanno in `gatta/posti.js` (nome, indizio, zona), gomitolo e aloe in `gatta/scoperte.js`. Il gomitolo è disegnato in `prova/stanze/laboratorio_arredi.js`, solo nel gioco. Per un posto nuovo: controllare che ci si arrivi saltando (salto 1 m, presa fino a circa 1,5 m) e aggiungerlo alla prova.
 - **Record e classifica (giro 190):** `gatta/classifica.js`, pagina `gatta/classifica/`, archivio in un Foglio Google (`docs/CLASSIFICA.md`). Prova: `node tools/verifica/gatta_classifica.js`.
+- **«+1» e banner (giro 193):** `gatta/feste.js`; suoni in `note` di `gatta/posti.js`. Prova: `node tools/verifica/gatta_feste.js`.
 - Da fare: miagolio; animazioni da ferma più vive; qualcosa da rincorrere; Totore nascosta nella mappa normale come ingresso al gioco.
 - **Aspetto di Totore (giro 187):** corpo scolpito da noi e colori presi dalle foto di Francesco: tigrata bruno-grigia con chiazze arancio, macchia arancio sul petto, occhi verde grigio.
   - **Davanti a sinistra le manca il piede, dalla nascita:** la zampa finisce arrotondata, senza dita. L'orecchio destro ha la punta tagliata. Sono così nella realtà.

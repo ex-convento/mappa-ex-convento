@@ -58,6 +58,12 @@ export function creaFusa(){
     const vol=Math.min(1,forza/3)**1.3*.34/(1+lontano*lontano*.5);if(vol<.004)return;const f=(sordo?.22:1)*Math.max(480,Math.min(3400,210/misura))*(.9+Math.random()*.2),dur=.09+.12*Math.min(1,misura/.25);ultimi.push(t+dur*2);
     [[1,1,1],[2.32,.5,.6],[4.25,.28,.35]].forEach(([k,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(vol*a,t);g.gain.exponentialRampToValueAtTime(1e-4,t+dur*d*2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur*d*2+.02)});
     const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=scoppio;b.type='bandpass';b.frequency.value=Math.min(5200,f*1.7);b.Q.value=.8;g.gain.setValueAtTime(vol*1.6,t);g.gain.exponentialRampToValueAtTime(1e-4,t+.045);s.connect(b).connect(g).connect(ctx.destination);s.start(t)}
-  return{colpo,sblocca(){prepara();if(ctx&&ctx.state!=='running')ctx.resume()},fusa,
+  /* ---------- le note delle feste (giro 193): «punto» sale di tono con le rotture di fila, «scoperta» e «gioia» sono piccole melodie ---------- */
+  const SCALA=[0,2,4,7,9];
+  function note(che,k=1){if(!ctx||muto||ctx.state!=='running')return;const t0=ctx.currentTime+(che==='punto'?.05:.16);
+    const L=che==='punto'?[SCALA[(k-1)%5]+12*Math.min(1,Math.floor((k-1)/5))+3]:che==='gioia'?[0,4,7,12,7,12,16,19]:[0,4,7,12],passo=che==='gioia'?.11:.085,vol=che==='punto'?.07:.13;
+    L.forEach((n,i)=>{const t=t0+i*passo,dur=i===L.length-1&&che!=='punto'?.75:.22,g=ctx.createGain();g.gain.setValueAtTime(1e-4,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(1e-4,t+dur);g.connect(ctx.destination);
+      [[1,'triangle'],[2.01,'sine']].forEach(([m,tipo])=>{const o=ctx.createOscillator();o.type=tipo;o.frequency.value=523.25*2**(n/12)*m;o.connect(g);o.start(t);o.stop(t+dur+.02)})})}
+  return{note,colpo,sblocca(){prepara();if(ctx&&ctx.state!=='running')ctx.resume()},fusa,
     get muto(){return muto},set muto(v){muto=v;try{localStorage.setItem('totore-muto',v?'1':'0')}catch(e){}if(v)fusa(false)},
     get attive(){return on}}}
