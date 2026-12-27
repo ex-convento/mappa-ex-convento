@@ -1,0 +1,22 @@
+/* +1 e banner del gioco (feste.js) */
+#feste{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;contain:strict}
+#feste>div{position:absolute;will-change:transform,opacity}
+.piu{text-align:center;white-space:nowrap}
+.piu-n,.piu-fila{font-family:Inter,system-ui,sans-serif;font-weight:800;line-height:1;paint-order:stroke fill;-webkit-text-stroke:6px #191612;font-variant-numeric:tabular-nums}
+.piu-n{color:#ff9a5c;letter-spacing:-.02em}
+.piu-fila{font-size:14px;font-weight:700;color:#fff;margin-top:3px;-webkit-text-stroke-width:4px}
+.onda{width:90px;height:90px;border-radius:50%;border:4px solid #ffd9c2}
+.festa{left:50%;top:max(19%,calc(104px + env(safe-area-inset-top)));transform:translateX(-50%);width:max-content;max-width:min(92%,430px);display:flex;align-items:center;gap:16px;
+  padding:16px 22px 16px 18px;border-radius:18px;background:#191612;border:2px solid #d8642e;box-shadow:0 10px 34px rgba(0,0,0,.45);color:#f1ece4;font-family:Inter,system-ui,sans-serif}
+.festa-orma{flex:none;width:64px;height:64px;transform:rotate(-12deg);background:var(--orma)}
+.festa-orma.coppa{background:var(--cocci)}
+.festa-sopra{font-size:15px;font-weight:600;color:#ffb27f}
+.festa-titolo{font-size:20px;font-weight:700;line-height:1.25;text-wrap:balance}
+.festa-fila{display:flex;gap:3px;margin-top:9px}
+.festa-fila div{width:16px;height:16px;background:var(--orma);opacity:.22}
+.festa-fila .si{opacity:1}
+.festa-conta{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.schizzo{width:24px;height:24px;background:var(--orma)}
+#rotte{display:flex;align-items:center;gap:7px;font:600 14px Inter,system-ui,sans-serif;padding:0 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#rotte[hidden]{display:none}
+#rotte::before{content:'';width:18px;height:18px;background:var(--cocci)}
