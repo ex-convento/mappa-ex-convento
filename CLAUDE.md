@@ -7,6 +7,7 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 - Si lavora **solo sulla mappa nuova** realistica: `nuova/index.html` + `nuova/motore.js` (three.js 0.187 WebGPU, moduli ES, nessuna build), attrezzi comuni in `prova/attrezzi.js`, stanze realistiche in `prova/stanze/<id>.js`, descrizioni e oggetti disegnati in `stanze/<id>.js`. La mappa vecchia (`index.html?vecchia`) e la prova (`prova/index.html`) non si toccano; l'indirizzo principale porta alla nuova.
 - Interfaccia (ricerca, stanze, scheda, luce, viste): `nuova/pannello.js` e gli stili in `nuova/index.html` (giro 168). Il motore le parla con `window.UI`, lei comanda la mappa con `window.MAPPA`.
 - Pagina «prima e dopo» (agosto 2024 → oggi, giro 188): `storia/`, testi in `contenuti/storia.json`. Usa le stanze della mappa: dopo aver aggiunto oggetti a una sala guardarla con `tools/storia/scatti.js`.
+- Vista esplosa delle stanze (giro 191): `esplosa/`; riconosce gli oggetti con `storia/scena.js`, in comune con il «prima e dopo». Prove: `tools/storia/scatti_esplosa.js`.
 - Collegamento con il gestionale (posti liberi dei forni): `nuova/gestionale.js`. Non chiedere al gestionale dati con nomi o importi: la mappa è pubblica.
 - Metodo per rifare una stanza: `docs/METODO-SCAN.md` (skill `scan-to-threejs`) e `docs/NUOVA-STANZA.md`.
 
@@ -21,7 +22,7 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 - Luci con ombre: al massimo 8 in tutta la mappa (sole compreso; con 8 il programma più pesante usa 14 texture). Dal giro 137 sono 4 (8 texture dal giro 152), perché dentro le sale la luce è calcolata prima (`tools/luce_sala.js`, da rifare se si spostano mobili grandi; per Laboratorio, Deposito e Studio poi `tools/cuci_porte.py`). Ognuna aggiunge una texture a ogni materiale e i telefoni ne reggono 16 per programma: oltre, la mappa non parte (giro 85). Gli script di screenshot lo segnalano come errore.
 - **Prima apertura (giri 146–152):** sull'iPhone ogni programma nuovo costa mezzo secondo, e ogni *tipo* di immagine che legge circa 180 ms. Nei materiali solo immagini normali (e le ombre): niente cubi, texture 3D o array. Per provare la prima apertura `?primavolta=1`, per misurare il telefono `prova/misura/`.
 - **`pow` negli shader:** mai con la base che può valere 0 se l'esponente è variabile: sull'iPhone zero alla zero è nero (giro 164).
-- A ogni modifica cambia `const V` in `nuova/index.html` e in `gatta/index.html` (Safari altrimenti tiene i file vecchi).
+- A ogni modifica cambia `const V` in `nuova/index.html`, `gatta/index.html`, `storia/index.html` e `esplosa/index.html` (Safari altrimenti tiene i file vecchi).
 
 ## Verifica (solo telefono)
 ```bash

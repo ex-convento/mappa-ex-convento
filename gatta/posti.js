@@ -12,6 +12,11 @@ export const POSTI=[
   {id:'tamburo',nome:'sulla gran cassa del Deposito',y:1.23,x:4,z:5.4,r:.36,indizio:'Nel Deposito c\'è un letto rotondo che fa bum.'},
   {id:'lettino',nome:'su un lettino del giardino',indizio:'In giardino, stesa al sole come i soci.',zone:[[-2.6,3.32],[-.9,3.48],[.75,3.64],[2.5,3.81]].map(([x,y])=>({y,x0:x-.5,x1:x+.5,z0:9.8,z1:10.8}))}];
 
+/* le altre due scoperte: non sono posti, le segna il gioco (scoperte.js) */
+export const BRAVATE=[
+  {id:'gomitolo',nome:'il gomitolo perduto',indizio:'Nel Laboratorio qualcosa di rosso e morbido è rotolato dietro un secchio.'},
+  {id:'aloe',nome:'il vaso dell\'aloe in mille pezzi',indizio:'Nel patio ci sono due piante grasse. Per ora.'}];
+
 export function postoIn(x,y,z){return POSTI.find(q=>(q.zone||[q]).some(p=>y>p.y-.15&&y<p.y+.25&&
   (p.r?Math.hypot(x-p.x,z-p.z)<p.r:x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1)))||null}
 
