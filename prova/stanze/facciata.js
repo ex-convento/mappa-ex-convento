@@ -81,6 +81,19 @@ const quadro=(a0,y0,a1,y1)=>[[a0,y0],[a1,y0],[a1,y1],[a0,y1]];
 {const v=P=>P.map(([a,y])=>new THREE.Vector2(a,y)),sh=new THREE.Shape(v(quadro(0,0,LARGO,ALTO)));[PORTA,FIN].forEach(f=>sh.holes.push(new THREE.Path(v(contorno(f)))));posa(new THREE.ShapeGeometry(sh,24),uvM,MURO);
   /* il tratto fino alla lesena, dove la foto finisce: a specchio */
   posa(new THREE.ShapeGeometry(new THREE.Shape(v(quadro(LARGO,0,10.5,ALTO)))),(a,y)=>uvM(2*LARGO-a,y),MURO);
+  /* spigolo sul vicolo (giro 196): il muro di fianco è obliquo e la sua testa sporgeva liscia. Qui una fascia di intonaco gonfia e consumata lo avvolge; fino allo spigolo la foto, dopo la pietra del vicolo (la veste fianco() in esterno.js) */
+  {const zf=-19.45,tz=.2865,cs=Math.cos(tz),sn=Math.sin(tz),cx=-.5+.2*cs,cz=zf-.2*sn,F=[-cs,sn],V=[sn,cs],nF=[-sn,-cs],nV=[cs,-sn],e=.03,ra=.056,ox=cx+F[0]*e+V[0]*e,oz=cz+F[1]*e+V[1]*e,Q=[];
+    Q.push([-.72,zf+FILO-.002,.42]);Q.push([-.55,zf+FILO-.02,.25]);[.17,.08].forEach(d=>Q.push([cx+F[0]*d+nF[0]*.024,cz+F[1]*d+nF[1]*.024,d]));
+    for(let i=0;i<=5;i++){const k=i/5*Math.PI/2,c=Math.cos(k),s=Math.sin(k);Q.push([ox+(nF[0]*c+nV[0]*s)*ra,oz+(nF[1]*c+nV[1]*s)*ra,.035-i*.014,1])}
+    [[.09,.02],[.2,.01],[.32,-.004]].forEach(([d,o])=>Q.push([cx+V[0]*d+nV[0]*o,cz+V[1]*d+nV[1]*o,-d]));
+    const pos=[],uv=[],n=Q.length,NY=70;for(let j=0;j<=NY;j++){const y=-.35+j/NY*8.6;Q.forEach(([x,z,a,tondo],i)=>{const f=i&&i<n-1?(caso(j*.55,i*.8)-.5)*.012+(tondo?-caso(j*.31+9,3)*.012:0):0;pos.push(x+(cx-ox)*f*10,y,z+(cz-oz)*f*10);uv.push(...uvM(Math.max(.02,a+.02),Math.max(.26,y)))})}
+    const META=7,parte=(i0,i1)=>{const g=new THREE.BufferGeometry(),K=[];for(let j=0;j<NY;j++)for(let i=i0;i<i1;i++){const a=j*n+i,b=a+n;K.push(a,a+1,b,a+1,b+1,b)}
+      g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      /* le normali di tutta la fascia, così sullo spigolo le due parti hanno la stessa luce */
+      const T0=[];for(let j=0;j<NY;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+n;T0.push(a,a+1,b,a+1,b+1,b)}g.setIndex(T0);g.computeVertexNormals();
+      const N=g.attributes.normal;if(N.getZ(1)>0){for(let i=0;i<N.count;i++)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i));for(let i=0;i<K.length;i+=3)[K[i+1],K[i+2]]=[K[i+2],K[i+1]]}
+      g.setIndex(K);return g.toNonIndexed()};
+    MURO.push(parte(0,META));const lato=new THREE.Mesh(parte(META,n-1),new THREE.MeshStandardNodeMaterial({roughness:.95}));lato.userData.fianco=true;lato.castShadow=lato.receiveShadow=true;lato.name='spigolo';G.add(lato)}
   /* marcapiano (nella foto pende appena) e copertina */
   lastra([[0,py(181)],[LARGO,py(191)],[LARGO,py(139)],[0,py(131)]],-.05,.062,.016,uvM,MURO,[],3);
   lastra([[0,py(25)],[LARGO,py(27)],[LARGO,ALTO+.02],[0,ALTO+.02]],-.05,.05,.014,(a,y)=>uvM(a,Math.min(y,py(6))),MURO,[],3);

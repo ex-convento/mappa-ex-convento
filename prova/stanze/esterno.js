@@ -426,7 +426,7 @@ function cantiere(q,W,H){const Y=H*.73;q.fillStyle='#f3f2ee';q.fillRect(0,0,W,H)
      mescolata a chiazze con la sua copia specchiata perché la ripetizione non si veda.
    - Finestre delle fasce laterali: ritagli della stessa foto (vetro, telaio, davanzale) nei vani veri, come sul patio.
    - Terrazze e tetti: lastre di pietra grigio scuro, antiche, con le chiazze dei licheni (texture CC0 di Poly Haven).
-   - Fianco sul vicolo: intonaco consumato CC0 tinto del rosa della foto (la foto ripetuta si vedeva incollata).
+   - Fianco sul vicolo: la pietra della facciata (giro 196).
    - Fasce, copertine e cappelli dei comignoli: pietra leccese. */
 const LAB_W=2.675,LAB_H=13.85;
 function convento(M){
@@ -434,13 +434,11 @@ const {THREE,TSL:T}=M,ZT=-3.73;
 /* Velocità (giro 96): ogni tipo di materiale ha un solo grafo di nodi, condiviso da tutti i pezzi (un solo programma da compilare
    per tipo, invece di uno per pezzo); l'opacità della tela di ogni pezzo arriva da materialColor (colore × mappa del materiale).
    Pochi rumori per pixel: sono i calcoli più cari sul telefono. Texture a 512 px sul telefono (-tel.webp) */
-const tess=(f,wt=THREE.RepeatWrapping)=>{const t=f.startsWith("giardino_")?M.texture(f):M.foto(f);   /* quelle del giardino intere anche sul telefono: si guardano da vicino */
+const tess=(f,wt=THREE.RepeatWrapping,intera=f.startsWith("giardino_"))=>{const t=intera?M.texture(f):M.foto(f);   /* quelle del giardino intere anche sul telefono: si guardano da vicino */
   t.wrapS=THREE.RepeatWrapping;t.wrapT=wt;return t};
 const p=T.positionWorld,N=T.normalWorld,lungo=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x))),
   /* due rumori a bassa frequenza, condivisi dai muri: chiazze larghe e chiazze medie */
-  nL=T.mx_noise_float(p.mul(T.vec3(.16,.12,.16)).add(3.1)),nM=T.mx_noise_float(p.mul(T.vec3(.8,.5,.8))),
-  /* intonaco consumato a due scale (intonaco_diff.webp, media 0,6): 1 = tinta piena */
-  consumato=(t=>T.mix(T.texture(t,T.vec2(lungo,p.y).div(2)).r,T.texture(t,T.vec2(lungo.negate(),p.y).div(3.3).add(.41)).r,T.smoothstep(-.1,.1,nL)).div(.6))(tess('intonaco_diff.webp'));
+  nL=T.mx_noise_float(p.mul(T.vec3(.16,.12,.16)).add(3.1)),nM=T.mx_noise_float(p.mul(T.vec3(.8,.5,.8)));
 /* muri del convento (parapetti, comignoli, fianchi dell'edificio del Laboratorio): la foto del patio senza finestre. Sotto i 6 m la
    foto ha l'intonaco caduto del patio, che ripetuto fa una fila di macchie uguali: lì la stessa foto 6 m più in alto; piede sporcato a parte.
    Le scelte tra due campionature sono mescolanze, non select: un salto nelle uv lascia una riga sottile sul bordo */
@@ -450,7 +448,7 @@ function muroLab(){const t=tess('esterno_muro_lab.webp',THREE.ClampToEdgeWrappin
     c=a.mul(nM.mul(.05).add(1)).mul(T.mix(T.vec3(1),T.vec3(.62,.56,.52),piede.mul(.8)));
   return {colore:c,rilievo:T.dot(a,T.vec3(.3,.5,.2))}}
 /* pietra leccese di fasce e copertine: crema, macchie scure del tempo */
-function leccese(){return {colore:T.vec3(.62,.55,.43).mul(T.float(1).sub(T.smoothstep(-.1,.6,nM).mul(.2))),rilievo:nM}}
+function leccese(){const bu=M.comune.buchi(p,N);return {colore:T.vec3(.62,.55,.43).mul(T.float(1).sub(T.smoothstep(-.1,.6,nM).mul(.2))).mul(bu.mul(2).add(1)),rilievo:nM.add(bu.mul(3))}}
 /* terrazze e tetti (rifatti al giro 114 sui video dal drone): lastrico di pietra a filari stretti e irregolari, grigio bruno, con filari
    più chiari e il nero dei licheni a puntini, non a chiazze (Poly Haven, rustic_stone_wall_02, CC0: tetto_diff.webp, tessera 1,5 m presa a
    2,1). I filari corrono lungo x sui tetti alti e lungo z sulle terrazze sopra forni, patio e chiesa, come nelle riprese */
@@ -463,17 +461,19 @@ function terrazza(){const t=tess('tetto_diff.webp'),q=T.mix(T.vec2(p.z,p.x),T.ve
   let c=T.mix(tx,T.vec3(l).mul(T.vec3(1.03,1,.94)),T.mix(T.float(.86),T.float(1),via)).mul(l.sub(.19).mul(.7).add(1)).mul(.86);
   c=c.mul(n1.mul(.22).add(1)).mul(chiaro.mul(.28).add(.92));c=T.mix(c,T.vec3(.045,.043,.036),licheni.mul(.42));
   return {colore:c,rilievo:l.add(chiaro.mul(.1))}}
-/* fianco sul vicolo: la foto ripetuta per 30 m si vedeva incollata (Francesco). Qui intonaco consumato (Poly Haven, red_plaster_weathered,
-   CC0: intonaco_diff.webp reso grigio, tessera 2 m) a due scale, tinto del rosa della foto del patio, con chiazze larghe più chiare e più
-   scure e l'umido che risale al piede. L'edificio alto (da z -3,7 in su) ha perso quasi tutta la tinta: crema con resti di rosa (giro 116) */
-function fianco(){const d=consumato,
+/* fianco sul vicolo (rifatto al giro 196: «fai matchare la qualità del muro del vicolo a quello della facciata»): la stessa pietra della facciata, conci, fughe e buchi.
+   Per 30 m la tessera si ripeterebbe: due copie, una girata a specchio e spostata, si alternano a grandi zone. Sopra restano le chiazze slavate e annerite e l'umido
+   che risale al piede. L'edificio alto (da z -3,7 in su) ha perso quasi tutta la tinta: crema con resti di rosa (giro 116) */
+function fianco(){const t=tess('esterno_intonaco_a.webp',THREE.RepeatWrapping,true),
+    a=T.mix(T.texture(t,T.vec2(lungo.div(TA[0]),p.y.div(TA[1]))),T.texture(t,T.vec2(lungo.negate().div(TA[0]).add(.43),p.y.div(TA[1]).add(.5))),T.smoothstep(-.05,.05,nL)).rgb.div(T.vec3(...MEDIA_A)),
+    g=T.dot(a,T.vec3(.3,.5,.2)),bu=M.comune.buchi(p,N),
     piede=T.smoothstep(1.7,.1,p.y.sub(p.z.add(18.25).mul(.17).clamp(0,2.5)).add(nM.mul(.5))),   /* dal piede della strada, che sale */
     slavato=T.smoothstep(.05,.45,nL.add(nM.mul(.35))),annerito=T.smoothstep(.15,.55,nM.negate().sub(nL.mul(.3)));
-  let c=T.vec3(...MEDIA_B).mul(.9).mul(d.sub(1).mul(1.25).add(1)).mul(nM.mul(.08).add(1));
-  c=T.mix(c,T.vec3(.68,.40,.32),slavato.mul(.45));c=T.mix(c,c.mul(T.vec3(.7,.66,.64)),annerito.mul(.5));
-  c=T.mix(c,T.vec3(.60,.47,.35).mul(d.sub(1).mul(.9).add(1)),T.step(-3.75,p.z).mul(T.smoothstep(.45,-.2,nM.mul(.7).add(nL.mul(.6))).mul(.55).add(.35)));
-  c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));const bu=M.comune.buchi(p,N);
-  return {colore:c.mul(bu.mul(.9).add(1)),rilievo:d.add(bu.mul(1.6))}}
+  let c=T.vec3(...MEDIA_A).mul(1.13).mul(a).mul(nM.mul(.1).add(1));
+  c=T.mix(c,T.vec3(.60,.36,.28).mul(a),slavato.mul(.4));c=T.mix(c,c.mul(T.vec3(.72,.67,.65)),annerito.mul(.5));
+  c=T.mix(c,T.vec3(.60,.47,.35).mul(T.mix(T.vec3(g),a,.35)),T.step(-3.75,p.z).mul(T.smoothstep(.45,-.2,nM.mul(.7).add(nL.mul(.6))).mul(.55).add(.35)));
+  c=T.mix(c,c.mul(T.vec3(.62,.56,.52)),piede.mul(.8));
+  return {colore:c.mul(bu.mul(1.5).add(1)),rilievo:g.mul(.32).add(bu.mul(3.2))}}
 /* asfalto vecchio (giro 115): grigio, schiarito a chiazze. La tela disegnata da vicino sembrava ghiaia: resta solo per
    le sfumature ai bordi */
 function asfaltato(){const t=tess('intonaco_diff.webp'),q=T.vec2(p.x,p.z),a=T.texture(t,q.div(2.7)).r.div(.6),b=T.texture(t,T.vec2(p.z,p.x).div(.8).add(.3)).r.div(.6),
