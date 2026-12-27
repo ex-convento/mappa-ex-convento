@@ -19,11 +19,13 @@ const DIR=new URL('./',import.meta.url).href;
 /* versione: la decide la pagina (attrezzi.js?v=…) e vale per foto e texture, così Safari non riusa i file vecchi */
 const VER=new URL(import.meta.url).searchParams.get('v')||'dev';
 
+/* versione snella della mappa incorporata (nuova/index.html, giro 199) */
+export const SNELLA=typeof VERSIONE_SNELLA!=='undefined'&&VERSIONE_SNELLA;
 /* quanto si vede chiara, da fuori, una sala chiusa (giri 174 e 175): chi sta al sole in cortile vede l'interno più scuro. 1 = come da dentro; lo muove il motore */
 export const OCCHIO=uniform(1);
 /* ora del giorno scelta con lo slider (oraDelGiorno, in fondo al file): le stanze la ascoltano con M.allOra(fn) per accendere le loro luci.
    fn riceve subito l'ora attuale (11 finché nessuno tocca lo slider) e poi ogni cambiamento */
-let ORA_ATTUALE=11;const ASCOLTA_ORA=new Set();
+let ORA_ATTUALE=11,LUCE_ORA=1;const ASCOLTA_ORA=new Set();   /* LUCE_ORA: quanto è giorno, 0–1 (la bozza dei materiali, di notte, non deve brillare) */
 export function allOra(fn){ASCOLTA_ORA.add(fn);fn(ORA_ATTUALE)}
 
 /* R renderer, S gruppo della stanza, telefono, sporca() chiede un nuovo fotogramma, dopoModello(m) quando arriva un modello */
@@ -31,9 +33,13 @@ export function allOra(fn){ASCOLTA_ORA.add(fn);fn(ORA_ATTUALE)}
 const TEX=new Map();
 /* texture e modelli che possono aspettare (giro 121): tra trattieni() e libera() le richieste si mettono in fila, così la rete serve prima ciò che si vede subito */
 let trattenuti=null;
-export const CARICHI={modelli:0,   /* modelli ancora in viaggio: li aspetta il gioco della gatta */
-  trattieni(){trattenuti??=[]},libera(){const f=trattenuti||[];trattenuti=null;f.forEach(g=>g())}};
-const quando=f=>trattenuti?trattenuti.push(f):f();
+export const CARICHI={foto:0,modelli:0,   /* foto: immagini chieste e non ancora arrivate */
+    /* modelli ancora in viaggio: li aspetta il gioco della gatta */
+  trattieni(){trattenuti??=[]},
+  /* solo: libera adesso soltanto le richieste il cui nome passa; le altre alla prossima libera() (versione snella, giro 199) */
+  libera(solo){const f=[...(trattenuti||[]),...rimandati];trattenuti=null;rimandati=[];f.forEach(x=>!solo||solo.test(x.u)?x.f():rimandati.push(x))}};
+let rimandati=[];
+const quando=(f,u)=>trattenuti?trattenuti.push({f,u}):f();
 /* le luci della mappa esistono, spente, prima delle stanze che le usano (giro 145): l'insieme delle luci entra nei programmi dei materiali, e così una stanza
    si può mostrare prima che le altre siano costruite. {nome: fa ombra?}; faretto({nome}) riempie quella riservata */
 const RISERVATE={};
@@ -56,13 +62,15 @@ export function attrezzi({R,S,telefono,sporca=()=>{},dopoModello=()=>{},dopoMode
 const GESTORE=THREE.DefaultLoadingManager;
 const IL=new THREE.ImageLoader(),GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 /* come TextureLoader, ma la richiesta può aspettare (CARICHI) */
-const TL={load(u){const t=new THREE.Texture();quando(()=>IL.load(u,im=>{t.image=im;t.needsUpdate=true}));return t}};
+const TL={load(u){const t=new THREE.Texture();quando(()=>{CARICHI.foto++;IL.load(u,im=>{t.image=im;t.needsUpdate=true;CARICHI.foto--},undefined,()=>CARICHI.foto--)},u);return t}};
 const ANISO=R.getMaxAnisotropy();
 const SENZA_SMUSSO=!smusso;
 /* ---------- texture: una per file (e per lato del tassello), condivisa da tutti i materiali che la usano ----------
    Il renderer WebGPU non condivide le immagini tra texture diverse: una per materiale riempirebbe la memoria del telefono.
    metri: lato del tassello ripetuto, con UV in metri (uvMetri); senza metri la texture copre la superficie una volta (foto dei muri) */
-function texture(file,{metri,srgb=true}={}){const k=file+'@'+(metri||'');if(!TEX.has(k)){
+/* versione snella (giro 199): le poche foto che il telefono usa intere, più piccole (tools/foto_snella.py) */
+const PICCOLE=new Set(SNELLA?['esterno_portone.webp','esterno_portone_ril.webp','esterno_grana.webp','esterno_facciata_ril.webp','esterno_portale.webp','esterno_portale_ril.webp','esterno_intonaco_a.webp','giardino_muro.webp','giardino_muro_nor.webp','giardino_intonaco.webp','giardino_terra.webp','tufo_diff.jpg','tufo_nor.jpg','tufo_rough.jpg']:[]);
+function texture(file,{metri,srgb=true}={}){if(PICCOLE.has(file))file=file.replace(/\.\w+$/,'-snella.webp');const k=file+'@'+(metri||'');if(!TEX.has(k)){
   const t=TL.load(DIR+'texture/'+file+'?v='+VER);t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;
   if(metri){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/metri,1/metri)}TEX.set(k,t)}return TEX.get(k)}
 /* texture CC0 (Poly Haven) in famiglie nome_diff/_nor/_rough.jpg; lato del tassello di ogni famiglia  */
@@ -330,7 +338,7 @@ function conci(colore,o={}){
   const tela=cv=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/T,1/T);t.anisotropy=ANISO;return t};
   m.map=tela(c);m.map.colorSpace=THREE.SRGBColorSpace;m.bumpMap=tela(cb);m.bumpScale=1.2;
   GESTORE.itemStart('conci');
-  new THREE.ImageLoader().load(DIR+'texture/tufo_diff.jpg?v='+VER,im=>{
+  new THREE.ImageLoader().load(DIR+'texture/tufo_diff'+(SNELLA?'-snella.webp':'.jpg')+'?v='+VER,im=>{
     g.drawImage(im,0,0,w,h);
     const G=Math.max(3,Math.round(.008*PX));
     for(let row=0;row<N;row++){
@@ -377,7 +385,7 @@ const MODELLI={};
 /* le ombre (faretti, e con dopoModelli quelle del sole) si ridisegnano una volta sola quando smettono di arrivare modelli (giro 82):
    una per modello, nei primi secondi, erano decine di ridisegni di tutta la mappa per ogni luce */
 let tOmbre=0;const ombreFaretti=()=>{clearTimeout(tOmbre);tOmbre=setTimeout(()=>{FARETTI.forEach(l=>l.shadow.needsUpdate=true);dopoModelli();sporca()},250)};
-const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf?v=${VER}`)))).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
+const caricaModello=nome=>MODELLI[nome]??=new Promise(ok=>quando(()=>ok(GL.loadAsync(`${DIR}modelli/${nome}/${nome}.gltf?v=${VER}`)),'modelli/'+nome)).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material=polvere(aNodi(o.material))}});return g.scene});
 /* p: dove metterlo (un gruppo di zona, per l'evidenziazione); di solito la stanza */
 /* gioco della gatta: un modello piccolo può essere spinto e rotto, e i suoi vertici devono essere numeri semplici (nei glTF sono compressi e intrecciati).
    Si fa prima di disegnarlo, così il programma grafico è uno solo */
@@ -693,7 +701,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
   /* la normale che serve all'ombreggiatura è quella della forma, senza il rilievo delle foto (giro 160): con i granelli dell'intonaco l'ombra negli angoli cambiava punto per punto e sfarfallava */
   const sp=pass(S,cam);sp.setMRT(mrt({output,normal:vec4(TSL.normalViewGeometry.mul(TSL.faceDirection),OPACO)}));
   const col=sp.getTextureNode('output');let lit=col;
-  if(Q.get('ao')!=='0'){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.32;ap.distanceExponent.value=1.5;ap.thickness.value=.3;   /* corto (giro 160): l'ombra larga è già nella luce calcolata delle sale; a 60 cm i fiori sporcavano il muro dietro */
+  if(Q.get('ao')!=='0'&&!SNELLA){const ap=ao(sp.getTextureNode('depth'),sp.getTextureNode('normal'),cam);ap.radius.value=.32;ap.distanceExponent.value=1.5;ap.thickness.value=.3;   /* corto (giro 160): l'ombra larga è già nella luce calcolata delle sale; a 60 cm i fiori sporcavano il muro dietro */
     ap.scale.value=1.2;
     if(telefono){ap.resolutionScale=.5;ap.samples.value=8}/* sul telefono a metà risoluzione: si vede uguale, costa un quarto */
     if(Q.get('ao')==='vedi')lit=vec4(vec3(angoliLisci(ap)),1);else   /* ?ao=vedi: solo l'ombreggiatura, per controllarla */
@@ -746,7 +754,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
     MEDIE.set(im,c);return c};
   function bozza(x){let b=BOZZE.get(x);if(!b){const T=[];if(x.map&&x.map!==BIANCA)T.push(x.map);x.colorNode?.traverse?.(n=>{if(n.isTextureNode&&n.value?.colorSpace===THREE.SRGBColorSpace)T.push(n.value)});
       const m=new THREE.MeshLambertNodeMaterial({side:THREE.DoubleSide});m.name='bozza';if(luciBozza)m.lightsNode=luciBozza;BOZZE.set(x,b={m,T,nodo:!!x.colorNode,fatta:false})}
-    if(!b.fatta){let c=null;const buio=c=>c.r+c.g+c.b<.03;for(const t of b.T){c=media(t.image);if(c&&!buio(c))break;c=null}b.fatta=!!c||!b.T.length;b.m.color.copy(x.color||b.m.color);if(c)b.m.color.multiply(c);if(b.nodo&&(!c||buio(b.m.color)))b.m.color.setHex(0xb3a48c);b.m.emissive.copy(b.m.color).multiplyScalar(.3)}   /* un po' di luce propria: alla bozza mancano i riflessi del cielo, e le facce in ombra erano nere */
+    if(!b.fatta){let c=null;const buio=c=>c.r+c.g+c.b<.03;for(const t of b.T){c=media(t.image);if(c&&!buio(c))break;c=null}b.fatta=!!c||!b.T.length;b.m.color.copy(x.color||b.m.color);if(c)b.m.color.multiply(c);if(b.nodo&&(!c||buio(b.m.color)))b.m.color.setHex(0xb3a48c);b.m.emissive.copy(b.m.color).multiplyScalar(.3*LUCE_ORA)}   /* un po' di luce propria: alla bozza mancano i riflessi del cielo, e le facce in ombra erano nere */
     /* foglie ritagliate, vetri e muri che stanno svanendo: senza bozza */
     return x.alphaTest>0||x.alphaTestNode||x.opacityNode||x.opacity<.5?null:b.m}
   const vero=R.renderObject;R.renderObject=function(o,sc,c,g,x,...r){if(NON.size&&sc===S&&!S.overrideMaterial){if(solo){if(!solo.has(x))return}else if(NON.has(x)&&!(x=bozza(x)))return}return vero.call(this,o,sc,c,g,x,...r)};
@@ -798,6 +806,15 @@ export function attesaCaricamenti(){const G=THREE.DefaultLoadingManager;let ferm
   G.onStart=()=>{fermo=false};G.onLoad=()=>{fermo=true;finito()};
   return ()=>fermo?Promise.resolve():new Promise(r=>{finito=r})}
 
+/* ---------- il sole vero sopra Grottaglie (giro 199) ----------
+   Azimut e altezza in gradi, con gli angoli della mappa (est 0, sud −90, ovest −180). Formule brevi dell'almanacco: sbagliano di un centesimo di grado */
+export function soleVero(d=new Date()){const r=Math.PI/180,g=d/864e5-10957.5,M=(357.528+.9856003*g)*r,l=(280.46+.9856474*g+1.915*Math.sin(M)+.02*Math.sin(2*M))*r,e=23.439*r,
+  ar=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),de=Math.asin(Math.sin(e)*Math.sin(l)),H=(18.697374558+24.06570982441908*g)*15*r+17.4327*r-ar,f=40.5358*r;
+  const alt=Math.asin(Math.sin(f)*Math.sin(de)+Math.cos(f)*Math.cos(de)*Math.cos(H)),nord=Math.atan2(-Math.sin(H),Math.tan(de)*Math.cos(f)-Math.sin(f)*Math.cos(H));
+  let az=90-nord/r;if(az>90)az-=360;return[az,alt/r]}
+/* che ore sono a Grottaglie, in ore e decimi: vale anche se il computer è su un altro fuso */
+export const oraRoma=(d=new Date())=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d).split(':');return +h+m/60};
+
 /* ---------- ora del giorno: la luce dall'alba alla notte (PERCORSO.md giro 52) ----------
    Il sole fa un arco semplice: sorge a est alle 7 (azimut 0, verso +x), è a sud alle 13 (−90), tramonta a ovest alle 19 (−180),
    altezza massima 60°. Alle 11 è esattamente la luce di sempre (−60°/52°, giro 50): i valori "di giorno" si leggono dalla scena com'è.
@@ -816,7 +833,11 @@ export function oraDelGiorno({R,S,sole,cielo,emisfero,caldo={value:0}}){
     giorno];
   const LUNA=[-120,45];
   const posizione=h=>{const t=(h-7)/12;return[-180*t,60*Math.sin(Math.PI*t)]};
-  function imposta(h){ORA_ATTUALE=h;ASCOLTA_ORA.forEach(f=>f(h));const [az,alt]=posizione(h);
+  /* con il sole vero (giro 199) le luci delle stanze, che ragionano con le ore dell'arco semplice, ricevono l'ora che dà la stessa luce: si accendono quando il sole è a 3°, a
+     qualunque ora succeda. 18 = sole a 3°, 19 = −3°, 20 = −9°; al mattino lo stesso, a specchio */
+  const comeOra=([az,alt])=>{const s=alt>3?18-5*Math.min(1,(alt-3)/57):alt>-3?18+(3-alt)/6:Math.min(22,19-(alt+3)/6);return az>-90?26-s:s};
+  /* vero: [azimut, altezza] del sole vero (soleVero); senza, l'arco semplice */
+  function imposta(h,vero){const [az,alt]=vero||posizione(h);ORA_ATTUALE=vero?comeOra(vero):h;LUCE_ORA=Math.max(.06,Math.min(1,(alt+6)/16));ASCOLTA_ORA.forEach(f=>f(ORA_ATTUALE));
     let i=K.findIndex(k=>k.a>alt);if(i<0)i=K.length;const A=K[Math.max(0,i-1)],B=K[Math.min(K.length-1,i)],
       f=A===B?0:(alt-A.a)/(B.a-A.a),n=(p,q)=>p+(q-p)*f,col=(p,q,o)=>o.copy(p).lerp(q,f);
     cielo.material.color.copy(A.ci).lerp(B.ci,f);col(A.ec,B.ec,emisfero.color);col(A.et,B.et,emisfero.groundColor);

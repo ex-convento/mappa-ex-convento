@@ -17,7 +17,7 @@ const Q=new URLSearchParams(location.search);
 /* un gioco che usa la mappa (es. gatta/, giro 100): la pagina mette window.GIOCO prima di caricare il motore. Il motore costruisce
    le stesse stanze, ma niente OrbitControls, clic sugli oggetti, limiti della vista, sfumature e spaccato: camera e muri li guida il gioco.
    GIOCO.avvia(api) prima della preparazione dei programmi, GIOCO.passo(t) a ogni fotogramma, GIOCO.fov(w,h) per l'apertura della camera */
-const GIOCO=window.GIOCO||null;
+const GIOCO=window.GIOCO||null,{SNELLA}=AT;
 /* l'interfaccia (giro 168) sta in nuova/pannello.js: la pagina la mette in window.UI prima di caricare il motore, che le dice cosa succede (stanza, scelta, vista, luce).
    Il motore dà in cambio window.MAPPA, i comandi. Senza UI (il gioco) la mappa funziona lo stesso */
 const UI=window.UI||null;
@@ -60,7 +60,8 @@ const ETICHETTE=Q.get('etichette')==='1';tagBox.hidden=!ETICHETTE;
 /* etichetta sopra la mappa; p in coordinate della stanza che si sta costruendo */
 function tag(txt,p,cls,on,zona){const t=document.createElement(on?'button':'div');t.className='tag'+(cls?' '+cls:'');t.textContent=txt;if(on){t.type='button';t.onclick=on}tagBox.appendChild(t);
   const v=new THREE.Vector3(...p);cur.grp.updateWorldMatrix(true,false);cur.grp.localToWorld(v);TAGS.push({el:t,v,cls:cls||'',zona,amb:cur.id})}
-const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+/* versione snella (nuova/index.html, giro 199): qualità del telefono anche sul computer, stanze costruite quando servono */
+const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700||SNELLA;
 const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
 const S=new THREE.Scene();
 const NEAR=+(Q.get('near')||.05),cam=new THREE.PerspectiveCamera(42,1,NEAR,1400);
@@ -498,7 +499,13 @@ function vistaDentro(){setOn('occhio');clearSel();inside=true;size();ctl.minDist
   const {p,t}=cur.occhio||{p:room.viste.occhio},mondo=v=>cur.grp.localToWorld(new THREE.Vector3(...v)),o=mondo(p),g=t?mondo(t).sub(o).setLength(.2):new THREE.Vector3(-.2,0,0);
   fly(o.toArray(),o.clone().add(g).toArray())}
 
-function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(SCALA??pixel());R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
+/* computer lento (giro 199): se mentre si gira la mappa i fotogrammi sono pochi, in movimento si disegna con meno punti; da fermi torna nitida */
+let RIDOTTA=1,mossa=0,tFr=0,lenti=[];
+function fluida(t){const muove=inUso()||performance.now()-mossa<250;if(inUso())mossa=performance.now();
+  if(muove&&sporco){const d=t-tFr;if(tFr&&d<1000&&window.riposo)lenti.push(d);if(lenti.length>9){const m=[...lenti].sort((a,b)=>a-b)[5];lenti=[];if(m>45&&RIDOTTA>.45){RIDOTTA*=.75;size()}}tFr=t}
+  else{tFr=0;lenti.length=0}
+  if(RIDOTTA<1&&muove!==fluida.muove){fluida.muove=muove;size()}}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(SCALA??pixel()*(RIDOTTA<1&&fluida.muove?RIDOTTA:1));R.setSize(w,h,false);cam.aspect=w/h;sporco=true;
   cam.fov=GIOCO?.fov?GIOCO.fov(w,h):inside?(w<560?62:50):(w<560?46:34);sposta()}
 /* la scheda aperta copre il basso della mappa: il centro della vista sale in ciò che resta scoperto (giro 168). coperto: punti, quello di adesso insegue quello voluto */
 let copertoV=0,coperto=0;
@@ -615,6 +622,7 @@ function frame(t){
     a.volte.forEach(v=>{fade(v,inside?1:aperta||lc.y>3.2?0:1);svanisci(v,v.material.opacity<=0.02)});
     a.sospesi.forEach(r=>{const v=inside||!high;if(r.visible!==v){r.visible=v;sporco=true}})});
   tagBox.style.visibility=inside?'hidden':'';
+  if(SNELLA){fluida(t);if(cm<RICHIAMA)serve()}
   if(!sporco){aggiornaSuggerimento();return}
   sporco=false;spaccato();infissi();const intero=toglieCoperti();rp?rp.render():R.render(S,cam);if(intero)sporco=true;
   const W=stage.clientWidth,H=stage.clientHeight;disegnaSegno(W,H);
@@ -637,8 +645,12 @@ function aggiornaSuggerimento(near=nearUltimo){nearUltimo=near;if(!ETICHETTE)nea
 
 /* avvio: carica le descrizioni di tutte le stanze (stanze/<id>.js) e i loro testi, poi gli scan */
 const ro=new ResizeObserver(size);ro.observe(stage);
+/* versione snella: serve() chiede le altre stanze; prima c'è solo l'esterno. Si chiamano scegliendo una stanza o avvicinandosi abbastanza da vedere dentro (RICHIAMA, metri come SFUMA) */
+let serve=()=>{};const RICHIAMA=SFUMA.lontano+1.5,servono=SNELLA?new Promise(r=>{serve=()=>{serve=()=>{};if(window.riposo){avviso='Apro le stanze…';avvisoFino=Date.now()+6e4}r()}}):null;
+/* cosa cercata in una stanza non ancora costruita: ci si va appena è pronta (giro 199) */
+let POI=null;const poiVai=id=>{if(POI?.id!==id)return;const f=POI.f;POI=null;f()};
 /* rende attiva una stanza: testi, zone, etichette, sole; con vola=true la vista ci si sposta */
-function attiva(id,vola){const a=AMB[id];if(!a)return;clearSel();usa(a);ID=id;
+function attiva(id,vola){const a=AMB[id];if(!a)return;clearSel();usa(a);ID=id;if(id!=='esterno')serve();
   renderTexts();
   if(vola){setOn('insieme');out();fly(...vista(a,'insieme'));history.replaceState(null,'','?'+(EMBED?'embed=1&':'')+'stanza='+encodeURIComponent(id))}}
 /* spostando la vista a mano, la stanza su cui punta la camera diventa attiva (testi, zone, selettore): la mappa si naviga anche senza il selettore */
@@ -782,8 +794,13 @@ const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:GIOCO
 /* ora del giorno (giro 52): lo slider sopra i pulsanti delle viste porta la luce dall'alba alla notte; alle 11 è la luce di sempre.
    ?ora=h la sceglie dall'indirizzo. Quando lo slider si ferma, i vetri riprendono il riflesso con la luce nuova */
 {const ORA=AT.oraDelGiorno({R,S,sole:SOLE,cielo:CIELO,emisfero:EMISFERO,caldo:rp?.caldo});let tR=0;
-  window.ora=h=>{ORA.imposta(h);sporco=true;UI?.ora(h,ORA.testo(h));clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.pronta&&a.catturaRiflessi?.()),600)};
-  const q=parseFloat(Q.get('ora'));if(isFinite(q))window.ora(Math.max(6,Math.min(22,q)));else UI?.ora(11,ORA.testo(11))}
+  const fatta=()=>{sporco=true;clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.pronta&&a.catturaRiflessi?.()),600)};let segue=false,ultima=0;
+  window.ora=h=>{segue=false;ORA.imposta(h);UI?.ora(h,ORA.testo(h));fatta()};
+  /* l'ora vera (giro 199, Francesco: «se sono le 8 appare il convento alle 8»): il sole di oggi sopra Grottaglie, che va avanti da solo. oraVera(h): oggi alle h (lo slider); senza h, adesso.
+     ?ora= e le prove (?riflessi=0) tengono l'arco semplice, il gioco e il volo pure */
+  window.oraVera=h=>{const o=AT.oraRoma(),x=h??o,s=AT.soleVero(new Date(Date.now()+(x-o)*36e5));segue=h==null;ultima=performance.now();ORA.imposta(x,s);UI?.ora(x,ORA.testo(x),s[1]>-.8,segue);fatta()};
+  const passa=()=>{if(segue&&!document.hidden&&performance.now()-ultima>24e4)window.oraVera()};setInterval(passa,6e4);document.addEventListener('visibilitychange',passa);
+  const q=parseFloat(Q.get('ora'));if(isFinite(q))window.ora(Math.max(6,Math.min(22,q)));else if(!GIOCO&&Q.get('riflessi')!=='0'&&Q.get('volo')!=='1')window.oraVera();else UI?.ora(11,ORA.testo(11))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
 window.scena=S;window.renderer=R;/* per gli strumenti di diagnostica */
@@ -799,12 +816,15 @@ window.MAPPA={
   attiva:()=>ID,
   vai(id){const dentro=inside;attiva(id,!dentro);if(dentro)vistaDentro()},   /* chi sta guardando da dentro resta dentro, nella stanza nuova */
   vista:k=>window.vista(k),annulla:clearSel,copri(px){copertoV=px},
-  zona(id,n){if(ID!==id)attiva(id);if(!ZBY[n]?.objs.length&&!(room.visteZona||{})[n]){attiva(id,true);selectZone(n,true)}else{if(inside)out();selectZone(n)}},
+  zona(id,n){if(!AMB[id].pronta){attiva(id,true);POI={id,f:()=>window.MAPPA.zona(id,n)};return}if(ID!==id)attiva(id);if(!ZBY[n]?.objs.length&&!(room.visteZona||{})[n]){attiva(id,true);selectZone(n,true)}else{if(inside)out();selectZone(n)}},
   ripiano(sl){window.MAPPA.zona(sl.amb,sl.zona);selectSlot(sl)},
-  oggetto(o){if(inside)out();vaiOggetto(o)},
+  oggetto(o){if(inside)out();if(o.presto){const {amb,k}=o.presto;attiva(amb,true);POI={id:amb,f:()=>{const m=pick.find(x=>{const c=conNome(x);return c?.a.id===amb&&c.k===k});if(m)vaiOggetto(m)}};return}vaiOggetto(o)},
   volo:VOLA,
   ripiani:()=>RIPIANI.filter(sl=>!sl.vuoto),
-  oggetti(){const visti=new Map();pick.forEach(o=>{const c=conNome(o);if(c&&(c.e?.nome||NAMES[c.k])&&!visti.has(c.a.id+c.k))visti.set(c.a.id+c.k,{amb:c.a.id,o,nome:c.e?.nome||NAMES[c.k],testo:c.e?.descrizione||''})});return[...visti.values()]}};
+  oggetti(){const visti=new Map();pick.forEach(o=>{const c=conNome(o);if(c&&(c.e?.nome||NAMES[c.k])&&!visti.has(c.a.id+c.k))visti.set(c.a.id+c.k,{amb:c.a.id,o,nome:c.e?.nome||NAMES[c.k],testo:c.e?.descrizione||''})});
+    /* stanze non ancora costruite: i nomi si sanno già dai testi */
+    Object.values(AMB).forEach(a=>{if(!a.pronta)Object.entries(a.CT.elementi||{}).forEach(([k,e])=>{if(e?.nome&&!visti.has(a.id+k))visti.set(a.id+k,{amb:a.id,o:{presto:{amb:a.id,k}},nome:e.nome,testo:e.descrizione||''})})});
+    return[...visti.values()]}};
 
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */
 try{
@@ -874,19 +894,23 @@ try{
   if(A_BOZZA){rp.luciBozza(lights([EMISFERO,sun]));const L=await rp.abbozza(S);DA_FARE.set(PRIMA,L);
     for(const t=performance.now();L.size&&resta>.1&&performance.now()-t<1500;)await passo(L)}
   else await prepara(S).catch(e=>console.warn('compileAsync',e));
-  AT.CARICHI.libera();$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;/* diagnostica: ms dall'apertura alla mappa visibile */
+  /* snella: del patio, per ora, solo la facciata alta che si vede da fuori */
+  AT.CARICHI.libera(SNELLA?/muro_facciata|esterno|tufo|intonaco/:null);$('load').remove();size();inquadraOmbre(true);R.setAnimationLoop(frame);window.tempoVisibile=performance.now()|0;if(SNELLA)parent.postMessage({mappa:'visibile'},'*');/* diagnostica: ms dall'apertura alla mappa visibile */
   window.motore=R.backend.isWebGPUBackend?'WebGPU':'WebGL2';const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s',riga=x=>UI?.tempi('Motore grafico '+window.motore+', aperta in '+sec(window.tempoVisibile)+x);riga('');UI?.aperta();   /* i tempi in fondo alla pagina: li legge Francesco dal suo telefono */
   const tutteLeOmbre=()=>{LUCI.traverse(l=>{if(l.isLight&&l.castShadow)l.shadow.needsUpdate=true});ombre()};
   const lontana=a=>{const c=centro(a);return Math.hypot(c.x-ctl.target.x,c.z-ctl.target.z)},vicina=l=>l.reduce((m,x)=>lontana(x)<lontana(m)?x:m);
   const finita=id=>{if(!DA_FARE.get(id)?.size){DA_FARE.delete(id);tappa(id,'pronta')}};
   /* se i programmi sono in memoria si finisce prima la stanza che si guarda; altrimenti prima tutte le stanze in bozza, poi una alla volta quelle vere */
   if(A_BOZZA){for(const L=DA_FARE.get(PRIMA);L.size&&await passo(L)<400;);finita(PRIMA)}else tappa(PRIMA,'pronta');
+  /* versione snella: qui ci si ferma finché le altre stanze non servono (giro 199) */
+  if(servono){tutteLeOmbre();for(const L=DA_FARE.get(PRIMA);L?.size;)await passo(L);while(svelando)await svelando;finita(PRIMA);while(AT.CARICHI.foto){await pausa();await fotogramma();sporco=true}ombre();window.riposo=performance.now()|0;parent.postMessage({mappa:'pronta'},'*');postMessage({memoria:1},location.origin);await servono;AT.CARICHI.libera()}
   for(;;){const manca=Object.values(AMB).filter(a=>GIOCO?.aTappe?!a.pronta:!a.grp.visible);if(!manca.length)break;await pausa();await quieto(800);
     const a=GIOCO?.prossima?.(manca)||vicina(manca),id=a.id;
     await costruisciStanza(id,()=>pausa().then(()=>quieto(800)));if(GIOCO?.aTappe)await GIOCO.stanza(id);
     if(A_BOZZA)DA_FARE.set(id,await rp.abbozza(ATTESA,a.grp));else{await prepara(ATTESA).catch(()=>{});await prepara(a.grp).catch(e=>console.warn('compileAsync',id,e))}
-    [...ATTESA.children].forEach(o=>INTERO.attach(o));a.pronta=a.grp.visible=true;tutteLeOmbre();
+    [...ATTESA.children].forEach(o=>INTERO.attach(o));a.pronta=a.grp.visible=true;tutteLeOmbre();poiVai(id);
     if(A_BOZZA)finita(id);else tappa(id,'pronta')}
+  if(avviso.startsWith('Apro'))avvisoFino=0;
   if(A_BOZZA)tappa('bozza','pronta');
   while(DA_FARE.size){await quieto(500);const id=DA_FARE.has(ID)?ID:vicina([...DA_FARE.keys()].map(k=>AMB[k])).id;await passo(DA_FARE.get(id));finita(id)}
   while(svelando)await svelando;

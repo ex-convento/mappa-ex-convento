@@ -898,3 +898,18 @@ Francesco: «Finisci fuori con l'ala arancione e gli Istituti». Non ci sono fot
 - **Prove cavillature:** tolte, sembravano capelli.
 - **Peso:** 665 pezzi, 1 638 000 triangoli (1 623 000), 116 programmi (112), sempre 10 texture al massimo. Apertura con il processore rallentato: 6,8 s contro 7,0 della versione di prima. Nessun punto nero con l'imitazione dell'iPhone.
 - **Strumenti:** dopo il giro 197 `soloStanze` (`tools/verifica/comune.js`) non trovava più l'elenco delle stanze e i controlli le caricavano tutte: corretto.
+
+## Giro 199 — la mappa nella Home del gestionale: leggera, con la luce vera e la ricerca (27/12/2026)
+La mappa sta nella Home del gestionale (solo su computer, si apre al clic). Francesco: «velocizzala, è molto lenta: il computer dell'associazione è un po' una merda, e internet pure»; «se sono le 8 appare il convento alle 8, se sono le 9 alle 9»; «includere la barra di ricerca è importante».
+- **Versione snella** (`VERSIONE_SNELLA` in `nuova/index.html`, `SNELLA` nei moduli): vale con `?embed=1`; `&piena=1` per quella intera. Sul computer prende la qualità del telefono (foto a metà, niente riprese a 360°, niente bagliore), senza ombreggiatura negli angoli, che da fuori non si vede.
+- **Stanze quando servono:** all'apertura solo l'esterno, più la facciata alta del patio. Le altre partono scegliendo una stanza, un risultato della ricerca, o avvicinandosi fino a vedere dentro (`serve()`). Da fuori la differenza è il fondo del patio, scuro.
+- **Foto piccole:** 14 foto dell'esterno che il telefono usa intere hanno la copia `-snella` (3,7 MB → 0,5; `tools/foto_snella.py`, da rilanciare se cambiano).
+- **Meno attese a catena:** i moduli chiesti da altri moduli ora si chiedono subito. Vale per tutta la mappa.
+- **Memoria sul computer** (`nuova/sw.js`, solo incorporata): dalla seconda apertura i file con `?v=` e three.js si leggono dal disco. Cambiando `V` i vecchi si buttano.
+- **Computer lento:** se girando la mappa i fotogrammi sono pochi, in movimento si disegna con meno punti; da fermi torna nitida.
+- **Misure** (processore rallentato di 3, 5 Mbit, 120 ms, 80 ms a programma; `gl` finto): esterno completo 11,8 s (era 31,8), da scaricare 2,2 MB (14,5), programmi 61 (221). Sono confronti tra versioni, non tempi del computer vero.
+- **Luce vera** (`soleVero`, `oraRoma`, `window.oraVera`): il sole di oggi sopra Grottaglie, con altezza e direzione dell'almanacco; va avanti da solo ogni 4–5 minuti. Vale per tutta la mappa. Lo slider ora va da 0 a 24 e mostra la luce di oggi a quell'ora; «Adesso» torna all'ora vera. Le lampade si accendono quando il sole è a 3°, non più alle 18 fisse. `?ora=`, le prove (`?riflessi=0`), il volo e il gioco tengono l'arco semplice del giro 52: alle 11 è la luce di sempre.
+- **Ricerca** anche nella versione incorporata; `?cerca=parola` apre sul risultato. Trova anche gli oggetti delle stanze non ancora costruite.
+- **Rotella:** sulla mappa incorporata la pagina non scorreva (`overscroll-behavior:none`, che Chrome oggi applica anche ai riquadri). Corretto.
+- **Alla pagina che la contiene** la mappa dice `{mappa:'visibile'}` e `{mappa:'pronta'}` con `postMessage`; il gestionale tiene davanti una foto fino ad allora.
+- **Prove:** telefono simulato, esterno identico punto per punto alla versione di prima. Da provare: il computer Windows della sede.

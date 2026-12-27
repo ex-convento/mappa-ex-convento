@@ -72,10 +72,13 @@ window.UI={
   porta(d){const r=versoDove(d.verso);scheda(r?'Porta verso '+verso(r):'Porta '+d.id,par(d.note)+(!r&&d.verso?par('Porta a: '+d.verso):'')+`<p>Larga ${metri(d.w)} m, alta ${metri(d.h)} m.</p>`+(r&&r.id!==stanza?`<button type="button" class="vai" data-vai="${r.id}">${esc(vaiIn(r))}</button>`:''))},
   cosa(c){scheda(c.nome,(c.categoria&&c.categoria!==c.nome?`<p class="dove">${esc(c.categoria)}</p>`:'')+(c.testo?par(c.testo):c.misure?`<p>Largo ${metri(c.misure[0])} m, profondo ${metri(c.misure[2])} m, alto ${metri(c.misure[1])} m.</p>`:''))},
   vista(k){document.querySelectorAll('[data-vista]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vista===k))},
-  ora(h,testo){const s=$('ora');s.value=h;s.setAttribute('aria-valuetext','ore '+testo);$('oratesto').textContent=testo;$('bluce').setAttribute('aria-label','Luce: ore '+testo);$('bluce').querySelector('use').setAttribute('href',h>=6.5&&h<18.5?'#i-sole':'#i-luna')},
+  /* sole: c'è il sole? segue: la luce segue l'ora vera (giro 199) */
+  ora(h,testo,sole=h>=6.5&&h<18.5,segue=true){const s=$('ora');s.value=h;$('adesso').hidden=segue;s.setAttribute('aria-valuetext','ore '+testo);$('oratesto').textContent=testo;$('bluce').setAttribute('aria-label','Luce: ore '+testo);$('bluce').querySelector('use').setAttribute('href',sole?'#i-sole':'#i-luna')},
   suggerimento(x){const h=$('hint');h.textContent=x;h.classList.add('su');clearTimeout(tH);tH=setTimeout(()=>h.classList.remove('su'),6000)},
   tocco(){if(aperto)apri(false);menu(null);chiudiCerca();$('hint').classList.remove('su')},
-  aperta(){document.documentElement.classList.add('pronta')},
+  aperta(){document.documentElement.classList.add('pronta');
+    /* ?cerca=parola: la pagina che contiene la mappa ha la sua ricerca, e la mappa si apre già sul risultato (giro 199) */
+    const x=(new URLSearchParams(location.search).get('cerca')||'').trim().slice(0,60);if(x){campo.value=x;risultati();if(trovati.length)vaiA(0)}},
   tempi(x){tempi=x;const t=$('tempi');if(t)t.textContent=x}};
 let tH=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vai],[data-zona]');if(!b||!M())return;
@@ -85,7 +88,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vai],[data
 const MENU=[['bluce','mluce'],['bvista','mvista']];
 function menu(id){MENU.forEach(([b,m])=>{const su=b===id&&$(m).hidden;$(m).hidden=!su;$(b).setAttribute('aria-expanded',su)})}
 MENU.forEach(([b])=>$(b).onclick=()=>menu(b));
-$('ora').addEventListener('input',e=>window.ora?.(+e.target.value));
+$('ora').addEventListener('input',e=>window.oraVera?.(+e.target.value));$('adesso').onclick=()=>window.oraVera?.();
 document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{menu(null);apri(false);M()?.vista(b.dataset.vista)});
 /* vista esplosa (esplosa/, giro 197): un'altra pagina, che si carica solo se la si chiede. Qui c'è solo il pulsante: la mappa non pesa di più. Da fuori si va al Laboratorio */
 $('besplosa').onclick=()=>{menu(null);const v=document.createElement('div');v.id='velo-esplosa';document.body.append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity=1}));

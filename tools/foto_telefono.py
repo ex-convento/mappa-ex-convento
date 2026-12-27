@@ -5,7 +5,7 @@ Uso: python3 tools/foto_telefono.py"""
 from pathlib import Path
 from PIL import Image
 for f in sorted(Path(__file__).resolve().parent.parent.joinpath('prova/texture').glob('*.webp')):
-    if f.stem.endswith('-tel'):
+    if f.stem.endswith(('-tel', '-snella')):
         continue
     im = Image.open(f)
     out = f.with_name(f.stem + '-tel.webp')

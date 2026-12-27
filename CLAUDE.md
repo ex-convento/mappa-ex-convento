@@ -8,6 +8,8 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 - Interfaccia (ricerca, stanze, scheda, luce, viste): `nuova/pannello.js` e gli stili in `nuova/index.html` (giro 168). Il motore le parla con `window.UI`, lei comanda la mappa con `window.MAPPA`.
 - Pagina «prima e dopo» (agosto 2024 → oggi, giro 188): `storia/`, testi in `contenuti/storia.json`, video da scaricare in `storia/video.js` (giro 197). Usa le stanze della mappa: dopo aver aggiunto oggetti a una sala guardarla con `tools/storia/scatti.js`.
 - Vista esplosa e catalogo degli oggetti (giri 191–194): `esplosa/`, categorie in `contenuti/catalogo.json`; si apre dal pulsante nella mappa e carica una stanza per volta (giro 197); riconosce gli oggetti con `storia/scena.js`, in comune con il «prima e dopo». Prove: `tools/storia/scatti_esplosa.js`.
+- Mappa incorporata nella Home del gestionale (`?embed=1`, giro 199): versione snella, stanze costruite quando servono (`serve()` in `nuova/motore.js`), memoria in `nuova/sw.js`. Se cambi una foto dell'esterno rilancia `tools/foto_snella.py`; se aggiungi un modulo in `prova/stanze/` mettilo nell'elenco in `nuova/index.html`.
+- La luce segue l'ora vera di Grottaglie (giro 199); le prove con `?riflessi=0` restano alle 11.
 - Collegamento con il gestionale (posti liberi dei forni): `nuova/gestionale.js`. Non chiedere al gestionale dati con nomi o importi: la mappa è pubblica.
 - Metodo per rifare una stanza: `docs/METODO-SCAN.md` (skill `scan-to-threejs`) e `docs/NUOVA-STANZA.md`.
 

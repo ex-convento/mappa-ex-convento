@@ -66,4 +66,6 @@ Da incollare in un blocco HTML del sito (WordPress, Wix, Squarespace…):
         loading="lazy" allow="fullscreen"></iframe>
 ```
 
+È una versione alleggerita (giro 199): costruisce subito solo l'esterno e le stanze quando servono; `&piena=1` per quella intera. C'è anche la ricerca: `&cerca=tornio` la apre già sul risultato. La luce segue l'ora vera di Grottaglie.
+
 Per aprirla già su una stanza: `?embed=1&stanza=patio` (oppure `zona-forni`). La stessa cornice va bene anche per il gestionale.
