@@ -1,15 +1,12 @@
-/* Luce delle sale (Laboratorio, giro 134; Deposito, giro 136; zona forni, giro 137; Studio, giro 143): dalla pagina prende la sala com'è adesso, calcola la luce (tools/luce_sala.c) e scrive le
-   immagini (tools/luce_sala.py). Uso, col server su 8123 e MAPPA_CDN187 come per gli screenshot: node tools/luce_sala.js cartella [raggi=256] [laboratorio|deposito|zona-forni|studio]
-   (serve Embree: apt-get install libembree-dev)
-   → prova/texture/lab_luce.webp o dep_luce.webp (superfici grandi) e *_luce_volume.webp (oggetti). Va rifatto se si spostano mobili grandi, muri o faretti.
-   Per Laboratorio, Deposito e Studio, dopo: python3 tools/cuci_porte.py cartella_laboratorio cartella_deposito cartella_studio (giro 154), o sulle soglie torna un gradino di luce.
-   Con SOLO=1 non ricalcola: rifà solo le immagini da cartella/uscita.bin */
-const {apri,pronto,BASE}=require('./schermate_comune.js'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
-const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laboratorio',NOME=SALA==='zona-forni'?'forni':SALA,qui=f=>path.join(__dirname,f),STANZE=qui('../prova/stanze/');
+/* Luce delle sale vuote, com'erano ad agosto 2024 (giro 188): lo stesso conto di tools/luce_sala.js, ma la geometria è quella della pagina «prima e dopo» (storia/) senza le cose arrivate dopo.
+   Uso: node tools/storia/luce_vuota.js cartella raggi laboratorio|deposito|zona-forni|studio   (server su 8123, MAPPA_CDN187, libembree-dev) → storia/luce/*_luce.webp
+   Da rifare se cambiano le cose che c'erano già (RESTA in storia/storia.js) o le carte di luce delle sale. Le fasce della sera non servono: i faretti lì sono spenti */
+const {apri,pronto,BASE}=require('../schermate_comune.js'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
+const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laboratorio',NOME=SALA==='zona-forni'?'forni':SALA,qui=f=>path.join(__dirname,'..',f),STANZE=qui('../prova/stanze/');
 (async()=>{fs.mkdirSync(D,{recursive:true});fs.writeFileSync(D+'/package.json','{"type":"module"}');[NOME+'_luce.js','carte_luce.js'].forEach(f=>fs.copyFileSync(STANZE+f,D+'/'+f));
  const L=await import(path.resolve(D,NOME+'_luce.js')),{punto}=await import(path.resolve(D,'carte_luce.js')),C=L.CALCOLO,G=C.volume;
  if(!process.env.SOLO){
- const {b,p,err}=await apri(true);await p.goto(BASE+'nuova/?riflessi=0&unisci=0&pp=0&pari=0');await pronto(p,err,200000);await p.waitForTimeout(3000);
+ const {b,p,err}=await apri(true);await p.goto(BASE+'storia/?riflessi=0&unisci=0&pp=0&pari=0&cuoci=1');await pronto(p,err,200000);await p.waitForTimeout(3000);
  const r=await p.evaluate(SALA=>{window.ora&&window.ora(11);const S=window.scena;S.updateMatrixWorld(true);const V=S.position.constructor,out=[],cache=new Map();let sole=null;
   const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
   const media=t=>{if(!t?.image)return[1,1,1];if(!cache.has(t.uuid)){let m=[.5,.5,.5];try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(t.image,0,0,32,32);const d=g.getImageData(0,0,32,32).data;m=[0,0,0];for(let i=0;i<4096;i+=4)for(let k=0;k<3;k++)m[k]+=lin(d[i+k])/1024}catch{}cache.set(t.uuid,m)}return cache.get(t.uuid)};
@@ -19,7 +16,7 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
   /* tutto nelle coordinate della sala: la zona forni nella mappa è girata */
   let gs;S.traverse(o=>{if(!gs&&o.userData.amb===SALA)gs=o});const INV=gs.matrixWorld.clone().invert(),mw=INV.clone(),mi=INV.clone();
   S.traverse(m=>{if(m.isDirectionalLight&&m.castShadow&&!sole)sole=m.position.clone().sub(m.target.position).transformDirection(INV).toArray();
-   if(amb(m)===SALA&&m.isMesh&&!/^(wall|vault|floor)$/.test([].concat(m.material)[0].name)&&!['window','door'].includes(m.userData.k)&&!m.userData.infisso)return;if(!m.isMesh||m.name==='faretti'||m.userData.cielo||m.userData.contesto||m.userData.k==='door')return;
+   if(m.userData.gruppo==='dopo')return;if(!m.isMesh||m.name==='faretti'||m.userData.cielo||m.userData.contesto||m.userData.k==='door')return;
    for(let q=m;q;q=q.parent)if(q.userData.soloFuori)return;   /* gli infissi del vicolo visti da fuori: il loro vetro scuro tappava la finestrella del Deposito (giro 167) */
    const s=amb(m);if(!s||(s==='zona-forni'&&SALA!=='zona-forni'))return;const M=[].concat(m.material),g=m.geometry,P=g.attributes.position,ix=g.index,n=ix?ix.count:P.count,v=new V,ti=g.attributes.tinta;
    const I=M.map(k=>{if(k.visible===false||(k.transparent&&(k.userData.op0??k.opacity)<.5))return null;const h=k.color?.getHex(),a=NOTI[k.name]&&s==='laboratorio'?NOTI[k.name]:(([x,y,z])=>[x*k.color.r,y*k.color.g,z*k.color.b])(media(k.map));
@@ -53,4 +50,4 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
  execFileSync('gcc',['-O3','-march=native','-o',D+'/luce_sala',qui('luce_sala.c'),'-lembree4','-lm','-lpthread']);
  console.time('luce');execFileSync(D+'/luce_sala',[D+'/entra.bin',D+'/uscita.bin',N],{stdio:'inherit'});console.timeEnd('luce')}
  fs.writeFileSync(D+'/carte.json',JSON.stringify({lato:L.LATO,carte:L.CARTE.map(c=>c.r),volume:G.n,nome:C.nome,livelli:C.livelli}));
- execFileSync('python3',[qui('luce_sala.py'),D,qui('../prova/texture')],{stdio:'inherit'})})();
+ execFileSync('python3',[qui('luce_sala.py'),D,D],{stdio:'inherit'});fs.copyFileSync(D+'/'+C.nome+'_luce.webp',path.join(__dirname,'../../storia/luce/'+C.nome+'_luce.webp'))})();

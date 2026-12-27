@@ -571,7 +571,7 @@ function frame(t){
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
     cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1){anim=null;inquadraOmbre()}}
   if(DRONE&&!DRONE.attesa){if(!DRONE.vuoto)fotogrammaVolo(t);return}
-  if(GIOCO){GIOCO.passo(t);inquadraOmbre();sporco=false;rp?rp.render():R.render(S,cam);return}
+  if(GIOCO){if(GIOCO.passo(t)===false)return;inquadraOmbre(false,GIOCO.riquadro);sporco=false;rp?rp.render():R.render(S,cam);return}
   if(DRONE){porteVolo(DRONE.f(cam,ctl,t));sporco=false}
   else{const r=cam.position.distanceTo(ctl.target);ctl.update();if(!anim&&!inside)cammina(rVista??r);rVista=cam.position.distanceTo(ctl.target)}
   /* il centro della vista resta sopra il convento */

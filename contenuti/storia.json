@@ -1,0 +1,18 @@
+{
+  "_leggimi": "Testi della pagina «prima e dopo» (storia/). Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md",
+
+  "titolo": "Ex Convento, prima e dopo",
+  "invito": "Agosto 2024: ambienti vuoti e impolverati. Guarda come hanno ripreso vita.",
+  "prima": "Agosto 2024",
+  "dopo": "Oggi",
+  "nota": "Il «prima» è ricostruito a memoria, senza foto di allora.",
+
+  "ambienti": [
+    { "stanza": "zona-forni", "nome": "Zona forni", "prima": "C'erano solo il forno blu, la cabina a spruzzo e quattro scaffali vuoti.", "dopo": "Tre forni, gli smalti e gli scaffali pieni di pezzi da cuocere e cotti." },
+    { "stanza": "patio", "nome": "Patio", "prima": "Un cortile vuoto.", "dopo": "Piante e sedute: il punto d'incontro tra una sala e l'altra." },
+    { "stanza": "laboratorio", "nome": "Laboratorio", "prima": "Una spianatrice e uno scaffale, nient'altro.", "dopo": "I tavoli, gli attrezzi e le macchine per lavorare la ceramica." },
+    { "stanza": "deposito", "nome": "Deposito", "prima": "Una sala vuota.", "dopo": "Materiali, attrezzi e scaffali al loro posto." },
+    { "stanza": "studio", "nome": "Studio", "prima": "Una sala vuota.", "dopo": "Uno spazio per progettare e per esporre le ceramiche." },
+    { "stanza": "giardino", "nome": "Giardino", "prima": "Sterpaglie ovunque.", "dopo": "Il palco, il bar e i salottini fatti con i bancali." }
+  ]
+}

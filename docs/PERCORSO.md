@@ -800,3 +800,13 @@ Francesco: «Migliora sensibilmente il modello di Totore», con due foto e un vi
 - **Pelo a strati** (sette) e palpebre che sbattono. Tutto in un materiale: tre programmi invece di quattro nella prova della sola gatta.
 - **Peso:** 104 000 triangoli invece di 5 300, file da 750 KB invece di 546. Se sull'iPhone rallenta si scende con `GUSCI` in `gatta/totore.js`.
 - Provato con i tre controlli del gioco. iPhone vero da provare.
+
+## Giro 188 — la pagina «prima e dopo» (27/12/2026)
+Francesco: far vedere «di come a poco abbiamo ridato vita a questo spazio», al Comune e ai soci. Poi: non una linea del tempo con date precise, ma **com'era ad agosto 2024 e com'è diventato**; più impolverato e trascurato prima; gli altri oggetti possono arrivare quasi tutti insieme, con «un'animazione figa».
+- **Dove:** `storia/`, pagina a parte (circa un minuto). La mappa resta identica. Usa la strada del gioco: `window.GIOCO` con `storia:true`, e il motore costruisce le stesse stanze.
+- **Che cosa c'era già** (Francesco; foto non ce ne sono): forno blu, cabina a spruzzo senza compressore, i quattro scaffali davanti ai forni, vuoti; nel Laboratorio la spianatrice e uno scaffale. È in `RESTA` (`storia/storia.js`). Aveva detto «di fronte ai torni»: letto come «forni», la zona 8. Muri, pavimenti, porte, quadro elettrico, rete e pali del giardino si vedono anche prima; i faretti no.
+- **Animazione:** in ogni ambiente un'onda di luce parte da un punto e si allarga. Dove passa lo sporco e le foglie spariscono, le luci si accendono e gli oggetti si montano un pezzo alla volta, dal basso. Tutto dipende da un numero solo (`TEMPO`), quindi con la linea in basso si va avanti e indietro.
+- **Peso:** i pezzi si fondono per materiale (circa 270 in tutto); quando e dove nasce ognuno è scritto nei vertici, e lo muove la scheda grafica.
+- **Luce delle sale vuote** in `storia/luce/`: con quella di oggi restavano a terra le ombre dei tavoli. Si rifà con `tools/storia/luce_vuota.js`. Un'immagine in più nei materiali di quelle sale, solo in questa pagina.
+- **Sporco e sterpaglie sono immaginati:** in basso c'è sempre scritto che il «prima» è una ricostruzione. Testi in `contenuti/storia.json`.
+- **Prove:** `tools/storia/scatti.js` (immagini a istanti scelti). iPhone vero da provare: tempo di apertura e fluidità.

@@ -175,7 +175,9 @@ function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=
   const qui=v=>ruotata?U_INV.mul(vec4(v,0)).xyz:v,NS=qui(TSL.normalWorld),
     /* la normale della forma, senza il rilievo delle foto (giro 160) */
     NF=qui(TSL.normalWorldGeometry.mul(TSL.faceDirection)),VISTA=qui(TSL.cameraPosition.sub(positionWorld)).normalize();
-  const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),
+  /* pagina «prima e dopo» (storia/, giro 188): ONDA va da 0 (sala vuota, faretti ancora da montare) a 1 (com'è oggi). Nella mappa non c'è */
+  const STORIA=window.GIOCO?.storia?window.GIOCO.luce(file):null;
+  const T=TSL,SERA=uniform(0),CHIARO=uniform(1),CALDA=vec3(1,.87,.70),ACCESI=STORIA?SERA.mul(STORIA.onda):SERA,
     /* si legge un passo (12 cm, o meno se il volume è fitto) davanti alla superficie: il lato in ombra di un oggetto legge l'ombra, quello in luce la luce */
     V=leggiVolume(PS.add(NF.mul(passo))),
     /* la luce misurata nel volume si comprime come fa l'occhio (e la fotocamera di Francesco): gli angoli lontani dalle porte restano leggibili,
@@ -198,7 +200,7 @@ function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=
     return e})().toVar();
   /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */
   const opaco=metallo?T.diffuseColor.rgb.mul(T.metalness.mul(metallo).oneMinus()):T.diffuseColor.rgb;
-  const LUCE_SERA=T.materialEmissive.add(opaco.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(SERA));
+  const LUCE_SERA=T.materialEmissive.add(opaco.mul(diretta.x.mul(V.b).add(RIMBALZO)).add(diretta.y.mul(V.b)).mul(CALDA).mul(ACCESI));
   /* superfici grandi con la loro mappa di luce (giro 134, prova/stanze/laboratorio_luce.js): tre fasce in un'immagine, giorno a colori, sera rimbalzata
      a colori, faretti visti. Dove il punto non è su una carta (spalle dei vani, bordi dei piani) l'attributo 'luce' porta
      direttamente giorno e sera: niente volume qui, sarebbe una texture in più (sono 14 su 16, vedi CLAUDE.md).
@@ -207,11 +209,11 @@ function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=
      incontra il rettangolo, e il bordo sfuma con la ruvidezza e la distanza. Un conto di poche righe al posto delle riprese a 360° (giro 135) */
   /* ovunque: ogni punto ha la sua luce, anche quelli senza carta (giro 155, Blender): lì l'attributo porta giorno, sera rimbalzata e, sotto lo 0,9, quanto si vedono i faretti */
   const oc=n=>chiusa?n.mul(OCCHIO):n;
-  const cotta=(file,aperture=[],ovunque=false)=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,fascia=k=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,
+  const cotta=(file,aperture=[],ovunque=false)=>{const t=IL_LUCE(file),L=T.attribute('luce','vec3'),su=T.step(.99,L.z).toVar(),fuori=L.x,leggi=(t,k)=>nodoTexture(t,T.vec2(L.x,L.y.add(k).div(3))).rgb,vuota=STORIA?.vuota?IL_LUCE(STORIA.vuota):null,fascia=k=>vuota?mix(leggi(vuota,k),leggi(t,k),STORIA.onda):leggi(t,k),
       LU=vec3(.2126,.7152,.0722),g=fascia(0).toVar(),e=fascia(1).toVar(),lg=g.dot(LU).toVar(),
       v=mix(fuori,lg.div(.7),su),ao=luceG(v),tinta=mix(vec3(1),g.div(max(lg,.02)),su.mul(T.saturate(SERA.mul(2)).oneMinus())),
       e2=e.mul(e),le=e2.dot(LU).toVar(),rim=mix(vec3(luceS(L.y)),e2.div(max(le,.0005)).mul(luceS(le)),su),visti=mix(ovunque?T.saturate(L.z.div(.9)):float(1),fascia(2).r,su),
-      sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(SERA)),colori=new Map(),
+      sera=T.materialEmissive.add(opaco.mul(vec3(diretta.x.mul(visti)).add(rim)).add(diretta.y.mul(visti)).mul(CALDA).mul(ACCESI)),colori=new Map(),
       specchi=T.Fn(()=>{const s=vec3(0).toVar(),oc=VISTA.toVar(),n=NS.toVar(),r=oc.negate().reflect(n).toVar(),fr=oc.dot(n).max(0).oneMinus().pow(5).mul(.96).add(.04).toVar();
         for(const {o,u,v:z,c} of aperture){const U=new THREE.Vector3(...u),Z=new THREE.Vector3(...z),lu=U.length(),lz=Z.length();U.divideScalar(lu);Z.divideScalar(lz);const N3=U.clone().cross(Z),k=vec3(N3.x,N3.y,N3.z),O=vec3(...o),
             t=O.sub(PS).dot(k).div(r.dot(k)).toVar(),q=PS.add(r.mul(t)).sub(O).toVar(),w=t.abs().mul(T.roughness.mul(T.roughness)).mul(1.5).add(.015).toVar(),dentro=(a,l)=>smoothstep(w.negate(),w,a).mul(smoothstep(w.negate(),w,float(l).sub(a)));
