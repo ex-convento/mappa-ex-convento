@@ -7,7 +7,7 @@ Mappa 3D dell'Ex Convento per i soci (Mena Fueco Studio / Associazione Ex Franto
 - Si lavora **solo sulla mappa nuova** realistica: `nuova/index.html` + `nuova/motore.js` (three.js 0.187 WebGPU, moduli ES, nessuna build), attrezzi comuni in `prova/attrezzi.js`, stanze realistiche in `prova/stanze/<id>.js`, descrizioni e oggetti disegnati in `stanze/<id>.js`. La mappa vecchia (`index.html?vecchia`) e la prova (`prova/index.html`) non si toccano; l'indirizzo principale porta alla nuova.
 - Interfaccia (ricerca, stanze, scheda, luce, viste): `nuova/pannello.js` e gli stili in `nuova/index.html` (giro 168). Il motore le parla con `window.UI`, lei comanda la mappa con `window.MAPPA`.
 - Pagina «prima e dopo» (agosto 2024 → oggi, giro 188): `storia/`, testi in `contenuti/storia.json`. Usa le stanze della mappa: dopo aver aggiunto oggetti a una sala guardarla con `tools/storia/scatti.js`.
-- Vista esplosa e catalogo degli oggetti (giri 191–193): `esplosa/`, categorie in `contenuti/catalogo.json`; riconosce gli oggetti con `storia/scena.js`, in comune con il «prima e dopo». Prove: `tools/storia/scatti_esplosa.js`.
+- Vista esplosa e catalogo degli oggetti (giri 191–194): `esplosa/`, categorie in `contenuti/catalogo.json`; riconosce gli oggetti con `storia/scena.js`, in comune con il «prima e dopo». Prove: `tools/storia/scatti_esplosa.js`.
 - Collegamento con il gestionale (posti liberi dei forni): `nuova/gestionale.js`. Non chiedere al gestionale dati con nomi o importi: la mappa è pubblica.
 - Metodo per rifare una stanza: `docs/METODO-SCAN.md` (skill `scan-to-threejs`) e `docs/NUOVA-STANZA.md`.
 

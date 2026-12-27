@@ -1,4 +1,4 @@
-/* ===== VISTA ESPLOSA E CATALOGO (esplosa/, giri 191 e 193): una stanza senza muri, in tre modi. «In stanza»: gli oggetti al loro posto. «Esplosa»: si allontanano l'uno dall'altro, e ci si gira
+/* ===== VISTA ESPLOSA E CATALOGO (esplosa/, giri 191 e 194): una stanza senza muri, in tre modi. «In stanza»: gli oggetti al loro posto. «Esplosa»: si allontanano l'uno dall'altro, e ci si gira
    intorno. «Catalogo»: in piano davanti a chi guarda, per categoria, da scorrere come una pagina.
    Le stanze sono quelle della mappa (window.GIOCO, come il gioco e il «prima e dopo»); gli oggetti li riconosce storia/scena.js.
    Ogni vertice sa da dove parte ('aria') e dove va ('meta'): spostamento e giro; 'scala': quanto è grande prima e dopo. Tra i due si muove QUANTO, da 0 a 1, sulla scheda grafica.

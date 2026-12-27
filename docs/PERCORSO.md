@@ -846,7 +846,15 @@ Francesco: «Vorrei arrivare ad averlo davvero fotorealistico, quindi smussando 
 - **Peso:** 2 pezzi in più (663), 13 000 triangoli in più (1 606 000), un programma in più (110), sempre 10 texture al massimo. Circa 1,2 MB in più da scaricare. Nessun punto nero con l'imitazione dell'iPhone. Fluidità e apertura da provare sul telefono vero.
 - **Se piace:** la stessa cura a chiesa, muro sul vicolo e finestra, che adesso accanto sembrano più finti; poi le sale.
 
-## Giro 193 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
+## Giro 193 — «+1» e banner nel gioco di Totore (27/12/2026)
+Francesco: ogni volta che cade un oggetto deve uscire un «+1» con un'animazione, e per ogni nuova scoperta un banner.
+- **+1:** parte dal punto della rottura e vola su un contatore nuovo in alto (vaso rotto), che apre il conto dei danni. Più rotture insieme fanno un numero solo («+3»); di fila crescono e il suono sale.
+- **Conta ciò che si rompe, non ciò che cade soltanto:** è lo stesso numero del record e della classifica.
+- **Scoperta:** banner con l'orma che si stampa, le dieci orme che si riempiono, orme che schizzano e una melodia. Alla decima un secondo banner. Uno anche per il record superato, una volta a partita.
+- **Peso:** è tutto HTML sopra la scena (`gatta/feste.js`, `feste.css`): nessun programma in più. Con «Riduci movimento» del telefono compare e sparisce senza voli.
+- Prova: `tools/verifica/gatta_feste.js`. iPhone vero da provare.
+
+## Giro 194 — il catalogo, e tre difetti del «prima e dopo» (27/12/2026)
 Francesco: la vista esplosa «è bella ma non è per niente consultabile»; oggetti «disposti in un piano immaginario», «raggruppati più o meno per categoria».
 - **Tre modi per ogni stanza:** In stanza, Esplosa, **Catalogo** (quello con cui si apre). Nel catalogo gli oggetti stanno in file davanti a chi guarda, di tre quarti, sotto il titolo della categoria; si scorre con un dito come una pagina, si ingrandisce con due. In basso le categorie portano alla sezione. Il cursore è stato tolto.
 - **Riconoscibili:** le cose piccole sono ingrandite e le grandi rimpicciolite (non sono in scala tra loro); quelle uguali stanno una dietro l'altra e la scheda dice quante sono; cavi, assi e schegge non ci sono.

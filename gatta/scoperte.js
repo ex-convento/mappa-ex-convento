@@ -13,15 +13,15 @@ const PLURALE={piatto:'piatti',bottiglia:'bottiglie',vaso:'vasi',vasetto:'vasett
 const elenco=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
 const GIUDIZI=[[1,'Un incidente può capitare.'],[5,'Totore è in gran forma.'],[10,'Forse è meglio chiuderla fuori.'],[25,'Il forno avrà da lavorare.'],[60,'Il convento non sarà più lo stesso.']];
 
-/* avviso: scrive un messaggio in alto; ferma: lascia i comandi quando si apre la scheda; spostate: quante cose fuori posto */
-export function creaScoperte({avviso,ferma,spostate}){
+/* feste: +1 e banner (feste.js); ferma: lascia i comandi quando si apre la scheda; spostate: quante cose fuori posto */
+export function creaScoperte({feste,ferma,spostate}){
   const $=id=>document.getElementById(id),scheda=$('scheda'),bottone=$('scoperte'),rotte=new Map();let totale=0,mostrato=false,primaFuoco=null;const vecchio=CL.record();
   const classifica=CL.ATTIVA?CL.creaClassifica($('tabella'),{quante:10,tutta:'classifica/'+(CL.PROVA?'?prova':'')}):null;$('sezclassifica').hidden=!classifica;
   const conta=()=>{bottone.textContent=quante()+'/'+TUTTE.length;bottone.setAttribute('aria-label',`Scoperte: ${quante()} su ${TUTTE.length}. Apri l'elenco`)};
   const danni=()=>elenco([...rotte].sort((a,b)=>b[1]-a[1]).map(([k,n])=>n===1?(FEMMINILI.includes(k)?'una ':'un ')+k:n+' '+PLURALE[k])).replace('una aloe','un\'aloe');
-  function scoperta(id){const q=TUTTE.find(x=>x.id===id);if(!q||!segnaTrovato(id))return false;const n=quante();conta();
-    avviso(`Scoperta ${n} di ${TUTTE.length}: ${q.nome}!`+(n===TUTTE.length?' Le hai trovate tutte: il convento è di Totore.':''));return true}
-  function rotto(nome){rotte.set(nome,(rotte.get(nome)||0)+1);totale++;CL.segnaRotte(totale)}
+  function scoperta(id){const q=TUTTE.find(x=>x.id===id);if(!q||!segnaTrovato(id))return false;conta();feste.scoperta(q.nome[0].toUpperCase()+q.nome.slice(1),quante(),TUTTE.length);return true}
+  /* punto: dov'era l'oggetto. Il record si festeggia una volta sola, quando si supera quello di prima */
+  function rotto(nome,punto){rotte.set(nome,(rotte.get(nome)||0)+1);totale++;CL.segnaRotte(totale);feste.rotta(punto,totale);if(vecchio&&totale===vecchio+1)feste.record(totale)}
   const riga=(classe,testo,dove)=>{const e=document.createElement(classe==='li'?'li':'p');if(classe!=='li')e.className=classe;e.textContent=testo;dove.appendChild(e);return e};
   /* prima: in cima ciò che ha fatto aprire la scheda, i danni o le scoperte */
   function apri(prima){const G=$('guai'),L0=$('elenco').parentNode;if(prima==='danni')L0.before(G);else L0.after(G);ferma();const n=quante(),L=$('elenco'),D=$('danni'),fatte=trovati();L.textContent=D.textContent='';
@@ -41,7 +41,7 @@ export function creaScoperte({avviso,ferma,spostate}){
   $('riordina').addEventListener('click',()=>location.reload());
   /* il punteggio parte quando si chiude il gioco o si cambia pagina */
   document.addEventListener('visibilitychange',()=>{if(document.hidden)CL.aggiorna()});
-  $('chiudi').addEventListener('click',chiudi);bottone.addEventListener('click',()=>{bottone.blur();apri()});
+  $('chiudi').addEventListener('click',chiudi);bottone.addEventListener('click',()=>{bottone.blur();apri()});$('rotte').addEventListener('click',()=>{$('rotte').blur();apri('danni')});
   /* quando la scheda è aperta, fuori non si va con il tasto Tab */
   scheda.addEventListener('keydown',e=>{if(e.code!=='Tab')return;const B=[...scheda.querySelectorAll('button,input,a')].filter(b=>b.offsetParent&&!b.disabled),i=B.indexOf(document.activeElement);e.preventDefault();B[(i+(e.shiftKey?-1:1)+B.length)%B.length].focus()});
   addEventListener('keydown',e=>{if(e.code==='Escape'&&!scheda.hidden)chiudi()});conta();
