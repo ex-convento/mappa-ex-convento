@@ -51,6 +51,7 @@ Entrambe in **nicchia a bassorilievo** (pannello a filo muro con lo sguincio dip
 | 12 | Tornio alto | piano in acciaio **a L**, angolo verso P1 ritagliato, sedile in legno fissato al telaio, bordi rialzati lungo l'incavo (foto, giro 131), mobile blu con anta, pedale, lampada | -4,95 ; 1,4 |
 | 13 | Tornio basso | corpo blu su gambe nere, vasca bianca, vassoi laterali (ciotola, barattolo attrezzi), **uno sgabello sul lato ovest**, pedale | -4,9 ; 0,3 |
 | 14 | Tavoli da lavoro | **4** tavoli in marmo bianco (il quarto aggiunto a x = 2,7) | centro sala |
+| 15 | Argilla ad asciugare | scaffale zincato a cinque ripiani tra P2 e la spianatrice (giro 200, solo mappa nuova) | 1,93 ; 2,20 |
 
 Scaffale (8): i ripiani sono numerati dal basso; testi nel file contenuti sotto "sinistro". La mappa vecchia disegna ancora i tre moduli di prima (sinistro, centrale, destro).
 
@@ -165,3 +166,9 @@ Vale solo per la mappa nuova (`prova/stanze/laboratorio_arredi.js` e `laboratori
 - Scaffale (8), spianatrice (9) e tornio alto (12) usano `lab_dettagli.webp` (`python3 tools/dettagli_lab.py prova/texture`) tramite `prova/stanze/laboratorio_dettagli.js`. Ogni ripiano è fatto di due mesh, oggetti ed etichette, tutte e due in `sl.meshes`.
 
 - **Giro 170:** soglie e architravi senza righe scure; attacchi dei faretti grigi.
+
+## Giro 200 — striscione e scaffale dell'argilla (foto del 29/12/2026)
+- **15 · Argilla ad asciugare:** scaffale uguale a quello degli smalti (`scaffale()` in `laboratorio_arredi.js`), sulla parete nord tra P2 e la spianatrice: centro (1,93; 2,20), 0,98 × 0,45 × 1,88 m, ripiani a 0,165, 0,56, 0,96, 1,43 e 1,84 m. Sul quarto ripiano i quattro pezzi crudi della foto; gli altri sono vuoti e impolverati. Etichette e scritte a pennarello vecchie («Smalti color», «Cristallini color») lette dalla foto.
+- **Striscione:** parete est, tra la finestra e l'angolo nord; centro z = 1,105, base a 30 cm, 0,87 × 2,03 m. Immagine dalla foto raddrizzata (`tools/striscione_da_foto.py`); dodici occhielli. Si tocca e sparisce insieme al muro (`M.infisso`, vano «muro est»).
+- **Intonaco caduto e umido** al piede della parete est (`CADUTO_E`, `UMIDO_E`).
+- **Visti nelle foto e non messi**, da chiedere a Francesco: tamburo nell'angolo, bancali sulla parete nord accanto a P2, mascherina appesa.

@@ -85,8 +85,8 @@ for(let i=0;i<300;i++){const a=tra(1.35,3.0),r=390+200*Math.sqrt(caso()),h=tra(5
 /* --- verde. Vicino [x, z, altezza, tinta] con il modello; lontano chiome semplici --- */
 const VERDI=[[.50,.36,.55],[.40,.30,.50],[.62,.46,.62],[.34,.27,.46]],vicini=[],chiome=[];
 const cespo=(x,z,h,y=quota(x,z)-.15,t=VERDI[caso()*4|0],l=1)=>vicini.push([x,y,z,h,l,t]);
-/* fico sullo spigolo dell'ala, che ricade sul muretto (foto dalla strada) */
-const FICO=[.34,.30,.36];[[-19.4,-26.3,3.1,2.2],[-20.3,-27.4,2.6,2.0],[-19.0,-27.6,2.0,1.7],[-21.6,-26.5,2.6,1.6]].forEach(([x,z,h,y])=>cespo(x,z,h,y,FICO));const FICHI=vicini.length;
+/* verde basso dietro il muretto dell'ala: il fico, spoglio come nelle foto di dicembre, è in esterno.js (giro 200) */
+const FICO=[.34,.30,.36];[[-20.4,-29.0,1.5,1.05],[-21.9,-27.2,1.7,1.0],[-20.9,-31.2,1.4,1.0]].forEach(([x,z,h,y])=>cespo(x,z,h,y,FICO));const FICHI=vicini.length;
 /* pineta dietro il giardino (posti dalle foto dall'alto, giro 165): quattro o cinque ciuffi l'uno; i tronchi sono in giardino.js (giro 167) */
 const pino=(x,z,h)=>{const y=quota(x,z);caso();for(let i=0;i<5;i++){const a=i*1.26+caso(),r=i<4?h*.2:0;cespo(x+Math.cos(a)*r,z+Math.sin(a)*r,h*tra(.42,.52),y+h*(i<4?tra(.36,.5):.62),[.36,.30,.46],1.15)}};
 GIA.PINI.forEach(a=>pino(...a));

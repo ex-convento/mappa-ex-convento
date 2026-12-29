@@ -64,3 +64,5 @@ Facciata, giro 192:
 - `esterno_portone.webp` e `esterno_portone_ril.webp` (non scaricate): legno e pietra dalle foto di Francesco del 27 dicembre 2026, con `tools/portone_da_foto.py`. `esterno_facciata.webp` è la foto del giro 66 senza ciò che ora è un oggetto; `esterno_facciata_ril.webp` è il suo rilievo.
 
 Facciata e chiesa, giro 195: `esterno_portale.webp` e `_ril` (non scaricate) dalla foto frontale del portale, con `tools/portale_da_foto.py`; `esterno_facciata.webp` ora dalla foto frontale nitida del 27 dicembre 2026 e, attorno alla finestra, da quella di scorcio; `esterno_intonaco_a.webp` è una tessera composta con pezzi della stessa facciata (`tools/intonaco_da_foto.py`).
+
+Ala e Laboratorio, giro 200: `esterno_ala.webp` e `_ril` (non scaricate) dalle foto di Francesco del 29 dicembre 2026, con `tools/ala_da_foto.py`; `lab_striscione.webp` (striscione dell'associazione e travi scritte dello scaffale), con `tools/striscione_da_foto.py`. Le foto non sono nel progetto.

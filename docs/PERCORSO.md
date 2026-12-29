@@ -914,3 +914,15 @@ La mappa sta nella Home del gestionale (solo su computer, si apre al clic). Fran
 - **Alla pagina che la contiene** la mappa dice `{mappa:'visibile'}` e `{mappa:'pronta'}` con `postMessage`; il gestionale tiene davanti una foto fino ad allora.
 - **Prove:** telefono simulato, esterno identico punto per punto alla versione di prima. Da provare: il computer Windows della sede.
 - **Bozza di sera:** fuori segue il buio; nelle sale resta chiara (`userData.sala`), perché lì ci sono le lampade: con la ricerca, di sera, si vedeva un riquadro nero finché non arrivavano i materiali.
+
+## Giro 200 — striscione e scaffale dell'argilla nel Laboratorio, ala rifatta dalle foto (29/12/2026)
+Francesco, con cinque foto: «Banner ex convento appeso sul muro del Lab, nuovo scaffale con l'argilla cruda da far seccare di fianco alla spianatrice e nuove foto reference per il lato della facciata».
+- **Striscione:** è la foto raddrizzata dello striscione vero, con occhielli, pieghe e ombra. Parete est, tra finestra e angolo. La stessa immagine ha sostituito il disegno sullo striscione del cantiere, in piazzetta.
+- **Scaffale (zona 15):** lo stesso modello di quello degli smalti, ora fatto da una funzione sola. Sopra ci sono i quattro pezzi crudi della foto. È una zona nuova: si cerca, ha la sua scheda e sta nel catalogo tra le argille. Nel «prima e dopo» scaffale e striscione arrivano dopo.
+- **Ala:** al giro 198 era inventata in parte. La foto frontale corregge quasi tutto: tinta salmone e non arancione, porta marrone a due riquadri e non a doghe, cornice liscia dipinta e non di conci, cornicione alto e modanato. La targa «bianca» è una lapide di marmo a Umberto I, che ora si legge. Tolti `pitturato()` e `porticina()`.
+- **Muro basso:** rosso bruno con il cappello nero di licheni; dietro, il fico è spoglio come nella foto (prima era un cespuglio verde).
+- **Lastricato:** più rosato, bocciardato a righe, qualche lastra annerita, giunti scuri con lo stucco chiaro a tratti.
+- **Scelte:** la piazzetta vera scende di 30 cm verso la strada, la nostra resta in piano. Dalle foto del Laboratorio non sono stati aggiunti tamburo, bancali e mascherina: potrebbero essere di passaggio.
+- **Luce del Laboratorio** ricalcolata con lo scaffale nuovo e ricucita sulle porte.
+- **Deposito e Studio** tengono le loro immagini di luce: ricalcolate, cambiavano solo di grana.
+- **Peso:** 673 pezzi, 1 683 000 triangoli (1 638 000), 115 programmi (116), sempre 10 texture al massimo. Nessun punto diverso con l'imitazione dell'iPhone; gatta, «prima e dopo» e vista esplosa provati. Da provare sull'iPhone vero.

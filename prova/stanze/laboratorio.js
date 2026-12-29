@@ -22,7 +22,7 @@ export default {
   insieme:[[9,10.5,-11.5],[0,1,.3]],
   /* un solo scaffale, nell'angolo tra la parete sud e quella est (giro 132): la mappa vecchia ne tiene tre lungo la parete est */
   /* posti del 24/12/2026 (giro 144) */
-  etichette:{'8':[[3.79,2.2,-2.24]],'9':[[.22,1.5,1.98]],'10':[[-2.45,1.25,1.9]],'14':[[-1.95,1.25,.05],[-.41,1.25,.03],[1.15,1.25,.02],[2.78,1.25,0]]},direzioneZoom:{'8':[0,0,1]},
+  etichette:{'8':[[3.79,2.2,-2.24]],'9':[[.22,1.5,1.98]],'10':[[-2.45,1.25,1.9]],'14':[[-1.95,1.25,.05],[-.41,1.25,.03],[1.15,1.25,.02],[2.78,1.25,0]],'15':[[1.93,2.15,2.2]]},direzioneZoom:{'8':[0,0,1],'15':[0,0,-1]},
   viste:{insieme:{p:[8.5,10,11.5],t:[0,1,0],etichetta:'3D'},alto:{p:[0,30,.01],t:[0,0,0],etichetta:"Dall'alto"},
     occhio:{p:[-3.27,1.55,-2.0],t:[2,1.3,1],etichetta:'Dentro',interna:true}},
   costruisci
@@ -61,12 +61,14 @@ const N=T.mx_noise_float,P=T.positionWorld,C0=T.materialColor;
 /* muri a calce con il rilievo dell'intonaco a rullo (ambientCG). Dalle foto di Francesco (22/12/2026), nei punti veri: l'intonaco caduto tra i
    morsetti e P1, che lascia vedere tufo e malta grigia, quello sopra P2 e nell'angolo della spianatrice; l'umidità a chiazze in fondo alla parete
    sud e sopra gli scaffali. [x, y, mezza larghezza, mezza altezza] in metri */
-const CADUTO_N=[[-1.80,1.80,.33,.50],[-2.42,1.04,.52,.60],[-1.50,.68,.44,.20],[3.22,3.07,.42,.09],[5.62,1.75,.22,.52],[5.25,1.18,.36,.22]],UMIDO_S=[[3.45,1.30,.95,.80],[3.95,2.55,.40,.45]],UMIDO_E=[[-.3,2.35,1.5,.42]];
+const CADUTO_N=[[-1.80,1.80,.33,.50],[-2.42,1.04,.52,.60],[-1.50,.68,.44,.20],[3.22,3.07,.42,.09],[5.62,1.75,.22,.52],[5.25,1.18,.36,.22]],UMIDO_S=[[3.45,1.30,.95,.80],[3.95,2.55,.40,.45]],UMIDO_E=[[-.3,2.35,1.5,.42],[.45,.52,.16,.14],[1.72,.36,.26,.24]],
+  /* piede della parete est (giro 200): z, y, mezza larghezza, mezza altezza */
+  CADUTO_E=[[1.35,.17,.42,.11],[.72,.15,.26,.09],[.28,.25,.12,.10],[.05,.12,.16,.06]];
 const muroC=(()=>{const n=N(P.mul(.7)).add(N(P.mul(2.3)).mul(.45)).toVar(),n2=N(P.mul(5)).mul(.75).add(N(P.mul(16)).mul(.45)).add(N(P.mul(47)).mul(.22)).add(n.mul(.3)).toVar(),
     macchie=(q,L)=>L.map(([x,y,a,b])=>q.sub(T.vec2(x,y)).div(T.vec2(a,b)).length()).reduce((a,b)=>T.min(a,b)),
     /* solo sulla faccia interna della parete giusta */
     nord=T.step(2.2,P.z),sud=T.step(P.z,-2.2),est=T.step(4.2,P.x).mul(nord.oneMinus()).mul(sud.oneMinus()),
-    k=T.float(1).sub(macchie(P.xy,CADUTO_N)).add(n2.mul(.7)).toVar(),caduto=T.smoothstep(0,.012,k).mul(nord),orlo=T.smoothstep(.05,.01,k).mul(caduto),
+    k=T.float(1).sub(T.mix(macchie(P.xy,CADUTO_N),macchie(P.zy,CADUTO_E),est)).add(n2.mul(.7)).toVar(),caduto=T.smoothstep(0,.012,k).mul(nord.add(est)),orlo=T.smoothstep(.05,.01,k).mul(caduto),
     umido=T.smoothstep(1.15,.2,macchie(P.xy,UMIDO_S).sub(n2.mul(.5))).mul(sud).add(T.smoothstep(1.15,.2,macchie(P.zy,UMIDO_E).sub(n2.mul(.5))).mul(est)),
     piede=T.smoothstep(.55,0,P.y.add(n.mul(.12))),
     bianco=C0.rgb.mul(T.mix(T.vec3(1.03,1.015,.99),T.vec3(.95,.95,.95),T.smoothstep(-.5,.6,n))).mul(T.mix(T.vec3(1),T.vec3(.86,.83,.78),piede)).mul(T.mix(T.vec3(1),T.vec3(.66,.63,.57),umido.mul(T.smoothstep(-.35,.45,n2)))),
@@ -123,7 +125,7 @@ S.traverse(o=>{if(!o.isMesh)return;
     else if(!m.map&&!m.transparent)verniciato(m,VERNICI[k]||VERNICE);
     /^(wall|vault|floor|marble|marbleG)$/.test(k)?illumina(m):lucente(m)})});
 
-const LED=arredi(M,lucente);
+const LED=arredi(M,lucente,EST);
 for(const [nome,P] of Object.entries(SGABELLI))P.forEach(([x,z,ry])=>M.modello(nome,m=>{m.traverse(o=>{if(o.isMesh)lucente(o.material)});m.position.set(x,0,z);m.rotation.y=ry}));
 
 /* i due muri di testa: lo scan aveva preso l'arco con sei lati, dritto in cima (Francesco, giro 121). Stesso muro, stessi vani, con la curva della volta

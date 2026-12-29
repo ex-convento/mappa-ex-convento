@@ -258,7 +258,7 @@ function logo(q,x,y,h,f){const w=h*.66,r=w/2,yi=y-h+r,s=h/100,arco=(R,t)=>{q.beg
   riga(0,y-h+13*s,y);[-17,-13.5,7,9,11,19].forEach(X=>riga(X,yi-r+(r-Math.sqrt(Math.max(0,(r-9*s)**2-(X*s)**2)))+2*s,y-39*s));[-20,-10,-7.5,-5].forEach(X=>riga(X,y-37*s,y-6*s));
   q.fillRect(x-23*s,y-39*s,46*s,1.6*s);q.fillRect(x+1*s,y-37*s,17*s,30*s);q.fillRect(x-22*s,y-5*s,20*s,3.4*s);q.fillRect(x+2*s,y-5*s,20*s,3.4*s);
   q.fillStyle='#fff';q.beginPath();q.arc(x+4*s,y-23*s,1.5*s,0,7);q.fill();q.fillRect(x-r-32*s,y,w+64*s,2.4*s)}
-/* lo stesso disegno della mappa (prova/stanze/esterno.js, striscione): se cambia là, va cambiato qui */
+/* disegno dello striscione: la mappa dal giro 200 usa la foto (prova/texture/lab_striscione.webp) */
 function disegnaStriscione(q,W,H){const f='#e2694a',TONDO='"Avenir Next","Century Gothic","Nunito","Trebuchet MS",Arial,sans-serif';q.scale(2,2);W/=2;H/=2;q.fillStyle=f;q.fillRect(0,0,W,H);
   q.fillStyle='rgba(255,240,225,.75)';for(let i=0;i<17;i++){const x=22+i*21;q.beginPath();q.moveTo(x,10);q.lineTo(x+19,10);q.lineTo(x+9.5,34);q.fill()}
   logo(q,136,300,212,f);const riga=(t,x,y,p,w)=>{q.font=`800 ${p}px ${TONDO}`;q.fillText(t,x,y,w)};q.fillStyle='#fff';q.textBaseline='alphabetic';
