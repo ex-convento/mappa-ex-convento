@@ -14,7 +14,7 @@
       { "voce": "Volta", "valore": "a botte in tufo, imposta a 3,2 m" },
       { "voce": "Porte", "valore": "4 (P1–P4)" },
       { "voce": "Finestre", "valore": "2 in nicchia: parete est e sopra P4" },
-      { "voce": "Attrezzature", "valore": "2 torni, spianatrice, scaffale" },
+      { "voce": "Attrezzature", "valore": "2 torni, spianatrice, 2 scaffali" },
       { "voce": "Tavoli da lavoro", "valore": "4, piano in marmo bianco" }
     ]
   },
@@ -98,11 +98,17 @@
       "nome": "Tavoli da lavoro",
       "descrizione": "Quattro tavoli in fila al centro della sala, con piano in marmo bianco di 1 × 1 m e struttura in pino.",
       "cosaSiFaQui": "lavorare al tavolo."
+    },
+    {
+      "numero": "15",
+      "nome": "Argilla ad asciugare",
+      "descrizione": "Scaffale tra la porta P2 e la spianatrice: qui i pezzi di argilla cruda asciugano all'aria prima della prima cottura.",
+      "cosaSiFaQui": "lasciare i pezzi appena fatti ad asciugare, prima di portarli in Zona forni."
     }
   ],
 
   "scaffali": {
-    "_leggimi": "In sala è rimasto un solo scaffale: i suoi testi sono sotto 'sinistro'. I moduli centrale e destro servono solo alla mappa vecchia. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
+    "_leggimi": "Lo scaffale degli smalti e dei materiali (zona 8): i suoi testi sono sotto 'sinistro'. I moduli centrale e destro servono solo alla mappa vecchia. Ogni modulo ha 5 ripiani, elencati dal basso (primo) all'alto (quinto).",
     "sinistro": [
       { "titolo": "Attrezzi e contenitori", "descrizione": "Rotoli porta-attrezzi, contenitori e secchielli." },
       { "titolo": "Dischi e vaschette", "descrizione": "Dischi di gesso, coperchi e vaschette di materiali da pittura." },
@@ -146,6 +152,11 @@
       "categoria": "Sicurezza",
       "nome": "Estintore",
       "descrizione": "Sul muro sopra il tavolo dei pennelli."
+    },
+    "striscione": {
+      "categoria": "Insegna",
+      "nome": "Striscione dell'Ex Convento",
+      "descrizione": "Lo striscione dell'associazione, sulla parete est accanto alla finestra. Ce n'è uno uguale fuori, sulla rete del cantiere."
     },
     "finestraEst": {
       "categoria": "Finestra",

@@ -4,6 +4,7 @@
    esterno_grana.webp è lo stucco bucherellato CC0 che si vede solo da vicino.
    Coordinate: a = metri dallo spigolo sul vicolo verso la chiesa, y = quota, d = profondità dentro il muro (negativa = sporge). */
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const LARGO=9.92,ALTO=8.27,FILO=-.012;
 /* immagine del portone: a da A0 a A0 + AW, y da 0 a AH */
 const A0=1.40,AW=1401/452,AH=1971/452,C=2.95,R=1.17,YS=2.72,LC=.3;
@@ -144,13 +145,34 @@ una(MURO,mMuro).name='facciata';una(PORTONE,mPorta,'portone').name='portone';una
 
 /* ---------- portale della chiesa (giro 195), dalla foto frontale: tools/portale_da_foto.py. b = metri dall'asse, verso destra di chi guarda ---------- */
 return {
-/* porticina ad arco dell'ala: cornice di pietra e anta a doghe, dalle stesse foto del portone. Centro in x = 0, filo del muro in z = 0, si guarda verso +z */
-porticina(padre,w,h){const Lp=[],r=w/2,ys=h-r,qui=(a,y,d)=>[C-a,y,d];arcoPietra(r,ys,qui,Lp,.2);
-  const cima=x=>ys+Math.sqrt(Math.max(0,r*r-x*x)),n=4;
-  for(let i=0;i<n;i++){const x0=-r+i*w/n+.003,x1=-r+(i+1)*w/n-.003,P=[[x0,.02],[x1,.02]];for(let k=0;k<=6;k++){const x=x1+(x0-x1)*k/6;P.push([x,cima(x*.999)])}
-    const g=new THREE.ExtrudeGeometry(new THREE.Shape(P.map(q=>new THREE.Vector2(...q))),{depth:.03,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelOffset:-.006,bevelSegments:1}),p=g.attributes.position,nn=g.attributes.normal,uv=g.attributes.uv,sfasa=[0,.13,.05,.2][i];
-    for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k);uv.setXY(k,...uvP(1.80+(x+r)*.98+(i%2)*.02,.25+(y*.62+sfasa)%1.72));p.setXYZ(k,-x,y,.16-p.getZ(k)+(i%2)*.004);nn.setXYZ(k,-nn.getX(k),nn.getY(k),-nn.getZ(k))}Lp.push(g)}
-  const o=una(Lp,mPorta);padre.add(o);return o},
+/* fronte dell'ala a destra della chiesa (giro 200), dalla foto frontale: tools/ala_da_foto.py. Muro, cornice liscia della porta, anta a due riquadri, soglia, lapide a Umberto I,
+   cartello del finanziamento, sirena. u = metri dalla chiesa verso la strada (x KU: nella mappa il muro finisce a 6,16), il filo del muro è s = 0; padre: x fuori dal muro, z = -u */
+ala(padre){SPECCHIO=.07;const Lp=[],KU=6.16/5.95,PX=5.95/1024,b=776/1024,uvA=(a,y)=>[a/KU/5.95,1-(1-y/5.1)*b],q=P=>P.map(([u,y])=>[u*KU,y]),
+    pezzo=(P,s0,s1,rg,fori=[],passi=2,f=uvA)=>lastra(q(P),s0,s1,rg,f,Lp,fori.map(q),passi),
+    arcoA=(cx,cy,r,t0=0,n=26)=>Array.from({length:n+1},(_,i)=>{const t=t0+(Math.PI-2*t0)*i/n;return[cx+r*Math.cos(t),cy+r*Math.sin(t)]}),vano=(k=0,y0=0)=>[[1.645-.545-k,y0],[1.645+.545+k,y0],...arcoA(1.645,2.10,.545+k)];
+  /* muro, un velo davanti a quello che regge; lo spigolo verso la strada è tondo e gira l'angolo */
+  pezzo([[0,0],[4.98,0],[5.95,0],[5.95,5.1],[0,5.1]],-.05,0,.022,[vano(.03)],3);
+  {const g=new RoundedBoxGeometry(.5,5.1,.42,3,.022);g.translate(6.158-.25,2.55,-.212);const p=g.attributes.position,uv=[];for(let i=0;i<p.count;i++)uv.push(...uvA(5.95+p.getZ(i),p.getY(i)));posa(g,uvA,Lp);Lp.at(-1).attributes.uv.array.set(uv)}   /* di lato la foto continua verso l'interno */
+  /* cornice dipinta, liscia, con le imposte appena più larghe dell'arco */
+  pezzo([...[[1.645+.545,0],[2.425,0],[2.425,2.345],[2.345,2.345]],...arcoA(1.65,2.127,.728,.303),[.955,2.345],[.872,2.345],[.86,0],[1.645-.545,0],...arcoA(1.645,2.10,.545).reverse()],-.20,.022,.009,[],3);
+  /* anta: tavola, telaio con i due riquadri, cornicette, serratura */
+  const F=-.135;pezzo(vano(.02,.17),F-.05,F,.003);
+  pezzo(vano(.01,.17),F-.03,F+.017,.006,[[[1.215,1.29],[2.135,1.29],...arcoA(1.675,2.135,.46)].map(([x,y])=>[x,y]),[[1.215,.43],[2.135,.43],[2.135,1.185],[1.215,1.185]]],2);
+  [[1.262,1.335,2.09,2.135,1],[1.262,.475,2.09,1.14,0]].forEach(([x0,y0,x1,y1,tondo])=>{const r=(x1-x0)/2,c=(x0+x1)/2;pezzo(tondo?[[x0,y0],[x1,y0],...arcoA(c,y1,r)]:quadro(x0,y0,x1,y1),F-.02,F+.009,.006,[],2)});
+  {const g=new THREE.SphereGeometry(.021,12,8);g.scale(1,1,.8);g.translate(1.353*KU,1.235,F+.045);posa(g,()=>uvA(1.355*KU,1.235),Lp)}
+  pezzo(quadro(1.07,-.02,2.22,.185),-.24,.03,.014,[],3);
+  /* lapide: cornice di marmo in quattro pezzi, listello, lastra; si legge nel riquadro in basso a sinistra dell'immagine */
+  const LX=3.855,LY=2.142,LW=1.32,LH=.915,uvL=(a,y)=>[(a/KU-LX)/LW*372/1024,(1-(1-(y-LY)/LH)*1)*(248/1024)*.992+.002],pl=(x0,y0,x1,y1,s0,s1,r)=>pezzo(quadro(LX+x0*LW,LY+y0*LH,LX+x1*LW,LY+y1*LH),s0,s1,r,[],2,uvL);
+  pl(.05,.07,.95,.93,-.03,.012,.002);[[0,.925,1,1],[0,0,1,.075],[0,.0755,.05,.9245],[.945,.0755,1,.9245]].forEach(q=>pl(...q,-.03,.038,.005));
+  [[.05,.905,.945,.925],[.05,.075,.945,.095],[.05,.0955,.066,.9045],[.931,.0955,.945,.9045]].forEach(q=>pl(...q,-.03,.026,.005));
+  /* cartello con le quattro viti */
+  pezzo(quadro(2.505,2.005,2.93,2.31),-.02,.012,.0015,[],1,(a,y)=>[(380.8+(a/KU-2.505)/.425*158.4)/1024,(1024-890.2+(y-2.005)/.305*113.4)/1024]);
+  [[2.52,2.02],[2.915,2.02],[2.52,2.295],[2.915,2.295]].forEach(([u,y])=>{const g=new THREE.CylinderGeometry(.008,.009,.012,10);g.rotateX(Math.PI/2);g.translate(u*KU,y,.014);posa(g,()=>uvA(2.6*KU,2.75),Lp)});
+  /* sirena d'allarme: scatola bombata */
+  {const g=new RoundedBoxGeometry(.225*KU,.262,.085,4,.034),p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);if(z>0)p.setZ(i,z+.018*(1-(p.getY(i)/.131)**2))}g.computeVertexNormals();g.translate(.3145*KU,4.018,.042);posa(g,uvA,Lp)}
+  const m=radente(M,new THREE.MeshStandardNodeMaterial()),rl=T.texture(img('esterno_ala_ril.webp'),T.uv()),p=T.positionWorld,gr=T.texture(M.texture('esterno_grana.webp',{srgb:false,metri:1}),T.vec2(T.mix(p.z,p.x,T.step(.7,T.abs(T.normalWorldGeometry.z))),p.y).div(1.8)),muro=T.smoothstep(.86,.9,rl.b);
+  m.colorNode=T.vec4(T.texture(img('esterno_ala.webp',true),T.uv()).rgb.mul(gr.b.sub(.5).mul(muro).mul(.34).add(1)),1);m.normalNode=T.normalMap(T.vec3(rl.xy.add(gr.xy.sub(.5).mul(muro).mul(.3)),1),T.vec2(1,1));m.roughnessNode=rl.b;
+  const o=una(Lp,m);o.name='ala';o.rotation.y=-Math.PI/2;o.position.set(W(0,0,0)[2],0,.3);padre.add(o);return o},
 portale(padre,XC){SPECCHIO=.07;const Lp=[],c=-.3-XC,B0=-1.26,BW=1020/340,Y1=1612/340,uvT=(a,y)=>[(a-c-B0)/BW,y/Y1],q=P=>P.map(([b,y])=>[b+c,y]),
     pezzo=(P,s0,s1,rg,fori=[],passi=2)=>lastra(q(P),s0,s1,rg,uvT,Lp,fori.map(q),passi),R=1.15,ys=3.51,giro=(r,n=32,y=ys)=>Array.from({length:n+1},(_,i)=>{const t=Math.PI*i/n;return[r*Math.cos(t),y+r*Math.sin(t)]}),
     nicchia=(k=0)=>[[-.275-k,3.31-k],[.275+k,3.31-k],...Array.from({length:17},(_,i)=>{const t=Math.PI*i/16;return[(.275+k)*Math.cos(t),3.97+(.39+k)*Math.sin(t)]})];

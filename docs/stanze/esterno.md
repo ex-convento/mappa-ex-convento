@@ -154,5 +154,12 @@ Striscione: 1,28 × 2,93 m, da cima a fondo del telaio. Il lastricato del porton
 - `fianco()` in `esterno.js` usa la pietra della facciata. Lo spigolo con la facciata è un pezzo a parte (`spigolo` in `facciata.js`), costruito sull'inclinazione del muro: se cambia `LO` in `stanze/esterno.js`, va rifatto anche quello.
 
 ## Giro 198: ala e Istituti
-- `pitturato()` (ala), `arancio` (Istituti), `vetroCielo()` (finestre viste da fuori) in `prova/stanze/esterno.js`; `porticina()` in `facciata.js`.
-- Da chiedere a Francesco: che cosa c'è scritto sulla targa bianca dell'ala; una foto dell'ala e una degli Istituti.
+- `arancio` (Istituti), `vetroCielo()` (finestre viste da fuori) in `prova/stanze/esterno.js`.
+- Da chiedere a Francesco: una foto degli Istituti. (L'ala è rifatta al giro 200.)
+
+## Giro 200: ala dalle foto del 29/12/2026
+- **Fronte** (`ala()` in `facciata.js`, immagini di `tools/ala_da_foto.py`): 6,16 × 5,1 m. Porta ad arco 1,10 × 2,65 m con l'asse a 1,70 m dalla chiesa, cornice liscia color crema larga 24 cm con le imposte a 2,345 m, anta marrone a due riquadri, soglia di pietra. Lapide 1,32 × 0,915 m a 2,14 m da terra, cartello del finanziamento a destra della porta, sirena in alto a sinistra, scrostature vicino allo spigolo.
+- **La lapide:** «Alla memoria del re filantropo Umberto I° la Deputazione provinciale ed il Consiglio amministrativo intitolando da lui questo pio istituto consacrano … giugno MCMI» (il giorno non si legge).
+- **In `esterno.js`:** cornicione modanato alto 33 cm che gira lo spigolo, cavo fino al palo dei fari, telecamera sulla lesena, muro basso con il cappello nero di licheni e il dado, fico spoglio (`fico()`), lampione sul palo.
+- **Nella realtà la piazzetta scende** di circa 30 cm dalla chiesa alla strada; nella mappa è in piano, e la foto è stirata sotto 1,5 m per arrivare a terra.
+- **Non aggiunti:** palo di legno e cabina con i graffiti sulla strada, tombini davanti alla porticina, foglie.

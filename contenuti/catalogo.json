@@ -26,7 +26,7 @@
   },
 
   "zone": {
-    "laboratorio": { "1": "kit", "2": "attrezzi", "3–4": "stampi", "5": "argille", "6–7": "argille", "8": "smalti", "9": "macchine", "10": "attrezzi", "11": "stampi", "12": "macchine", "13": "macchine", "14": "attrezzi" },
+    "laboratorio": { "1": "kit", "2": "attrezzi", "3–4": "stampi", "5": "argille", "6–7": "argille", "8": "smalti", "9": "macchine", "10": "attrezzi", "11": "stampi", "12": "macchine", "13": "macchine", "14": "attrezzi", "15": "argille" },
     "zona-forni": { "1": "macchine", "2": "macchine", "3": "macchine", "4": "macchine", "5": "attrezzi", "6": "smalti", "7": "infornata", "8": "ceramiche", "9": "infornata" },
     "deposito": { "1": "ceramiche", "2": "cuscini", "3": "cuscini", "4": "ceramiche", "5": "musica", "6": "stampi", "7": "stampi", "8": "imballaggi", "9": "varie", "10": "attrezzi" },
     "giardino": { "1": "bar", "2": "palco", "3": "salottini" }

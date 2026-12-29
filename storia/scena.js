@@ -20,6 +20,7 @@ export const RESTA={
 const EDIFICIO=/^#?(wall|vault|floor)$/,PATIO=new Set([0x2a2826,0x0e0d0c,0xc4b8a2,0xb8ae9c,0xf6dcb4,0x4a2c1e,0x7a3e1c,0x2c2824,0x2e3438,0x3a4248,0x26231f,0x1c1a18,0x3a3632]);
 function edificio(a,o,zona,mod){const u=o.userData,m=[].concat(o.material)[0],img=(m.map?.image?.src||'').split('/').pop(),h=m.color?.getHex();
   let inf=false,nome='';for(let q=o;q&&q!==a.grp;q=q.parent){if(q.userData.infisso)inf=true;if(q.name)nome+=q.name+' '}
+  if(u.k==='striscione')return false;   /* appeso dopo, anche se sparisce con il muro (giro 200) */
   if(a.id==='esterno'||inf||u.k==='window'||u.k==='finestra'||u.k==='quadro'||/anteP5|pavimento_|raccordo/.test(nome))return true;
   if(/faretti/.test(nome)||mod&&!/weed/.test(mod)||zona)return false;if(mod)return true;
   const g=o.geometry;g.boundingBox||g.computeBoundingBox();const d=g.boundingBox.getSize(new T3.Vector3());

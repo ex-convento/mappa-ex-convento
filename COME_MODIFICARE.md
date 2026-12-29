@@ -19,7 +19,7 @@ Nel file trovi:
 - **forno** (solo nelle zone dei forni): quale forno del gestionale è, `ROSSO`, `BLU`, `GRANDE` o `BIANCO`. Fa comparire nella scheda i posti liberi e il pulsante per prenotare: non cambiarlo;
 - **ricerca**: la casella in alto cerca nei nomi e nelle descrizioni di stanze, zone, ripiani e oggetti. Se un socio non trova una cosa, aggiungi la parola nella descrizione giusta;
 - **scaffali**: cosa c'è su ogni ripiano. Nel Laboratorio è rimasto un solo scaffale: i suoi testi sono sotto `"sinistro"` (`centrale` e `destro` servono solo alla mappa vecchia);
-- **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore e finestre.
+- **elementi**: testi delle schede di bacheca, cassa audio, quadro elettrico, estintore, striscione e finestre.
 
 ## La pagina «prima e dopo»
 

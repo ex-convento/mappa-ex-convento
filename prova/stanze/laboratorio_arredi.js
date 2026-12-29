@@ -3,7 +3,7 @@
    docs/PERCORSO.md, giro 131). Tutto con pezzi() (prova/attrezzi.js): una mesh per zona e una per ripiano, un materiale solo */
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const [muri,oggetti,dettagli]=(await Promise.all(['muri','oggetti','dettagli'].map(f=>import(`./laboratorio_${f}.js`+new URL(import.meta.url).search)))).map(m=>m.default);
-export default function arredi(M,illumina){
+export default function arredi(M,illumina,EST){
   const {S,pezzi,comune:{zone,ripiano,selectSlot,tag},THREE}=M,PI=Math.PI,q=(s=>()=>((s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296)(130);
   let mat=null;const chiudi=(p,g,suo)=>{const o=p.mesh(g);mat??=illumina(o.material.clone());o.material=suo?mat.clone():mat;o.castShadow=o.receiveShadow=true;return o},Z=(n,f)=>{const g=zone(n),p=pezzi();f(p);return chiudi(p,g)};
   const GESSI=[{c:0xcbc6b9,r:.95,u:.9,p:.4},{c:0xbfb8a8,r:.95,u:1,p:.45},{c:0xd3cec1,r:.93,u:.8,p:.35}],GIUNTA={c:0x8d8676,r:1,u:.2},FORO={c:0x5a5347,r:1,u:0,p:0},BIANCO={c:0xeceae3,r:.4,u:.4,p:.25},NERO={c:0x1d1d1f,r:.5,u:.35,p:.3},ETICH={c:0xf1eee6,r:.75,u:.15},
@@ -257,20 +257,25 @@ export default function arredi(M,illumina){
     M.selezionabile(chiudi(p,S,true),{k:'cassa',sz:[.36,.6,.32]})}
   /* 8 · scaffale: ne è rimasto uno (Francesco, giro 132), contro la parete sud nell'angolo con quella est, girato verso la sala, come nella pagina della
      serata. Zincato a bulloni, cinque ripiani; ogni ripiano è una mesh che si tocca e si accende da sola */
-  {const g=zone('8'),D=.45,H=1.88,W=.977,LIV=[.08,.5,.92,1.34,1.84],V=(p,f)=>p.con(0,0,0,-PI/2,f);
-    g.position.set(3.79,0,-2.235);g.rotation.y=PI/2;
+  /* scaffale zincato a bulloni, cinque ripiani: quello degli smalti (zona 8) e, dal giro 200, quello dell'argilla (zona 15), che è lo stesso modello.
+     davanti(n, y, b): chi vuole una sua trave davanti al ripiano n la mette e risponde vero */
+  const D=.45,H=1.88,W=.977;
     /* rifatto dalla foto da vicino (giro 162): montanti forati e travi zincate, ripiani di truciolato impolverato; pezzi piatti con le finiture in un elenco a parte (laboratorio_dettagli.js) */
     const qui=(L,h)=>({foglio:(k,w,hh,x,y,z,rot,r)=>L.push(DE.metti(DE.foglio(k,w,hh,x,y,z,rot,r),0,h,0,[-PI/2])),curva:(k,R,hh,x,y,z,ry,a,r)=>L.push(DE.metti(DE.curva(k,R,hh,x,y,z,ry,a,r),0,h,0,[-PI/2])),geo:(k,geo,x,y,z,rot,r)=>L.push(DE.metti(DE.metti(DE.su(geo,k,r),x,y,z,rot),0,h,0,[-PI/2]))});
-    const p=pezzi(),LS=[],F=qui(LS,0);V(p,p=>{const a=(W-.01)/2,b=D/2,ZI={...ZINCO,c:0x9ba1a4,p:.3};
+  const scaffale=(g,LIV,davanti)=>{
+    const p=pezzi(),LS=[],F=qui(LS,0);p.con(0,0,0,-PI/2,p=>{const a=(W-.01)/2,b=D/2,ZI={...ZINCO,c:0x9ba1a4,p:.3};
       [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,k])=>{p.b(.037,H,.0025,ZI,i*(a-.0185),0,k*(b-.002));p.b(.0025,H,.037,ZI,i*(a-.0015),0,k*(b-.0185));p.b(.041,.012,.041,NERO,i*(a-.019),0,k*(b-.019),0,.002);
         for(let n=0;n<4;n++){const h=H/4,y=h*(n+.5);[0,1].forEach(d=>{F.foglio('montante',.037,h,i*(a-.0185),y,k*(b-(d?.0035:.0005)),[(d?k<0:k>0)?0:PI]);F.foglio('montante',.037,h,i*(a-(d?.003:.0001)),y,k*(b-.0185),[(d?i<0:i>0)?PI/2:-PI/2])})}
         /* giunto a metà del montante */
         p.b(.0385,.002,.001,{c:0x55595b,r:.6},i*(a-.0185),.94,k*(b+.0002))});
       LIV.forEach((y,n)=>{p.b(W-.03,.012,D-.02,{...TRUC,c:0x7d705e},0,y+.0002,0);F.foglio('ripiano',W-.03,D-.02,0,y+.0128,0,[0,-PI/2],n%2?[1,1,0,0]:[0,0,1,1]);F.foglio('ripiano',W-.03,D-.02,0,y-.0002,0,[0,PI/2]);F.foglio('taglio',W-.05,.012,0,y+.0065,b-.0094);
-        [-1,1].forEach(k=>{p.b(W-.075,.052,.004,ZI,0,y-.046,k*(b-.005));F.foglio('trave',W-.075,.056,0,y-.021,k*(b-.0025),[k>0?0:PI],n%2?[0,0,1,1]:[1,0,0,1]);F.foglio('trave',W-.075,.056,0,y-.021,k*(b-.0075),[k>0?PI:0]);p.b(W-.075,.003,.02,ZI,0,y-.049,k*(b-.013));p.b(W-.075,.005,.006,ZI,0,y+.004,k*(b-.004))});
+        [-1,1].forEach(k=>{p.b(W-.075,.052,.004,ZI,0,y-.046,k*(b-.005));if(k<0||!davanti?.(n,y,b))F.foglio('trave',W-.075,.056,0,y-.021,k*(b-.0025),[k>0?0:PI],n%2?[0,0,1,1]:[1,0,0,1]);F.foglio('trave',W-.075,.056,0,y-.021,k*(b-.0075),[k>0?PI:0]);p.b(W-.075,.003,.02,ZI,0,y-.049,k*(b-.013));p.b(W-.075,.005,.006,ZI,0,y+.004,k*(b-.004))});
         [-1,1].forEach(i=>{F.foglio('trave',D-.05,.056,i*(a-.004),y-.021,0,[i*PI/2],[0,0,.45,1]);F.foglio('trave',D-.05,.056,i*(a-.007),y-.021,0,[-i*PI/2],[0,0,.45,1])});
-        if(n===2||n===3)F.foglio('ente',.155,.05,.01+(n-2)*.004,y-.022,b-.0015,0,[0,.08,1,.95])});
-      p.b(.09,.022,.001,{c:0xc9b98c,r:.8,u:.4},.2,LIV[0]-.032,b-.0018,[0,0,.02])});chiudi(p,g);DE.mesh(g,LS,false,false);
+        if(!davanti&&(n===2||n===3))F.foglio('ente',.155,.05,.01+(n-2)*.004,y-.022,b-.0015,0,[0,.08,1,.95])});
+      if(!davanti)p.b(.09,.022,.001,{c:0xc9b98c,r:.8,u:.4},.2,LIV[0]-.032,b-.0018,[0,0,.02])});chiudi(p,g);DE.mesh(g,LS,false,false)};
+  {const g=zone('8'),LIV=[.08,.5,.92,1.34,1.84],V=(p,f)=>p.con(0,0,0,-PI/2,f);
+    g.position.set(3.79,0,-2.235);g.rotation.y=PI/2;
+    scaffale(g,LIV);
     const col=(c,r=.45)=>({c,r,u:.25,p:.2});
     /* dalle foto di Francesco del 23 e del 25/12/2026, ripiano per ripiano; x = da sinistra a destra visto dalla sala */
     const TRASP={c:0xc9ccc8,r:.25,u:.4,p:.25},disco=(p,r,h,s,x,y,z)=>p.t([[0,0],[r-.004,0],[r,.004],[r,h-.004],[r-.004,h],[0,h]],s,x,y,z,1,{seg:34}),
@@ -333,5 +338,35 @@ export default function arredi(M,illumina){
     CONT.forEach((f,i)=>{const sl=ripiano('8','sinistro',i),p=pezzi(),L=[];sl.modulo='';const e=qui(L,LIV[i]+.0128);p.con(0,LIV[i]+.0128,0,-PI/2,p=>f(p,e));sl.meshes.push(chiudi(p,g,true));if(L.length)sl.meshes.push(DE.mesh(g,L,true,false));
       const h=i<4?LIV[i+1]-LIV[i]:.35,hb=new THREE.Mesh(new THREE.BoxGeometry(D+.04,h-.03,W-.06),hm);hb.position.set(0,LIV[i]+h/2,0);hb.userData.slot=sl;g.add(hb);
       tag(sl.title,g.localToWorld(new THREE.Vector3(-D/2-.02,LIV[i]+Math.min(h,.4)*.6,0)).toArray(),'s',()=>selectSlot(sl),'8')})}
+  /* scaffale dell'argilla cruda ad asciugare (giro 200, foto di Francesco del 29/12/2026): tra P2 e la spianatrice, contro la parete nord. Era quello dei colori: sulle
+     travi restano le scritte a pennarello, prese dalla foto (tools/striscione_da_foto.py), insieme allo striscione della parete est */
+  {const g=zone('15'),LIV=[.165,.56,.96,1.43,1.84],TELO=illumina(M.comune.std({map:M.texture('lab_striscione.webp',{metri:1}),roughness:.55})),T=[],
+      /* pezzo dell'immagine 512x1024: x, y, larghezza, altezza in punti; girata: la striscia sta in piedi */
+      cella=(g,x,y,w,h,girata)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++){const a=u.getX(i),b=1-u.getY(i);u.setXY(i,(x+.7+(girata?1-b:a)*(w-1.4))/512,1-(y+1+(girata?a:b)*(h-2))/1024)}return g};
+    g.position.set(1.93,0,2.2);g.rotation.y=-PI/2;
+    scaffale(g,LIV,(n,y,b)=>{if(n>3)return false;T.push(cella(new THREE.PlaneGeometry(W-.075,.056),448+n%2*32,n>1?512:0,32,512,true).translate(0,y-.021,b-.0022).rotateY(-PI/2));return true});
+    const travi=new THREE.Mesh(mergeGeometries(T),TELO);travi.receiveShadow=true;g.add(travi);
+    const p=pezzi(),CR={c:0x656157,r:.78,u:.75,p:.3},CR2={c:0x65615a,r:.72,u:.8,p:.3},CR3={c:0x58544b,r:.85,u:.7,p:.4},SECCA={c:0xa39c8e,r:.98,u:.5,p:.1};
+    /* tornito che da tondo diventa quadrato (n = 2 tondo, 6 quasi quadrato), storto come le cose fatte a mano */
+    const quadro=(prof,n,{seg=48,storto=.004,smerlo=0}={})=>{const o=new THREE.LatheGeometry(prof.map(v=>new THREE.Vector2(...v)),seg),q=o.attributes.position,h=Math.max(...prof.map(v=>v[1]));
+      for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),r=Math.hypot(x,z);if(r<1e-5)continue;const t=Math.atan2(z,x),c=Math.abs(Math.cos(t))**n+Math.abs(Math.sin(t))**n,k=c**(-1/n)*(1+storto/.1*Math.sin(t*3+y*9)*.3),basso=1-Math.min(1,y/h*2.2);
+        q.setXYZ(i,x*k,y+storto*Math.cos(t*2+1)*(y/h)+smerlo*basso*Math.abs(Math.sin(t*14)),z*k)}o.computeVertexNormals();return o};
+    p.con(0,0,0,-PI/2,p=>{const y=LIV[3]+.0128;
+      p.agg(quadro([[.112,0],[.118,.001],[.119,.006],[.108,.034],[.092,.062],[.078,.082],[.07,.09],[0,.092]],3.4,{storto:.006}),CR3,-.325,y,.085,[.12,0,0]);
+      p.agg(quadro([[0,0],[.034,0],[.038,.004],[.047,.035],[.049,.06],[.043,.092],[.034,.118],[.034,.132],[.044,.15],[.049,.158],[.047,.162],[.041,.155],[.029,.133],[.028,.12],[.04,.06],[0,.012]],2,{storto:.005}),CR2,-.245,y,-.085);
+      p.agg(quadro([[0,0],[.049,0],[.053,.004],[.059,.04],[.059,.066],[.055,.098],[.054,.103],[.05,.104],[.048,.098],[.052,.06],[.045,.012],[0,.01]],2,{storto:.003}),CR,-.135,y,-.06);
+      p.agg(quadro([[.066,0],[.071,0],[.072,.004],[.066,.02],[.06,.05],[.055,.074],[.052,.077],[0,.078]],7,{storto:.002,smerlo:.006,seg:112}),CR3,-.145,y,.115,[-.05,0,0]);
+      /* polvere e briciole d'argilla sui ripiani */
+      LIV.slice(0,4).forEach((h,i)=>{for(let j=0;j<[46,60,34,30][i];j++){const r=.0016+q()*q()*.009;p.c(r,.0009,SECCA,(q()-.5)*(W-.1),h+.0128,(q()-.5)*(D-.07),{seg:7})}});
+      for(let i=0;i<9;i++){const r=.004+q()*.007;p.s(r*2,r*1.3,r*1.7,i%2?SECCA:CR3,-.42+q()*.5,y,-.1+q()*.28,{seme:300+i,ammacca:.5,quadro:.5})}});
+    chiudi(p,g);
+    /* striscione dell'Ex Convento sulla parete est, tra la finestra e l'angolo: misurato sulla stessa foto (angolo della sala, battiscopa, finestra). Occhielli e viti, telo che tira e
+       fa qualche onda. Sparisce insieme al muro */
+    const w=.87,h=2.03,A=new THREE.PlaneGeometry(w,h,18,30),v=A.attributes.position,PUNTI=[[0,.985],[.33,.985],[.66,.985],[0,.76],[.66,.76],[0,.51],[.66,.51],[0,.255],[.66,.255],[0,.015],[.33,.015],[.66,.015]].map(([a,b])=>[(a/.66*.96+.02-.5)*w,(b-.5)*h]);
+    for(let i=0;i<v.count;i++){const x=v.getX(i),y=v.getY(i),d=Math.min(...PUNTI.map(([a,b])=>Math.hypot(x-a,y-b)));v.setZ(i,Math.min(1,d/.2)*(.012+.008*Math.sin(x*11+y*1.7)+.005*Math.sin(y*7+x*4)+.006*(y<-.6?Math.sin(x*23):0)))}A.computeVertexNormals();cella(A,0,0,448,1024);
+    const m=EST.n,e=new THREE.Group(),z=1.105;e.position.set(EST.x(z)-.05*1.053-.006,.3+h/2,z);e.rotation.y=Math.atan2(-m[0],-m[2]);S.add(e);
+    const telo=new THREE.Mesh(A,TELO),pv=pezzi();telo.castShadow=telo.receiveShadow=true;e.add(telo);
+    PUNTI.forEach(([a,b])=>{pv.agg(new THREE.TorusGeometry(.0085,.0032,6,16),{c:0xb9b4aa,r:.35,m:.5,u:.5},a,b,.003);pv.c(.006,.006,{c:0x55524d,r:.5,m:.4,u:.6},a,b,.001,{rot:[0,PI/2,0],seg:8})});chiudi(pv,e);M.selezionabile(e,{k:'striscione',sz:[w,h,.05]});
+    M.infisso(e,'muro est');S.children.find(o=>o.userData?.id==='Wall_1').userData.vano='muro est'}
   /* lenti dei fari a LED: si accendono la sera (laboratorio.js) */
   const LED=M.std(0xe9eef2,{emissive:0xe6f2ff,emissiveIntensity:0,roughness:.3}),fari=new THREE.Mesh(mergeGeometries(FARO),LED);fari.name='faretti';S.add(fari);return LED}
