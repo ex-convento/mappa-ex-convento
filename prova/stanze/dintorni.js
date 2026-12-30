@@ -56,7 +56,7 @@ function abbassa(m,via=8){if(!mira)return m;const F=T.attribute('piede','vec4'),
     t=T.dot(r,ab).div(T.max(T.dot(ab,ab),1)),lato=T.length(r.sub(ab.mul(t))),vista=T.mix(A.y,mira.y,t.clamp(0,1)),
     mezzo=T.smoothstep(-.3,-.12,t).mul(T.smoothstep(1.08,.95,t)).mul(T.smoothstep(9,0,lato.sub(t.clamp(0,1).mul(12).add(6)))).mul(T.smoothstep(-2.5,1,F.w.sub(vista))),
     presso=T.smoothstep(via*1.7,via,T.length(r)).mul(T.smoothstep(-3,0,F.w.sub(A.y))).mul(T.smoothstep(-1,.6,A.y.sub(F.y)))   /* dal giardino, sotto i pini, le chiome restano (giro 165) */,k=T.max(mezzo,presso).oneMinus();
-  m.positionNode=T.mix(F.xyz,T.positionLocal,k);m.castShadowPositionNode=T.positionLocal;return m}
+  m.positionNode=T.mix(F.xyz,T.positionLocal,k);m.castShadowPositionNode=T.positionLocal;m.userData.via=via;return m}
 const piedi=(g,L)=>g.setAttribute('piede',new THREE.InstancedBufferAttribute(new Float32Array(L.flat()),4));
 const fuori=o=>{o.userData.contesto=true;o.raycast=()=>{};o.castShadow=false;return o};
 

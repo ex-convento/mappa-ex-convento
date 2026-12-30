@@ -9,8 +9,8 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 const prendi=async(r,o)=>{const c=await caches.open(CASSA),k=typeof r==='string'?r:r.url,m=await c.match(k);if(m)return m;
   const x=await fetch(r,o);if(x.status===200&&x.type!=='opaque')c.put(k,x.clone()).catch(()=>{});return x};
 self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&siTiene(new URL(e.request.url)))e.respondWith(prendi(e.request))});
-self.addEventListener('message',e=>{const {versione,file}=e.data||{};if(!versione)return;
+self.addEventListener('message',e=>{const {versione,cotta,file}=e.data||{};if(!versione)return;
   e.waitUntil((async()=>{const c=await caches.open(CASSA);
-    for(const r of await c.keys()){const v=new URL(r.url).searchParams.get('v');if(v&&v!==versione)await c.delete(r)}
+    for(const r of await c.keys()){const u=new URL(r.url),v=u.searchParams.get('v');if(v&&v!==(u.pathname.includes('/cotta/')?cotta:versione))await c.delete(r)}
     /* i file della prima apertura, arrivati quando questa memoria non c'era ancora: il browser li ha già, non si riscaricano */
     for(const u of file||[])if(siTiene(new URL(u)))await prendi(u,{mode:'cors',credentials:'omit',cache:'force-cache'}).then(x=>x.body?.cancel?.()).catch(()=>{})})())});

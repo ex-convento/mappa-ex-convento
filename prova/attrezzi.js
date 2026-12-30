@@ -591,10 +591,10 @@ export const NASCOSTO=1;
 /* renderer WebGPU (ripiega da solo su WebGL2; ?gl=1 lo forza), tono filmico ACES (?tm=agx per confrontare), ombre PCF.
    Se la scheda grafica perde il dispositivo WebGPU, la pagina si riapre sul ripiego WebGL2 (una volta sola).
    pixel(): densità dei pixel, al massimo 2 sul telefono e 1,5 sul computer */
-export async function creaRenderer({Q,telefono,canvas,esposizione=1}){
+export async function creaRenderer({Q,telefono,canvas,esposizione=1,liscia=false,webgl=false}){
   /* iPhone e iPad con WebGL2 (giro 149, misure di Francesco): la prima apertura è completa in 63 s invece di 140, le altre in 10 invece di 6. ?gl=0 per WebGPU */
   const WEBGL=Q.has('gl')?Q.get('gl')==='1':/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
-  const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:false,forceWebGL:WEBGL});await R.init();
+  const R=new THREE.WebGPURenderer({...(canvas&&{canvas}),antialias:!!liscia,forceWebGL:WEBGL||webgl});await R.init();
   /* ?primavolta=1 (giro 148): come su un telefono che non ha mai aperto la mappa. Il telefono tiene in memoria i programmi grafici già fatti e li riconosce dal testo: qui
      i numeri con la virgola cambiano di pochissimo (meno di un decimillesimo, mai uguali tra due aperture), e i programmi risultano tutti nuovi */
   if(Q.get('primavolta')){const k=1+(1+Math.random()*9)*1e-5,cambia=t=>t.replace(/\b\d+\.\d*[1-9]\d*\b(?![\w.])/g,n=>(+n*k).toFixed(12)),D=R.backend.device,W=R.backend.gl;
@@ -717,6 +717,7 @@ export function postProduzione({R,S,cam,Q,telefono,vignetta=.2,aoForza}){
     return vec4(x,1)});
   const rp=new THREE.RenderPipeline(R);rp.outputColorTransform=false;
   rp.outputNode=fxaa(grading(renderOutput(lit,R.toneMapping,R.outputColorSpace)));rp.caldo=caldo;
+  if(Q.has('cottura'))Object.assign(rp,{vig,vera:rp.outputNode,cotta:grading(renderOutput(lit,R.toneMapping,R.outputColorSpace))});   /* per tools/cottura: senza vignettatura né FXAA (giro 201) */
   /* prepara i programmi di un gruppo (o di tutta la scena) per la passata vera, che scrive colore e normali insieme (giro 111). R.compileAsync da solo
      li prepara per lo schermo, dove con la post-produzione non si disegna mai niente: programmi doppi e inutili, e quelli giusti nascevano
      al primo fotogramma, bloccandolo */
@@ -837,7 +838,7 @@ export function oraDelGiorno({R,S,sole,cielo,emisfero,caldo={value:0}}){
      qualunque ora succeda. 18 = sole a 3°, 19 = −3°, 20 = −9°; al mattino lo stesso, a specchio */
   const comeOra=([az,alt])=>{const s=alt>3?18-5*Math.min(1,(alt-3)/57):alt>-3?18+(3-alt)/6:Math.min(22,19-(alt+3)/6);return az>-90?26-s:s};
   /* vero: [azimut, altezza] del sole vero (soleVero); senza, l'arco semplice */
-  function imposta(h,vero){const [az,alt]=vero||posizione(h);ORA_ATTUALE=vero?comeOra(vero):h;LUCE_ORA=Math.max(.06,Math.min(1,(alt+6)/16));ASCOLTA_ORA.forEach(f=>f(ORA_ATTUALE));
+  function imposta(h,vero){const [az,alt]=vero||posizione(h);ORA_ATTUALE=vero?comeOra(vero):h;esce.altezza=alt;esce.mattina=az>-90;LUCE_ORA=Math.max(.06,Math.min(1,(alt+6)/16));ASCOLTA_ORA.forEach(f=>f(ORA_ATTUALE));
     let i=K.findIndex(k=>k.a>alt);if(i<0)i=K.length;const A=K[Math.max(0,i-1)],B=K[Math.min(K.length-1,i)],
       f=A===B?0:(alt-A.a)/(B.a-A.a),n=(p,q)=>p+(q-p)*f,col=(p,q,o)=>o.copy(p).lerp(q,f);
     cielo.material.color.copy(A.ci).lerp(B.ci,f);col(A.ec,B.ec,emisfero.color);col(A.et,B.et,emisfero.groundColor);
@@ -846,4 +847,4 @@ export function oraDelGiorno({R,S,sole,cielo,emisfero,caldo={value:0}}){
     if(alt>-4){L.intensity=n(A.si,B.si);sole.punta(az,alt)}else{L.intensity=n(A.lu,B.lu);sole.punta(...LUNA)}}
   /* ora scritta: 6.5 → "6:30" */
   const testo=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
-  return {imposta,testo,posizione}}
+  const esce={imposta,testo,posizione,altezza:52,mattina:true};return esce}

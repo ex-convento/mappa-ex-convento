@@ -11,25 +11,30 @@
 <script type="importmap">{"imports":{"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.min.js","three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script>
 /* versione dei file: cambiandola, Safari non riusa motore, stanze, foto e texture vecchi */
-const V='20261233b';
+const V='20261234c';
 /* ciò che serve all'avvio si chiede subito, tutto insieme (giro 121): prima ogni file aspettava il precedente. PRESTO: i dati già in viaggio, che motore.js
    ritira con leggi(); i moduli, le stanze disegnate e, se si parte da fuori, le foto della facciata */
 const PRESTO={};
 /* versione snella (giro 199): incorporata in un'altra pagina la mappa è un riquadro, spesso su computer lenti e con la rete del telefono. Usa la qualità del telefono e
    costruisce subito solo l'esterno; le altre stanze quando servono. ?piena=1 per la versione intera */
 const VERSIONE_SNELLA=(q=>q.has('embed')&&q.get('piena')!=='1')(new URLSearchParams(location.search));
+/* mappa leggera (giro 201): lo stesso 3D con la luce già dipinta (nuova/cotta.js), per la mappa incorporata su computer. ?leggera=0 la spegne, ?leggera=1 la accende ovunque.
+   VERSIONE_COTTA: si cambia quando si rifà cotta/, non a ogni giro, così i computer non riscaricano tutto */
+const VERSIONE_COTTA='1',LEGGERA=(q=>q.has('leggera')?q.get('leggera')!=='0':VERSIONE_SNELLA&&!matchMedia('(pointer:coarse)').matches)(new URLSearchParams(location.search));
 {const chiedi=(u,o)=>{PRESTO[u]=fetch(u,o).then(r=>r.json());PRESTO[u].catch(()=>{})},
   link=(href,o)=>document.head.appendChild(Object.assign(document.createElement('link'),{href,...o})),Q=new URLSearchParams(location.search);
+  if(LEGGERA)['./pannello.js','./motore.js','./gestionale.js','./cotta.js','../prova/attrezzi.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));else
   ['./pannello.js','./motore.js','./gestionale.js','../prova/attrezzi.js','../prova/stanze/patio.js','../prova/stanze/forni.js','../prova/stanze/esterno.js','../prova/stanze/facciata.js','../prova/stanze/dintorni.js','../prova/stanze/laboratorio.js','../prova/stanze/laboratorio_arredi.js','../prova/stanze/laboratorio_luce.js','../prova/stanze/carte_luce.js','../prova/stanze/deposito_luce.js','../prova/stanze/forni_luce.js','../prova/stanze/laboratorio_muri.js','../prova/stanze/deposito.js','../prova/stanze/forni_arredi.js','../prova/stanze/forni_scaffali.js','../prova/stanze/studio.js','../prova/stanze/studio_arredi.js','../prova/stanze/studio_luce.js','../prova/stanze/giardino.js',
    /* e quelli che i primi chiedono a loro volta: senza, partivano a ondate, mezzo secondo l'una con la rete del telefono (giro 199) */
    ...['specchio','deposito_arredi','giardino_muri','giardino_rilievo','giardino_sagome','studio_smalto','studio_oggetti','studio_angoli','studio_vetrina','laboratorio_oggetti','laboratorio_dettagli'].map(f=>`../prova/stanze/${f}.js`)].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));
-  ['controls/OrbitControls','utils/BufferGeometryUtils','utils/SkeletonUtils','tsl/display/GTAONode','tsl/display/BloomNode','tsl/display/FXAANode','environments/RoomEnvironment','loaders/GLTFLoader','libs/meshopt_decoder.module','geometries/RoundedBoxGeometry'].forEach(f=>link(`https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/${f}.js`,{rel:'modulepreload'}));
+  ['controls/OrbitControls','utils/BufferGeometryUtils','utils/SkeletonUtils','tsl/display/GTAONode','tsl/display/BloomNode','tsl/display/FXAANode','environments/RoomEnvironment','loaders/GLTFLoader','libs/meshopt_decoder.module','geometries/RoundedBoxGeometry',...(LEGGERA?['loaders/KTX2Loader','utils/WorkerPool','libs/ktx-parse.module','libs/zstddec.module','math/ColorSpaces']:[])].forEach(f=>link(`https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/${f}.js`,{rel:'modulepreload'}));
   ['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'].forEach(id=>{link(`../stanze/${id}.js?v=${V}`,{rel:'preload',as:'script'});chiedi(`../contenuti/${id}.json`,{cache:'no-store'})});
+  if(LEGGERA){['indice.json','esterno.json','esterno.bin','patio.json','patio.bin'].forEach(f=>link(`../cotta/${f}?v=${VERSIONE_COTTA}`,{rel:'preload',as:'fetch',crossOrigin:'anonymous'}))}else{
   (VERSIONE_SNELLA&&(Q.get('stanza')||'esterno')==='esterno'?['patio']:['lab','forni','patio']).forEach(f=>chiedi(`../${f}.json`));
   if(!Q.get('stanza')||Q.get('stanza')==='esterno'){const tel=VERSIONE_SNELLA||matchMedia('(pointer:coarse)').matches||innerWidth<700?'-tel':'';
     ['esterno_facciata','esterno_intonaco_a','esterno_intonaco_b','esterno_portone'].forEach(f=>link(`../prova/texture/${f}${/portone|_a$/.test(f)?VERSIONE_SNELLA?'-snella':'':tel}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous'}));
     /* snella: il resto delle foto dell'esterno, mentre il computer costruisce i muri */
-    if(VERSIONE_SNELLA)['muro_facciata-tel','cortile_diff-tel','esterno_muro_lab-tel','intonaco_diff-tel','tetto_diff-tel','erba_diff-tel',...['esterno_grana','esterno_facciata_ril','esterno_portone_ril','esterno_portale','esterno_portale_ril','tufo_diff','tufo_nor','tufo_rough','giardino_intonaco','giardino_terra','giardino_muro','giardino_muro_nor'].map(f=>f+'-snella')].forEach(f=>link(`../prova/texture/${f}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous',fetchPriority:'low'}))}}
+    if(VERSIONE_SNELLA)['muro_facciata-tel','cortile_diff-tel','esterno_muro_lab-tel','intonaco_diff-tel','tetto_diff-tel','erba_diff-tel',...['esterno_grana','esterno_facciata_ril','esterno_portone_ril','esterno_portale','esterno_portale_ril','tufo_diff','tufo_nor','tufo_rough','giardino_intonaco','giardino_terra','giardino_muro','giardino_muro_nor'].map(f=>f+'-snella')].forEach(f=>link(`../prova/texture/${f}.webp?v=${V}`,{rel:'preload',as:'image',crossOrigin:'anonymous',fetchPriority:'low'}))}}}
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,6 +144,8 @@ html.embed,.embed body{overscroll-behavior:auto}   /* la rotella passa alla pagi
 /* ricerca anche nella versione incorporata (Francesco, giro 199): più bassa, accanto ai pulsanti */
 .embed #cerca{right:70px;max-width:360px}.embed #cerca label{height:44px}.embed #q{font-size:16px}.embed #svuota{height:44px}.embed #esiti{max-height:calc(var(--vedo,100dvh) - 80px)}
 @media(min-width:900px){.embed #pannello{padding:0;background:none;top:auto;height:auto;left:12px;bottom:12px}.embed #foglio{border-radius:14px;max-height:calc(100vh - 80px)}}
+/* finestra stretta: i pulsanti stanno sotto la ricerca, che altrimenti copre il cursore dell'ora quando si apre (giro 202) */
+@media(max-width:859px){.embed #cerca{right:12px;max-width:none}.embed #comandi{top:66px}}
 html:not(.embed) #bintera{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -194,7 +201,7 @@ window.guasto=e=>{console.error(e);const Q=new URLSearchParams(location.search);
   const l=document.getElementById('load');if(l)l.innerHTML='<div>La mappa non si è caricata.<br><button type="button" onclick="location.reload()">Riprova</button></div>'};
 /* mappa incorporata: a mappa pronta si accende la memoria sul computer (sw.js, giro 199). Se il browser la rifiuta non cambia niente */
 if(VERSIONE_SNELLA&&'serviceWorker' in navigator)addEventListener('message',async e=>{if(e.source!==window||e.data?.memoria!==1)return;
-  try{await navigator.serviceWorker.register('./sw.js');const r=await navigator.serviceWorker.ready;r.active.postMessage({versione:V,file:performance.getEntriesByType('resource').map(x=>x.name)})}catch(x){console.info('memoria spenta',x.message)}});
+  try{await navigator.serviceWorker.register('./sw.js');const r=await navigator.serviceWorker.ready;r.active.postMessage({versione:V,cotta:VERSIONE_COTTA,file:performance.getEntriesByType('resource').map(x=>x.name)})}catch(x){console.info('memoria spenta',x.message)}});
 /* prima l'interfaccia (window.UI), poi il motore che la usa */
 import('./pannello.js?v='+V).then(()=>import('./motore.js?v='+V)).then(()=>{if(new URLSearchParams(location.search).get('volo')==='1')return import('./volo.js?v='+V).then(m=>m.avvia())}).catch(guasto);
 </script>

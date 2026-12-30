@@ -175,15 +175,26 @@ function pietra(colore=0xd9ccb0){const m=new THREE.MeshStandardNodeMaterial({col
     NODI_PIE={colorNode:T.vec4(T.materialColor.rgb.mul(g.mul(.06).add(1)).mul(T.float(1).sub(T.smoothstep(.2,.8,n).mul(.14))).mul(bu.mul(2.4).add(1.02).min(1.12)),1),
       normalNode:T.bumpMap(g.mul(.4).add(T.mx_noise_float(p.mul(9)).mul(.6)).add(bu.mul(4.5)),T.float(.01))}}
   Object.assign(m,NODI_PIE);radente(M,m);return M.polvere?M.polvere(m,.3,.2):m}
-/* il fico spoglio dietro il muro basso (giro 200, foto di dicembre): rami grigi che partono da un ceppo, si allargano e tornano su, con le gemme in punta. Un pezzo solo */
+/* il fico dietro il muro basso (rami: giro 200): rami grigi che partono da un ceppo, si allargano e tornano su. Un pezzo solo.
+   Le fronde le ha volute Francesco (giro 202: d'inverno sarebbe spoglio): foglie larghe a cinque punte in cima a ogni rametto, in tre verdi. Ogni foglia ha le due facce
+   con la stessa luce, quella della chioma nel punto in cui sta: viste da dietro non si macchiano di nero e non serve un materiale nuovo */
 function fico(padre,X,Y,Z){let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647,V=(x,y,z)=>new THREE.Vector3(x,y,z),L=[],su=V(0,1,0);
+  const FO=[[],[],[]],LOBI=[[0,0],[.34,.08],[.24,.3],[.5,.62],[.2,.6],[0,1],[-.2,.6],[-.5,.62],[-.24,.3],[-.34,.08]];
+  const foglia=(q,v)=>{const l=.17+r()*.12,d=v.clone().add(V((r()-.5)*1.3,(r()-.75)*.9,(r()-.5)*1.3)).normalize(),p=q.clone().addScaledVector(d,.03+r()*.05),c=p.clone().addScaledVector(d,l*.6);
+    /* non entra nel muro basso né nella casa */if(c.y<.72&&c.x>.2||c.z>(c.x>.75?1.95:.88))return;
+    const n0=V((r()-.5)*.9,1,(r()-.5)*.9),t=n0.clone().cross(d).normalize(),n=d.clone().cross(t).normalize(),luce=n.clone().multiplyScalar(.55).add(V(c.x-.25,(c.y-1.1)*.8,c.z).normalize().multiplyScalar(.75)).add(V(0,.35,0)).normalize();
+    const O=LOBI.map(([a,b])=>p.clone().addScaledVector(t,a*l*1.05).addScaledVector(d,b*l).addScaledVector(n,-l*(Math.abs(a)*.34+b*b*.22))),m=p.clone().addScaledVector(d,.38*l),F=FO[r()*3|0];
+    O.forEach((a,i)=>{const b=O[(i+1)%O.length];[m,a,b,m,b,a].forEach(w=>F.push(w,luce))})};
   const ramo=(p,d,lung,raggio,liv)=>{const n=liv<2?5:3,P=[p.clone()];let q=p.clone(),v=d.clone();for(let i=0;i<n;i++){v.add(V((r()-.5)*.34,(r()-.38)*.3+(liv?.09:.02),(r()-.5)*.34)).normalize();q=q.clone().addScaledVector(v,lung/n);/* non passa dentro il muro basso né nella casa */if(q.y<.52)q.x=Math.min(q.x,.38);q.z=Math.min(q.z,q.x>.75?2:.95);P.push(q)}
     const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),n*(liv<2?2:1),1,liv<2?7:liv<3?4:3,false),A=g.attributes.position,NN=g.attributes.normal,giro=(liv<2?7:liv<3?4:3)+1,passi=A.count/giro-1;
     for(let i=0;i<A.count;i++){const k=raggio*(1-.45*Math.floor(i/giro)/passi)*(1+.12*Math.sin(i*2.1)),c=V(A.getX(i)-NN.getX(i),A.getY(i)-NN.getY(i),A.getZ(i)-NN.getZ(i));A.setXYZ(i,c.x+NN.getX(i)*k,c.y+NN.getY(i)*k,c.z+NN.getZ(i)*k)}L.push(g.toNonIndexed());
-    if(liv>3){const b=new THREE.ConeGeometry(raggio*.95,raggio*5,4);b.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(su,v));b.translate(q.x,q.y,q.z);L.push(b.toNonIndexed());return}
+    if(liv>3){const b=new THREE.ConeGeometry(raggio*.95,raggio*5,4);b.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(su,v));b.translate(q.x,q.y,q.z);L.push(b.toNonIndexed());for(let i=0;i<2;i++)foglia(q,v);return}if(liv===3)foglia(q,v);
     const m=liv===0?4:liv===1?4:3;for(let i=0;i<m;i++){const f=.35+.65*(i+1)/m,w=Math.min(n,Math.max(1,Math.round(f*n))),t=v.clone().add(V((r()-.5)*1.9,(r()-.35)*1.0,(r()-.5)*1.9)).normalize();ramo(P[w],t,lung*(.5+r()*.24),raggio*.56,liv+1)}};
   [[.35,.75,.25],[.5,.55,-.7],[-.4,.8,-.4],[.25,.5,.9],[.75,.35,-.15]].forEach((d,i)=>ramo(V((r()-.5)*.25,-.6,(r()-.5)*.3),V(...d).normalize(),1.05+r()*.35,.05-.004*i,0));
-  const o=M.metti(padre,mergeGeometries(L),M.std(0x7d7568,{roughness:.95}));o.position.set(X,Y,Z);o.scale.setScalar(1.12);return o}
+  const o=M.metti(padre,mergeGeometries(L),M.std(0x7d7568,{roughness:.95}));o.position.set(X,Y,Z);o.scale.setScalar(1.12);
+  FO.forEach((F,i)=>{const e=new THREE.BufferGeometry(),n=F.length/2,P=new Float32Array(n*3),N=new Float32Array(n*3);for(let k=0;k<n;k++){F[k*2].toArray(P,k*3);F[k*2+1].toArray(N,k*3)}
+    e.setAttribute('position',new THREE.BufferAttribute(P,3));e.setAttribute('normal',new THREE.BufferAttribute(N,3));e.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(n*2),2));
+    const c=M.metti(padre,e,M.std([0x4c6a2a,0x5f7f36,0x3f5a25][i],{roughness:.85}));c.position.copy(o.position);c.scale.copy(o.scale)});return o}
 /* intonaco dipinto (giro 198): disegno della cazzuola e macchie a due scale (intonaco_diff.webp, CC0, media 0,6). d = 1 dove è pieno; u = metri lungo il muro */
 function scialbo(p,N){const t=M.foto('intonaco_diff.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;const u=T.mix(p.x,p.z,T.step(T.abs(N.z),T.abs(N.x)));
   return{u,d:T.texture(t,T.vec2(u,p.y).div(2.4)).r.div(.6).mul(.62).add(T.texture(t,T.vec2(u.negate(),p.y).div(.95).add(.37)).r.div(.6).mul(.38))}}

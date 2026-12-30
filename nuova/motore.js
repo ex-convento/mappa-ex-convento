@@ -18,6 +18,9 @@ const Q=new URLSearchParams(location.search);
    le stesse stanze, ma niente OrbitControls, clic sugli oggetti, limiti della vista, sfumature e spaccato: camera e muri li guida il gioco.
    GIOCO.avvia(api) prima della preparazione dei programmi, GIOCO.passo(t) a ogni fotogramma, GIOCO.fov(w,h) per l'apertura della camera */
 const GIOCO=window.GIOCO||null,{SNELLA}=AT;
+/* mappa leggera (giro 201, nuova/cotta.js): le stesse stanze con luce, ombre e materiali già calcolati e dipinti sui pezzi (cotta/, fatta da tools/cottura). Si gira e si tocca come sempre;
+   al computer resta solo da disegnare i pezzi con la loro immagine */
+const COTTA=!GIOCO&&typeof LEGGERA!=='undefined'&&LEGGERA?await import('./cotta.js?v='+V):null;
 /* l'interfaccia (giro 168) sta in nuova/pannello.js: la pagina la mette in window.UI prima di caricare il motore, che le dice cosa succede (stanza, scelta, vista, luce).
    Il motore dà in cambio window.MAPPA, i comandi. Senza UI (il gioco) la mappa funziona lo stesso */
 const UI=window.UI||null;
@@ -62,7 +65,7 @@ function tag(txt,p,cls,on,zona){const t=document.createElement(on?'button':'div'
   const v=new THREE.Vector3(...p);cur.grp.updateWorldMatrix(true,false);cur.grp.localToWorld(v);TAGS.push({el:t,v,cls:cls||'',zona,amb:cur.id})}
 /* versione snella (nuova/index.html, giro 199): qualità del telefono anche sul computer, stanze costruite quando servono */
 const telefono=matchMedia('(pointer:coarse)').matches||innerWidth<700||SNELLA;
-const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1});
+const {R,pixel}=await AT.creaRenderer({Q,telefono,canvas:cv,esposizione:1,liscia:!!COTTA&&!COTTA.SENZA_SCHEDA,webgl:!!COTTA});if(COTTA){R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;/* le immagini sono già i colori dello schermo: niente passaggio in più a fine disegno */R.shadowMap.enabled=false}
 const S=new THREE.Scene();
 const NEAR=+(Q.get('near')||.05),cam=new THREE.PerspectiveCamera(42,1,NEAR,1400);
 const ctl=new OrbitControls(cam,cv);
@@ -343,7 +346,11 @@ const strumenti=a=>({S:a.grp,telefono,ambienti:AMBIENTI,B,C,mk,std,MK,TX,GM,rnd,
     me.castShadow=me.receiveShadow=true;a.grp.add(me);registraMuro(a,me);return me}});
 /* centro della stanza nel mondo: le stanze non si spostano dopo la creazione, quindi si calcola una volta sola */
 const centro=a=>a.cc||(a.cc=(c=>a.grp.localToWorld(new THREE.Vector3(c[0],0,c[1])))(a.def.centro||[0,0]));
-const vista=(a,k)=>{const v=a.def.viste[k];return[a.grp.localToWorld(new THREE.Vector3(...v[0])).toArray(),a.grp.localToWorld(new THREE.Vector3(...v[1])).toArray()]};
+/* la vista d'insieme dell'esterno sta abbastanza lontana, su ogni schermo, da non far cominciare la dissolvenza dei muri (SFUMA): sul telefono, stretto,
+   si partiva già con la facciata mezza svanita (giro 202). DA_LONTANO: metri di mappa che entrano nel lato corto dello schermo */
+const DA_LONTANO=29;
+const vista=(a,k)=>{let v=a.def.viste[k];if(a.id==='esterno'&&k==='insieme'){const w=stage.clientWidth||16,h=stage.clientHeight||9,p=new THREE.Vector3(...v[0]),t=new THREE.Vector3(...v[1]),d=p.distanceTo(t),
+    m=2*d*Math.tan((w<560?46:34)*Math.PI/360)*Math.min(1,w/h);v=[p.sub(t).multiplyScalar(Math.min(Math.max(1,DA_LONTANO/m),80/d)).add(t).toArray(),v[1]]}return[a.grp.localToWorld(new THREE.Vector3(...v[0])).toArray(),a.grp.localToWorld(new THREE.Vector3(...v[1])).toArray()]};
 
 /* etichette: porte (arancio) e zone (scure) */
 const PORTE=[];
@@ -356,7 +363,7 @@ function porte(){(room.doors||[]).forEach(d=>{
 
 
 /* selezione */
-function glow(list,on,c=0x6a2408){sporco=true;list.forEach(o=>[].concat(o.material).forEach(m=>{if(!m.emissive)return;if(m.userData.e===undefined)m.userData.e=m.emissive.getHex();m.emissive.setHex(on?c:m.userData.e)}))}
+function glow(list,on,c=0x6a2408){sporco=true;list.forEach(o=>[].concat(o.material).forEach(m=>{if(m.userData.cotto){on?m.color.setRGB(1.75,1.3,1.05):m.color.setRGB(1,1,1);return}if(!m.emissive)return;if(m.userData.e===undefined)m.userData.e=m.emissive.getHex();m.emissive.setHex(on?c:m.userData.e)}))}
 let selList=[];
 let focus=null;
 function focusOn(n){
@@ -489,8 +496,7 @@ cv.addEventListener('pointerdown',e=>premute.add(e.pointerId),true);cv.addEventL
 ['pointerup','pointercancel'].forEach(k=>addEventListener(k,e=>{if(premute.delete(e.pointerId))tUso=performance.now()},true));
 /* aspetta che la mappa sia ferma, ma non più di max millisecondi */
 const quieto=async max=>{for(const t=performance.now();inUso()&&performance.now()-t<max;)await new Promise(r=>setTimeout(r,60))};
-let sblocca=()=>{};   /* versione incorporata: toglie il blocco dell'inclinazione (vedi sotto) */
-function fly(pos,tgt){sblocca();anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...tgt),s:performance.now()}}
+function fly(pos,tgt){anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...tgt),s:performance.now()}}
 function setOn(k){UI?.vista(k)}
 function out(){inside=false;setTimeout(size);ctl.minDistance=1.2;ctl.maxPolarAngle=Math.PI*0.49;ctl.rotateSpeed=1;ctl.enableZoom=true}
 function vistaInsieme(k='insieme'){setOn(k);out();clearSel();fly(...vista(cur,k))}
@@ -512,27 +518,16 @@ let copertoV=0,coperto=0;
 function sposta(){const w=stage.clientWidth,h=stage.clientHeight;if(coperto>.5)cam.setViewOffset(w,h,0,coperto/2,w,h);else if(cam.view){cam.clearViewOffset()}cam.updateProjectionMatrix();sporco=true}
 
 const tmp=new THREE.Vector3(),tmp2=new THREE.Vector3();let detto='';const dici=x=>{if(x===detto)return;detto=x;if(UI)UI.suggerimento(x);else if($('hint'))$('hint').textContent=x};
-/* versione incorporata: la mappa non deve bloccare lo scorrimento della pagina che la contiene.
-   Telefono: un dito in verticale scorre la pagina, di lato ruota; due dita per zoom e spostamento.
-   Computer: la rotella scorre la pagina; Ctrl (⌘ su Mac) + rotella, o il pizzico sul trackpad, fa lo zoom. */
+/* versione incorporata, su computer: la rotella scorre la pagina che contiene la mappa; Ctrl (⌘ su Mac) + rotella, o il pizzico sul trackpad, fa lo zoom.
+   Col dito si gira in ogni direzione come nella mappa intera (Francesco, giro 202: prima in verticale scorreva la pagina e la vista non si inclinava) */
 const TOCCO=matchMedia('(pointer:coarse)').matches;let avviso='',avvisoFino=0;
-if(EMBED){cv.style.touchAction='pan-y';
+if(EMBED){
   stage.addEventListener('wheel',e=>{if(inside)return;ctl.enableZoom=e.ctrlKey||e.metaKey;if(!ctl.enableZoom){avviso='Tieni premuto Ctrl (⌘ su Mac) e usa la rotella per lo zoom';avvisoFino=Date.now()+1800}},{capture:true,passive:true});
-  cv.addEventListener('pointerdown',()=>{if(!inside)ctl.enableZoom=true},true);
-  /* con un dito l'inclinazione resta ferma: lo scorrimento verticale va alla pagina e non inclina la vista (per inclinarla: 3D / Dall'alto);
-     il blocco resta qualche istante dopo il gesto, finché finisce l'inerzia; se il gesto diventa uno scorrimento della pagina
-     (pointercancel), l'inerzia rimasta si azzera subito */
-  const dita=new Set();let lim=null,tS=0;
-  sblocca=()=>{clearTimeout(tS);if(lim){[ctl.minPolarAngle,ctl.maxPolarAngle]=lim;lim=null}};
-  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||inside)return;dita.add(e.pointerId);clearTimeout(tS);
-    if(!lim){lim=[ctl.minPolarAngle,ctl.maxPolarAngle];ctl.minPolarAngle=ctl.maxPolarAngle=ctl.getPolarAngle()}},true);
-  const via=e=>{if(!dita.delete(e.pointerId))return;
-    if(e.type==='pointercancel'){const d=ctl.enableDamping;ctl.enableDamping=false;ctl.update();ctl.enableDamping=d}
-    if(!dita.size)tS=setTimeout(sblocca,1500)};
-  cv.addEventListener('pointerup',via,true);cv.addEventListener('pointercancel',via,true);
-}
+  cv.addEventListener('pointerdown',()=>{if(!inside)ctl.enableZoom=true},true)}
 /* dissolvenza di un muro verso l'opacità o; finché si muove, la scena va ridisegnata */
-function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??1),d=(t-x.opacity)*0.15;if(Math.abs(d)>.0005){x.opacity+=d;sporco=true}x.depthWrite=x.opacity>0.9})}
+function fade(m,o){[].concat(m.material).forEach(x=>{const t=o*(x.userData.op0??1),d=(t-x.opacity)*0.15;if(Math.abs(d)>.0005){x.opacity+=d;sporco=true}x.depthWrite=x.opacity>0.9&&!x.userData.vetro;
+  /* mappa leggera: un muro pieno si disegna da pieno, così copre ciò che ha dietro e il computer non lo disegna */
+  if(x.userData.cotto){const v=x.opacity<.985||!!x.userData.vetro;if(x.transparent!==v){x.transparent=v;x.needsUpdate=true}}})}
 /* pezzo sfumato del tutto: non si disegna più, ma fa ancora ombra (giri 88 e 109: l'edificio è uno solo, il sole entra solo dalle aperture).
    Va sul livello NASCOSTO, che la camera non vede e il sole sì, non visible=false, che toglieva anche l'ombra */
 function svanisci(m,via){if(!!m.userData.svanito===via)return;m.userData.svanito=via;m.layers.set(via?NASCOSTO:0);sporco=true}
@@ -624,7 +619,7 @@ function frame(t){
   tagBox.style.visibility=inside?'hidden':'';
   if(SNELLA){fluida(t);if(cm<RICHIAMA)serve()}
   if(!sporco){aggiornaSuggerimento();return}
-  sporco=false;spaccato();infissi();const intero=toglieCoperti();rp?rp.render():R.render(S,cam);if(intero)sporco=true;
+  sporco=false;spaccato();infissi();const intero=toglieCoperti();COTTA?.semplifica(cam,R.domElement.height);rp?rp.render():R.render(S,cam);if(intero)sporco=true;
   const W=stage.clientWidth,H=stage.clientHeight;disegnaSegno(W,H);
   let near=0;
   /* numeri delle zone e porte di tutte le stanze: compaiono avvicinandosi (pieni entro 15 m dalla camera, spariti oltre 18 m),
@@ -639,7 +634,7 @@ function frame(t){
 let nearUltimo=0;
 function aggiornaSuggerimento(near=nearUltimo){nearUltimo=near;if(!ETICHETTE)near=0;
   /* il gesto di base una volta sola (lo toglie la pagina al primo tocco); quello della vista da dentro e della mappa incorporata quando serve */
-  dici(Date.now()<avvisoFino?avviso:inside?'Trascina per guardarti intorno':EMBED?(TOCCO?'Trascina di lato per girare, due dita per avvicinarti':'Trascina per girare, Ctrl e rotella per avvicinarti')
+  dici(Date.now()<avvisoFino?avviso:inside?'Trascina per guardarti intorno':EMBED?(TOCCO?'Trascina per girare, due dita per avvicinarti':'Trascina per girare, Ctrl e rotella per avvicinarti')
     :TOCCO?'Trascina per girare, pizzica per avvicinarti, tocca una cosa per sapere cos’è':'Trascina per girare, rotella per avvicinarti, clicca una cosa per sapere cos’è');
 }
 
@@ -726,7 +721,7 @@ const pieno=m=>[].concat(m.material).every(x=>x.opacity>.99*(x.userData.op0??1))
 function toglieCoperti(){
   tolti.forEach(o=>{o.visible=true});tolti=[];
   if(!copertiPronti||GIOCO)return false;
-  if(LUCI.children.some(l=>l.castShadow&&(l.shadow.needsUpdate||l.shadow.autoUpdate))||sun.shadow.needsUpdate)return true;
+  if(!COTTA&&(LUCI.children.some(l=>l.castShadow&&(l.shadow.needsUpdate||l.shadow.autoUpdate))||sun.shadow.needsUpdate))return true;
   const via=new Set(),c=cam.position,saldo=k=>k.k===1&&k.o>.99&&!k.l.nascosto,
     /* piramide dalla camera a un'apertura o a un muro: piani con il dentro dalla parte positiva */
     cono=q=>{const m=q[0].clone().add(q[2]).multiplyScalar(.5);return q.map((p,i)=>{const n=new THREE.Plane().setFromCoplanarPoints(c,p,q[(i+1)%4]),d=n.distanceToPoint(m);
@@ -753,7 +748,7 @@ function infissi(){
   if(!INFISSI){INFISSI={};S.traverse(o=>{const n=o.userData.vano||o.userData.infisso;if(n)(INFISSI[n]??={muri:[],porte:[]})[o.userData.vano?'muri':'porte'].push(o)})}
   Object.values(INFISSI).forEach(({muri,porte})=>{
     const k=Math.max(...muri.map(o=>o.layers.isEnabled(0)?Math.min(...[].concat(o.material).map(m=>m.transparent?m.opacity/(m.userData.op0??1):1)):0));
-    porte.forEach(o=>{[].concat(o.material).forEach(m=>{m.opacity=k*(m.userData.op0??1);m.depthWrite=m.opacity>.9});o.layers.set(k<=.05?NASCOSTO:0)})})}
+    porte.forEach(o=>{[].concat(o.material).forEach(m=>{m.opacity=k*(m.userData.op0??1);m.depthWrite=m.opacity>.9&&!m.userData.vetro;if(m.userData.cotto){const v=m.opacity<.985||!!m.userData.vetro;if(m.transparent!==v){m.transparent=v;m.needsUpdate=true}}});o.layers.set(k<=.05?NASCOSTO:0)})})}
 /* gli attrezzi del patio (prova/attrezzi.js) per una stanza realistica: li usa il modulo e, con M.A, anche gli oggetti disegnati che la stanza
    tiene (giro 71: i forni con la stessa polvere, luce del cielo e vernici del patio). Uno solo per stanza, creato prima degli oggetti */
 /* le luci che una stanza chiusa può ricevere (giro 144). Tutti i materiali della mappa calcolavano tutte le luci: sole, faretti del patio, del portone e
@@ -790,11 +785,11 @@ async function realistica(a,mod){const st=mod.default,prima=new Set(a.grp.childr
 /* ---------- post-produzione (prova/attrezzi.js): GTAO negli angoli, bloom sulle alte luci (solo computer), tono ACES, grading caldo, vignettatura, FXAA.
    ?pp=0 la spegne, ?ao=0 spegne solo il GTAO. Sul telefono, da lontano (viste d'insieme), il GTAO sporcava di grigio i muri che si dissolvono:
    lì si attenua con aoForza, ed è pieno solo da vicino (camera entro 14 m dal punto guardato, nulla oltre 22 m) ---------- */
-const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:GIOCO?.vignetta??.2,aoForza});
+const aoForza=uniform(1),rp=COTTA?null:AT.postProduzione({R,S,cam,Q,telefono,vignetta:GIOCO?.vignetta??.2,aoForza});
 /* ora del giorno (giro 52): lo slider sopra i pulsanti delle viste porta la luce dall'alba alla notte; alle 11 è la luce di sempre.
    ?ora=h la sceglie dall'indirizzo. Quando lo slider si ferma, i vetri riprendono il riflesso con la luce nuova */
 {const ORA=AT.oraDelGiorno({R,S,sole:SOLE,cielo:CIELO,emisfero:EMISFERO,caldo:rp?.caldo});let tR=0;
-  const fatta=()=>{sporco=true;clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.pronta&&a.catturaRiflessi?.()),600)};let segue=false,ultima=0;
+  const fatta=()=>{sporco=true;COTTA?.luce(ORA.altezza,ORA.mattina).then(sporca);clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.pronta&&a.catturaRiflessi?.()),600)};let segue=false,ultima=0;
   window.ora=h=>{segue=false;ORA.imposta(h);UI?.ora(h,ORA.testo(h));fatta()};
   /* l'ora vera (giro 199, Francesco: «se sono le 8 appare il convento alle 8»): il sole di oggi sopra Grottaglie, che va avanti da solo. oraVera(h): oggi alle h (lo slider); senza h, adesso.
      ?ora= e le prove (?riflessi=0) tengono l'arco semplice, il gioco e il volo pure */
@@ -803,7 +798,7 @@ const aoForza=uniform(1),rp=AT.postProduzione({R,S,cam,Q,telefono,vignetta:GIOCO
   const q=parseFloat(Q.get('ora'));if(isFinite(q))window.ora(Math.max(6,Math.min(22,q)));else if(!GIOCO&&Q.get('riflessi')!=='0'&&Q.get('volo')!=='1')window.oraVera();else UI?.ora(11,ORA.testo(11))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);
 /* diagnostica e screenshot: window.posa(p,t,fov) mette la camera; window.pronto quando tutto è arrivato */
-window.scena=S;window.renderer=R;/* per gli strumenti di diagnostica */
+window.scena=S;window.renderer=R;if(Q.has('cottura'))window.COTTURA={THREE:T,S,R,cam,ctl,rp,AMB,AT,LUCI,CIELO,TERRA,sun,RIPIANI,INSIEME,pick,ombre,frame,inquadraOmbre,vista,estremi,rimetti(){tolti.forEach(o=>{o.visible=true});tolti=[]}};/* per gli strumenti di diagnostica */
 window.stato=()=>[cam.position.toArray(),ctl.target.toArray()];
 window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if(fov){cam.fov=fov;cam.updateProjectionMatrix()}ctl.update();rVista=null;   /* non è uno zoom: niente cammina() (giro 113) */
   inquadraOmbre();sporco=true};
@@ -829,7 +824,7 @@ window.MAPPA={
 /* ---------- avvio: descrizioni delle stanze (../stanze/<id>.js) e i loro testi, poi scan, oggetti e stanze realistiche ---------- */
 try{
   const cts=await Promise.all(AMBIENTI.map(id=>carica(`../stanze/${id}.js?v=${V}`).then(()=>DEF[id]?leggi(CONTENUTI(id),{cache:'no-store'}).catch(e=>{console.error(e);return null}):null)));
-  const moduli=await Promise.all(AMBIENTI.map(id=>REALISTICHE[id]&&DEF[id]?import(REALISTICHE[id]+'?v='+V).catch(e=>{console.error(id,e);return null}):null));
+  const moduli=COTTA?await COTTA.descrizioni(AMBIENTI):await Promise.all(AMBIENTI.map(id=>REALISTICHE[id]&&DEF[id]?import(REALISTICHE[id]+'?v='+V).catch(e=>{console.error(id,e);return null}):null));
   AMBIENTI.forEach((id,i)=>{const def=DEF[id];if(!def)return;
     /* stanza realistica: della descrizione disegnata restano posizione, porte, viste e riquadro "dentro"; muri, scan e oggetti li fa il modulo,
        salvo quelli che il modulo tiene (tieni: ['geo','oggetti'] nella zona forni, giro 56: rifatti solo muri e volta) */
@@ -850,8 +845,9 @@ try{
   const tappe=window.tappe=[],tappa=(...x)=>tappe.push([...x,Math.round(performance.now())]);   /* diagnostica: quando ogni stanza è costruita e pronta */
   const INTERO=new THREE.Group(),ATTESA=new THREE.Group();ATTESA.visible=false;S.add(INTERO,ATTESA);const fatte=new Set(),pausa=()=>new Promise(r=>setTimeout(r,20));
   async function costruisciStanza(id,respiro){const i=AMBIENTI.indexOf(id),a=AMB[id];if(!a||fatte.has(id))return;fatte.add(id);
-    const geo=a.def.geo?await leggi('../'+a.def.geo):null,torna=()=>usa(AMB[ID]);
-    try{usa(a);if(a.def.struttura)a.def.struttura(a.M);porte();if(geo)geo.parts.forEach(addPart);torna();if(respiro)await respiro();
+    const geo=a.def.geo&&!COTTA?await leggi('../'+a.def.geo):null,torna=()=>usa(AMB[ID]);
+    if(COTTA){try{usa(a);porte();torna();await COTTA.costruisci(a,{S,R,INTERO,AMB,RIPIANI,INSIEME,pick,zoneData:(b,n)=>{const c=cur;usa(b);const z=zoneData(n);usa(c);return z},lati:AT.preparaLati,mira:ctl.target});a.grp.visible=false}catch(e){console.error(id,e)}}
+    else{try{usa(a);if(a.def.struttura)a.def.struttura(a.M);porte();if(geo)geo.parts.forEach(addPart);torna();if(respiro)await respiro();
       usa(a);if(moduli[i])a.M.A=attrezziDi(a);if(a.def.oggetti)a.def.oggetti(a.M);torna();if(respiro)await respiro();
       usa(a);if(moduli[i])await realistica(a,moduli[i]);
     /* una stanza che si rompe non ferma la mappa: le altre si vedono lo stesso */
@@ -864,6 +860,7 @@ try{
     if(Q.get('pari')!=='0')AT.stessiIngredienti(a.grp);soloLuci(a,a.grp);a.grp.visible=true;if(Q.get('unisci')!=='0'){const [p,d]=unisciFermi(a);window.uniti=(window.uniti||'')+id+' '+p+'→'+d+' '}a.grp.visible=false;a.grp.updateMatrixWorld(true);
     /* i muri in comune tra due stanze (facciata alta del patio, arco) sono dell'edificio, non di una stanza: si vedono da subito (giro 114) */
     if(id!=='esterno')a.walls.forEach(w=>{if(w.copre&&w.copre.length>1){(window.tempoVisibile?ATTESA:INTERO).attach(w.me);w.me.userData.amb=a.id}});
+    }
     /* ciò che il motore si era segnato sui muri di confine e sulle porte si rifà con la stanza nuova; i muri già aperti restano aperti */
     const vecchi=CONFINI;CONFINI=null;INFISSI=null;Object.values(AMB).forEach(b=>b.walls.forEach(w=>{w.confine=w.presso=undefined}));
     tappa(id,'costruita');
@@ -875,7 +872,7 @@ try{
   if(GIOCO){Object.values(AMB).forEach(a=>{a.grp.visible=true});await GIOCO.avvia({THREE:T,S,R,cam,ctl,AMB,AT,ID,telefono,Q,fade,sporca,ombre,NASCOSTO,disegna:()=>rp?rp.render():R.render(S,cam),misure:size})}
   Object.values(AMB).forEach(a=>{a.grp.visible=a.id===PRIMA});
   /* i programmi si preparano per la passata vera (rp.prepara), non per lo schermo: metà dell'attesa della prima stanza era lavoro doppio (giro 111) */
-  prepara=rp?.prepara||(o=>{const v=o.visible;o.visible=true;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);o.visible=v;return p});
+  prepara=COTTA?async()=>{}:rp?.prepara||(o=>{const v=o.visible;o.visible=true;const p=o===S?R.compileAsync(S,cam):R.compileAsync(o,cam,S);o.visible=v;return p});
   size();AMB[PRIMA].pronta=true;
   /* apertura con la bozza (giro 149): tutto l'edificio in tinta unita, poi i materiali veri. Se il telefono ha già i programmi in memoria sono pronti in un attimo e la
      bozza non si vede: per questo si aspetta fino a 1,5 s prima di mostrarla */

@@ -93,7 +93,7 @@ document.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{menu(null);a
 /* vista esplosa (esplosa/, giro 197): un'altra pagina, che si carica solo se la si chiede. Qui c'è solo il pulsante: la mappa non pesa di più. Da fuori si va al Laboratorio */
 $('besplosa').onclick=()=>{menu(null);const v=document.createElement('div');v.id='velo-esplosa';document.body.append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity=1}));
   setTimeout(()=>{location.href='../esplosa/?modo=esplosa&stanza='+encodeURIComponent(!stanza||stanza==='esterno'?'laboratorio':stanza)},260);addEventListener('pageshow',()=>v.remove(),{once:true})};
-$('bintera').onclick=()=>open(location.pathname+'?stanza='+encodeURIComponent(stanza),'_blank','noopener');
+$('bintera').onclick=()=>open(location.pathname+'?stanza='+encodeURIComponent(stanza)+(typeof LEGGERA!=='undefined'&&LEGGERA?'&leggera=1':''),'_blank','noopener');
 
 /* ---------- ricerca: zone, ripiani, oggetti e stanze, dai testi della mappa ---------- */
 const campo=$('q'),esiti=$('esiti'),cerca=$('cerca');let trovati=[];

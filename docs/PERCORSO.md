@@ -926,3 +926,29 @@ Francesco, con cinque foto: «Banner ex convento appeso sul muro del Lab, nuovo 
 - **Luce del Laboratorio** ricalcolata con lo scaffale nuovo e ricucita sulle porte.
 - **Deposito e Studio** tengono le loro immagini di luce: ricalcolate, cambiavano solo di grana.
 - **Peso:** 673 pezzi, 1 683 000 triangoli (1 638 000), 115 programmi (116), sempre 10 texture al massimo. Nessun punto diverso con l'imitazione dell'iPhone; gatta, «prima e dopo» e vista esplosa provati. Da provare sull'iPhone vero.
+
+## Giro 201 — mappa leggera: lo stesso 3D con la luce già dipinta (29/12/2026)
+Francesco: nella Home del gestionale, sul fisso del convento, la mappa è ancora molto lenta, va a scatti e le stanze arrivano lentissime. Una prima versione a foto già pronte (si girava da una vista all'altra) è stata scartata: «voglio una mappa identica a quell'altra, esplorabile, navigabile».
+- **Misura:** l'80% del tempo di ogni fotogramma era il calcolo di luci, ombre e materiali; il resto dell'attesa era costruire le stanze e preparare oltre cento programmi. Le forme pesano poco.
+- **Cottura** (`tools/cottura/`): la mappa vera costruisce le stanze; `cuoci.js` toglie i triangoli che non si notano (2,5 mm dentro, 6 fuori), stende ogni pezzo su pagine da 4096 punti (xatlas) e ci disegna sopra **con i materiali e le luci della mappa stessa**: al posto della posizione sullo schermo ogni punto va al suo posto sulla pagina. `impacca.py` unisce i pezzi senza ruolo e comprime: forme meshoptimizer, immagini KTX2. Grana 5 mm nelle sale, 6,5 in patio e forni, 13 sulla facciata, poi cresce con la distanza.
+- **Luci:** esterno in 6 momenti (stesse soglie della Home del gestionale), le altre stanze giorno e notte. Si scarica solo quella che serve.
+- **`nuova/cotta.js`:** rimette i pezzi al loro posto nel motore di sempre. Muri che sfumano, lati, porte, zone, ripiani, oggetti da toccare, case e alberi che si abbassano davanti alla vista: tutto come prima.
+- **Chi la vede:** la mappa incorporata, su computer. Telefoni e pagina intera come prima; `?leggera=0` e `?leggera=1` per confrontare.
+- **Cosa si perde:** i riflessi lucidi che si muovono con la vista; la luce cambia a scatti invece che di continuo.
+- **Trappole:** three.js sceglie il formato BC7, che senza scheda grafica è lentissimo e pesa il doppio (forzato BC1/BC3); colore di schermo diretto, senza passaggio finale; muri pieni disegnati da pieni e trasparenti solo mentre sfumano; le ombre spente restavano «da rifare» e il motore ridisegnava senza sosta; i dati per copia degli alberi (`piede`) vanno letti per copia e non per vertice.
+
+## Giro 202 — partenza più lontana, fico con la chioma, dito libero nella mappa incorporata (30/12/2026)
+Francesco, dopo aver provato l'anteprima della mappa leggera dal telefono:
+- **Partenza più lontana** («già sfoca un po' con la facciata»): sullo schermo stretto entravano 19 metri e i muri cominciano a svanire sotto i 21–23. Ora la vista d'insieme dell'esterno si allontana finché ne entrano 29 (`DA_LONTANO` in `nuova/motore.js`), in tutte e due le mappe.
+- **Fico con le fronde** («al momento è spoglio come le ultime foto, ma mi piacerebbe che avesse la fronda»): supera la scelta del giro 200. Foglie larghe a cinque punte su ogni rametto, tre verdi, circa 18 mila triangoli in tutto (`fico()` in `prova/stanze/esterno.js`); stesso materiale dei rami, nessun programma nuovo.
+- **Cursore dell'ora coperto dalla ricerca:** nella mappa incorporata, sotto gli 860 punti di larghezza, i pulsanti stanno sotto la barra.
+- **Col dito si inclina la vista** anche nella mappa incorporata: tolto il blocco del giro 199, che lasciava lo scorrimento verticale alla pagina.
+- **Trappole della cottura:** porte e striscione nascosti con il loro muro venivano scartati come «solo ombra» (`infisso`), e un muro a metà della dissolvenza finiva tra i vetri: `piena()` ora rimette pieni anche i muri.
+
+## Giro 203 — mappa leggera: tetti, lampade e cavo (30/12/2026)
+Francesco, sull'anteprima: difetti sul tetto della zona forni («si spacca in due»), un cavo nero dalla cabina a spruzzo al soffitto, il faro della piazzola e il faretto del chiostro spenti.
+- **Tetto:** mentre svaniva si disegnavano insieme sopra e sotto dei solai, e sotto sono neri. Ora prima le facce dietro e poi quelle davanti, e i pezzi che nella mappa vera hanno una faccia sola ne hanno una anche qui (`una` in `impacca.py`, `forceSinglePass` in `cotta.js`).
+- **Lampade:** con `vertexNode` three.js ricava la posizione dei punti dalla pagina e non dal mondo, e i faretti veri (palo, patio, portone, arco) risultavano lontanissimi: la posizione giusta si dà con `contextNode` in `cuoci.js`. Neon e lampade che si accendono con l'ora: colore ed emissione si ricopiano dal materiale vero a ogni luce.
+- **Cavo:** era il filo del motore sopra la cabina, che saliva sul muro e finiva a mezz'aria. Ora scende dietro la cabina, in tutte e due le mappe.
+- **Altro:** spigoli dei gradini (le normali contano di più quando si tolgono triangoli), immagini a qualità 255, cespugli più pieni.
+- **Confronti:** sempre con `oraVera(h)` in tutte e due le mappe: `?ora=` usa un sole semplificato e le ombre non coincidono.

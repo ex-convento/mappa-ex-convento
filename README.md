@@ -68,4 +68,6 @@ Da incollare in un blocco HTML del sito (WordPress, Wix, Squarespace…):
 
 È una versione alleggerita (giro 199): costruisce subito solo l'esterno e le stanze quando servono; `&piena=1` per quella intera. C'è anche la ricerca: `&cerca=tornio` la apre già sul risultato. La luce segue l'ora vera di Grottaglie.
 
+**Mappa leggera (giro 201):** incorporata, su computer, la mappa usa le stanze già pronte di `cotta/`: le stesse forme, con luce, ombre e materiali dipinti sopra (`nuova/cotta.js`). Si gira, si entra, si cerca e si clicca come sempre, ma un computer vecchio deve solo disegnarle. `?leggera=0` torna al 3D completo, `?leggera=1` la usa anche a pagina intera. Quando cambia l'aspetto di una stanza va rifatta: `tools/cottura/cuoci.js`, poi `tools/cottura/impacca.py`.
+
 Per aprirla già su una stanza: `?embed=1&stanza=patio` (oppure `zona-forni`). La stessa cornice va bene anche per il gestionale.
