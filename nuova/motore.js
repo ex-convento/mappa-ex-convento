@@ -311,8 +311,16 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    se copre due stanze è il confine tra loro e segue confini() (giro 109); nella vista "Dentro" resta pieno.
    altro.appeso = non è un muro ma una cosa che sparisce con lui: si tocca, e non copre ciò che ha dietro (giardino, giro 165).
    userData.senzaOmbra = il pezzo non fa ombra (terreno, vetri) */
-function esterno(a,obj,copre=[],tetto=false,altro={}){obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=!o.userData.senzaOmbra;
-  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto,es:altro.es,davanti:altro.davanti,appeso:altro.appeso})})}
+function esterno(a,obj,copre=[],tetto=false,altro={}){const insieme=altro.es&&altro.davanti?[]:null;obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=!o.userData.senzaOmbra;
+  let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto,es:altro.es,davanti:altro.davanti,appeso:altro.appeso,soffitto:altro.soffitto,insieme});insieme?.push(w)})}
+/* stanza a cielo aperto con i palazzi attorno (def.cortile: [x0, x1, z0, z1], giro 209, Chiostro): un pezzo dell'esterno la copre se il suo ingombro sta tra la camera e uno dei cinque punti
+   del cortile (centro e angoli). Così si apre sempre la parte da cui si guarda, e solo quella, da qualunque angolo */
+let nFrame=0;const RG=new THREE.Ray(),pG=new THREE.Vector3(),qG=new THREE.Vector3();
+function ingombra(w,a){const [x0,x1,z0,z1]=a.def.cortile,P=a.cortileM??=[[(x0+x1)/2,(z0+z1)/2],[x0,z0],[x1,z0],[x0,z1],[x1,z1]].map(([x,z])=>a.grp.localToWorld(new THREE.Vector3(x,1,z)));
+  /* un palazzo (insieme) si apre tutto: se ne copre il cortile un pezzo, se ne vanno anche travi, finestre e pluviali, o resterebbero a mezz'aria */
+  if(w.insieme){const k=w.insieme;if(k.t!==nFrame){k.t=nFrame;k.si=k.some(q=>passaPer(q,P))}return k.si}return passaPer(w,P)}
+function passaPer(w,P){const B=w.bb??=new THREE.Box3().setFromObject(w.me);
+  return P.some(p=>{RG.origin.copy(cam.position);RG.direction.subVectors(p,cam.position);const d=RG.direction.length();RG.direction.divideScalar(d);return B.containsPoint(cam.position)||!!RG.intersectBox(B,qG)&&qG.distanceTo(cam.position)<d-.3})}
 /* quanta mappa entra nello schermo (metri, sul lato corto, al punto che la camera guarda): così telefono e computer
    si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
    Tetti e terrazze sfumano un po' prima dei muri (tetti: metri in più), tranne quando è attivo l'esterno */
@@ -569,7 +577,7 @@ function cammina(rPrima){const r=cam.position.distanceTo(ctl.target),dr=rPrima-r
   const dy=((st?.def.suolo?.(t.x,t.z)||0)+1.2-t.y)*Math.min(1,p*.3);   /* nel giardino il terreno non è a zero (giro 165) */
   /* la distanza tolta dallo zoom si restituisce per la parte camminata: la camera avanza insieme al punto guardato */
   t.x+=m[0];t.y+=dy;t.z+=m[1];cam.position.copy(t).addScaledVector(pD,-(r+dr*w));sporco=true}
-function frame(t){
+function frame(t){nFrame++;
   if(telefono){const d=cam.position.distanceTo(ctl.target),k=inside?1:Math.max(0,Math.min(1,(22-d)/8));if(Math.abs(k-aoForza.value)>.01)aoForza.value=k}
   if(coperto!==copertoV){const d=copertoV-coperto;coperto=Math.abs(d)<1?copertoV:coperto+d*.22;sposta()}
   if(anim){sporco=true;let k=Math.min(1,(t-anim.s)/900);k=k<.5?2*k*k:1-(-2*k+2)**2/2;
@@ -596,13 +604,16 @@ function frame(t){
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;let aperta=false;
     a.walls.forEach(w=>{
       if(w.copre){let op;
-        if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
+        /* soffitto (giro 209): il pezzo resta, e si apre solo guardando la sua stanza da più in alto di tanti metri */
+        if(w.tetto==='soffitto')op=!inside&&w.copre.includes(cur.id)&&cam.position.y>w.soffitto?kMio:1;
+        else if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
         else if(w.tetto==='muro'&&w.copre.length>1&&CONFINI.length)op=confineDi(w).k;
         else if(w.tetto==='muro'){const [e0,e1]=w.es||(w.es=estremi(w.me)),mx=(e0.x+e1.x)/2,mz=(e0.z+e1.z)/2;
           const mio=w.copre.includes(cur.id)||!!w.davanti?.includes(cur.id);
           op=w.copre.some(id=>qui.includes(id))||w.me.userData.aTerra&&!lato?1:   /* strada, scarpate e muretto del vicolo (aTerra): dall'alto non coprono niente, e sparendo a tratti la strada restava tagliata (giro 170) */
             (mio?[...w.copre,cur.id]:w.davanti?[]:w.copre).some(id=>{const c=centro(AMB[id]),ax=mx-c.x,az=mz-c.z,bx=cam.position.x-c.x,bz=cam.position.z-c.z;return(ax*bx+az*bz)/((Math.hypot(ax,az)*Math.hypot(bx,bz))||1)>0.3})?(mio?kMio:kEst):1}
         else op=w.tetto?(high&&!lato?0.04:kTet):kEst;
+        if(cur.def.cortile&&cur.LATI?.length&&a!==cur&&op>kMio&&!inside&&!qui.includes(cur.id)&&!w.me.userData.aTerra&&ingombra(w,cur))op=kMio;
         fade(w.me,op);svanisci(w.me,op<=0.05&&[].concat(w.me.material)[0].opacity<=0.05);return}
       const wx=w.c.x-ox,wz=w.c.z-oz,wl=Math.hypot(wx,wz)||1,d=(wx*cx+wz*cz)/(wl*cl);
       let via=!inside&&!within&&d>0.3&&cl>0.35*lc.y;

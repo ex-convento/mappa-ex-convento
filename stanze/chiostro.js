@@ -16,6 +16,7 @@ registraStanza({
   etichette:{},
   viste:{insieme:[[12,38,4.1],[1.2,.8,-1.7]],alto:[[1.4,28,-1.2],[1.4,0,-1.21]],occhio:[-2.9,1.6,.2]},
   dentro:p=>p.x>-8.7&&p.x<8.6&&p.z>-5.5&&p.z<3.3&&p.y<6,
+  cortile:[-3,6.2,-5,.4],
   ombra:{left:-11,right:11,top:9,bottom:-9},
   oggetti(M){M.comune=M}
 });

@@ -56,6 +56,7 @@ for x, y, w, h in CARTE:
     if ok.mean() < .05: print('carta quasi tutta coperta', x, y, file=sys.stderr); ok = a[..., 7] > .3
     g, o1 = sfuma(a[..., :3], ok, 1.0, (0, 1)); e, _ = sfuma(a[..., 3:6], ok, 1.6, (0, 1)); f, _ = sfuma(a[..., 6:7], ok, .55, (0, 1)); v, _ = sfuma(a[..., 8:9], ok, .8, (0, 1))
     b = riempi(np.concatenate([giorno(g) * .7, accanto(sera(e), v), np.repeat(f, 3, 2)], -1), o1, (0, 1))
+    if (~o1).any(): b = np.where(o1[..., None], b, sfuma(b, np.ones(o1.shape, bool), 5, (0, 1))[0])   # dove non si è calcolato (sopra le volte, che si aprono) niente righe (giro 209)
     b = np.pad(b, ((1, 1), (1, 1), (0, 0)), mode='edge')   # un punto di margine: la lettura sfumata non pesca dalla carta accanto
     for k in range(3): im[k * H + y - 1:k * H + y + h + 1, x - 1:x + w + 1] = b[..., k * 3:k * 3 + 3]
 np.save(D + '/carta.npy', im.astype(np.float32))   # per tools/cuci_porte.py
