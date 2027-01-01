@@ -40,7 +40,7 @@ def riempi(x, ok, assi, giri=400):
         nuovo = ~ok & (n > 0); x[nuovo] = s[nuovo] / n[nuovo][:, None]; ok |= nuovo
     return x
 lum = lambda x: (x @ LU)[..., None]
-TINTA = .3   # quanto resta del colore dei rimbalzi di giorno: come il bilanciamento del bianco di una fotocamera, che toglie quasi tutto il rosso del patio
+TINTA = c.get('tinta', .3)   # quanto resta del colore dei rimbalzi di giorno: come il bilanciamento del bianco di una fotocamera, che toglie quasi tutto il rosso del patio
 BIANCO = (P[P[:, 7] > .8][:, :3]).mean(0); BIANCO = BIANCO / (BIANCO @ LU)
 def giorno(x):
     l = np.maximum(lum(x), 1e-6); v = 1 - np.exp(-l * K); t = np.clip(x / l / (1 + (BIANCO - 1) * .7), .2, 3); t = 1 + (t - 1) * TINTA; return t / lum(t) * v
@@ -61,7 +61,7 @@ for x, y, w, h in CARTE:
 np.save(D + '/carta.npy', im.astype(np.float32))   # per tools/cuci_porte.py
 # granello finissimo contro le righe nelle sfumature lunghe
 im = np.clip(im, 0, 1) * 255 + np.random.default_rng(1).uniform(-.5, .5, im.shape)
-Image.fromarray(im.round().clip(0, 255).astype(np.uint8)).save(OUT + '/%s_luce.webp' % NOME, quality=93, method=6)
+Image.fromarray(im.round().clip(0, 255).astype(np.uint8)).save(OUT + '/%s_luce.webp' % NOME, quality=97 if 'tinta' in c else 93, method=6)
 q = Q.reshape(NY, NZ, NX, 9); ok = q[..., 7] > .72
 s, o1 = sfuma(np.concatenate([lum(q[..., :3]), lum(q[..., 3:6]), q[..., 6:7]], -1), ok, .7, (0, 1, 2)); s = riempi(np.where(ok[..., None], s, 0), ok, (0, 1, 2))
 v = np.stack([1 - np.exp(-s[..., 0] * K), np.sqrt(s[..., 1] * 4 * KS), s[..., 2]], -1)

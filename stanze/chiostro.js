@@ -2,10 +2,10 @@
    Il chiostro tra la chiesa e l'ala degli Istituti: cortile con il pozzo, porticato su tre lati, muro in pietra della chiesa con la nicchia.
    Solo da vedere. I TESTI stanno in contenuti/chiostro.json, le misure in docs/stanze/chiostro.md.
    Coordinate dello scan (30 dicembre 2026, app 3D Model Anything): metri, pavimento a 0. −z è il muro della chiesa, +x il lato verso lo Studio,
-   +z il lato della porta antincendio e della scala, −x il lato verso la facciata laterale. Nella mappa è girato di 90°: x mappa = −23,9 − z; z mappa = x − 8. */
+   +z il lato della porta antincendio e della scala, −x il lato verso la facciata laterale. Nella mappa è girato di 90°: x mappa = −23,9 − z; z mappa = x − 8,25. */
 registraStanza({
   id:'chiostro',
-  posizione:{x:-23.9,z:-8,rot:-Math.PI/2},
+  posizione:{x:-23.9,z:-8.25,rot:-Math.PI/2},
   centro:[1.4,-1.7],
   doors:[
     {id:'Porta1',p:[7.9,1.1,-5.4],w:1,h:2.2,wall:'verso lo Studio'},

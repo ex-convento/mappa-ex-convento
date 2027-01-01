@@ -67,4 +67,4 @@ Facciata e chiesa, giro 195: `esterno_portale.webp` e `_ril` (non scaricate) dal
 
 Ala e Laboratorio, giro 200: `esterno_ala.webp` e `_ril` (non scaricate) dalle foto di Francesco del 29 dicembre 2026, con `tools/ala_da_foto.py`; `lab_striscione.webp` (striscione dell'associazione e travi scritte dello scaffale), con `tools/striscione_da_foto.py`. Le foto non sono nel progetto.
 
-Chiostro, giro 204: `chiostro_*.webp` (non scaricate) dalle foto dello scan di Francesco del 30 dicembre 2026, con `tools/chiostro/cuoci.py`. Le foto non sono nel progetto.
+Chiostro, giro 206: `chiostro_luce*.webp` calcolate con `tools/luce_sala.js`. Divano: `prova/modelli/divano/`, da "Leather Sofa" di alexguerreros (https://sketchfab.com/3d-models/leather-sofa-812492013524436788d827e100f935f8), CC BY 4.0, portato a due posti e tinto di marrone con `tools/divano.py`.
