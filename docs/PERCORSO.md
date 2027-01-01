@@ -994,3 +994,10 @@ Francesco: «un'applicazione che mi dia la possibilità di arredarlo io o gli al
 
 ## Giro 208 — le proposte della sala Lab si salvano da sole (1/1/2027)
 Francesco: «ho paura che il link si perda». Ora ogni proposta si salva da sola anche in un Foglio Google, e con «Manda ai soci» entra in un elenco dentro la pagina. Il link resta, ma non serve più. Le proposte fatte prima entrano nell'archivio alla prima riapertura della pagina. Come funziona: `docs/PROPOSTE-LAB.md`.
+
+## Giro 209 — sala Lab: si vede oltre le porte (1/1/2027)
+Francesco: «che si veda attraverso le porte un poco di deposito, un poco di patio», senza appesantire la pagina.
+- **Solo quello che si vede:** 37 mila triangoli su circa 300 mila, scelti guardando da 1.200 punti per porta; una sola immagine per luce. 0,9 MB in più, caricati dopo la sala; altri 0,35 con la luce di sera. Le stanze intere pesavano 17 MB.
+- **Anche lo Studio dalla P4,** altrimenti restava l'unica porta con il muro finto.
+- **Dentro il vano e basta:** lo sfondo si disegna solo dove c'è la porta (stencil), così dall'alto non spunta attorno alla sala. Non si sceglie e non si sposta.
+- Se il telefono è vecchio o manca la rete, restano i fondi in tinta di prima. Strumenti in `tools/arreda/`.

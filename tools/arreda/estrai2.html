@@ -1,0 +1,12 @@
+<!DOCTYPE html><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';import {MeshoptDecoder as D} from 'three/addons/libs/meshopt_decoder.module.js';
+const ST=new URLSearchParams(location.search).get('s');const R=new THREE.WebGLRenderer();const L=new KTX2Loader().setTranscoderPath('./three/examples/jsm/libs/basis/').detectSupport(R);
+Object.assign(L.workerConfig,{dxtSupported:false,bptcSupported:false,astcSupported:false,etc2Supported:false,etc1Supported:false,pvrtcSupported:false});
+window.img=async(n)=>{const b=await(await fetch('cotta/'+ST+'-'+n+'.ktx2')).arrayBuffer();const t=await new Promise((o,x)=>L.parse(b,o,x));const m=t.mipmaps[0],c=new OffscreenCanvas(m.width,m.height);c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(m.data.buffer,m.data.byteOffset,m.width*m.height*4),m.width,m.height),0,0);
+ const bl=await c.convertToBlob({type:'image/png'});const u=new Uint8Array(await bl.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+window.geo=async()=>{await D.ready;const J=await(await fetch('cotta/'+ST+'.json')).json(),b=new Uint8Array(await(await fetch('cotta/'+ST+'.bin')).arrayBuffer());
+ return J.pezzi.map(p=>{const P=new Uint8Array(p.nv*p.pv),X=new Uint8Array(p.nv*4),N=new Uint8Array(p.ni*p.bi);const s=a=>b.subarray(a[0],a[0]+a[1]);D.decodeVertexBuffer(P,p.nv,p.pv,s(p.p));D.decodeVertexBuffer(X,p.nv,4,s(p.x));D.decodeIndexBuffer(N,p.ni,p.bi,s(p.i));
+  const q=p.pv===16?new Float32Array(P.buffer):new Uint16Array(P.buffer),sc=p.pv===16?1:p.s,o=p.o||[0,0,0],pos=[],st=[];for(let i=0;i<p.nv;i++){pos.push(+(o[0]+q[i*4]*sc).toFixed(5),+(o[1]+q[i*4+1]*sc).toFixed(5),+(o[2]+q[i*4+2]*sc).toFixed(5));st.push(q[i*4+3])}
+  return{pos,st,uv:[...new Uint16Array(X.buffer)],idx:[...(p.bi===2?new Uint16Array(N.buffer):new Uint32Array(N.buffer))].slice(p.lod[0][0],p.lod[0][0]+p.lod[0][1]),vetro:p.vetro,foglia:p.foglia,sfuma:p.sfuma,casella:p.casella,ud:p.ud,nome:p.nome,una:p.una}})};
+window.ok=1</script>

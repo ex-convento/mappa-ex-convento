@@ -12,6 +12,7 @@ import {TIPI,ESISTENTI} from './catalogo.js';
 import './catalogo2.js';
 import {VERI,DATI} from './veri.js';
 import {fondi,ombra,caricaPietre} from './oggetti.js';
+import {oltre} from './oltre.js';
 const PI=Math.PI,V3=THREE.Vector3;
 /* muri: origine, direzione, verso la stanza, rotazione di ciò che ci sta appeso, lunghezza */
 export const MURI={S:{o:[-5.95,-2.447],u:[1,0],n:[0,1],r:0,l:10.285,h:3.1,nome:'parete degli stampi'},N:{o:[5.95,2.447],u:[-1,0],n:[0,-1],r:PI,l:11.9,h:3.1,nome:'parete degli attrezzi'},E:{o:[4.335,-2.449],u:[.3131,.9497],n:[-.9497,.3131],r:-1.2523,l:5.157,h:3.05,nome:'parete in fondo'},O:{o:[-5.945,2.449],u:[0,-1],n:[1,0],r:PI/2,l:4.898,h:3.4,nome:'parete dei torni'}};
@@ -22,7 +23,7 @@ const MURO_LIBERO=[['N','la porta P1',8.97,9.97,0,2.2],['N','la porta P2',2.23,3
 const byte=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,arr=(n,k=1000)=>Math.round(n*k)/k;
 
 export async function crea(canvas,{avanza=()=>{},scelto=()=>{},mosso=()=>{},toccato=()=>{},base='img/'}={}){
-  const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
+  const R=new THREE.WebGLRenderer({canvas,antialias:true,stencil:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;
   const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.05,60),ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.14;ctl.maxPolarAngle=1.62;
   const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
@@ -79,11 +80,13 @@ export async function crea(canvas,{avanza=()=>{},scelto=()=>{},mosso=()=>{},tocc
   /* ---------- luce ---------- */
   let notte=false,da=true;const sporca=(omb)=>{da=true;if(omb)R.shadowMap.needsUpdate=true};
   function luci(){const n=notte;cielo.intensity=n?1.15:2;cielo.color.set(n?0xffdcae:0xfff6e8);cielo.groundColor.set(n?0x9a7448:0xcdb48e);sole.intensity=n?1.3:1;sole.color.set(n?0xffd9a0:0xfff3de);riemp.intensity=n?.45:.75;riemp.color.set(n?0xffcf94:0xfff4e4);S.environmentIntensity=n?.22:.34;SO.opacity=n?.42:.3;S.background=new THREE.Color(n?0x1d1a18:0xe7e0d2);FO.forEach(m=>m.material.color.set(n?m.userData.n:m.userData.g))}
-  async function sera(v){if(v&&!T.notte0)await luceFile('notte');notte=v;const l=v?'notte':'giorno';MT.forEach((m,n)=>{m.map=T[l+n]});MV.map=MF.map=T[l+3];VO.map=VT.map=VF.map=T[l+'V'];for(const k in T)if(!k.startsWith(l))T[k].dispose();luci();pavimento(true);sporca()}
+  async function sera(v){if(v&&!T.notte0)await luceFile('notte');notte=v;const l=v?'notte':'giorno';MT.forEach((m,n)=>{m.map=T[l+n]});MV.map=MF.map=T[l+3];VO.map=VT.map=VF.map=T[l+'V'];await OLTRE?.luce(l).catch(()=>{});for(const k in T)if(!k.startsWith(l))T[k].dispose();luci();pavimento(true);sporca()}
   /* ---------- muri che spariscono ---------- */
   const via={N:()=>cam.position.z>2.46,S:()=>cam.position.z<-2.46,O:()=>cam.position.x<-5.96,E:()=>(cam.position.x-4.335)*.9497-(cam.position.z+2.449)*.3131>.02,V:()=>cam.position.y>2+Math.sqrt(Math.max(0,7.67-Math.min(6.2,cam.position.z**2)))-.02};
-  const nascosti={};function muri(){for(const k in via)nascosti[k]=via[k]();FISSI.forEach(g=>{g.visible=!nascosti[g.userData.w]});FO.forEach(m=>{m.visible=!nascosti[m.userData.w]&&!nascosti.V});for(const h of OGG.values())h.o.visible=!h.tolto&&!(h.posto.m&&nascosti[h.posto.m])}
+  const nascosti={};function muri(){for(const k in via)nascosti[k]=via[k]();OLTRE?.muri(nascosti);FISSI.forEach(g=>{g.visible=!nascosti[g.userData.w]});FO.forEach(m=>{m.visible=!nascosti[m.userData.w]&&!nascosti.V});for(const h of OGG.values())h.o.visible=!h.tolto&&!(h.posto.m&&nascosti[h.posto.m])}
   ctl.addEventListener('change',()=>{const t=ctl.target;t.set(Math.min(5.4,Math.max(-5.6,t.x)),Math.min(2.8,Math.max(0,t.y)),Math.min(2.3,Math.max(-2.3,t.z)));muri();sporca()});
+  /* ---------- oltre le porte, a sala già pronta ---------- */
+  let OLTRE=null;const oltrePorte=()=>oltre(S,base).then(async o=>{OLTRE=o;for(const m of FO.splice(0))if(m.userData.w==='E')FO.push(m);else if(m.userData.w==='O'){/* resta solo per la finestrella sopra la P4 */m.scale.y=.5;m.position.y=3.6;FO.push(m)}else S.remove(m);if(notte)await o.luce('notte');muri();sporca()}).catch(e=>console.warn('oltre le porte',e));
   /* ---------- camera ---------- */
   const fovDi=f=>{const a=cam.aspect;return a>=1.5?f:Math.min(86,2*Math.atan(Math.tan(f*PI/360)*Math.min(1.75,1.5/a))*180/PI)};let volo=null,ora='spaccato';
   const misura=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=fovDi(cam.userData.f||50);cam.updateProjectionMatrix();sporca()};new ResizeObserver(misura).observe(canvas);
@@ -173,4 +176,4 @@ export async function crea(canvas,{avanza=()=>{},scelto=()=>{},mosso=()=>{},tocc
     foto(w=1280,h=800){const v=[cam.aspect,cam.fov,R.getPixelRatio()],b=bordo.visible;bordo.visible=false;R.setPixelRatio(1);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=fovDi(cam.userData.f||50);cam.updateProjectionMatrix();muri();R.shadowMap.needsUpdate=true;R.render(S,cam);const u=canvas.toDataURL('image/jpeg',.86);bordo.visible=b;[cam.aspect,cam.fov]=v;R.setPixelRatio(v[2]);misura();return u},
     modello,disegna(){muri();cornice();R.render(S,cam);da=false}};
   function giro(){requestAnimationFrame(giro);if(volo){const k=Math.min(1,(performance.now()-volo.t0)/800),e=k*k*(3-2*k);cam.position.lerpVectors(volo.p0,volo.p,e);ctl.target.lerpVectors(volo.q0,volo.q,e);cam.fov=volo.f0+(volo.F-volo.f0)*e;cam.updateProjectionMatrix();muri();da=true;if(k===1)volo=null}ctl.update();if(da){cornice();R.render(S,cam);da=false}}
-  misura();luci();pavimento(true);vista('spaccato',true);aggiorna();if(!new URLSearchParams(location.search).has('fermo'))giro();return API}
+  misura();luci();pavimento(true);vista('spaccato',true);aggiorna();if(!new URLSearchParams(location.search).has('fermo'))giro();API.oltre=oltrePorte();return API}
