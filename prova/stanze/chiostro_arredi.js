@@ -1,6 +1,7 @@
 /* Oggetti del Chiostro (giri 206 e 209): porta antincendio e porte, scala, davanzali, pozzo, nicchia con il vaso, rocchi, vasi, panche, pluviali, lampade, infissi alti.
    Posti e misure dallo scan, forme rifatte. Il divano è un modello di Sketchfab (prova/modelli/divano, crediti in prova/texture/FONTI.md) */
-export default function(M,{LUCE,FIN,SACRO,NIC,FARETTI,ROSSO}){
+const nicchia=await import('./chiostro_nicchia.js'+new URL(import.meta.url).search);
+export default function(M,{LUCE,FIN,SACRO,FARETTI}){
 const {THREE,S,TSL:T,metti,pezzi,modello}=M,{vec3,mix,smoothstep,float:float_}=T,N=T.mx_noise_float,W=T.positionWorld,
   {OE,OI,OM,EE,EI,EM,SE,SI,SM,CH,CO,CS,TERR,AO,ASX,AE,AS,HC,VE,SC,ARCHI,PORT1,PORT2}=LUCE;
 const MARMO={c:0xd6cbb8,r:.42,u:.35,p:.35},SCALINO={c:0xc9b69a,r:.45,u:.4,p:.3},ALZATA={c:0xe9e3d6,r:.8,u:.4,p:.2},BATT={c:0x9c8b74,r:.6,u:.5,p:.5},LEGNO={c:0x50342a,r:.42,u:.4,p:.25,g:[.55,0,0]},LEGNOS={c:0x3a251d,r:.5,u:.4,p:.2,g:[.5,0,0]},PANCA={c:0x5f4133,r:.55,u:.6,p:.4,g:[.6,0,0]},
@@ -91,16 +92,8 @@ const POZZO=[],cx=-1.33,cz=-1.255;
   /* base di colonna rovesciata, con la pianta; mattone e legnetto */
   q.t([[.198,0],[.205,.045],[.193,.10],[.168,.125],[.176,.165],[.165,.215],[.10,.245],[0,.25]],SASSO,-.49,.212,cz,1,{seg:26});q.b(.12,.035,.09,COTTO,-1.62,.213,-.36,[.4,0,0],.004);q.b(.34,.02,.05,{c:0x6b5a48,r:.9,g:[.6,0,0]},-.78,.275,-.75,[.9,0,0]);POZZO.push(q.mesh())}
 
-/* ---------- nicchia: mensola a gradini e vaso con gli anelli (foto 21, 24, 38) ---------- */
-{const p=pezzi(),c=(NIC[0]+NIC[1])/2,z=CH-.13,R={c:0x54291b,r:.5,u:.5,p:.35},R2={c:0x3f1d13,r:.55,u:.5,p:.3},B={c:0xe6e2dc,r:.22,u:.25,p:.12},Y=1.444;
-  /* piedistallo: zoccolo, guscio, dado con le baccellature, collarino, piano a due gradini */
-  p.b(.47,.050,.285,R,c,Y,z,[0,0,0],.007);p.b(.435,.026,.262,R,c,Y+.050,z,[0,0,0],.010);p.b(.36,.165,.215,R2,c,Y+.076,z,[0,0,0],.004);
-  for(let i=0;i<7;i++)p.c(.0185,.135,R,c-.147+i*.049,Y+.091,z+.104,{seg:12});[1,-1].forEach(s=>{for(let i=0;i<4;i++)p.c(.0185,.135,R,c+s*.176,Y+.091,z-.075+i*.049,{seg:12})});
-  p.b(.385,.018,.236,R,c,Y+.241,z,[0,0,0],.006);p.b(.415,.028,.255,R,c,Y+.259,z,[0,0,0],.009);p.b(.44,.024,.272,R,c,Y+.287,z,[0,0,0],.006);
-  /* vaso: corpo bianco marmorizzato di rosa, collo stretto con il labbro */
-  const y=Y+.311,CORPO={c:0xd9c8c2,r:.2,u:.8,p:.1};p.t([[0,0],[.050,0],[.054,.006],[.052,.014],[.060,.026],[.072,.046],[.0795,.072],[.079,.096],[.071,.122],[.057,.148],[.044,.170],[.036,.190],[.0325,.210],[.0325,.226],[.038,.242],[.041,.249],[.038,.252],[.030,.246],[.027,.225],[0,.215]],CORPO,c,y,z,1,{seg:40});
-  const an=(x,yy,rx,ry,a=0,b=6.283,r=.0066)=>{const n=40,L=[];for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;L.push([c+x+rx*Math.cos(t),yy+ry*Math.sin(t),z+.002*Math.sin(t*3)])}p.tubo(L,r,B,n*2)};
-  an(0,2.216,.047,.052);an(0,2.070,.073,.086,-.85,Math.PI+.85);[1,-1].forEach(s=>{an(s*.086,1.987,.045,.047);an(s*.083,1.852,.021,.029)});[[0,2.166],[.060,2.023],[-.060,2.023]].forEach(([x,yy])=>p.agg(new THREE.SphereGeometry(.0125,14,10),B,c+x,yy,z));SACRO.push(p.mesh())}
+/* ---------- nicchia con il piedistallo e il vaso (chiostro_nicchia.js) ---------- */
+nicchia.default(M,{CH,SACRO,rum});
 /* toccandoli si apre la scheda. Il materiale è tutto loro: l'evidenziazione colora il materiale, e con quello in comune si tingeva di rosso ogni oggetto della stanza (giro 209) */
 [['pozzo',POZZO,[2.3,.6,2.3]],['nicchia',SACRO,[1.3,2.2,.5]]].forEach(([k,L,sz])=>{const suoi=new Map();L.forEach(o=>{if(!suoi.has(o.material))suoi.set(o.material,o.material.clone());o.material=suoi.get(o.material)});M.selezionabile?.({traverse:f=>L.forEach(f)},{k,sz})});
 
@@ -137,15 +130,13 @@ const POZZO=[],cx=-1.33,cz=-1.255;
   /* due capitelli rotti, ridotti a sassi */
   const sasso=(w,h,d,x,y,z,seme)=>{const g=new THREE.SphereGeometry(1,40,28),q=g.attributes.position,e=v=>Math.sign(v)*Math.abs(v)**.55;for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),Z=q.getZ(i),k=1+rum(X*1.6+seme,Y*1.6,Z*1.6)*.20+rum(X*4+seme,Y*4,Z*4)*.09+rum(X*11,Y*11+seme,Z*11)*.03;q.setXYZ(i,e(X)*w/2*k,Math.max(-.48,e(Y)*.5*k)*h,e(Z)*d/2*k)}g.computeVertexNormals();metti(S,g.translate(x,y+h*.48,z),PIETRA)};
   sasso(.30,.40,.31,2.66,.0,-5.18,31);sasso(.28,.29,.30,2.70,.0,-4.70,47);
-  /* lastrone di cemento contro la chiesa: chiaro e macchiato sopra, muschio sul bordo e sui fianchi */
-  const CEM=new THREE.MeshStandardNodeMaterial({roughness:.95});{const n=N(W.mul(1.6)).toVar(),n2=N(W.mul(6.5)).toVar(),f=N(W.mul(40)).toVar(),su_=smoothstep(.5,.9,T.normalWorld.y),L=M.posStanza,orlo=smoothstep(.16,.0,T.min(T.min(L.x.sub(.09),float_(2.39).sub(L.x)),float_(-4.32).sub(L.z)).add(n2.mul(.05)));
-    CEM.colorNode=T.vec4(mix(mix(mix(vec3(.47,.455,.415),vec3(.585,.57,.53),smoothstep(-.35,.5,n.add(n2.mul(.5)))),vec3(.30,.285,.245),smoothstep(.15,.6,n2.add(n.mul(.4)).add(f.mul(.2)))),vec3(.085,.10,.03),T.max(su_.oneMinus().mul(.75),orlo.mul(.9)).mul(smoothstep(-.45,.25,n2.add(f.mul(.6))))).mul(f.mul(.06).add(1)),1);CEM.normalNode=T.bumpMap(f.mul(.0022).add(n2.mul(.003)))}CEM.userData.riflette=[.5,.48,.44];
-  {const g=new THREE.BoxGeometry(2.3,.335,1.10,28,4,14),q=g.attributes.position;for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),Z=q.getZ(i),b=Math.max(0,Math.abs(X)-1.10)+Math.max(0,Z-.50);q.setXYZ(i,X+rum(X*3,Y*6,Z*3)*.010*(Math.abs(X)>1.14?1:0),Y+rum(X*2.3+3,7,Z*2.3)*.006+(Y>.16?-b*.16:0),Z+(Z>.54?rum(X*4+2,Y*7,1)*.012:0))}g.computeVertexNormals();metti(S,M.uvMetri(g.translate(1.24,.1675,-4.87)),CEM)}
+  /* il rialzo di pietra e calce contro la chiesa (chiostro_nicchia.js) */
+  nicchia.rialzo(M,{CH,rum});
   const P=pezzi(),L={c:0x6d5a45,r:.95,u:.9,g:[.7,0,0]},L2={c:0x54453a,r:.96,u:1,g:[.6,0,0]};[-4.53,-4.72,-4.91,-5.10,-5.28].forEach((z,i)=>P.b(i===0?.72:1.10,.022,.105,i%2?L2:L,i===0?3.61:3.42,.145,z,[i===0?.02:0,0,0],.003));[2.95,3.42,3.88].forEach(x=>P.b(.095,.078,.84,L2,x,.065,-4.9,[0,0,0],.004));[-4.53,-4.9,-5.28].forEach(z=>P.b(1.10,.022,.10,L,3.42,.042,z,[0,0,0],.003));
   /* schegge di legno marcio cadute davanti */
   for(let i=0;i<9;i++)P.b(.16+.05*(i%3),.010,.030+.008*(i%2),i%2?L:L2,2.96+i*.055,.002+.012*(i%4),-4.44+.022*(i%5),[.35*Math.sin(i*2.1),.10*Math.sin(i),.10*Math.cos(i*3)]);
   /* bottiglia di terracotta sullo spigolo del lastrone */
-  P.t([[0,0],[.050,.001],[.056,.012],[.058,.06],[.0575,.125],[.052,.150],[.036,.170],[.021,.182],[.0165,.198],[.017,.214],[.021,.226],[.0215,.233],[.018,.235],[.014,.228],[.0125,.21],[0,.205]],COTTO,2.28,.335,-5.16,1,{seg:32});P.mesh()}
+  P.t([[0,0],[.050,.001],[.056,.012],[.058,.06],[.0575,.125],[.052,.150],[.036,.170],[.021,.182],[.0165,.198],[.017,.214],[.021,.226],[.0215,.233],[.018,.235],[.014,.228],[.0125,.21],[0,.205]],{c:0xb98b72,r:.86,u:.55,p:.35},2.325,.2475,-5.28,1,{seg:32});P.mesh()}
 
 /* ---------- vasi sui davanzali ---------- */
 {const V=pezzi(),G=[[.10,0],[.165,0],[.172,.02],[.165,.045],[.215,.08],[.272,.16],[.297,.235],[.290,.28],[.255,.34],[.222,.385],[.235,.41],[.257,.44],[.245,.45],[.212,.425],[.20,.39],[.18,.30],[0,.29]];

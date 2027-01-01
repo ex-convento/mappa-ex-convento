@@ -3,7 +3,7 @@
    riferimento: pavimento, intonaco, pietra e lastre sono quelli delle altre stanze. Coordinate e porte in stanze/chiostro.js, stime in docs/stanze/chiostro.md */
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 const LUCE=await import('./chiostro_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search),
-  arredi=(await import('./chiostro_arredi.js'+new URL(import.meta.url).search)).default;
+  arredi=(await import('./chiostro_arredi.js'+new URL(import.meta.url).search)).default,{FORO}=await import('./chiostro_nicchia.js'+new URL(import.meta.url).search);
 const {OE,OI,OM,EE,EI,EM,SE,SI,SM,CH,CO,CS,IMP,TERR,AO,ASX,AE,AS,HC,HO,HE,VE,SC,ARCHI,PORT1,PORT2,quota,quotaV}=LUCE;
 /* le lampade vere (giro 209): quadrati di vetro incassati nel muro in fondo al portico, a mezzo metro da terra, trovati raddrizzando le foto dello scan: x, z (7 cm dentro il muro: il conto le porta
    3 cm fuori), direzione, forza, altezza. Due stanno dietro le panche. L'ultima è la plafoniera del vestibolo. Le legge da qui anche tools/luce_sala.js */
@@ -32,19 +32,28 @@ const intonaco=texture('lab_intonaco_nor.webp',{metri:1.6,srgb:false}),rilievo=T
 const calce=()=>{const m=new THREE.MeshStandardNodeMaterial({roughness:.95,side:THREE.DoubleSide});m.colorNode=muroC;m.normalNode=rilievo;return m};
 const MURO=calce(),MUROV=calce();   /* MUROV: sguinci e spigoli, che non hanno una carta di luce e la prendono dal volume */
 /* muro di conci: filari di tufo con i giunti di malta. fila e lungo in metri; col: tre colori; rovina 0–1: quanto la faccia è mangiata dal tempo */
-const conci=(fila,lungo,col,{rovina=float(0),giunti=.35,seme=500}={})=>{const n=N(W.mul(.55)).toVar(),n2=N(W.mul(4)).mul(.6).add(N(W.mul(13)).mul(.5)).toVar(),fine=N(W.mul(46)).toVar(),
+const conci=(fila,lungo,col,{rovina=float(0),giunti=.35,seme=500,pori=1}={})=>{const n=N(W.mul(.55)).toVar(),n2=N(W.mul(4)).mul(.6).add(N(W.mul(13)).mul(.5)).toVar(),fine=N(W.mul(46)).toVar(),
     y=UV.y.add(N(vec3(UV.x.mul(.9),UV.y.mul(.9),3)).mul(.035)).div(fila).toVar(),r=y.floor().toVar(),largo=T.hash(r.add(seme)).mul(.5).add(.75),x=UV.x.div(float(lungo).mul(largo)).add(T.hash(r.add(seme+91)).mul(7)).toVar(),id=T.hash(x.floor().add(r.mul(57)).add(seme+4000)).toVar(),
     d=T.min(T.min(y.fract(),y.fract().oneMinus()).mul(fila),T.min(x.fract(),x.fract().oneMinus()).mul(lungo)).add(n2.mul(.005)),giunto=smoothstep(.016,.004,d).toVar(),
-    buchi=smoothstep(.25,.62,N(W.mul(31)).mul(.7).add(N(W.mul(9)).mul(.45)).add(fine.mul(.45)).add(rovina.mul(.22)).sub(.06)).toVar(),
+    buchi=smoothstep(.25,.62,N(W.mul(31).mul(pori)).mul(.7).add(N(W.mul(9)).mul(.45)).add((pori===1?fine:N(W.mul(46).mul(pori))).mul(.45)).add(rovina.mul(.22)).sub(.06)).toVar(),
     c=mix(mix(col[0],col[1],id),col[2],smoothstep(-.25,.6,n.add(n2.mul(.3)))).mul(n2.mul(.13).add(fine.mul(.07)).add(1)).mul(buchi.mul(rovina.mul(.16).add(.12)).oneMinus());
   return {colore:mix(c,c.mul(.62).add(vec3(.05,.045,.035)),giunto.mul(giunti)),rilievo:fine.mul(.004).add(n2.mul(rovina.mul(.022).add(.007))).sub(giunto.mul(.010)).sub(buchi.mul(rovina.mul(.016).add(.006)))}};
 const diPietra=({colore,rilievo:r})=>{const m=new THREE.MeshStandardNodeMaterial({roughness:.96,side:THREE.DoubleSide});m.colorNode=T.vec4(colore,1);m.normalNode=T.bumpMap(r);return m};
 /* volte: conci di tufo a vista, color miele bruno, come la volta dello Studio ma pulita (foto) */
 const VOLTA=diPietra(conci(.24,.46,[vec3(.60,.515,.37),vec3(.70,.61,.455),vec3(.54,.475,.36)],{giunti:.30,rovina:float(.25)}));
 /* chiesa e facciate alte: la chiesa è più vecchia, mangiata in basso e sbiancata dalla calce; le facciate sono più dorate e regolari */
-const FACCIATA=(()=>{const chiesa=T.step(L3.z,CH+.3).toVar(),basso=smoothstep(3.6,.6,L3.y.add(N(W.mul(.8)).mul(.9))).mul(chiesa).toVar(),q=conci(.27,.52,[mix(vec3(.66,.565,.41),vec3(.60,.52,.415),chiesa),mix(vec3(.75,.655,.49),vec3(.69,.615,.50),chiesa),mix(vec3(.69,.625,.50),vec3(.56,.50,.42),chiesa)],{rovina:basso.mul(.85).add(.08),giunti:.28,seme:900}),
-    calcina=smoothstep(.16,.44,N(W.mul(1.3)).mul(.75).add(N(W.mul(5.5)).mul(.55)).add(N(W.mul(19)).mul(.48)).add(N(W.mul(47)).mul(.30)).add(basso.mul(.20)).sub(.10)).mul(chiesa).mul(.58),scuro=smoothstep(HC-2.6,HC,L3.y.add(N(vec3(L3.x.mul(3),L3.y.mul(.5),1)).mul(1.1))).mul(chiesa).mul(.38),piede=smoothstep(.5,.0,L3.y.add(N(W.mul(3)).mul(.2))).mul(chiesa);
-  return diPietra({colore:mix(mix(mix(q.colore,vec3(.80,.765,.69).mul(N(W.mul(9)).mul(.10).add(1)),calcina),vec3(.27,.24,.20),scuro),vec3(.20,.21,.13),piede.mul(.6)),rilievo:q.rilievo})})();
+const FACCIATA=(()=>{const chiesa=T.step(L3.z,CH+.3).toVar(),basso=smoothstep(3.6,.6,L3.y.add(N(W.mul(.8)).mul(.9))).mul(chiesa).toVar(),
+    q=conci(.27,.52,[mix(vec3(.66,.565,.41),vec3(.56,.44,.31),chiesa),mix(vec3(.75,.655,.49),vec3(.66,.545,.41),chiesa),mix(vec3(.69,.625,.50),vec3(.58,.50,.40),chiesa)],{rovina:basso.mul(.85).add(.08),giunti:.28,seme:900,pori:mix(float(1),float(2.3),chiesa)}),
+    a=N(W.mul(1.3)).toVar(),b=N(W.mul(5.5)).toVar(),c=N(W.mul(19)).toVar(),d=N(W.mul(47)).toVar(),e=N(W.mul(118)).toVar(),
+    /* calce rimasta a croste, con l'orlo netto (giro 212: prima sfumava e sembrava sfocata) */
+    calcina=smoothstep(.20,.31,a.mul(.46).add(b.mul(.46)).add(c.mul(.56)).add(d.mul(.48)).add(e.mul(.30)).add(basso.mul(.16)).sub(.05)).mul(chiesa).mul(.56).toVar(),
+    /* malta grigia liscia attorno alla nicchia e a strisce sui giunti rifatti */
+    via=T.length(T.max(T.abs(vec3(L3.x.sub(1.305),L3.y.sub(2.24),0)).sub(vec3(.56,.86,0)),0)),malta=smoothstep(.02,.13,float(.17).sub(via).add(b.mul(.13)).add(a.mul(.14)).add(c.mul(.045)).add(d.mul(.02))).mul(chiesa).toVar(),
+    fori=smoothstep(.20,.40,d.mul(.55).add(e.mul(.62)).add(b.mul(.34)).add(a.mul(.25)).add(basso.mul(.14)).sub(.06)).mul(chiesa).mul(malta.oneMinus()).mul(calcina.mul(.6).oneMinus()).toVar(),
+    scuro=smoothstep(HC-2.6,HC,L3.y.add(N(vec3(L3.x.mul(3),L3.y.mul(.5),1)).mul(1.1))).mul(chiesa).mul(.38),piede=smoothstep(.5,.0,L3.y.add(N(W.mul(3)).mul(.2))).mul(chiesa);
+  const pelle=mix(mix(mix(q.colore,vec3(.19,.125,.07),fori.mul(.78)),vec3(.475,.45,.40).mul(c.mul(.10).add(e.mul(.14)).add(1)),malta.mul(.92)),vec3(.74,.69,.62).mul(c.mul(.09).add(e.mul(.06)).add(1)),calcina.mul(malta.mul(.55).oneMinus()));
+  return diPietra({colore:mix(mix(pelle,vec3(.27,.24,.20),scuro),vec3(.20,.21,.13),piede.mul(.6)),
+    rilievo:q.rilievo.mul(malta.mul(.8).oneMinus()).add(calcina.mul(.0035)).sub(fori.mul(.008)).add(b.mul(basso).mul(.016)).add(c.mul(basso).mul(.013)).add(d.mul(chiesa).mul(malta.oneMinus()).mul(.0035)).add(e.mul(chiesa).mul(.0009))})})();
 /* portali e cornici: conci di pietra chiara, mossi dal tempo */
 const PIETRA=diPietra(conci(.42,.9,[vec3(.68,.57,.40),vec3(.76,.655,.48),vec3(.66,.58,.43)],{giunti:.22,rovina:float(.35),seme:77}));
 const PAV=new THREE.MeshStandardNodeMaterial();Object.assign(PAV,piastrelle(float(0)));
@@ -52,7 +61,7 @@ const PAV=new THREE.MeshStandardNodeMaterial();Object.assign(PAV,piastrelle(floa
 const TERRA=(()=>{const m=new THREE.MeshStandardNodeMaterial({roughness:.95}),l=M.lastreMondo(fotoTassello('pavimento_lastre.webp',2.4).map).rgb.toVar(),g=l.dot(vec3(.3,.5,.2)).toVar(),n=N(W.mul(.55)).add(N(W.mul(1.9)).mul(.55)).toVar(),n2=N(W.mul(7)).mul(.55).add(N(W.mul(23)).mul(.5)).toVar(),f=N(W.mul(90)).toVar(),
     bordo=smoothstep(.0,.9,T.min(T.min(L3.x.sub(OE),float(EE).sub(L3.x)),float(SE).sub(L3.z))),centro=smoothstep(-3.2,-.6,L3.x),
     pietra=mix(vec3(.36),mix(vec3(g),l,.45),.66).mul(vec3(.74,.72,.66)).mul(n2.mul(.16).add(n.mul(.10)).add(1)),k=smoothstep(-.10,.22,n.mul(.50).add(n2.mul(.95)).add(f.mul(.22)).add(bordo.mul(.20)).add(centro.mul(.22)).sub(.30).add(smoothstep(.55,.25,g).mul(.10))).toVar(),
-    verde=mix(vec3(.040,.048,.012),vec3(.105,.112,.030),smoothstep(-.6,.7,n2.add(f.mul(.8)).add(n.mul(.4))));
+    verde=mix(vec3(.033,.046,.010),vec3(.084,.110,.024),smoothstep(-.6,.7,n2.add(f.mul(.8)).add(n.mul(.4))));
   m.colorNode=T.vec4(mix(pietra,verde,k.mul(.86)),1);m.normalNode=T.bumpMap(k.mul(f.mul(.35).add(1)).mul(.007).add(g.mul(.006)));return m})();
 MURO.userData.riflette=MUROV.userData.riflette=[.78,.75,.69];VOLTA.userData.riflette=[.60,.52,.38];FACCIATA.userData.riflette=[.66,.58,.45];PIETRA.userData.riflette=[.68,.58,.42];PAV.userData.riflette=[.42,.34,.23];TERRA.userData.riflette=[.24,.25,.15];
 
@@ -97,9 +106,8 @@ lato('est',()=>muro('z',CH,SM,0,3.9,EM,EM+.3,[rett(-3.47,-2.36,-.1,2.12)],{tondo
 lato('sud',()=>muro('x',CO-.3,OM,0,2.85,CS,CS+.3));lato('ovest',()=>muro('z',CH,CS,0,2.85,CO-.35,CO,[rett(-5.17,CS+.05,-.1,1.93)],{tondo:.02}));
 /* muro della chiesa: bianco sotto il portico, pietra all'aperto */
 lato('chiesa',()=>{muro('x',CO-.35,OE,0,2.95,CH-.4,CH,[rett(-7.10,-6.33,-.1,1.80)],{tondo:.02});muro('x',EE,EM+.3,0,3.9,CH-.4,CH,[rett(7.50,8.42,-.1,2.16)],{tondo:.02});muro('x',EE,AE+.3,3.9,HC,CH-.45,CH,[],{m:FACCIATA,tondo:0})});
-const NIC=[.87,1.75,3.10,.44];
 /* il foro nel muro è 5 cm più largo della nicchia e lo copre la cornice: due facce nello stesso piano sfarfallavano girando la mappa (giro 209) */
-lato('chiesa',()=>muro('x',OE,EE,0,HC,CH-.45,CH,[sagoma([NIC[0]-.05,NIC[1]+.05,NIC[2]+.05,NIC[3]+.05],1.37),rett(4.63,5.38,1.95,3.22),rett(-.83,.40,4.86,6.88)],{m:FACCIATA,tondo:0}));
+lato('chiesa',()=>muro('x',OE,EE,0,HC,CH-.45,CH,[sagoma(FORO,1.40),rett(4.63,5.38,1.95,3.22),rett(-.83,.40,4.86,6.88)],{m:FACCIATA,tondo:0}));
 /* vestibolo della porta antincendio */
 lato('sud',()=>{
 muro('z',VE.z0-.01,VE.z1,0,3.8,VE.x0-.2,VE.x0);muro('z',VE.z0-.01,VE.z1,0,3.8,VE.x1,VE.x1+.2,[sagoma([PORT2[0]-.02,PORT2[1]+.02,PORT2[2]+.02,PORT2[3]],-.1)],{tondo:0});
@@ -168,29 +176,8 @@ const FUORI=new THREE.MeshStandardNodeMaterial({roughness:.95}),COPPI=M.std(0x8a
   const fa=(f,a0,a1)=>{const n=60,p=[],ix=[],m=pr.length;for(let i=0;i<=n;i++)pr.forEach(([d,y],j)=>{const k=.006*Math.sin(i*1.7+j)*(j&&j<m-1?1:0);p.push(...f(a0(d)+(a1(d)-a0(d))*i/n,TERR+y+k,d+k))});
       for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;ix.push(a,b,a+1,a+1,b,b+1)}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g=toCreasedNormals(uvMetri(g),.5);metti(S,g,C)};
   C.side=THREE.DoubleSide;fa((a,y,d)=>[a,y,SE-d],()=>ASX,d=>EE-d);fa((a,y,d)=>[EE-d,y,a],()=>CH,d=>SE-d)}
-/* nicchia scavata nel muro della chiesa (rifatta al giro 209 sulle foto 21, 24, 38): fondo curvo e catino, smalto rosso bruno steso a pennello, consumato sugli spigoli; un filo scuro dove comincia il catino */
-const ROSSO=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide});
-{const n=N(W.mul(3.1)).toVar(),cola=N(vec3(L3.x.mul(26),L3.y.mul(1.7),L3.z.mul(26))).toVar(),f=N(W.mul(58)).toVar(),davanti=smoothstep(CH-.02,CH+.01,L3.z),basso=smoothstep(1.75,1.2,L3.y),su=smoothstep(2.55,3.1,L3.y).mul(davanti.oneMinus()),
-    via=smoothstep(.40,.60,N(W.mul(31)).mul(.62).add(N(W.mul(9)).mul(.30)).add(f.mul(.30)).add(davanti.mul(.06)).add(basso.mul(.08)));
-  ROSSO.colorNode=T.vec4(mix(mix(vec3(.205,.074,.036),vec3(.30,.128,.066),smoothstep(-.45,.6,n.add(cola.mul(.55)))).mul(f.mul(.05).add(1)).mul(su.mul(.35).oneMinus()),vec3(.47,.33,.23),via.mul(.5)),1);
-  ROSSO.roughnessNode=float(.52).add(via.mul(.35)).add(n.mul(.08));ROSSO.normalNode=T.bumpMap(cola.mul(.0011).add(f.mul(.0007)).sub(via.mul(.0016)));ROSSO.userData.riflette=[.24,.10,.055]}
+/* la nicchia sacra, con il piedistallo e il vaso, e il rialzo di pietra sotto: in chiostro_nicchia.js (giro 212) */
 const SACRO=[];
-{const c=(NIC[0]+NIC[1])/2,r=.44,pr=.35,y0=1.44,top=NIC[2]-NIC[3],F=CH+.030,NR=34,nq=[],p=[],ix=[],W2=36;
-  for(let i=0;i<=10;i++)nq.push([y0+(top-y0)*i/10,1]);for(let i=1;i<=NR-10;i++){const t=i/(NR-10)*Math.PI/2;nq.push([top+NIC[3]*Math.sin(t),Math.cos(t)])}
-  /* ogni riga parte dal filo della cornice, entra dritta e poi gira */
-  nq.forEach(([y,q])=>{p.push(c-r*q,y,F);for(let j=0;j<=W2;j++){const t=Math.PI*j/W2;p.push(c-r*q*Math.cos(t),y,CH-.012-pr*q*Math.sin(t))}p.push(c+r*q,y,F)});const w=W2+3;
-  for(let i=0;i<NR;i++)for(let j=0;j<w-1;j++){const a=i*w+j,b=a+w;ix.push(a,b,a+1,a+1,b,b+1)}
-  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);SACRO.push(metti(S,toCreasedNormals(uvMetri(g),.5),ROSSO));
-  /* piano della nicchia, con il bordo davanti stondato */
-  const piede=new THREE.Shape([[c-r,-F],...Array.from({length:W2+1},(_,j)=>{const t=Math.PI*j/W2;return[c-r*Math.cos(t),-(CH-.012-pr*Math.sin(t))]}),[c+r,-F]].map(V2));g=new THREE.ExtrudeGeometry(piede,{depth:.02,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0-.016,0);SACRO.push(metti(S,liscia(uvMetri(g)),ROSSO));
-  /* filo all'imposta del catino */
-  SACRO.push(metti(S,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:25},(_,j)=>{const t=Math.PI*(j/24*.96+.02);return new THREE.Vector3(c-(r-.004)*Math.cos(t),top,CH-.012-(pr-.004)*Math.sin(t))})),60,.008,7),ROSSO));
-  /* cornice: fascia piatta larga 17 cm, un listello a mezzo tondo sul bordo del vano e uno più sottile fuori; sotto, la mensola */
-  const fuori=sagoma([NIC[0]-.17,NIC[1]+.17,NIC[2]+.19,NIC[3]+.17],1.22,40),s=new THREE.Shape(fuori.map(V2));s.holes.push(new THREE.Path(sagoma([NIC[0],NIC[1],NIC[2],NIC[3]],y0,40).map(V2)));
-  SACRO.push(metti(S,liscia(uvMetri(new THREE.ExtrudeGeometry(s,{depth:.030,bevelEnabled:true,bevelThickness:.007,bevelSize:.007,bevelOffset:-.007,bevelSegments:3}).translate(0,0,CH-.003))),ROSSO));
-  const giro=(A,y1,e)=>{const L=sagoma(A,y1,40);return new THREE.CatmullRomCurve3([...L.slice(1),L[0]].map(([a,b])=>new THREE.Vector3(a,b,CH+e)),false,'catmullrom',.02)};
-  SACRO.push(metti(S,new THREE.TubeGeometry(giro([NIC[0]-.022,NIC[1]+.022,NIC[2]+.022,NIC[3]+.022],y0+.005,.030),150,.013,8),ROSSO),metti(S,new THREE.TubeGeometry(giro([NIC[0]-.155,NIC[1]+.155,NIC[2]+.175,NIC[3]+.155],1.235,.031),150,.007,7),ROSSO));
-  SACRO.push(metti(S,liscia(uvMetri(new THREE.ExtrudeGeometry(new THREE.Shape([[0,0],[.085,.012],[.085,.03],[.07,.042],[0,.048]].map(V2)),{depth:NIC[1]-NIC[0]+.38,bevelEnabled:false}).rotateY(-Math.PI/2).translate(NIC[1]+.19,1.178,CH))),ROSSO))}
 
 /* ---------- pavimenti ---------- */
 const piano=(x0,x1,z0,z1,y,m)=>{const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,y,(z0+z1)/2);return metti(S,uvMetri(g),m,false)};
@@ -200,7 +187,7 @@ piano(OE,EE,CH,SE,0,TERRA);piano(OM,EM,SI,SM,.002,PAV);piano(OM-.35,OI,CS,SI,.00
 const SUOLO=new THREE.MeshStandardNodeMaterial({roughness:1});SUOLO.colorNode=T.vec4(vec3(.235,.205,.165).mul(N(W.mul(.8)).mul(.12).add(N(W.mul(6)).mul(.10)).add(1)),1);
 {const o=piano(-9.9,17.4,-11.5,10.8,-.014,SUOLO);o.castShadow=false;o.userData.senzaLuce=true}
 
-const {LUCI}=arredi(M,{LUCE,FIN,SACRO,NIC,FARETTI,ROSSO});SACRO.forEach(o=>M.lato(o,'chiesa'));
+const {LUCI}=arredi(M,{LUCE,FIN,SACRO,FARETTI});SACRO.forEach(o=>M.lato(o,'chiesa'));
 
 /* ---------- luce: come nelle altre stanze, calcolata su tutto il chiostro (tools/luce_sala.js); il sole è quello della mappa ---------- */
 const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'chiostro_luce_volume.webp',passo:.12,ruotata:true,curva:{giorno:[1.62,.5,.25],sera:[.6,.45],metallo:.5},griglia:{origine:LUCE.CALCOLO.volume.o,passo:LUCE.CALCOLO.volume.p,n:LUCE.CALCOLO.volume.n},faretti:FARETTI,quota:.6,fascio:LUCE.CALCOLO.fascio});
