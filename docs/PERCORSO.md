@@ -993,4 +993,4 @@ Francesco: «un'applicazione che mi dia la possibilità di arredarlo io o gli al
 - **La sala è una copia** di `cotta/laboratorio` (giro 205): se il Laboratorio cambia nella mappa, qui non si aggiorna da solo.
 
 ## Giro 208 — le proposte della sala Lab si salvano da sole (1/1/2027)
-Francesco: «ho paura che il link si perda». Ora ogni proposta si salva da sola anche in un Foglio Google, e con «Manda ai soci» entra in un elenco dentro la pagina. Il link resta, ma non serve più. Come funziona: `docs/PROPOSTE-LAB.md`.
+Francesco: «ho paura che il link si perda». Ora ogni proposta si salva da sola anche in un Foglio Google, e con «Manda ai soci» entra in un elenco dentro la pagina. Il link resta, ma non serve più. Le proposte fatte prima entrano nell'archivio alla prima riapertura della pagina. Come funziona: `docs/PROPOSTE-LAB.md`.

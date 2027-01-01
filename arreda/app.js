@@ -139,5 +139,8 @@ $('salvaF').onclick=async()=>{const n='proposta-sala-lab.jpg';try{if(WEB){el('a'
 window.addEventListener('hashchange',()=>{if(/#p=/.test(location.hash))ricevi(location.hash).then(()=>history.replaceState(null,'',location.pathname)).catch(()=>dì('Il link della proposta non è completo'))});
 if(!corr())D.corr=Object.keys(D.P)[0]||nuovaP('La mia proposta');apriP(D.corr);vistePremi();
 if(WEB&&/#p=/.test(location.hash))try{await ricevi(location.hash);history.replaceState(null,'',location.pathname);vistePremi()}catch{dì('Il link della proposta non è completo',6000)}else dì('Tocca un oggetto per sceglierlo, poi trascinalo',7000);
-navigator.storage?.persist?.().catch(()=>{});if(ATTIVO)setTimeout(spedisci,1500);
+navigator.storage?.persist?.().catch(()=>{});
+/* le proposte fatte prima che ci fosse l'archivio ci entrano adesso */
+if(ATTIVO)for(const p of Object.values(D.P))if(!p.arch&&!p.da&&!p.ricevuta&&(p.s.it.length||Object.keys(p.s.ex).length))p.da=1;
+if(ATTIVO)setTimeout(spedisci,1500);
 window.APP={L,D:()=>D,spedisci,codifica,decodifica,corr,ricevi};
