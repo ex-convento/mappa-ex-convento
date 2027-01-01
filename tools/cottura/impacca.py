@@ -116,6 +116,6 @@ L = []
 for st in STANZE:
     U, luci = forme(st)
     L += [(st, l, g, g in U['alfa']) for l in luci if (D / st / f'{l}-0.png').exists() for g in range(U['pagine'])]
-(FUORI / 'indice.json').write_text(json.dumps({'cielo': json.loads((D / 'cielo.json').read_text()), 'descrizioni': json.loads((D / 'descrizioni.json').read_text())}, separators=(',', ':'), ensure_ascii=False) + '\n')
+(FUORI / 'indice.json').write_text(json.dumps({'cielo': json.loads((D / 'cielo.json').read_text()) if (D / 'cielo.json').exists() else json.loads((FUORI / 'indice.json').read_text())['cielo'], 'descrizioni': json.loads((D / 'descrizioni.json').read_text())}, separators=(',', ':'), ensure_ascii=False) + '\n')
 with ThreadPoolExecutor(int(os.environ.get('INSIEME', 2))) as p: list(p.map(immagine, L))
 print('cotta/', round(sum(f.stat().st_size for f in FUORI.iterdir()) / 1e6, 1), 'MB')

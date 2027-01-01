@@ -964,3 +964,10 @@ Francesco ha mandato lo scan del chiostro e uno schizzo con porte e orientamento
 - **Mappa leggera:** cotti `chiostro` (una pagina, un punto al centimetro) ed `esterno`; `VERSIONE_COTTA` 2. `cuoci.js` accetta `MAPPA_CDN187` come gli altri strumenti.
 - **Trappola:** un triangolo sottile girato al contrario su un muro piatto non si vede, ma l'ombreggiatura degli angoli ci disegna righe grigie. `cuoci.py` ora li raddrizza.
 - **Mancano** (Francesco li scannerizzerà): sala accanto allo Studio, cucina, chiesa, disimpegno verso il piazzale e terrazzino sopra il porticato.
+
+## Giro 205 — la mappa leggera si rifà da sola su GitHub (1/1/2027)
+Francesco: «non può richiedere tutto questo tempo ogni volta» e «non c'è un modo di usare un computer con più processori e scheda grafica?».
+- **Misura del giro 204:** esterno 6 minuti per dipingere e 13 per comprimere 42 immagini, su 2 processori. Comprimere con meno cura fa guadagnare solo il 20%.
+- **Ora** lo fa `.github/workflows/mappa-leggera.yml`: macchine da 4 processori, gratis perché il repository è pubblico, una per stanza e tutte insieme. La mappa normale è online subito, la leggera arriva dopo senza che nessuno aspetti.
+- **Sicurezza:** prima di pubblicare apre la mappa leggera stanza per stanza (`tools/cottura/prova.js`); se c'è un errore non pubblica e resta online quella di prima. `cotta/fatta.txt` tiene il punto a cui è arrivata: se un giro va male, il successivo recupera anche quelle stanze.
+- **Scheda grafica:** quelle di GitHub sono a pagamento anche per i repository pubblici e servirebbero a poco, perché due terzi del tempo sono compressione, che lavora sul processore.
