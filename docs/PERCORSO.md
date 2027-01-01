@@ -1006,3 +1006,17 @@ Francesco, con quattro schermate: «problemi con tipo dei piani, delle texture s
 - **Luna** quasi spenta sulla calce: la sua ombra netta sembrava un difetto.
 - **Pagina storia:** era ferma dal giro 204, perché il Chiostro non è nel suo racconto. Corretta.
 - **Mappa leggera in pausa** (`cotta/ferma.txt`): va rifatta a Chiostro finito, e va ricordato a Francesco.
+
+## Giro 210 — sala Lab: si vede oltre le porte (1/1/2027)
+Francesco: «che si veda attraverso le porte un poco di deposito, un poco di patio», senza appesantire la pagina.
+- **Solo quello che si vede:** 37 mila triangoli su circa 300 mila, scelti guardando da 1.200 punti per porta; una sola immagine per luce. 0,9 MB in più, caricati dopo la sala; altri 0,35 con la luce di sera. Le stanze intere pesavano 17 MB.
+- **Anche lo Studio dalla P4,** altrimenti restava l'unica porta con il muro finto.
+- **Dentro il vano e basta:** lo sfondo si disegna solo dove c'è la porta (stencil), così dall'alto non spunta attorno alla sala. Non si sceglie e non si sposta.
+- Se il telefono è vecchio o manca la rete, restano i fondi in tinta di prima. Strumenti in `tools/arreda/`.
+
+## Giro 211 — sala Lab: pareti imbiancate, niente più sfarfallii, proposte sempre aggiornate (1/1/2027)
+Francesco, dopo la sua «Proposta Crazy»: «sia il tappeto che la parete attrezzata flickerano», «metti anche il bottone di imbiancare le pareti, che toglie la muffa, le scrostature», e vuole che i soci vedano le sue modifiche.
+- **Imbianca le pareti** (scheda Muri): un velo con la stessa forma dei muri e la luce di oggi, senza macchie (`tools/arreda/imbianca.py`, 3 KB per luce). Fa parte della proposta (`w:1`) e conta 150 €, stima.
+- **Sfarfallio, due cause:** le ombre finte avevano uno scarto di profondità che cresce guardando di taglio e passavano sopra i tappeti (28% dei punti); la parete attrezzata aveva due strati a 0,2 mm. Misurato su tutto il catalogo con `tools/arreda/sfarfallio.js`: negli oggetti nuovi gli strati stanno ad almeno 2 mm, e niente `polygonOffsetFactor`.
+- **Aggiornamenti:** la proposta di un altro, aperta dall'elenco, prende da sola l'ultima versione quando si riapre la pagina, e non si raddoppia. Il link copiato resta invece la foto di quel momento.
+- Corretto: tornietto vuoto e bilancia si appoggiavano su sé stessi.
