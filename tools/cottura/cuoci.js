@@ -3,12 +3,14 @@
    Serve la mappa su http://localhost:8123, python3 con xatlas, numpy, scipy, pillow, e npm meshoptimizer. CHROME: il programma di Chrome; NODI: la cartella node_modules */
 const N=process.env.NODI||'node_modules',{chromium}=require(N+'/playwright-core'),fs=require('fs'),http=require('http'),path=require('path'),{execFileSync}=require('child_process');
 const [D='cottura',ST='',LU='']=process.argv.slice(2);fs.mkdirSync(D,{recursive:true});
-const TUTTE=['esterno','patio','zona-forni','laboratorio','deposito','studio','giardino'],LUCI={esterno:['giorno','notte','alba','mattina','pomeriggio','tramonto']},PAG=4096;
+const TUTTE=['esterno','patio','zona-forni','laboratorio','deposito','studio','giardino','chiostro'],LUCI={esterno:['giorno','notte','alba','mattina','pomeriggio','tramonto']},PAG=4096;
 const stanze=ST?ST.split(','):TUTTE,luciDi=s=>(LUCI[s]||['giorno','notte']).filter(l=>!LU||LU.split(',').includes(l));
 http.createServer((q,r)=>{r.setHeader('access-control-allow-origin','*');const f=path.join(D,q.url.slice(1));if(q.method==='POST'){fs.mkdirSync(path.dirname(f),{recursive:true});const w=fs.createWriteStream(f);q.pipe(w);w.on('finish',()=>r.end('ok'))}else fs.createReadStream(f).on('error',()=>{r.statusCode=404;r.end()}).pipe(r)}).listen(8150);
 (async()=>{const {MeshoptSimplifier:MS}=await import(path.resolve(N,'meshoptimizer/index.js'));await MS.ready;const t0=Date.now(),dt=()=>((Date.now()-t0)/1e3|0)+'s';
 const b=await chromium.launch({executablePath:process.env.CHROME,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--js-flags=--max-old-space-size=4096']});
 const p=await(await b.newContext({viewport:{width:860,height:484}})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(/error/.test(m.type())||/^!/.test(m.text()))console.log(m.text().slice(0,400))});await p.route(/fonts\.g|script\.google/,r=>r.abort());
+/* senza jsdelivr: MAPPA_CDN187 è la cartella di three 0.187, come in schermate_comune.js */if(process.env.MAPPA_CDN187)await p.route(/cdn\.jsdelivr\.net\/npm\/three@0\.187\.0\//,r=>r.fulfill({path:path.join(process.env.MAPPA_CDN187,r.request().url().split('three@0.187.0/')[1].replace('.min.js','.js')),contentType:'text/javascript'}));
+
 await p.exposeFunction('perso',()=>{console.log('KO scheda grafica persa');process.exit(1)});await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.getElementById('c')?.addEventListener('webglcontextlost',()=>perso())));
 await p.goto('http://localhost:8123/nuova/?embed=1&leggera=0&px=1&cottura=1&unisci=0&ora=12');await p.waitForFunction(()=>window.riposo,null,{timeout:400000});await p.evaluate(()=>MAPPA.vai('laboratorio'));await p.waitForFunction(()=>window.pronto,null,{timeout:600000});await p.waitForTimeout(3000);
 console.log(dt(),'mappa pronta');
@@ -24,7 +26,7 @@ await p.evaluate(()=>{const M=COTTURA;M.R.setAnimationLoop(null);
   /* le facce si disegnano da tutti e due i lati: sulla pagina una carta può essere rovesciata */
   const gl=M.R.backend.gl,e=gl.enable.bind(gl);window.taglia=true;gl.enable=c=>{if(c===gl.CULL_FACE&&!window.taglia)return;e(c)}});
 /* ---------- descrizioni: ciò che il motore prende dai moduli ---------- */
-const descr=await p.evaluate(async st=>{const V=new URL(performance.getEntriesByType('resource').map(x=>x.name).find(x=>/motore\.js/.test(x))).searchParams.get('v'),F={patio:'patio','zona-forni':'forni',esterno:'esterno',laboratorio:'laboratorio',deposito:'deposito',studio:'studio',giardino:'giardino'},R={};
+const descr=await p.evaluate(async st=>{const V=new URL(performance.getEntriesByType('resource').map(x=>x.name).find(x=>/motore\.js/.test(x))).searchParams.get('v'),F={patio:'patio','zona-forni':'forni',esterno:'esterno',laboratorio:'laboratorio',deposito:'deposito',studio:'studio',giardino:'giardino',chiostro:'chiostro'},R={};
   for(const id of st){const d=(await import(`../prova/stanze/${F[id]}.js?v=${V}`)).default;R[id]=JSON.parse(JSON.stringify({lati:d.lati,suolo:typeof d.suolo==='function'?undefined:d.suolo,insieme:d.insieme,viste:d.viste,etichette:d.etichette,direzioneZoom:d.direzioneZoom,visteZona:d.visteZona,tieni:d.tieni}));if(typeof d.suolo==='function')R[id].suoloFn=1}return R},TUTTE);
 fs.writeFileSync(D+'/descrizioni.json',JSON.stringify(descr));console.log(Object.entries(descr).map(([k,v])=>k+(v.suoloFn?' (suolo è una funzione)':'')).join());
 for(const st of stanze){fs.mkdirSync(`${D}/${st}`,{recursive:true});
@@ -71,7 +73,7 @@ for(const st of stanze){fs.mkdirSync(`${D}/${st}`,{recursive:true});
     for(let i=0;i<r.length;i+=3){const t=[chi(r[i]),chi(r[i+1]),chi(r[i+2])];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3],s=a<b?a+'_'+b:b+'_'+a;lati.set(s,(lati.get(s)||0)+1)}}let soli=0;lati.forEach(n=>{if(n===1)soli++});gira=soli>lati.size*.03}
   /* grana (metri per punto): sale 5 mm; fuori cresce con la distanza dal convento */
   const area=(a,b,c)=>{const u=[0,1,2].map(j=>P[b*3+j]-P[a*3+j]),w=[0,1,2].map(j=>P[c*3+j]-P[a*3+j]);return Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])/2};
-  const grana=(a,b,c)=>{if(!fuori)return chiusa?.005:.0065;const x=(P[a*3]+P[b*3]+P[c*3])/3,z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,y=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,
+  const grana=(a,b,c)=>{if(!fuori)return chiusa?.005:st==='chiostro'?.0103:.0065;/* il chiostro è grande e le sue foto hanno un punto al centimetro */const x=(P[a*3]+P[b*3]+P[c*3])/3,z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,y=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,
        /* conta il punto più vicino del triangolo: i prati sono fatti di triangoli grandi */
        lontano=(x,z)=>Math.hypot(Math.max(-13-x,x-6,0),Math.max(-32-z,z-(st==='giardino'?20:14),0)),d=Math.min(lontano(x,z),...[a,b,c].map(i=>lontano(P[i*3],P[i*3+2])));
      let g=st==='giardino'?.013:z<-16.5&&z>-32&&x>-19&&x<3&&y<9?.013:.021;g*=2**Math.round(Math.log2(Math.max(1,d/7)));const ar=area(a,b,c);if(ar>300)g=Math.max(g,Math.sqrt(ar)/500);return g*(q.classe==='f'?st==='esterno'?3:1.5:1)};

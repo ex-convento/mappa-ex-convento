@@ -76,7 +76,9 @@ Misure prese dai due video dal drone di Francesco (non nel progetto), calcolando
 | Corpo dietro la chiesa | `x` da -10,97 a -24,5 | blocco della scala più basso, poi corpo color crema; con l'edificio del Laboratorio fa un solo tetto |
 
 Come si comporta: retro, giardino, portale, chiesa, Istituti e corpo dietro restano pieni anche da vicino e si aprono solo se coprono la stanza che si sta guardando (`es`, `davanti`: quarto argomento di `M.esterno`, vedi `esterno()` in `nuova/motore.js`).
-Da verificare con Francesco: posizione esatta del portale, finestre del fianco ovest degli Istituti (messe a occhio), chiostro (non disegnato).
+Da verificare con Francesco: posizione esatta del portale, finestre del fianco ovest degli Istituti (messe a occhio).
+
+Dal giro 204 il chiostro c'è (`chiostro.md`): ala degli Istituti e corpo dietro la chiesa, da quel lato, cominciano a 4 m da terra, sopra il porticato.
 
 ## Mappa nuova: fronte, vicolo e sagrato dalla foto sovrapposta (giro 116)
 
