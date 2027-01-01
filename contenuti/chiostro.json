@@ -1,0 +1,34 @@
+{
+  "_leggimi": "Testi della mappa del Chiostro. Si possono cambiare liberamente i testi tra virgolette. Non cambiare i nomi a sinistra dei due punti. Guida completa: COME_MODIFICARE.md",
+
+  "stanza": {
+    "nome": "Chiostro",
+    "descrizione": "Il cortile con il pozzo accanto alla chiesa, con il porticato su tre lati.",
+    "numeri": [
+      { "valore": "62", "unita": "m²", "etichetta": "Cortile" },
+      { "valore": "10,1", "unita": "m", "etichetta": "Lunghezza" },
+      { "valore": "6,1", "unita": "m", "etichetta": "Larghezza" }
+    ],
+    "caratteristiche": [
+      { "voce": "Porticato", "valore": "su tre lati, con le volte in pietra" },
+      { "voce": "Muro della chiesa", "valore": "in pietra, con la nicchia" },
+      { "voce": "Scala", "valore": "verso il terrazzino sopra il porticato" }
+    ]
+  },
+
+  "porte": {
+    "Porta1": { "collegaA": "Sala accanto allo Studio", "note": "" },
+    "Porta2": { "collegaA": "Laboratorio e cucina", "note": "Porta antincendio" },
+    "Porta3": { "collegaA": "Chiesa", "note": "" },
+    "Porta4": { "collegaA": "Disimpegno e piazzale", "note": "" }
+  },
+
+  "zone": [],
+
+  "scaffali": {},
+
+  "elementi": {
+    "pozzo": { "categoria": "Cortile", "nome": "Pozzo", "descrizione": "La vera del pozzo al centro del cortile, con il coperchio in ferro." },
+    "nicchia": { "categoria": "Muro della chiesa", "nome": "Nicchia", "descrizione": "Nicchia con cornice color mattone nel muro della chiesa." }
+  }
+}

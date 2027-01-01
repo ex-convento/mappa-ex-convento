@@ -316,7 +316,8 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
     FL=[-17.2,-13,-8.6,-4.2,.3,5].map(z=>[z,1,9.2,1.4]).concat([-15,-11,-9.4,-5.8,-2.2,2.4,6.6].map((z,i)=>[z,i%3?.75:.9,5.2,i%3?1.2:2.1]),[-7.5,-.5].map(z=>[z,.6,3,.8]));
   M.parete({da:[x1,ZI+.15],a:[x0,ZI+.15],h:u=>HI+PE*u/(x0-x1),base:-.8,sp:.3,mat:arancio,padre:g,fori:FF.map(([x,w,y0,h])=>({u:x-x1,w,h,y0}))});
   M.parete({da:[x1+.15,ZI+.3],a:[x1+.15,ZR],h:HI,base:-.8,sp:.3,mat:arancio,padre:g,fori:FL.map(([z,w,y0,h])=>({u:z-ZI-.3,w,h,y0}))});
-  B(g,x0-x1-.35,HI-.05,ZF-ZI-.35,arancio,(x0+x1)/2+.17,0,(ZI+ZF)/2+.17);B(g,XI-x1-.35,HI-.05,ZR-ZF,crema,(XI+x1)/2+.17,0,(ZF+ZR)/2);
+  /* sotto i 4 m c'è il chiostro (stanze/chiostro.js): i corpi pieni cominciano sopra il suo porticato */
+  B(g,x0-x1-.35,HI-4.05,ZF-ZI-.35,arancio,(x0+x1)/2+.17,4,(ZI+ZF)/2+.17);B(g,.3,4,ZF-ZI-.35,arancio,x0-.02,0,(ZI+ZF)/2+.17);B(g,XI-x1-.35,HI-4.05,ZR-ZF,crema,(XI+x1)/2+.17,4,(ZF+ZR)/2);
   /* corpo basso che abbraccia lo spigolo a destra, con il tetto chiaro (vista aerea e foto del fronte incrociate: 10 cm di scarto in altezza,
      circa un metro in pianta) e balconcino della porta finestra */
   B(g,5.9,5.3,5,arancio,-36.6,-.8,-20.8);B(g,4.7,5.3,7.3,arancio,-37.2,-.8,-14.65);
@@ -359,11 +360,11 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
   const corpo=(h,d,z)=>{const xb=xa-1.3,y=5.4;B(O,xa-XS,h-y,d,rosa,(xa+XS)/2,y,z);B(O,xb-XS,y,d,rosa,(xb+XS)/2,0,z)};
   corpo(11.3,3.6,ZT+1.8);tetto(B(O,xa-XS-.1,.1,3.5,grigio,(xa+XS)/2,11.3,ZT+1.8));B(O,xa-XS,.42,.25,rosa,(xa+XS)/2,11.3,ZT+.12);B(O,xa-XS+.05,.07,.4,leccese,(xa+XS)/2,11.72,ZT+.12);B(O,xa-XS,.14,.1,leccese,(xa+XS)/2,10.75,ZT-.03);
   corpo(HR-.8,ZR-.35-ZT-3.6,(ZT+3.6+ZR-.35)/2);tetto(B(O,xa-XS-.1,.1,ZR-.45-ZT-3.6,grigio,(xa+XS)/2,HR-.8,(ZT+3.6+ZR-.35)/2));B(O,xa-XS,.8,.25,rosa,(xa+XS)/2,HR-.8,ZT+3.72);
-  B(O,XS-XI,H-.8,ZR-.35-ZC-.3,crema,(XS+XI)/2,0,(ZC+.3+ZR-.35)/2);tetto(B(O,XS-XI-.1,.1,ZR-.65-ZC,grigio,(XS+XI)/2,H-.8,(ZC+ZR-.05)/2));
-  const FC=[[-18.7,.85,10.8,1.1],[-23,.9,10.7,1.15],[-18.8,.85,6.2,.75],[-23.3,.95,5.9,.9],[-18.9,.6,3.5,.55],[-23,1,3.3,.8]];
-  M.parete({da:[XI,ZC+.15],a:[XS,ZC+.15],h:H,sp:.3,mat:crema,padre:O,fori:FC.map(([x,w,y0,h])=>({u:x-XI,w,h,y0}))});
+  B(O,XS-XI,H-4.8,ZR-.35-ZC-.3,crema,(XS+XI)/2,4,(ZC+.3+ZR-.35)/2);tetto(B(O,XS-XI-.1,.1,ZR-.65-ZC,grigio,(XS+XI)/2,H-.8,(ZC+ZR-.05)/2));
+  const FC=[[-18.7,.85,10.8,1.1],[-23,.9,10.7,1.15],[-18.8,.85,6.2,.75],[-23.3,.95,5.9,.9],[-18.9,.6,4.4,.55],[-23,1,4.4,.8]];
+  M.parete({da:[XI,ZC+.15],a:[XS,ZC+.15],h:H,base:4,sp:.3,mat:crema,padre:O,fori:FC.map(([x,w,y0,h])=>({u:x-XI,w,h,y0}))});
   B(O,.25,.8,ZT+3.6-ZC,crema,XS-.1,H-.8,(ZT+3.6+ZC)/2);B(O,.25,.8,ZR-ZC,crema,XI+.12,H-.8,(ZC+ZR)/2);
-  B(O,xa-XS,.07,.4,leccese,(xa+XS)/2,HR,ZT+3.72);[[XS-.12,13],[XI+.25,H]].forEach(([x,y])=>{B(O,.11,y-1.2,.11,buio,x,.9,ZC-.08);B(O,.24,.24,.2,buio,x,y-.35,ZC-.1)});B(O,XS-XI,.07,.44,leccese,(XS+XI)/2,H,ZC+.15);
+  B(O,xa-XS,.07,.4,leccese,(xa+XS)/2,HR,ZT+3.72);[[XS-.12,13],[XI+.25,H]].forEach(([x,y])=>{B(O,.11,y-4.3,.11,buio,x,4,ZC-.08);B(O,.24,.24,.2,buio,x,y-.35,ZC-.1)});B(O,XS-XI,.07,.44,leccese,(XS+XI)/2,H,ZC+.15);
   const fc=new THREE.Group();fc.rotation.y=Math.PI;fc.position.set(0,0,ZC);O.add(fc);finestre(M,fc,FC.map(([x,...r])=>[-x,...r]),TINTE,-.02);
   const fs=new THREE.Group();fs.rotation.y=Math.PI;fs.position.set(0,0,ZT-.26);O.add(fs);finestre(M,fs,[[14.35,.9,9.05,1.05]],TINTE,-.08);
   B(O,1.25,1.9,.85,M.std(0xc9ccce,{roughness:.6}),-14.2,11.4,ZT+1.5);

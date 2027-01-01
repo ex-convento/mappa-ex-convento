@@ -31,14 +31,15 @@ Object.defineProperty(T.Texture.prototype,'encoding',{configurable:true,get(){re
 /* stanze già rifatte nello stile realistico: id → modulo (la descrizione per la mappa resta in ../stanze/<id>.js) */
 const REALISTICHE={patio:'../prova/stanze/patio.js','zona-forni':'../prova/stanze/forni.js',esterno:'../prova/stanze/esterno.js',
   /* geometria e oggetti restano quelli disegnati, il modulo cambia materiali e luce (giro 111) */
-  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js',studio:'../prova/stanze/studio.js',giardino:'../prova/stanze/giardino.js'};
+  laboratorio:'../prova/stanze/laboratorio.js',deposito:'../prova/stanze/deposito.js',studio:'../prova/stanze/studio.js',giardino:'../prova/stanze/giardino.js',
+  chiostro:'../prova/stanze/chiostro.js'};
 /* ===== MOTORE della mappa: rendering, stile, interazione, schede.
    Ogni stanza è descritta in stanze/<id>.js (geometria, oggetti, etichette); i suoi TESTI in contenuti/<id>.json.
    Per aggiungere una stanza: aggiungi il suo id ad AMBIENTI (vedi docs/NUOVA-STANZA.md).
    Tutte le stanze stanno nella stessa scena (mappa unica): ognuna in un suo gruppo, spostato e ruotato rispetto al
    Laboratorio, che fa da riferimento (def.posizione). La stanza "attiva" è quella di cui si vedono testi, zone ed etichette. ===== */
 /* una pagina che usa il motore può chiedere solo alcune stanze (GIOCO.ambienti), e con aTappe averne subito una e le altre dopo, una alla volta (esplosa/, giro 197) */
-const AMBIENTI=GIOCO?.ambienti||['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'];
+const AMBIENTI=GIOCO?.ambienti||['laboratorio','patio','zona-forni','deposito','studio','giardino','chiostro','esterno'];
 /* senza ?stanza la mappa parte da fuori, dalla facciata (giro 84) */
 let ID=(q=>AMBIENTI.includes(q)?q:'esterno')(Q.get('stanza'));
 const CONTENUTI=id=>`../contenuti/${id}.json`;
@@ -315,7 +316,7 @@ function esterno(a,obj,copre=[],tetto=false,altro={}){obj.traverse(o=>{if(!o.isM
 /* quanta mappa entra nello schermo (metri, sul lato corto, al punto che la camera guarda): così telefono e computer
    si comportano allo stesso modo. Oltre "lontano" l'esterno è pieno, sotto "vicino" è quasi sparito, in mezzo sfuma.
    Tetti e terrazze sfumano un po' prima dei muri (tetti: metri in più), tranne quando è attivo l'esterno */
-const LIMITI=[-20,12,-34,19];   /* x min, x max, z min, z max del centro della vista: spostandola non si perde la mappa */
+const LIMITI=[-28,12,-34,19];   /* x min, x max, z min, z max del centro della vista: spostandola non si perde la mappa */
 const SFUMA={lontano:21,vicino:15.5,tetti:4,mio:[19,23]};   /* mio: prima 23-28, che sul telefono lo zoom non raggiungeva: il retro restava velato (giro 117) */
 /* la camera è dentro la stanza id (il suo riquadro "dentro")? allora i muri esterni in modo 'muro' restano pieni */
 const vD=new THREE.Vector3(),dentroDi=id=>{const r=AMB[id];return!!(r&&r.def.dentro&&r.def.dentro(r.grp.worldToLocal(vD.copy(cam.position))))};
@@ -456,7 +457,7 @@ const TUTTE_SALE=['laboratorio','studio','deposito','patio','zona-forni'],SI_VED
   /* fuori dal portone le stanze stanno accese da prima che si vedano (giro 183): dalla porticina si vede in fila fino al Deposito, e accese una alla volta sembravano ancora in carico; in salita i
      forni si spegnevano di colpo. Di lato alla porticina (x > 0) dentro si vedono solo i forni: Patio, Laboratorio e Deposito, che sono 170 pezzi, restano spenti */
   [p=>p.z<-17&&p.x>0,['esterno','zona-forni','giardino']],
-  [p=>p.z>-19.45&&p.z<=-3.3&&p.x<-.9||p.z<-17,['esterno','zona-forni','patio','laboratorio','deposito']],[()=>true,['esterno']]];
+  [p=>p.z>-19.45&&p.z<=-3.3&&p.x<-.9||p.z<-17,['esterno','zona-forni','patio','laboratorio','deposito']],[()=>true,['esterno','chiostro']]];
 function fotogrammaVolo(t){if(DRONE.passo&&t-ultimoVolo<DRONE.passo-5)return;ultimoVolo=t;const k=DRONE.f(cam,ctl,t),p=cam.position;
   let v=SI_VEDE.find(([f])=>f(p))[1];if(typeof v==='function')v=v(p);if(DRONE.tutto)v=Object.keys(AMB);Object.values(AMB).forEach(a=>{a.grp.visible=v.includes(a.id)});porteVolo(k,!v.includes('deposito'));
   if(OCCHIO_SU){const g=Math.max(0,Math.min(1,(ORA_ORA-7)/2,(18-ORA_ORA)/2)),dentro=p.z<9&&p.y<4.8&&(p.x<-6.45&&p.z>-3.3||p.z>-2.9&&p.x<6),x=dentro?1:1-.5*g;AT.OCCHIO.value+=(x-AT.OCCHIO.value)*.1}
@@ -804,7 +805,7 @@ window.posa=(p,t,fov)=>{anim=null;cam.position.set(...p);ctl.target.set(...t);if
   inquadraOmbre();sporco=true};
 window.vista=k=>k==='occhio'?vistaDentro():vistaInsieme(k);
 /* i comandi per la pagina (nuova/pannello.js) */
-const GIRO=['esterno','zona-forni','patio','laboratorio','deposito','studio','giardino'];   /* le stanze nell'ordine in cui si incontrano entrando */
+const GIRO=['esterno','zona-forni','patio','laboratorio','deposito','studio','giardino','chiostro'];   /* le stanze nell'ordine in cui si incontrano entrando */
 const conNome=o=>{const u=o.userData,k=u.k==='window'?u.info:u.k;let g=o;while(g&&!g.userData.amb)g=g.parent;const a=g&&AMB[g.userData.amb];return a&&k?{a,k,e:(a.CT.elementi||{})[k]}:null};
 window.MAPPA={
   stanze:()=>GIRO.filter(id=>AMB[id]).map(id=>{const a=AMB[id];return{id,nome:nomeDa(id,a.CT.stanza),testi:a.CT,zone:a.ZONES,errore:a.cerr?CONTENUTI(id):''}}),

@@ -952,3 +952,15 @@ Francesco, sull'anteprima: difetti sul tetto della zona forni («si spacca in du
 - **Cavo:** era il filo del motore sopra la cabina, che saliva sul muro e finiva a mezz'aria. Ora scende dietro la cabina, in tutte e due le mappe.
 - **Altro:** spigoli dei gradini (le normali contano di più quando si tolgono triangoli), immagini a qualità 255, cespugli più pieni.
 - **Confronti:** sempre con `oraVera(h)` in tutte e due le mappe: `?ora=` usa un sole semplificato e le ombre non coincidono.
+
+## Giro 204 — il Chiostro (1/1/2027)
+Francesco ha mandato lo scan del chiostro e uno schizzo con porte e orientamento. Una prima versione con le texture già nel progetto è stata scartata due volte («fallo bello come le altre stanze», «controlla bene e migliorarlo»); questa è approvata: «migliora e pubblica».
+- **Forma misurata, superfici dalle foto.** Muri, archi, volte, scala e oggetti sono rifatti sulle sezioni della mesh, con i muri storti come sono; sopra sono stese le foto dello scan. È un'eccezione alla regola «niente foto proiettate»: pietra della chiesa, muschio e macchie sono il chiostro, e con texture ripetute non si riconosceva. La regola resta per le altre stanze.
+- **Come** (`tools/chiostro/`): `modello.py` descrive ogni pezzo come una carta con la sua forma; `cuoci.py` sposta ogni punto sulla superficie vera della mesh, così la foto cade giusta, pareggia l'esposizione di tutte le foto insieme, prende il colore largo dalla media e il dettaglio dalla foto migliore. Una foto vale solo dove vede davvero quel punto.
+- **Luce:** è già nelle foto. Il materiale le mostra così come sono; il sole della mappa si aggiunge solo nel cortile aperto, e di sera si scurisce il cortile e si scalda il portico (`SERA`). Nessuna luce nuova.
+- **Persone:** escluse le foto dove ci sono; il vetro della porta a est è dipinto perché rifletteva chi scattava.
+- **Attorno:** ala degli Istituti e corpo dietro la chiesa cominciano a 4 m, sopra il porticato.
+- **Peso:** 48 mila triangoli (470 KB da scaricare); immagini 2,4 MB sul computer, 1,2 sul telefono. Quattro materiali.
+- **Mappa leggera:** cotti `chiostro` (una pagina, un punto al centimetro) ed `esterno`; `VERSIONE_COTTA` 2. `cuoci.js` accetta `MAPPA_CDN187` come gli altri strumenti.
+- **Trappola:** un triangolo sottile girato al contrario su un muro piatto non si vede, ma l'ombreggiatura degli angoli ci disegna righe grigie. `cuoci.py` ora li raddrizza.
+- **Mancano** (Francesco li scannerizzerà): sala accanto allo Studio, cucina, chiesa, disimpegno verso il piazzale e terrazzino sopra il porticato.
