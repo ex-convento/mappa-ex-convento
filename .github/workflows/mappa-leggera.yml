@@ -1,0 +1,105 @@
+# Rifà da sola la mappa leggera (cotta/, giro 201) quando cambia l'aspetto di una stanza (giro 205): una macchina per stanza, tutte insieme.
+# A mano: Actions › Mappa leggera › Run workflow, con le stanze separate da virgole oppure «tutte».
+name: Mappa leggera
+run-name: Mappa leggera ${{ inputs.stanze }}
+on:
+  push:
+    branches: [main]
+    paths: ['prova/stanze/**', 'prova/texture/**', 'prova/modelli/**', 'stanze/**', 'lab.json', 'forni.json', 'patio.json']
+  workflow_dispatch:
+    inputs:
+      stanze: {description: 'Stanze da rifare, separate da virgole, oppure: tutte', required: true, default: tutte}
+# una alla volta: se arriva un'altra pubblicazione aspetta, e le stanze non ancora rifatte si recuperano dal segno in cotta/fatta.txt
+concurrency: {group: mappa-leggera, cancel-in-progress: false}
+permissions: {contents: read}
+jobs:
+  quali:
+    runs-on: ubuntu-latest
+    outputs: {stanze: '${{ steps.q.outputs.stanze }}', da: '${{ steps.q.outputs.da }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0, filter: 'blob:none', sparse-checkout: "prova/stanze\nstanze\ntools\ncotta/fatta.txt", sparse-checkout-cone-mode: false}
+      - id: q
+        env: {MANO: '${{ inputs.stanze }}'}
+        run: |
+          # dall'ultima volta che cotta/ è stata rifatta, non solo dall'ultima pubblicazione: così non se ne perde nessuna
+          P=$(cat cotta/fatta.txt); git cat-file -e "$P^{commit}"
+          S=$(git diff --name-only "$P" HEAD | python3 tools/cottura/quali.py)
+          if [ -n "$MANO" ]; then S=$(python3 tools/cottura/quali.py "$MANO" "$(echo "$S" | tr -d '[]"')"); fi
+          echo "Da rifare: $S" | tee -a "$GITHUB_STEP_SUMMARY"; echo "stanze=$S" >> "$GITHUB_OUTPUT"; echo "da=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  cuoci:
+    needs: quali
+    if: needs.quali.outputs.stanze != '[]'
+    strategy: {matrix: {stanza: '${{ fromJSON(needs.quali.outputs.stanze) }}'}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ needs.quali.outputs.da }}'}
+      - &attrezzi
+        name: Attrezzi
+        run: |
+          mkdir -p /tmp/nodi && cd /tmp/nodi && npm i --silent --no-audit --no-fund playwright-core@1.66.1 meshoptimizer@1.3.0
+          echo "NODI=/tmp/nodi/node_modules" >> "$GITHUB_ENV"; echo "CHROME=$(which google-chrome)" >> "$GITHUB_ENV"
+      - name: Attrezzi per cuocere
+        run: |
+          pip install --quiet --break-system-packages xatlas==0.0.11 numpy scipy pillow
+          curl -sSL https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.0/KTX-Software-4.4.0-Linux-x86_64.tar.bz2 | tar xj -C /tmp
+          echo "TOKTX=/tmp/KTX-Software-4.4.0-Linux-x86_64/bin/toktx" >> "$GITHUB_ENV"; echo "LD_LIBRARY_PATH=/tmp/KTX-Software-4.4.0-Linux-x86_64/lib" >> "$GITHUB_ENV"
+      - name: Dipinge la luce
+        run: |
+          (python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 1; node tools/cottura/cuoci.js /tmp/cot ${{ matrix.stanza }}
+      - name: Comprime
+        env: {INSIEME: 4}
+        run: |
+          rm -f cotta/${{ matrix.stanza }}-*.ktx2
+          python3 tools/cottura/impacca.py /tmp/cot ${{ matrix.stanza }}
+          mkdir -p /tmp/esce && mv cotta/${{ matrix.stanza }}-*.ktx2 cotta/${{ matrix.stanza }}.bin cotta/${{ matrix.stanza }}.json /tmp/esce/ && cp cotta/indice.json /tmp/esce/indice-${{ matrix.stanza }}.json
+      - uses: actions/upload-artifact@v4
+        with: {name: 'cotta-${{ matrix.stanza }}', path: /tmp/esce, compression-level: 0, retention-days: 3, if-no-files-found: error}
+  pubblica:
+    needs: [quali, cuoci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: write, pages: write}
+    env: {STANZE: '${{ join(fromJSON(needs.quali.outputs.stanze), '','') }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/arriva, merge-multiple: true, pattern: 'cotta-*'}
+      - *attrezzi
+      - name: Mette insieme
+        run: |
+          python3 - <<'PY'
+          import json, os, re, shutil
+          from pathlib import Path
+          A, C = Path('/tmp/arriva'), Path('cotta'); S = os.environ['STANZE'].split(',')
+          I = json.loads((C / 'indice.json').read_text())
+          for s in S:
+              for f in C.glob(f'{s}-*.ktx2'): f.unlink()
+              n = json.loads((A / f'indice-{s}.json').read_text()); I['descrizioni'][s] = n['descrizioni'][s]
+              if s == 'esterno': I['cielo'] = n['cielo']
+          for f in A.iterdir():
+              if not f.name.startswith('indice-'): shutil.copy(f, C / f.name)
+          (C / 'indice.json').write_text(json.dumps(I, separators=(',', ':'), ensure_ascii=False) + '\n')
+          (C / 'fatta.txt').write_text('${{ needs.quali.outputs.da }}\n')
+          p = Path('nuova/index.html'); t = p.read_text(); t, k = re.subn(r"VERSIONE_COTTA='(\d+)'", lambda m: f"VERSIONE_COTTA='{int(m[1]) + 1}'", t); assert k == 1; p.write_text(t)
+          PY
+      - name: La apre stanza per stanza
+        run: |
+          (python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 1; node tools/cottura/prova.js /tmp/viste "$STANZE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: viste, path: /tmp/viste, retention-days: 14, if-no-files-found: ignore}
+      - name: Pubblica
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git config user.name 'Mappa leggera'; git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A cotta nuova/index.html; git commit -qm "Mappa leggera rifatta: $STANZE"
+          for i in 1 2 3; do git push origin HEAD:main && break; git pull -q --rebase origin main; done
+          test "$(git ls-remote origin main | cut -f1)" = "$(git rev-parse HEAD)"
+          # le pubblicazioni fatte da qui non fanno ripartire il sito da sole
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
