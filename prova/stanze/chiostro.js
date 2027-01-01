@@ -130,12 +130,10 @@ const FIN={ovest:[[-1.53,-.83,5.02,6.24],[-3.05,-2.2,8.9,10.2]],sud:[[-2.09,-1.4
 const fr=L=>L.map(f=>rett(...f)),F0={m:FACCIATA,tondo:0};
 muro('z',CH-.1,AS,3.9,HO,AO-.3,AO,fr(FIN.ovest),F0);muro('x',AO,ASX,3.9,HO,SE+.02,SE+.32,fr(FIN.sud),F0);muro('z',SE+.02,AS,3.9,HO,ASX-.3,ASX,[],F0);
 muro('z',CH-.1,AS,3.85,HE,AE,AE+.3,fr(FIN.est),F0);muro('x',ASX,AE,3.85,HE,AS,AS+.28,fr(FIN.sudA),F0);
-/* coperture: tetti piani dei corpi alti e solaio sopra tutto il portico */
-const TETTO=new THREE.MeshStandardNodeMaterial({roughness:.95});TETTO.colorNode=T.vec4(vec3(.42,.37,.30).mul(N(W.mul(1.6)).mul(.14).add(N(W.mul(8)).mul(.10)).add(1)),1);TETTO.userData.riflette=[.4,.35,.28];
-scatola(OM,AO,HO-.05,HO+.05,CH-.1,AS,TETTO);scatola(AO,ASX,HO-.05,HO+.05,SE+.02,AS,TETTO);scatola(OM-.1,OM,2.8,HO,CH-.4,AS+.1,FACCIATA);scatola(CO-.4,OM,2.85,3.0,CH-.4,CS+.3,TETTO);
+/* coperture (la prima chiude la fessura tra questo muro e la chiesa della mappa): tetti piani dei corpi alti e solaio sopra tutto il portico */
+const TETTO=new THREE.MeshStandardNodeMaterial({roughness:.95});TETTO.colorNode=T.vec4(vec3(.15,.125,.10).mul(N(W.mul(1.6)).mul(.14).add(N(W.mul(8)).mul(.10)).add(1)),1);TETTO.userData.riflette=[.4,.35,.28];
+scatola(AO-.3,AE+.3,HC-.12,HC+.04,CH-1.25,CH+.05,TETTO);scatola(OM,AO,HO-.05,HO+.05,CH-.1,AS,TETTO);scatola(AO,ASX,HO-.05,HO+.05,SE+.02,AS,TETTO);scatola(OM-.1,OM,2.8,HO,CH-.4,AS+.1,FACCIATA);scatola(CO-.4,OM,2.85,3.0,CH-.4,CS+.3,TETTO);
 scatola(OM-.3,AO,3.78,3.9,CH-.1,AS,TETTO);scatola(EE,EM+.3,3.78,3.9,CH,AS,TETTO);scatola(VE.x0-.2,VE.x1+.2,3.72,3.82,VE.z0,VE.z1+.2,TETTO);
-/* tra il muro della chiesa e la chiesa della mappa resta una fessura: la chiude la copertina */
-scatola(AO-.3,AE+.3,HC-.12,HC+.04,CH-1.25,CH+.05,PIETRA);
 /* il terrazzino: pavimento di lastre, chiuso sui quattro lati, con il cordolo verso il cortile */
 const TERRAZZO=new THREE.MeshStandardNodeMaterial({roughness:.93});TERRAZZO.colorNode=T.vec4(M.lastreMondo(fotoTassello('pavimento_lastre.webp',2.4).map).rgb.mul(vec3(.92,.88,.80)).mul(N(W.mul(1.1)).mul(.12).add(1)),1);TERRAZZO.userData.riflette=[.5,.45,.36];
 scatola(ASX-.05,EM,TERR-.16,TERR,SE+.02,AS+.05,TERRAZZO);
@@ -163,6 +161,8 @@ const {LUCI}=arredi(M,{LUCE,FIN,SACRO,NIC,FARETTI});
 /* ---------- luce: come nelle altre stanze, calcolata su tutto il chiostro (tools/luce_sala.js); il sole è quello della mappa ---------- */
 const {SERA,CHIARO,cotta,tutto}=luceFaretti({file:'chiostro_luce_volume.webp',passo:.14,ruotata:true,curva:{giorno:[1.62,.5,.25],sera:[.6,.45],metallo:.5},griglia:{origine:LUCE.CALCOLO.volume.o,passo:LUCE.CALCOLO.volume.p,n:LUCE.CALCOLO.volume.n},faretti:FARETTI,quota:2.42});
 {const [su,lucido]=cotta(LUCE.FILE,[ARCHI.sud[3],ARCHI.sud[5]].map(A=>({o:[A[0],.18,SE],u:[A[1]-A[0],0,0],v:[0,A[2]-.18,0],c:[.9,1,1.1]}))),G=new Set([MURO,PAV,TERRA,FACCIATA,TERRAZZO]),inv=new THREE.Matrix4();S.updateMatrixWorld(true);inv.copy(S.matrixWorld).invert();
-  S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});tutto(new Set([...G,BUIO,...LUCI]));[MURO,TERRA,FACCIATA,TERRAZZO].forEach(su);lucido(PAV)}
+  S.traverse(o=>{if(o.isMesh&&G.has(o.material))uvLuce(LUCE,o,THREE,inv)});tutto(new Set([...G,BUIO,TETTO,...LUCI]));[MURO,TERRA,FACCIATA,TERRAZZO].forEach(su);lucido(PAV);
+  /* di sera le lampade del portico non arrivano in alto: le facciate si spengono salendo, il terrazzino quasi del tutto; i tetti prendono solo la luce di fuori, come quelli attorno */
+  FACCIATA.emissiveNode=FACCIATA.emissiveNode.mul(smoothstep(6.5,1.2,L3.y).mul(.94).add(.06));TERRAZZO.emissiveNode=TERRAZZO.emissiveNode.mul(.12)}
 allOra(h=>{const on=h>=17.5||h<7;SERA.value=on?.95:0;CHIARO.value=Math.max(0,Math.min(1,(h-6)/2,(20-h)/2));LUCI.forEach(m=>{m.emissiveIntensity=on?m.userData.accesa:0});sporca()});
 }

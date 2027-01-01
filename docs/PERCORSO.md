@@ -982,3 +982,4 @@ Francesco, visto online il giro 204: «sembra troppo tipo una gaussiana», «il 
 - **Divano** di Sketchfab (CC BY), da tre a due posti: tolto il cuscino di mezzo lungo le cuciture.
 - **Peso:** da 3,6 a 0,4 MB sul computer. Circa 85 mila triangoli.
 - **Trappole:** un vano che tocca il bordo del muro non si taglia (il muro va allungato); i solidi di rotazione vanno disegnati dal basso in alto, o per il calcolo della luce sono rovesciati e attorno resta un alone nero; con poca luce le immagini troppo compresse fanno macchie colorate (`tinta`).
+- **Corretto subito dopo, guardandolo dal vivo di sera:** tetti e facciate alte prendevano la luce del portico e restavano accesi sopra un tetto buio. Ora le facciate si spengono salendo e i tetti hanno la luce e il tono di quelli attorno.
