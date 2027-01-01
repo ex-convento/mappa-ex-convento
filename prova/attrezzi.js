@@ -810,10 +810,14 @@ export function attesaCaricamenti(){const G=THREE.DefaultLoadingManager;let ferm
 
 /* ---------- il sole vero sopra Grottaglie (giro 199) ----------
    Azimut e altezza in gradi, con gli angoli della mappa (est 0, sud −90, ovest −180). Formule brevi dell'almanacco: sbagliano di un centesimo di grado */
-export function soleVero(d=new Date()){const r=Math.PI/180,g=d/864e5-10957.5,M=(357.528+.9856003*g)*r,l=(280.46+.9856474*g+1.915*Math.sin(M)+.02*Math.sin(2*M))*r,e=23.439*r,
+export function soleVero(d=new Date(),alto=false){const r=Math.PI/180,g=d/864e5-10957.5,M=(357.528+.9856003*g)*r,l=(280.46+.9856474*g+1.915*Math.sin(M)+.02*Math.sin(2*M))*r,e=23.439*r,
   ar=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),de=Math.asin(Math.sin(e)*Math.sin(l)),H=(18.697374558+24.06570982441908*g)*15*r+17.4327*r-ar,f=40.5358*r;
   const alt=Math.asin(Math.sin(f)*Math.sin(de)+Math.cos(f)*Math.cos(de)*Math.cos(H)),nord=Math.atan2(-Math.sin(H),Math.tan(de)*Math.cos(f)-Math.sin(f)*Math.cos(H));
-  let az=90-nord/r;if(az>90)az-=360;return[az,alt/r]}
+  let az=90-nord/r;if(az>90)az-=360;
+  /* alto (giro 212, Francesco: «cambia l'arco che fa il sole, non entra quasi per niente»): i cortili hanno muri da 9 a 13 metri, e d'inverno il sole vero (26° a mezzogiorno) non ne tocca mai il pavimento.
+     Alba, tramonto e direzione restano quelli veri di oggi; l'altezza invece sale fino a 74°, come a giugno, in ogni stagione. x: da 0 (alba o tramonto) a 1 (mezzogiorno) */
+  if(alto&&alt>0){const x=Math.max(0,1-Math.abs(Math.atan2(Math.sin(H),Math.cos(H)))/Math.acos(-Math.tan(f)*Math.tan(de)))**1.15;return[az,74*(1-(1-x)**3)]}
+  return[az,alt/r]}
 /* che ore sono a Grottaglie, in ore e decimi: vale anche se il computer è su un altro fuso */
 export const oraRoma=(d=new Date())=>{const [h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d).split(':');return +h+m/60};
 

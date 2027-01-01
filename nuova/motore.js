@@ -804,8 +804,8 @@ const aoForza=uniform(1),rp=COTTA?null:AT.postProduzione({R,S,cam,Q,telefono,vig
   const fatta=()=>{sporco=true;COTTA?.luce(ORA.altezza,ORA.mattina).then(sporca);clearTimeout(tR);tR=setTimeout(()=>Object.values(AMB).forEach(a=>a.pronta&&a.catturaRiflessi?.()),600)};let segue=false,ultima=0;
   window.ora=h=>{segue=false;ORA.imposta(h);UI?.ora(h,ORA.testo(h));fatta()};
   /* l'ora vera (giro 199, Francesco: «se sono le 8 appare il convento alle 8»): il sole di oggi sopra Grottaglie, che va avanti da solo. oraVera(h): oggi alle h (lo slider); senza h, adesso.
-     ?ora= e le prove (?riflessi=0) tengono l'arco semplice, il gioco e il volo pure */
-  window.oraVera=h=>{const o=AT.oraRoma(),x=h??o,s=AT.soleVero(new Date(Date.now()+(x-o)*36e5));segue=h==null;ultima=performance.now();ORA.imposta(x,s);UI?.ora(x,ORA.testo(x),s[1]>-.8,segue);fatta()};
+     Dal giro 212 il sole sale più in alto del vero (AT.soleVero con alto); la mappa leggera tiene quello vero finché non si rifà. ?ora= e le prove (?riflessi=0) tengono l'arco semplice, il gioco e il volo pure */
+  window.oraVera=h=>{const o=AT.oraRoma(),x=h??o,s=AT.soleVero(new Date(Date.now()+(x-o)*36e5),!COTTA);segue=h==null;ultima=performance.now();ORA.imposta(x,s);UI?.ora(x,ORA.testo(x),s[1]>-.8,segue);fatta()};
   const passa=()=>{if(segue&&!document.hidden&&performance.now()-ultima>24e4)window.oraVera()};setInterval(passa,6e4);document.addEventListener('visibilitychange',passa);
   const q=parseFloat(Q.get('ora'));if(isFinite(q))window.ora(Math.max(6,Math.min(22,q)));else if(!GIOCO&&Q.get('riflessi')!=='0'&&Q.get('volo')!=='1')window.oraVera();else UI?.ora(11,ORA.testo(11))}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',ombre);

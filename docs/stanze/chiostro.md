@@ -47,3 +47,8 @@ Pavimento del portico: le piastrelle di Laboratorio, Studio e Deposito, in diago
 - Il terrazzo è chiuso e pavimentato (lastre, cordolo, torrino con la porta): in attesa dello scan. Torrino e file basse di finestre a levante vengono dalla dronata, a occhio.
 - Dietro la porta antincendio c'è un pezzo di corridoio di due metri, inventato dalle foto. Dietro le altre porte è buio.
 - Il telo del pannello arrotolabile è senza loghi.
+
+## Nicchia e rialzo (giro 212, `prova/stanze/chiostro_nicchia.js`)
+- Nicchia: vano x 0,925–1,675, piano a 1,43, imposta del catino a 2,785, cima a 3,12, profondo 30 cm; cornice x 0,74–1,86, da 1,255 a 3,30, sporge 4,6 cm (7 al piede). Piedistallo x 1,06–1,55, alto 32 cm; vaso alto 24 cm, con gli anelli arriva a 2,23.
+- Rialzo: x 0,06–2,43, da z = −5,42 a −4,20, alto 21–24 cm. Piano di calce x 0,27–2,24 fino a z = −4,45.
+- Foto di riferimento: 7 (fronte), 10–15 (da vicino), 2, 20, 26, 28 (rialzo).
