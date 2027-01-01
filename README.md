@@ -6,6 +6,7 @@ Contiene **Laboratorio, Deposito, patio, zona forni ed esterno**, in un'unica ma
 
 - **Mappa nuova** (`nuova/`), realistica: è quella su cui si lavora e quella che si apre dall'indirizzo principale. Nelle schede dei forni mostra i posti liberi del gestionale (`nuova/gestionale.js`). Patio, zona forni ed esterno sono rifatti dalle foto; il Laboratorio ha materiali e luce realistici sulle forme della mappa disegnata.
 - **Mappa vecchia** (`index.html?vecchia`), illustrata: resta com'è. Senza `?vecchia` (o `?embed`) l'indirizzo principale porta alla nuova.
+- **Arreda la sala Lab** (`arreda/`): pagina a sé per provare l'arredo del Laboratorio e mandare proposte. Non è collegata da nessuna parte: si apre solo con il link.
 - **Gioco di Totore** (`gatta/`): si è la gattina del convento e si esplorano le stanze della mappa nuova.
 
 ## Da dove partire
