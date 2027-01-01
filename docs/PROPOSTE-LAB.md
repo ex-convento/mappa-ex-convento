@@ -1,8 +1,8 @@
 # Proposte per la sala Lab: l'archivio
 
-Le proposte fatte in `arreda/` si salvano da sole sul dispositivo e in un Foglio Google, separato dal gestionale. Finché `ARCHIVIO` in `arreda/app.js` è vuoto restano solo sul dispositivo.
+Le proposte fatte in `arreda/` si salvano da sole sul dispositivo e in un Foglio Google, separato dal gestionale. **Attivo dal 1/1/2027:** foglio «Proposte sala Lab» nel Drive di Francesco. Se `ARCHIVIO` in `arreda/app.js` è vuoto, le proposte restano solo sul dispositivo.
 
-## Prepararlo (una volta, da un computer)
+## Se va rifatto (da un computer)
 
 1. Foglio vuoto «Proposte sala Lab» nel Drive di Francesco. Menu **Estensioni → Apps Script**, al posto di quello che c'è incollare `tools/proposte.gs` e salvare.
 2. **Esegui il deployment → Nuovo deployment → App web**. Esegui come: **Me**. Chi ha accesso: **Chiunque**.

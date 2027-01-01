@@ -5,7 +5,7 @@ const IC={su:'M12 19V5M6 11l6-6 6 6',giu:'M12 5v14M6 13l6 6 6-6',sx:'M19 12H5M11
 const icona=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',IC[k]);s.append(p);return s};
 const euro=n=>n.toLocaleString('it-IT',{useGrouping:true})+' €',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),WEB=!window.claude?.use;
 /* Archivio comune, un Foglio Google (tools/proposte.gs, docs/PROPOSTE-LAB.md): l'indirizzo che Google dà alla pubblicazione, finisce con /exec. Vuoto: le proposte restano solo sul dispositivo */
-const ARCHIVIO='',ATTIVO=WEB&&!!ARCHIVIO;
+const ARCHIVIO='https://script.google.com/macros/s/AKfycbziVIzTOZjM7ws4fY4DqMmRwuHmrWavUJ0psDo_R3WgM1h8vbcd7ZatCG_rwY21vbGQ/exec',ATTIVO=WEB&&!!ARCHIVIO;
 
 const {crea}=await import('./motore.js').catch(e=>{console.error(e);msg.textContent='Il 3D non si è caricato. Controlla la connessione e ricarica la pagina.';throw e});
 const {TIPI,ESISTENTI,CATEGORIE}=await import('./catalogo.js'),{DIS}=await import('./oggetti.js'),MURI=(await import('./motore.js')).MURI;
