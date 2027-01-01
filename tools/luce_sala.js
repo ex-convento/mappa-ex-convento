@@ -46,11 +46,11 @@ const D=process.argv[2],N=process.argv[3]||'256',SALA=process.argv[4]||'laborato
   vicini=(VICINE[SALA]||[]).map(k=>{const [Q,L]=leggiFari(k);return L.flatMap(([x,z,ax,az,f=1])=>{const d=[-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],l=Math.hypot(...d),a=d.map(v=>v/l);
    return[...gira(SALE[SALA],gira(SALE[k],[x+a[0]*.1,Q+a[1]*.1,z+a[2]*.1],true),true),...gira(SALE[SALA],gira(SALE[k],a,false),false),f*SALE[k].forza/SALE[SALA].forza,2]})});
  const sorg=fs.readFileSync(qui('../prova/stanze/'+C.file+'.js'),'utf8'),Q=+/(?:QUOTA=|quota:)([\d.]+)/.exec(sorg)[1],FA=eval(/FARETTI=(\[\[[\s\S]*?\]\]);/.exec(sorg)[1]);
- const fa=FA.flatMap(([x,z,ax,az,f=1])=>{const d=[-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],l=Math.hypot(...d),a=d.map(v=>v/l);return[x+a[0]*.1,Q+a[1]*.1,z+a[2]*.1,...a,f,0]}).concat((C.solo||[]).flatMap(s=>[...s,1]),vicini.flat());
+ const fa=FA.flatMap(([x,z,ax,az,f=1,y=Q])=>{const d=[-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)],l=Math.hypot(...d),a=d.map(v=>v/l);return[x+a[0]*.1,y+a[1]*.1,z+a[2]*.1,...a,f,0]}).concat((C.solo||[]).flatMap(s=>[...s,1]),vicini.flat());
  const F=a=>Buffer.from(Float32Array.from(a).buffer);
  fs.writeFileSync(D+'/entra.bin',Buffer.concat([Buffer.from(Int32Array.from([r.n,pt.length/6,vo.length/3,fa.length/8,L.APERTURE.length,...C.griglia.n]).buffer),Buffer.from(r.t,'base64'),F(pt),F(vo),F(fa),F(L.APERTURE.flatMap(a=>[...a.o,...a.u,...a.v])),F(r.sole),
   F([...C.griglia.o,...C.accanto.flat(),...(C.lungo||[0,0,0])]),F(gr.map(p=>+L.dentro(p,.02))),F(Array.from({length:pt.length/6},(_,i)=>+L.dentro([0,1,2].map(k=>pt[i*6+k]+pt[i*6+3+k]*.02),.008))),F(Array.from({length:vo.length/3},(_,i)=>+L.dentro(vo.slice(i*3,i*3+3),.01)))]));
  execFileSync('gcc',['-O3','-march=native','-o',D+'/luce_sala',qui('luce_sala.c'),'-lembree4','-lm','-lpthread']);
- console.time('luce');execFileSync(D+'/luce_sala',[D+'/entra.bin',D+'/uscita.bin',N],{stdio:'inherit',env:{...process.env,...(C.solare&&{SOLE_DENTRO:'1'})}});console.timeEnd('luce')}
+ console.time('luce');execFileSync(D+'/luce_sala',[D+'/entra.bin',D+'/uscita.bin',N],{stdio:'inherit',env:{...process.env,...(C.solare&&{SOLE_DENTRO:'1'}),...(C.fascio&&{FASCIO:C.fascio.join(' ')}),...(C.lente&&{LENTE:String(C.lente)})}});console.timeEnd('luce')}
  fs.writeFileSync(D+'/carte.json',JSON.stringify({lato:L.LATO,carte:L.CARTE.map(c=>c.r),volume:G.n,nome:C.nome,livelli:C.livelli,tinta:C.tinta}));
  execFileSync('python3',[qui('luce_sala.py'),D,qui('../prova/texture')],{stdio:'inherit'})})();

@@ -177,7 +177,8 @@ function luceCielo(file,{colori=false,...griglia}){GESTORE.itemStart('volume');c
    file, griglia: come luceCielo; faretti: [x, z, ax, az (rotazione del corpo), forza (1)]; quota: altezza della lente; lampade: intensità della sera.
    Restituisce illumina(materiale) e SERA, che va messo a lampade o a 0 secondo l'ora */
 const FASCIO=[Math.cos(.95),Math.cos(.3)];   /* gli stessi angoli in tools/luce_sala.c (C0, C1) */
-function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=false,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
+/* fascio (giro 208, chiostro): i due coseni tra cui la luce si spegne, se non sono faretti stretti; il sesto numero di una lampada è la sua altezza, se non vale quota */
+function luceFaretti({file,chiusa=false,griglia,faretti,quota,fascio=FASCIO,passo=.12,ruotata=false,curva:{giorno:[ga,gb,gc],sera:[sa,sb],metallo=0}={giorno:[1.75,.5,.22],sera:[.4,.2]}}){
   luceCielo(file,{colori:true,...griglia});
   /* nella mappa la zona forni è girata di 90°: normali e direzioni si riportano nella sala, come le posizioni (PS) */
   const qui=v=>ruotata?U_INV.mul(vec4(v,0)).xyz:v,NS=qui(TSL.normalWorld),
@@ -194,7 +195,7 @@ function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=
     /* sera, luce rimbalzata: nel volume è in radice; la stessa compressione toglie lo sbalzo tra il muro sotto un faretto e il centro della sala */
     RIMBALZO=luceS(V.g.mul(V.g));
   const VERSI=faretti.map(([,,ax,az])=>new THREE.Vector3(-Math.sin(az),-Math.cos(ax)*Math.cos(az),Math.sin(ax)).normalize()),
-    DIREZIONI=T.uniformArray(VERSI.map(a=>new THREE.Vector4(a.x,a.y,a.z,0)),'vec4'),LENTI=T.uniformArray(faretti.map(([x,z,,,forza=1],i)=>new THREE.Vector4(x+VERSI[i].x*.1,quota+VERSI[i].y*.1,z+VERSI[i].z*.1,forza)),'vec4');
+    DIREZIONI=T.uniformArray(VERSI.map(a=>new THREE.Vector4(a.x,a.y,a.z,0)),'vec4'),LENTI=T.uniformArray(faretti.map(([x,z,,,forza=1,y=quota],i)=>new THREE.Vector4(x+VERSI[i].x*.1,y+VERSI[i].y*.1,z+VERSI[i].z*.1,forza)),'vec4');
   /* x: luce diffusa; y: riflesso lucido (marmi, piastrelle e metalli con i faretti accesi: i lampi sul pavimento delle foto) */
   /* luce radente (giro 160): vicino alle lampade a muro i granelli dell'intonaco passavano di netto da luce a buio, a puntini. Il rilievo conta sempre meno quanto più la luce sfiora
      la superficie, e la luce media resta quella della forma */
@@ -203,7 +204,7 @@ function luceFaretti({file,chiusa=false,griglia,faretti,quota,passo=.12,ruotata=
       a2=max(T.roughness.pow(4),.002).toVar(),lucido=float(2).div(a2).sub(2).toVar();
     /* un ciclo su due elenchi (giro 144): prima il conto era ripetuto per esteso per ogni faretto in ogni materiale, e i programmi erano lunghi il doppio */
     T.Loop(faretti.length,({i})=>{const D=DIREZIONI.element(i),L4=LENTI.element(i),l=L4.xyz.sub(PS).toVar(),r=l.length().toVar(),d=l.div(r).toVar(),
-        f=smoothstep(FASCIO[0],FASCIO[1],d.dot(D.xyz).negate()).mul(radente(d)).div(r.mul(r).add(1)).mul(L4.w).toVar();
+        f=smoothstep(fascio[0],fascio[1],d.dot(D.xyz).negate()).mul(radente(d)).div(r.mul(r).add(1)).mul(L4.w).toVar();
       e.addAssign(T.vec2(f,f.mul(max(d.add(oc).normalize().dot(nv),.0001).pow(lucido)).mul(lucido.add(2)).mul(.005)))});
     return e})().toVar();
   /* un metallo quasi non ha colore suo: riflette. Senza questo le cromature di sera venivano bianche come vernice */

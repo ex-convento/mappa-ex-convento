@@ -114,6 +114,8 @@ let VETRO=null;
 function vetroCielo(M){if(VETRO)return VETRO;const T=M.TSL,g=T.uniform(1),V=T.cameraPosition.sub(T.positionWorld).normalize(),N=T.normalWorld,nv=T.abs(N.dot(V)),Ry=N.y.mul(N.dot(V)).mul(2).sub(V.y),k=nv.oneMinus(),onda=T.mx_noise_float(T.positionWorld.mul(2.1)).mul(.16),
     f=k.mul(k).mul(k).mul(.75).add(.2),c=T.mix(T.vec3(.13,.10,.075),T.vec3(.30,.44,.60),T.smoothstep(-.12,.22,Ry.add(onda))),m=new M.THREE.MeshStandardNodeMaterial({color:0x14181b,roughness:.12});
   m.emissiveNode=c.mul(f).mul(g);M.allOra(h=>{g.value=Math.max(.015,Math.min(1,(h-6)/2,(19.3-h)/2))});return VETRO=m}
+/* sposta in un gruppo nuovo i pezzi il cui ingombro (Box3) risponde sì a quali() */
+function dividi(M,g,quali){const n=new M.THREE.Group(),B=new M.THREE.Box3(),L=[];g.updateMatrixWorld(true);g.traverse(o=>{if(o.isMesh&&quali(B.setFromObject(o)))L.push(o)});n.position.copy(g.position);n.updateMatrixWorld(true);L.forEach(o=>n.attach(o));return n}
 /* un solo pezzo per materiale in un gruppo che sta fermo e sfuma tutto insieme (giro 114): infissi, cornici e pietre sono centinaia di
    blocchi, e sul telefono ogni pezzo costa un disegno. Tiene il segno 'terrazza', che serve a convento() per la pietra dei tetti */
 function fondi(M,g){g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),L={};
@@ -299,7 +301,10 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
    giro 116) e un'ala lunga che torna indietro fino al filo del retro (z = 9,35), larga 7,5 m. Tra l'ala, la chiesa e il corpo dietro resta il chiostro, aperto. Intonaco arancio bruciato, consumato;
    La gronda è in piano (giro 121, Francesco): inclinata di 60 cm, come sembrava dalla foto, metteva di traverso la scritta. PE = quanto sale verso la chiesa.
    Finestre alte con la cornice chiara, la fascia della scritta, sul tetto le volte a cuscino con i canali scuri in mezzo. */
-{const x0=-17.7,x1=-34.75,HI=13.15,PE=0,ZF=-13.45,XI=-27.3;
+/* giro 208: il fianco dell'ala verso il chiostro è a x = -29,25 e il corpo dietro la chiesa comincia a z = 0,73 (prima -27,3 e -1,5): dalle foto dello scan, davanti c'è il terrazzo sopra il portico.
+   Fronte, ala e corpi dietro sono gruppi separati: guardando il chiostro si apre solo quello che copre */
+let FRONTE;
+{const g=new THREE.Group();G.add(g);const x0=-17.7,x1=-34.75,HI=13.15,PE=0,ZF=-13.45,XI=-29.25;
   /* arancio bruciato, più scuro a chiazze e colature, con l'intonaco che manca (calce e tufo chiari) in basso e sul fianco */
   /* (giro 198) sano: intonaco dipinto, liscio, slavato dal sole; caduto: i conci sotto, con il labbro di calce sul bordo e lo scalino nel rilievo */
   const arancio=new THREE.MeshStandardNodeMaterial({roughness:.95});{const p=T.positionWorld,N=T.normalWorld,s=scialbo(p,N),pi=T.texture(TESSERE[0],T.vec2(s.u.div(TA[0]),p.y.div(TA[1]))).rgb.div(T.vec3(...MEDIA_A)),l=T.dot(pi,T.vec3(.3,.5,.2)),bu=buchi(p,N),
@@ -355,27 +360,25 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
   volte(x1,x0,ZI,ZF,5,1);volte(x1,XI,ZF,ZR,2,5);
   /* --- il convento continua dietro la chiesa (giro 114): il blocco della scala, più basso, e il corpo color crema fino all'ala.
      Con l'edificio del Laboratorio fa un solo tetto; copre Laboratorio e Deposito e sfuma con lo zoom come gli altri fianchi --- */
-  const O=new THREE.Group();M.S.add(O);const H=13.6,HR=13.3,ZT=-3.1,XS=-17.3,ZC=-1.5,xa=-11.82;
+  const O=new THREE.Group();M.S.add(O);const H=13.6,HR=13.3,ZT=-3.1,XS=-17.3,ZC=.73,xa=-11.82;
   /* con lo Studio (giro 143) il palazzo in basso comincia 1,3 m più in là: lì ci sono la sua parete e la porta verso la sala accanto */
   const corpo=(h,d,z)=>{const xb=xa-1.3,y=5.4;B(O,xa-XS,h-y,d,rosa,(xa+XS)/2,y,z);B(O,xb-XS,y,d,rosa,(xb+XS)/2,0,z)};
   corpo(11.3,3.6,ZT+1.8);tetto(B(O,xa-XS-.1,.1,3.5,grigio,(xa+XS)/2,11.3,ZT+1.8));B(O,xa-XS,.42,.25,rosa,(xa+XS)/2,11.3,ZT+.12);B(O,xa-XS+.05,.07,.4,leccese,(xa+XS)/2,11.72,ZT+.12);B(O,xa-XS,.14,.1,leccese,(xa+XS)/2,10.75,ZT-.03);
   corpo(HR-.8,ZR-.35-ZT-3.6,(ZT+3.6+ZR-.35)/2);tetto(B(O,xa-XS-.1,.1,ZR-.45-ZT-3.6,grigio,(xa+XS)/2,HR-.8,(ZT+3.6+ZR-.35)/2));B(O,xa-XS,.8,.25,rosa,(xa+XS)/2,HR-.8,ZT+3.72);
   B(O,XS-XI,H-4.8,ZR-.35-ZC-.3,crema,(XS+XI)/2,4,(ZC+.3+ZR-.35)/2);tetto(B(O,XS-XI-.1,.1,ZR-.65-ZC,grigio,(XS+XI)/2,H-.8,(ZC+ZR-.05)/2));
-  const FC=[[-18.7,.85,10.8,1.1],[-23,.9,10.7,1.15],[-18.8,.85,6.2,.75],[-23.3,.95,5.9,.9],[-18.9,.6,4.4,.55],[-23,1,4.4,.8]];
-  M.parete({da:[XI,ZC+.15],a:[XS,ZC+.15],h:H,base:4,sp:.3,mat:crema,padre:O,fori:FC.map(([x,w,y0,h])=>({u:x-XI,w,h,y0}))});
+  M.parete({da:[XI,ZC+.15],a:[XS,ZC+.15],h:H,base:4,sp:.3,mat:crema,padre:O});
   B(O,.25,.8,ZT+3.6-ZC,crema,XS-.1,H-.8,(ZT+3.6+ZC)/2);B(O,.25,.8,ZR-ZC,crema,XI+.12,H-.8,(ZC+ZR)/2);
-  B(O,xa-XS,.07,.4,leccese,(xa+XS)/2,HR,ZT+3.72);[[XS-.12,13],[XI+.25,H]].forEach(([x,y])=>{B(O,.11,y-4.3,.11,buio,x,4,ZC-.08);B(O,.24,.24,.2,buio,x,y-.35,ZC-.1)});B(O,XS-XI,.07,.44,leccese,(XS+XI)/2,H,ZC+.15);
-  const fc=new THREE.Group();fc.rotation.y=Math.PI;fc.position.set(0,0,ZC);O.add(fc);finestre(M,fc,FC.map(([x,...r])=>[-x,...r]),TINTE,-.02);
+  B(O,xa-XS,.07,.4,leccese,(xa+XS)/2,HR,ZT+3.72);B(O,XS-XI,.07,.44,leccese,(XS+XI)/2,H,ZC+.15);
   const fs=new THREE.Group();fs.rotation.y=Math.PI;fs.position.set(0,0,ZT-.26);O.add(fs);finestre(M,fs,[[14.35,.9,9.05,1.05]],TINTE,-.08);
   B(O,1.25,1.9,.85,M.std(0xc9ccce,{roughness:.6}),-14.2,11.4,ZT+1.5);
-  /* due finestre con l'inferriata sull'ala degli Istituti, verso il chiostro */
-  const fx=new THREE.Group();fx.rotation.y=Math.PI/2;fx.position.set(XI,0,0);g.add(fx);finestre(M,fx,[[5.6,.8,8.9,1.45],[9.2,.8,8.9,1.45]],TINTE,.17);
-  fondi(M,O);aFianco(M,O,'laboratorio',['deposito','patio','studio'],[-3.7,9.3])}
+  /* le finestre verso il chiostro, qui e sull'ala degli Istituti, sono nella sua stanza (chiostro_arredi.js, giro 208) */
+  const fronte=FRONTE=dividi(M,g,b=>b.max.z<ZF+.6),scala=dividi(M,O,b=>b.min.x>XS-.4);G.add(fronte);M.S.add(scala);fronte.userData.chiesa=g.userData.chiesa=true;
+  [g,O,scala].forEach(q=>fondi(M,q));[O,scala].forEach(q=>aFianco(M,q,'laboratorio',['deposito','patio','studio'],[-3.7,9.3]))}
 
 /* --- campanile (rifatto al giro 115 sulle foto di Francesco, solo riferimento): sta sul tetto degli Istituti, vicino allo spigolo verso la
    chiesa. Fusto di tufo 1,05 × 1,80 m attraversato da un arco alto e stretto che guarda a est e a ovest; verso la piazzetta e verso il retro
    è pieno. Cornicetta all'imposta, gronda sporgente, tetto a quattro falde incurvate. Posto e misure: camera calcolata dalla foto del fronte --- */
-{const x=-18.27,z=-14.6,LX=1.02,LZ=1.78,H=15.88,w=.62,ys=13.3,ya=15.52,yi=ya-w/2,tufo=conci(0xa58c70),l=(LZ-w)/2;   /* ys, yi, ya: soglia, imposta e cima dell'arco */
+{const g=FRONTE,x=-18.27,z=-14.6,LX=1.02   /* sta sugli Istituti, e si apre con il loro fronte (giro 208) */,LZ=1.78,H=15.88,w=.62,ys=13.3,ya=15.52,yi=ya-w/2,tufo=conci(0xa58c70),l=(LZ-w)/2;   /* ys, yi, ya: soglia, imposta e cima dell'arco */
   M.parete({da:[x,z-LZ/2],a:[x,z+LZ/2],h:H,base:12.6,sp:LX,mat:tufo,padre:g,fori:[{u:LZ/2,w,y0:ys,h:ya-ys,arco:true}]});
   [-1,1].forEach(k=>{B(g,LX+.07,.06,.035,tufo,x,yi,z+k*(LZ/2+.017));[-1,1].forEach(q=>B(g,.035,.06,l,tufo,x+k*(LX/2+.017),yi,z+q*(w+l)/2))});
   B(g,.07,.09,.04,buio,x-.12,yi-.5,z-LZ/2);
@@ -384,7 +387,7 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
   const tronco=(P,cx,cz,rx,rz)=>{const o=new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(r*Math.SQRT2,y)),4,Math.PI/4).toNonIndexed().scale(rx,1,rz).translate(cx,H+.11,cz);o.computeVertexNormals();tetto(M.metti(g,o,grigio))};
   tronco([[1.06,0],[1.06,.19],[1,.22],[.72,.47],[.4,.76],[0,.78]],x,z,LX/2,LZ/2);
   tronco([[1,.05],[.6,.3],[.36,.52],[0,.46]],x,z+.12,LX*.19,LZ*.19);tronco([[1,.05],[.8,.27],[0,.28]],x-.02,z-.3,LX*.17,LZ*.09)}
-fondi(M,g);
+fondi(M,g);fondi(M,FRONTE);
 
 /* --- arredi del sagrato, dalle foto di Francesco (giro 116; solo riferimento: testi e logo sono ridisegnati). z0 = primo gradino ---
    Ai lati della gradinata due blocchi di pietra; su quello verso la strada il telaio di corten, 1,2 x 2 m e alto 2,9, con il pannello

@@ -1,0 +1,2 @@
+In pausa dall'1/1/2027: Francesco vuole finire prima il Chiostro nella mappa completa, poi rifare la mappa veloce in una volta sola.
+Per farla ripartire: cancellare questo file (o lanciare a mano Actions › Mappa leggera con le stanze chiostro,esterno) e ricordarglielo.
