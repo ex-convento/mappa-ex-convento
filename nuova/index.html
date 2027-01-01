@@ -20,7 +20,7 @@ const PRESTO={};
 const VERSIONE_SNELLA=(q=>q.has('embed')&&q.get('piena')!=='1')(new URLSearchParams(location.search));
 /* mappa leggera (giro 201): lo stesso 3D con la luce già dipinta (nuova/cotta.js), per la mappa incorporata su computer. ?leggera=0 la spegne, ?leggera=1 la accende ovunque.
    VERSIONE_COTTA: si cambia quando si rifà cotta/, non a ogni giro, così i computer non riscaricano tutto */
-const VERSIONE_COTTA='2',LEGGERA=(q=>q.has('leggera')?q.get('leggera')!=='0':VERSIONE_SNELLA&&!matchMedia('(pointer:coarse)').matches)(new URLSearchParams(location.search));
+const VERSIONE_COTTA='3',LEGGERA=(q=>q.has('leggera')?q.get('leggera')!=='0':VERSIONE_SNELLA&&!matchMedia('(pointer:coarse)').matches)(new URLSearchParams(location.search));
 {const chiedi=(u,o)=>{PRESTO[u]=fetch(u,o).then(r=>r.json());PRESTO[u].catch(()=>{})},
   link=(href,o)=>document.head.appendChild(Object.assign(document.createElement('link'),{href,...o})),Q=new URLSearchParams(location.search);
   if(LEGGERA)['./pannello.js','./motore.js','./gestionale.js','./cotta.js','../prova/attrezzi.js'].forEach(f=>link(f+'?v='+V,{rel:'modulepreload'}));else
