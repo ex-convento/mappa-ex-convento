@@ -991,3 +991,6 @@ Francesco: «un'applicazione che mi dia la possibilità di arredarlo io o gli al
 - **Proposte:** restano sul telefono di chi le fa. «Presenta» copia un link con la proposta dentro (dopo il `#`, quindi non arriva a nessun server).
 - **Piante:** solo specie non tossiche per i gatti, per Totore.
 - **La sala è una copia** di `cotta/laboratorio` (giro 205): se il Laboratorio cambia nella mappa, qui non si aggiorna da solo.
+
+## Giro 208 — le proposte della sala Lab si salvano da sole (1/1/2027)
+Francesco: «ho paura che il link si perda». Ora ogni proposta si salva da sola anche in un Foglio Google, e con «Manda ai soci» entra in un elenco dentro la pagina. Il link resta, ma non serve più. Come funziona: `docs/PROPOSTE-LAB.md`.

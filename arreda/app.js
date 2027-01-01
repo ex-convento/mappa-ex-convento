@@ -4,6 +4,8 @@ const el=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)a in
 const IC={su:'M12 19V5M6 11l6-6 6 6',giu:'M12 5v14M6 13l6 6 6-6',sx:'M19 12H5M11 6l-6 6 6 6',dx:'M5 12h14M13 6l6 6-6 6',rs:'M4 5v5h5M5 10a8 8 0 1 1-1 5',rd:'M20 5v5h-5M19 10a8 8 0 1 0 1 5',dup:'M9 9h11v11H9zM5 15H4V4h11v1',via:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',casa:'M4 11 12 4l8 7M7 10v10h10V10'};
 const icona=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('viewBox','0 0 24 24');p.setAttribute('d',IC[k]);s.append(p);return s};
 const euro=n=>n.toLocaleString('it-IT',{useGrouping:true})+' €',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),WEB=!window.claude?.use;
+/* Archivio comune, un Foglio Google (tools/proposte.gs, docs/PROPOSTE-LAB.md): l'indirizzo che Google dà alla pubblicazione, finisce con /exec. Vuoto: le proposte restano solo sul dispositivo */
+const ARCHIVIO='',ATTIVO=WEB&&!!ARCHIVIO;
 
 const {crea}=await import('./motore.js').catch(e=>{console.error(e);msg.textContent='Il 3D non si è caricato. Controlla la connessione e ricarica la pagina.';throw e});
 const {TIPI,ESISTENTI,CATEGORIE}=await import('./catalogo.js'),{DIS}=await import('./oggetti.js'),MURI=(await import('./motore.js')).MURI;
@@ -13,6 +15,17 @@ let D={corr:null,chi:'',P:{}};try{const x=JSON.parse(localStorage.getItem(CHIAVE
 let pieno=false;const salva=()=>{try{localStorage.setItem(CHIAVE,JSON.stringify(D));pieno=false}catch{if(!pieno){pieno=true;dì('Questo dispositivo non salva le proposte: usa Presenta per tenerti il codice',6000)}}};
 const VUOTA=()=>({v:1,ex:{},it:[]}),corr=()=>D.P[D.corr];
 
+/* ---------- archivio: ogni modifica si salva anche lì, da sola ---------- */
+const segreto=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+/* il corpo parte come testo semplice: con il tipo JSON il browser chiederebbe prima un permesso che Apps Script non sa dare */
+async function chiedi(q,{resta,id}={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(ARCHIVIO+(id?'?id='+encodeURIComponent(id):''),q?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q),signal:c.signal,keepalive:!!resta}:{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('archivio '+r.status);const d=await r.json();if(typeof d?.ok!=='boolean')throw Error('archivio');return d}finally{clearTimeout(t)}}
+/* p.da: c'è qualcosa da salvare nell'archivio. Resta scritto, così quello che non parte oggi parte alla prossima apertura */
+let tArch=0,inCorso=null;function segna(p){if(p.ricevuta){delete p.ricevuta;p.nome=(p.nome+' (modificata)').slice(0,50);p.chi=D.chi||''}p.t=Date.now();p.da=(p.da||0)+1;if(ATTIVO){clearTimeout(tArch);tArch=setTimeout(spedisci,4000)}}
+async function manda(p,resta){p.cod||=segreto();const n=p.da,s=p.s,d=await chiedi({azione:'salva',codice:p.cod,nome:p.nome,chi:p.chi,nota:p.nota,aggiunte:s.it.length,spesa:spesa(s),mandata:!!p.mandata,proposta:await codifica(p)},{resta});if(!d.ok)throw Error(d.errore);p.arch=1;if(p.da===n)p.da=0;salva()}
+const spedisci=()=>inCorso||=(async()=>{await null;try{while((D.via||=[]).length){await chiedi({azione:'elimina',codice:D.via[0]});D.via.shift();salva()}for(const p of Object.values(D.P))if(p.da)await manda(p);return true}catch(e){console.warn(e);return false}finally{inCorso=null}})();
+/* se si chiude la pagina prima dei quattro secondi */
+if(ATTIVO){document.addEventListener('visibilitychange',()=>{const p=corr();if(document.visibilityState==='hidden'&&p?.da&&!inCorso)manda(p,true).catch(()=>{})});addEventListener('online',()=>spedisci())}
+
 /* ---------- messaggi ---------- */
 let tm=0;function dì(t,ms=3500){clearTimeout(tm);msg.textContent=t;if(ms)tm=setTimeout(()=>{msg.textContent=''},ms)}
 
@@ -21,8 +34,8 @@ catch(e){console.error(e);msg.textContent='Il 3D non parte su questo dispositivo
 
 /* ---------- annulla e ripeti ---------- */
 let storia=[],passo=-1;const ora=()=>JSON.stringify(L.stato());
-function registra(){const s=ora();if(s===storia[passo])return;storia=storia.slice(Math.max(0,passo-59),passo+1);storia.push(s);passo=storia.length-1;const p=corr();p.s=JSON.parse(s);p.t=Date.now();salva();testata()}
-function vai(d){const n=passo+d;if(n<0||n>=storia.length)return;passo=n;L.carica(JSON.parse(storia[passo]));const p=corr();p.s=JSON.parse(storia[passo]);p.t=Date.now();salva();testata();carte()}
+function registra(){const s=ora();if(s===storia[passo])return;storia=storia.slice(Math.max(0,passo-59),passo+1);storia.push(s);passo=storia.length-1;const p=corr();p.s=JSON.parse(s);segna(p);salva();testata()}
+function vai(d){const n=passo+d;if(n<0||n>=storia.length)return;passo=n;L.carica(JSON.parse(storia[passo]));const p=corr();p.s=JSON.parse(storia[passo]);segna(p);salva();testata();carte()}
 function testata(){const p=corr();$('tit').textContent=p.nome;$('ind').disabled=passo<=0;$('ava').disabled=passo>=storia.length-1;const n=p.s.it.length,c=spesa(p.s),m=Object.keys(p.s.ex).length;$('sott').textContent=!n&&m?`${m} ${m===1?'cosa spostata o tolta':'cose spostate o tolte'}`:n?`${n} ${n===1?'aggiunta':'aggiunte'}${c?', '+euro(c):''}`:'La sala com\'è oggi'}
 const spesa=s=>s.it.reduce((a,d)=>a+(TIPI[d.t]?.p[d.g]||0),0);
 
@@ -76,12 +89,15 @@ $('viste').append(...VV.map(([v,n])=>{const b=el('button',{id:'v-'+v,textContent
 $('ind').onclick=()=>vai(-1);$('ava').onclick=()=>vai(1);
 document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>b.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 function apriNome(){const p=corr();$('iNome').value=p.nome;$('iChi').value=p.chi;$('iNota').value=p.nota;$('dNome').showModal()}
-$('nome').onclick=apriNome;for(const[i,k]of[['iNome','nome'],['iChi','chi'],['iNota','nota']])$(i).addEventListener('input',()=>{const p=corr();p[k]=$(i).value||(k==='nome'?'Senza nome':'');if(k==='chi'&&!p.ricevuta)D.chi=p.chi;p.t=Date.now();salva();testata()});
+$('nome').onclick=apriNome;for(const[i,k]of[['iNome','nome'],['iChi','chi'],['iNota','nota']])$(i).addEventListener('input',()=>{const p=corr();segna(p);p[k]=$(i).value||(k==='nome'?'Senza nome':'');if(k==='chi')D.chi=p.chi;salva();testata()});
 let sicuro=null;function elenco(){const ids=Object.keys(D.P).sort((a,b)=>D.P[b].t-D.P[a].t);$('elenco').replaceChildren(...ids.map(id=>{const p=D.P[id],n=p.s.it.length,g=new Date(p.t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
-  const a=el('button',{onclick(){apriP(id);$('dTutte').close()}},el('b',{textContent:p.nome}),el('small',{textContent:[p.chi&&'di '+p.chi,n+(n===1?' aggiunta':' aggiunte'),g].filter(Boolean).join(', ')}));
+  const a=el('button',{onclick(){apriP(id);$('dTutte').close()}},el('b',{textContent:p.nome}),el('small',{textContent:[p.chi&&'di '+p.chi,n+(n===1?' aggiunta':' aggiunte'),g,ATTIVO&&(p.mandata?'mandata ai soci':p.da&&p.arch===undefined?'':p.arch&&!p.da?'salvata in archivio':'')].filter(Boolean).join(', ')}));
   return el('li',{className:id===D.corr?'ora':''},a,el('button',{className:'ic','aria-label':'Fai una copia di '+p.nome,title:'Fai una copia',onclick(){const c=nuovaP((p.nome+' (copia)').slice(0,50),structuredClone(p.s),{chi:D.chi||p.chi,nota:p.nota});apriP(c);elenco()}},icona('dup')),
-    sicuro===id?el('button',{className:'se',style:'color:var(--rosso)',textContent:'Elimina',onclick(){sicuro=null;delete D.P[id];if(id===D.corr){const r=Object.keys(D.P)[0];apriP(r||nuovaP('La mia proposta'))}salva();elenco()}}):el('button',{className:'ic','aria-label':'Elimina '+p.nome,title:'Elimina',onclick(){sicuro=id;elenco()}},icona('via')))}))}
-$('tutte').onclick=()=>{sicuro=null;elenco();$('errCod').hidden=true;$('dTutte').showModal()};
+    sicuro===id?el('button',{className:'se',style:'color:var(--rosso)',textContent:'Elimina',onclick(){sicuro=null;if(D.P[id].arch)(D.via||=[]).push(D.P[id].cod);delete D.P[id];if(ATTIVO)setTimeout(spedisci,0);if(id===D.corr){const r=Object.keys(D.P)[0];apriP(r||nuovaP('La mia proposta'))}salva();elenco()}}):el('button',{className:'ic','aria-label':'Elimina '+p.nome,title:'Elimina',onclick(){sicuro=id;elenco()}},icona('via')))}))}
+$('tutte').onclick=()=>{sicuro=null;elenco();$('errCod').hidden=true;$('dTutte').showModal();if(ATTIVO)dagliAltri()};
+async function dagliAltri(){const U=$('soci'),riga=(t,b)=>U.replaceChildren(el('li',{},el('p',{className:'nota',textContent:t}),...(b?[b]:[])));riga('Carico le proposte');await spedisci();elenco();let d;try{d=await chiedi();if(!d.ok)throw 0}catch{return riga('L\'elenco non risponde.',el('button',{className:'se',textContent:'Riprova',onclick:dagliAltri}))}
+  if(!d.proposte.length)return riga('Ancora nessuna. Per mandare la tua tocca Presenta.');
+  U.replaceChildren(...d.proposte.map(p=>el('li',{},el('button',{async onclick(){this.disabled=true;try{const r=await chiedi(null,{id:p.id});if(!r.ok)throw 0;await ricevi(r.proposta);$('dTutte').close()}catch{this.disabled=false;dì('La proposta non si è aperta');this.querySelector('small').textContent='Non si è aperta: tocca per riprovare'}}},el('b',{textContent:p.nome}),el('small',{textContent:[p.chi&&'di '+p.chi,p.aggiunte+(p.aggiunte===1?' aggiunta':' aggiunte'),p.spesa&&euro(p.spesa),p.quando&&new Date(p.quando).toLocaleDateString('it-IT',{day:'numeric',month:'short'})].filter(Boolean).join(', ')})))))}
 $('nuova').onclick=()=>{apriP(nuovaP('La mia proposta'),'spaccato');$('dTutte').close();dì('Si riparte dalla sala com\'è oggi')};
 
 /* ---------- codice da mandare ---------- */
@@ -108,8 +124,14 @@ $('pres').onclick=()=>{const p=corr();/* il testo si prepara subito: su iPhone l
   const R=conta(p.s),tot=spesa(p.s),ex=Object.entries(p.s.ex),N=f=>ex.filter(f).map(([k])=>ESISTENTI[k].n).join(', '),via=N(([,q])=>q===0),mo=N(([,q])=>q!==0),K=[];
   if(R.length)K.push(el('h3',{textContent:'Cosa si aggiunge'}),el('table',{className:'el'},el('tbody',{},...R.map(r=>el('tr',{},el('td',{textContent:(r.q>1?r.q+' × ':'')+r.n}),el('td',{textContent:r.p?euro(r.p*r.q):r.z}))),el('tr',{},el('td',{textContent:'Spesa stimata'}),el('td',{textContent:'circa '+euro(tot)})))),el('p',{className:'nota',textContent:'Stime indicative per i materiali, da verificare prima di comprare.'}));
   if(mo)K.push(el('h3',{textContent:'Cosa si sposta'}),el('p',{textContent:mo}));if(via)K.push(el('h3',{textContent:'Cosa si toglie'}),el('p',{textContent:via}));if(!K.length)K.push(el('p',{className:'nota',textContent:'Non hai ancora cambiato niente: questa è la sala di oggi.'}));
-  $('riass').style.cssText='display:grid;gap:12px';$('riass').replaceChildren(...K);$('dPres').showModal()};
+  $('riass').style.cssText='display:grid;gap:12px';$('riass').replaceChildren(...K);if(ATTIVO)statoMandata();$('dPres').showModal()};
 $('modNome').onclick=()=>{$('dPres').close();apriNome()};
+/* mandare ai soci: la proposta entra nell'elenco della pagina; le modifiche dopo arrivano da sole */
+const statoMandata=()=>{const p=corr();$('manda').hidden=!!p.mandata;$('ritira').hidden=!p.mandata;$('pMan').textContent=p.mandata?'È nell\'elenco delle proposte dei soci. Se la cambi si aggiorna da sola.':'Entra nell\'elenco che vede chi ha il link di questa pagina, con il nome che hai scritto.'};
+async function cambiaMandata(si){const p=corr(),b=$(si?'manda':'ritira');if(si&&!p.chi){$('dPres').close();apriNome();$('iChi').focus();$('dNome').addEventListener('close',()=>{if(corr().chi){$('pres').click();cambiaMandata(true)}},{once:true});return}
+  b.disabled=true;if(p.ricevuta)segna(p);p.mandata=si?1:0;segna(p);salva();clearTimeout(tArch);$('pMan').textContent='Un momento';if(inCorso)await inCorso;const ok=await spedisci();b.disabled=false;statoMandata();if(!ok)$('pMan').textContent='Non c\'è connessione. Parte da sola appena riapri questa pagina con internet.'}
+$('manda').onclick=()=>cambiaMandata(true);$('ritira').onclick=()=>cambiaMandata(false);
+if(ATTIVO){$('bMan').hidden=false;$('dSoci').hidden=false;$('copia').className='se';$('dove').textContent='Si salvano da sole, qui sul dispositivo e nell\'archivio dell\'associazione. Se ne elimini una, nell\'archivio resta una copia.'}
 $('copia').onclick=async()=>{const t=daMandare;$('codice').value=t;try{await navigator.clipboard.writeText(t);$('esito').textContent='Copiato. Incollalo su WhatsApp o dove vuoi.'}catch{$('lCod').hidden=false;$('codice').focus();$('codice').select();$('esito').textContent=''}};
 $('salvaF').onclick=async()=>{const n='proposta-sala-lab.jpg';try{if(WEB){el('a',{href:scatti[0],download:n}).click();return}const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:n,data:new Blob([Uint8Array.from(atob(scatti[0].split(',')[1]),x=>x.charCodeAt(0))],{type:'image/jpeg'})})}catch{$('esito').textContent='Qui non si può salvare il file: tieni premuta l\'immagine, oppure fai uno screenshot.'}};
 
@@ -117,4 +139,5 @@ $('salvaF').onclick=async()=>{const n='proposta-sala-lab.jpg';try{if(WEB){el('a'
 window.addEventListener('hashchange',()=>{if(/#p=/.test(location.hash))ricevi(location.hash).then(()=>history.replaceState(null,'',location.pathname)).catch(()=>dì('Il link della proposta non è completo'))});
 if(!corr())D.corr=Object.keys(D.P)[0]||nuovaP('La mia proposta');apriP(D.corr);vistePremi();
 if(WEB&&/#p=/.test(location.hash))try{await ricevi(location.hash);history.replaceState(null,'',location.pathname);vistePremi()}catch{dì('Il link della proposta non è completo',6000)}else dì('Tocca un oggetto per sceglierlo, poi trascinalo',7000);
-window.APP={L,codifica,decodifica,corr,ricevi};
+navigator.storage?.persist?.().catch(()=>{});if(ATTIVO)setTimeout(spedisci,1500);
+window.APP={L,D:()=>D,spedisci,codifica,decodifica,corr,ricevi};
