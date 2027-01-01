@@ -983,3 +983,11 @@ Francesco, visto online il giro 204: «sembra troppo tipo una gaussiana», «il 
 - **Peso:** da 3,6 a 0,4 MB sul computer. Circa 85 mila triangoli.
 - **Trappole:** un vano che tocca il bordo del muro non si taglia (il muro va allungato); i solidi di rotazione vanno disegnati dal basso in alto, o per il calcolo della luce sono rovesciati e attorno resta un alone nero; con poca luce le immagini troppo compresse fanno macchie colorate (`tinta`).
 - **Corretto subito dopo, guardandolo dal vivo di sera:** tetti e facciate alte prendevano la luce del portico e restavano accesi sopra un tetto buio. Ora le facciate si spengono salendo e i tetti hanno la luce e il tono di quelli attorno.
+
+## Giro 207 — «Arreda la sala Lab» (1/1/2027)
+Francesco: «un'applicazione che mi dia la possibilità di arredarlo io o gli altri soci per presentare delle proposte», poi «pubblicala, però senza che esca sul gestionale, dammi solamente una pagina che posso condividere».
+- **Pagina a sé** in `arreda/`: nessun collegamento dalla mappa o dal gestionale, e `noindex`. Non usa il motore della mappa e non la modifica.
+- **Si parte dalla sala com'è oggi.** Niente idee già pronte (tolte su sua richiesta). Oggetti: `catalogo.js` e `catalogo2.js`; mobili veri del convento in `veri.js`; una figurina per oggetto in `img/figure.webp` (10 per riga, stesso ordine).
+- **Proposte:** restano sul telefono di chi le fa. «Presenta» copia un link con la proposta dentro (dopo il `#`, quindi non arriva a nessun server).
+- **Piante:** solo specie non tossiche per i gatti, per Totore.
+- **La sala è una copia** di `cotta/laboratorio` (giro 205): se il Laboratorio cambia nella mappa, qui non si aggiorna da solo.
