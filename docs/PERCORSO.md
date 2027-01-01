@@ -971,3 +971,14 @@ Francesco: «non può richiedere tutto questo tempo ogni volta» e «non c'è un
 - **Ora** lo fa `.github/workflows/mappa-leggera.yml`: macchine da 4 processori, gratis perché il repository è pubblico, una per stanza e tutte insieme. La mappa normale è online subito, la leggera arriva dopo senza che nessuno aspetti.
 - **Sicurezza:** prima di pubblicare apre la mappa leggera stanza per stanza (`tools/cottura/prova.js`); se c'è un errore non pubblica e resta online quella di prima. `cotta/fatta.txt` tiene il punto a cui è arrivata: se un giro va male, il successivo recupera anche quelle stanze.
 - **Scheda grafica:** quelle di GitHub sono a pagamento anche per i repository pubblici e servirebbero a poco, perché due terzi del tempo sono compressione, che lavora sul processore.
+
+## Giro 206 — il Chiostro rifatto come le altre stanze (1/1/2027)
+Francesco, visto online il giro 204: «sembra troppo tipo una gaussiana», «il modello è molto confuso», «le luci sono molto strane anche di giorno», «utilizza gli stessi criteri che hai usato per le altre stanze».
+- **Via le foto dello scan** dalle superfici: portavano la luce del giorno dello scatto, sbavature e riflessi. Tolti `tools/chiostro/`, le immagini e la forma esportata: la stanza è di nuovo fatta dal codice. Torna la regola «niente foto proiettate» per tutte le stanze.
+- **Forme pulite:** muri come lastre vere con gli archi tagliati dentro e gli spigoli tondi dell'intonaco; volte continue con i cappucci degli archi alti; portali di pietra con una modanatura sola che gira attorno al vano; porta antincendio con telaio, battuta, serratura, maniglie e cardini.
+- **Stessi materiali** (richiesta): pavimento di Laboratorio, Studio e Deposito; calce dello Studio con qualche parte sfogliata; lastre del patio nel cortile.
+- **Luce da zero** con `tools/luce_sala.js`, su cortile, portico e facciate insieme. Novità nel calcolo: `solare`, il sole batte anche dentro la stanza e da lì rimbalza sotto il portico. Il sole diretto è quello della mappa. Di sera otto plafoniere, nel calcolo e non come luci di three.js.
+- **Terrazzino chiuso** e pavimentato; il tetto del portico non si apre più guardando dall'alto: dentro si entra con la vista da terra.
+- **Divano** di Sketchfab (CC BY), da tre a due posti: tolto il cuscino di mezzo lungo le cuciture.
+- **Peso:** da 3,6 a 0,4 MB sul computer. Circa 85 mila triangoli.
+- **Trappole:** un vano che tocca il bordo del muro non si taglia (il muro va allungato); i solidi di rotazione vanno disegnati dal basso in alto, o per il calcolo della luce sono rovesciati e attorno resta un alone nero; con poca luce le immagini troppo compresse fanno macchie colorate (`tinta`).

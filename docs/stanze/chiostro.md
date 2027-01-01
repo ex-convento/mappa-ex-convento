@@ -3,14 +3,15 @@
 Cortile con il pozzo tra la chiesa, l'ala degli Istituti e il corpo dietro, con il porticato su tre lati. Fatta al giro 204. Solo da vedere, senza zone: si toccano il pozzo e la nicchia.
 
 - Scan: app 3D Model Anything, 30/12/2026 (foto con la posizione e mesh LiDAR). Solo riferimento, mai su GitHub: sta in `data/captures-in/chiostro/`. Nelle foto ci sono persone: quelle sono escluse (`SENZA` e `GAMBE` in `tools/chiostro/cuoci.py`).
-- File: `stanze/chiostro.js` (descrizione), `prova/stanze/chiostro.js` (carica forma e materiali), `prova/modelli/chiostro/` (forma), `prova/texture/chiostro_{cortile,portico,alto,oggetti}.webp` e `-tel` (superfici), `contenuti/chiostro.json` (testi).
-- **Forma e superfici non si correggono a mano:** si cambia `tools/chiostro/modello.py` (forma) o `tools/chiostro/cuoci.py` (foto sulle superfici) e si rilancia `python3 tools/chiostro/cuoci.py`. Serve lo scan in `data/`.
+- File: `stanze/chiostro.js` (descrizione), `prova/stanze/chiostro_luce.js` (**tutte le misure**, forma delle volte e carte di luce), `prova/stanze/chiostro.js` (muri, archi, volte, portali, scala, facciate, materiali, luce), `prova/stanze/chiostro_arredi.js` (oggetti), `prova/modelli/divano/` (Sketchfab, `tools/divano.py`), `contenuti/chiostro.json` (testi).
+- Nessuna foto dello scan nella mappa (giro 206, Francesco: «sembra troppo tipo una Gaussian splat»): lo scan dà solo misure e riferimento.
+- Luce: `node tools/luce_sala.js cartella 200 chiostro`, 3-4 minuti. Da rifare se si spostano muri, mobili grandi o lampade.
 
 ## Coordinate
 
-Quelle dello scan, in metri: −z la chiesa, +x verso lo Studio, +z la porta antincendio e la scala, −x verso la facciata laterale. Nella mappa è girato di 90°: **x mappa = −23,9 − z ; z mappa = x − 8**. Orientamento dallo schizzo di Francesco.
+Quelle dello scan, in metri: −z la chiesa, +x verso lo Studio, +z la porta antincendio e la scala, −x verso la facciata laterale. Nella mappa è girato di 90°: **x mappa = −23,9 − z ; z mappa = x − 8,25**. Orientamento dallo schizzo di Francesco.
 
-Il pavimento vero sale di 10 cm verso est; nella mappa è riportato in piano (`alza` in `cuoci.py`), come tutti gli altri.
+Il pavimento vero sale di 10 cm verso est; nella mappa è in piano, come tutti gli altri. I muri veri sono storti di pochi centimetri: qui sono raddrizzati.
 
 ## Misurato (mesh)
 
@@ -31,9 +32,11 @@ Il pavimento vero sale di 10 cm verso est; nella mappa è riportato in piano (`a
 | 4 | disimpegno prima della facciata laterale, sul piazzale. **Da scannerizzare** |
 | Scala | sale al terrazzino sopra il porticato: Francesco manderà lo scan |
 
-## Stimato o semplificato
+## Materiali
+Pavimento del portico: le piastrelle di Laboratorio, Studio e Deposito, in diagonale. Intonaco: la calce dello Studio, con parti cadute in basso verso la chiesa, muffa sul muro di ponente. Cortile: le lastre del patio con il muschio. Volte, chiesa, facciate e portali: conci disegnati dal materiale, senza immagini.
 
-- Il terrazzino sopra il porticato è un piano semplice, in attesa dello scan.
-- I due corpi alti dietro il porticato sud sono più vicini del vero, per stare nella mappa; la parte alta della facciata sud è completata ripetendo le foto.
-- Il lato est è il meno preciso: poche foto.
-- Il vetro della porta a est è dipinto scuro: nelle foto rifletteva chi scattava.
+## Stimato o semplificato
+- Il terrazzino sopra il porticato sud è chiuso e pavimentato (lastre, cordolo, porta): in attesa dello scan.
+- Le facciate alte a sud e a levante sono più vicine del vero, per stare nella mappa; le finestre sono a occhio.
+- Dietro la porta antincendio c'è un pezzo di corridoio di due metri, inventato dalle foto. Dietro le altre porte è buio.
+- Il telo del pannello arrotolabile è senza loghi.

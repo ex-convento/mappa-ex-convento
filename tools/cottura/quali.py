@@ -5,7 +5,7 @@ import json, re, sys
 from pathlib import Path
 QUI = Path(__file__).resolve().parents[2]
 TUTTE = ['esterno', 'patio', 'zona-forni', 'laboratorio', 'deposito', 'studio', 'giardino', 'chiostro']
-INIZI = {'facciata': ['esterno'], 'dintorni': ['esterno'], 'forni': ['zona-forni'], 'carte_luce': ['laboratorio', 'deposito', 'studio'], **{s: [s] for s in TUTTE}}
+INIZI = {'facciata': ['esterno'], 'dintorni': ['esterno'], 'forni': ['zona-forni'], 'carte_luce': ['laboratorio', 'deposito', 'studio', 'zona-forni', 'chiostro'], 'specchio': ['laboratorio', 'deposito', 'studio'], **{s: [s] for s in TUTTE}}
 DATI = {'lab.json': ['laboratorio'], 'forni.json': ['zona-forni'], 'patio.json': ['patio']}
 
 

@@ -35,7 +35,7 @@ static inline V coseno(V n,U*s){V d=add(n,mul(sfera(s),.9999f));return norm(d);}
 typedef struct{V p,d;float I;int solo;}Faro;   /* solo: 1 tutta nel calcolo (la pagina non la ricalcola); 2 faretto di una sala accanto: la sua luce diretta va a parte, nel nono numero (giro 154) */
 static V LUNGO;   /* mezza lunghezza del tubo delle applique */typedef struct{V o,u,v,n;float A;}Ap;
 static Faro*F;static int nF;static Ap*W;static int nW;static V SOLE;static const float C0=.5816831f,C1=.9553365f,PIG=3.14159265f;
-static const V CIELO={.86f,.97f,1.16f},TSOLE={1.9f,1.62f,1.27f},VETRO={.88f,.97f,1.08f};static V ALTRAG,ALTRAS;
+static const V CIELO={.86f,.97f,1.16f},TSOLE={1.9f,1.62f,1.27f},VETRO={.88f,.97f,1.08f};static V ALTRAG,ALTRAS;static int SOLARE;   /* giro 206, chiostro: il sole batte anche dentro la sala, che è un cortile aperto, e da lì rimbalza sotto il portico */
 static inline V per(V a,V b){return v(a.x*b.x,a.y*b.y,a.z*b.z);}
 /* il raggio passa da un'apertura prima di fermarsi? */
 static int passa(V o,V d,float t){for(int i=0;i<nW;i++){Ap*w=&W[i];float c=dot(d,w->n);if(fabsf(c)<1e-6f)continue;float s=dot(sub(w->o,o),w->n)/c;if(s<=0||s>t+.002f)continue;V q=sub(add(o,mul(d,s)),w->o);float a=dot(q,w->u)/dot(w->u,w->u),b=dot(q,w->v)/dot(w->v,w->v);if(a>=0&&a<=1&&b>=0&&b<=1)return 1;}return 0;}
@@ -55,7 +55,7 @@ static void gira(V p,V n,int b,int tonda,U*s,V*g,V*e,int*dietro);
 /* ciò che si vede lungo un raggio */
 static void vede(V o,V d,float t,int h,int b,U*s,V*g,V*e){if(h<0){*g=d.y>-.02f?CIELO:v(.3f,.29f,.25f);return;}Tri*T=&S.t[h];V n=dot(T->n,d)>0?mul(T->n,-1):T->n,p=add(add(o,mul(d,t)),mul(n,.003f));
   if(T->k==3){*g=VETRO;return;}if(T->k==1){float f=diretta1(p,n,s);*g=per(T->c,ALTRAG);*e=per(T->c,add(ALTRAS,v(f,f,f)));return;}if(T->k==2){*g=per(T->c,fuori(p,n,0,s));return;}
-  V G=v(0,0,0),E=v(0,0,0);int q=0;if(b>=1)legge(add(p,mul(n,.12f)),&G,&E);else gira(p,n,b+1,0,s,&G,&E,&q);float f=diretta1(p,n,s);E=add(E,v(f,f,f));*g=per(T->c,G);*e=per(T->c,E);}
+  V G=v(0,0,0),E=v(0,0,0);int q=0;if(b>=1)legge(add(p,mul(n,.12f)),&G,&E);else gira(p,n,b+1,0,s,&G,&E,&q);float f=diretta1(p,n,s);E=add(E,v(f,f,f));if(SOLARE){float c=dot(n,SOLE),q=1e6f;if(c>0&&raggio(&S,p,SOLE,&q,1)<0)G=add(G,mul(TSOLE,c));}*g=per(T->c,G);*e=per(T->c,E);}
 static void gira(V p,V n,int b,int tonda,U*s,V*g,V*e,int*dietro){V G,E;int M=b==0?2:1,scelta=b?(int)(rn(s)*nW):-1;
   for(int i=0;i<nW;i++)for(int j=0;j<M;j++){if(scelta>=0&&i!=scelta)continue;Ap*w=&W[i];V l=add(w->o,add(mul(w->u,rn(s)),mul(w->v,rn(s)))),d=sub(l,p);float r2=dot(d,d),r=sqrtf(r2);if(r<1e-4f)continue;d=mul(d,1/r);float c=tonda?.25f:dot(d,n);if(c<=0)continue;
     float k=c*fabsf(dot(d,w->n))*w->A/(PIG*fmaxf(r2,.03f))/M*(scelta<0?1:nW);if(k<1e-6f)continue;if(b&&k>1)k=1;float t=1e6f;int h=raggio(&S,p,d,&t,0);if(h>=0&&t<r-.002f)continue;G=E=v(0,0,0);vede(p,d,t,h,b+1,s,&G,&E);*g=add(*g,mul(G,k));}
@@ -73,7 +73,7 @@ static void uno(int i,U*s){int t=fase;if(t==2){griglia(i,s);return;}float*a=t?Q+
 static void*lavora(void*a){U s=88172645463325252ULL^((U)(size_t)a*0x9E3779B97F4A7C15ULL);for(;;){int i=atomic_fetch_add(&cur,64);if(i>=tot)return 0;for(int k=i;k<i+64&&k<tot;k++)uno(k,&s);}}
 static void vai(int f,int n){fase=f;tot=n;atomic_store(&cur,0);pthread_t t[4];for(size_t i=0;i<4;i++)pthread_create(&t[i],0,lavora,(void*)(i+1+10*f));for(int i=0;i<4;i++)pthread_join(t[i],0);fprintf(stderr,"fase %d: %d punti\n",f,n);}
 static float*leggi(FILE*f,int n){float*p=malloc(sizeof(float)*n+4);if(fread(p,4,n,f)!=(size_t)n){fprintf(stderr,"file corto\n");exit(1);}return p;}
-int main(int c,char**a){N=atoi(a[3]);FILE*f=fopen(a[1],"rb");int h[8];if(!f||fread(h,4,8,f)!=8)return 1;KX=h[5];KY=h[6];KZ=h[7];nP=h[1];nQ=h[2];nF=h[3];nW=h[4];float*q=leggi(f,h[0]*13);S.n=h[0];S.t=malloc(sizeof(Tri)*S.n);
+int main(int c,char**a){N=atoi(a[3]);SOLARE=getenv("SOLE_DENTRO")!=0;FILE*f=fopen(a[1],"rb");int h[8];if(!f||fread(h,4,8,f)!=8)return 1;KX=h[5];KY=h[6];KZ=h[7];nP=h[1];nQ=h[2];nF=h[3];nW=h[4];float*q=leggi(f,h[0]*13);S.n=h[0];S.t=malloc(sizeof(Tri)*S.n);
   for(int i=0;i<S.n;i++,q+=13){Tri*t=&S.t[i];t->a=v(q[0],q[1],q[2]);t->e1=sub(v(q[3],q[4],q[5]),t->a);t->e2=sub(v(q[6],q[7],q[8]),t->a);t->n=norm(cross(t->e1,t->e2));t->c=v(q[9],q[10],q[11]);t->k=q[12];}
   P=leggi(f,nP*6);Q=leggi(f,nQ*3);q=leggi(f,nF*8);F=malloc(sizeof(Faro)*(nF+1));for(int i=0;i<nF;i++,q+=8)F[i]=(Faro){v(q[0],q[1],q[2]),v(q[3],q[4],q[5]),q[6],(int)q[7]};
   q=leggi(f,nW*9);W=malloc(sizeof(Ap)*(nW+1));for(int i=0;i<nW;i++,q+=9){V u=v(q[3],q[4],q[5]),z=v(q[6],q[7],q[8]),x=cross(u,z);W[i]=(Ap){v(q[0],q[1],q[2]),u,z,norm(x),sqrtf(dot(x,x))};}

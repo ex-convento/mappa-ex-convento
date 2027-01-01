@@ -1,0 +1,2 @@
+"Leather Sofa" di alexguerreros, https://sketchfab.com/3d-models/leather-sofa-812492013524436788d827e100f935f8 (CC BY 4.0).
+Portato a due posti e tinto di marrone con tools/divano.py (giro 206).
