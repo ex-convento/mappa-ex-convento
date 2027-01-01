@@ -1,4 +1,4 @@
-/* Oggetti del Chiostro (giri 206 e 208): porta antincendio e porte, scala, davanzali, pozzo, nicchia con il vaso, rocchi, vasi, panche, pluviali, lampade, infissi alti.
+/* Oggetti del Chiostro (giri 206 e 209): porta antincendio e porte, scala, davanzali, pozzo, nicchia con il vaso, rocchi, vasi, panche, pluviali, lampade, infissi alti.
    Posti e misure dallo scan, forme rifatte. Il divano è un modello di Sketchfab (prova/modelli/divano, crediti in prova/texture/FONTI.md) */
 export default function(M,{LUCE,FIN,SACRO,NIC,FARETTI,ROSSO}){
 const {THREE,S,TSL:T,metti,pezzi,modello}=M,{vec3,mix,smoothstep,float:float_}=T,N=T.mx_noise_float,W=T.positionWorld,
@@ -45,7 +45,7 @@ davanzali(ARCHI.est,(c,w,d)=>A.b(EI-EE-(d<.3?-.07:.06),.045,w+.05,MARMO,(EE+EI)/
   [[1.42,.08],[2.18,.08]].forEach(([x,w])=>B.b(w,2.05,.05,LEGNO,x,0,7.42));B.b(.84,.09,.05,LEGNO,1.80,1.97,7.42);B.b(.70,1.97,.03,{c:0x3b2a1e,r:.6,g:[.5,0,0]},1.80,0,7.44);
   su('sud',B.mesh())}
 
-/* ---------- porte di legno e vetro (rifatte al giro 208 sulle foto 64, 67, 70, 74) ---------- */
+/* ---------- porte di legno e vetro (rifatte al giro 209 sulle foto 64, 67, 70, 74) ---------- */
 /* vetro: si vede dentro, e specchia il cielo guardando in alto e il cortile chiaro guardando dritto, più forte di striscio. Di notte il riflesso si spegne */
 const vetroCome=(tras)=>{const m=new THREE.MeshStandardNodeMaterial({color:tras?0x9fb0b4:0x10161a,roughness:.08,metalness:0,transparent:tras,opacity:tras?.16:1,side:THREE.DoubleSide,depthWrite:!tras}),g=T.uniform(1),V=T.cameraPosition.sub(W).normalize(),n=T.normalWorld,nv=T.abs(n.dot(V)),k=nv.oneMinus(),
     Ry=n.y.mul(n.dot(V)).mul(2).sub(V.y).add(N(W.mul(2.3)).mul(.10)),f=k.mul(k).mul(k).mul(.8).add(tras?.13:.20),c=mix(mix(vec3(.10,.085,.06),vec3(.44,.45,.44),smoothstep(-.25,.02,Ry)),vec3(.36,.52,.70),smoothstep(.04,.34,Ry));
@@ -101,7 +101,7 @@ const POZZO=[],cx=-1.33,cz=-1.255;
   const y=Y+.311,CORPO={c:0xd9c8c2,r:.2,u:.8,p:.1};p.t([[0,0],[.050,0],[.054,.006],[.052,.014],[.060,.026],[.072,.046],[.0795,.072],[.079,.096],[.071,.122],[.057,.148],[.044,.170],[.036,.190],[.0325,.210],[.0325,.226],[.038,.242],[.041,.249],[.038,.252],[.030,.246],[.027,.225],[0,.215]],CORPO,c,y,z,1,{seg:40});
   const an=(x,yy,rx,ry,a=0,b=6.283,r=.0066)=>{const n=40,L=[];for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;L.push([c+x+rx*Math.cos(t),yy+ry*Math.sin(t),z+.002*Math.sin(t*3)])}p.tubo(L,r,B,n*2)};
   an(0,2.216,.047,.052);an(0,2.070,.073,.086,-.85,Math.PI+.85);[1,-1].forEach(s=>{an(s*.086,1.987,.045,.047);an(s*.083,1.852,.021,.029)});[[0,2.166],[.060,2.023],[-.060,2.023]].forEach(([x,yy])=>p.agg(new THREE.SphereGeometry(.0125,14,10),B,c+x,yy,z));SACRO.push(p.mesh())}
-/* toccandoli si apre la scheda. Il materiale è tutto loro: l'evidenziazione colora il materiale, e con quello in comune si tingeva di rosso ogni oggetto della stanza (giro 208) */
+/* toccandoli si apre la scheda. Il materiale è tutto loro: l'evidenziazione colora il materiale, e con quello in comune si tingeva di rosso ogni oggetto della stanza (giro 209) */
 [['pozzo',POZZO,[2.3,.6,2.3]],['nicchia',SACRO,[1.3,2.2,.5]]].forEach(([k,L,sz])=>{const suoi=new Map();L.forEach(o=>{if(!suoi.has(o.material))suoi.set(o.material,o.material.clone());o.material=suoi.get(o.material)});M.selezionabile?.({traverse:f=>L.forEach(f)},{k,sz})});
 
 /* ---------- finestre: inferriata, infissi alti ---------- */
@@ -117,7 +117,7 @@ const POZZO=[],cx=-1.33,cz=-1.255;
   PX.sud.b(.85,2.05,.05,LEGNO,7.675,TERR,3.44);[7.29,7.675,8.06].forEach(x=>PX.sud.b(.07,1.95,.02,LEGNOS,x,TERR+.05,3.405));[.05,1.0,1.93].forEach(y=>PX.sud.b(.80,.07,.02,LEGNOS,7.675,TERR+y,3.405));
   su(['ovestA'],AL.ovestA.mesh());su(['sudA','ovestA'],AL.sudA.mesh())}
 
-/* ---------- lastrone, rocchi di colonna, pietre, bancale (rifatti al giro 208 sulle foto 19, 20, 58, 59) ---------- */
+/* ---------- lastrone, rocchi di colonna, pietre, bancale (rifatti al giro 209 sulle foto 19, 20, 58, 59) ---------- */
 {/* pietra antica: calcare chiaro e dorato, licheni grigi e quasi neri a macchie tonde, croste bianche, fori; verde dove tocca terra */
   const PIETRA=new THREE.MeshStandardNodeMaterial({roughness:.97});{const n=N(W.mul(3.3)).toVar(),n2=N(W.mul(11)).toVar(),f=N(W.mul(47)).toVar(),g=N(W.mul(120)).toVar(),y=M.posStanza.y,sopra=smoothstep(-.2,.9,T.normalWorld.y),
       lich=smoothstep(-.10,.55,n2.add(n.mul(.7)).add(f.mul(.45)).add(g.mul(.18)).add(sopra.mul(.20)).sub(.06)),nero=smoothstep(.22,.62,N(W.mul(23)).add(f.mul(.55)).add(g.mul(.2)).add(lich.mul(.22)).sub(.10)),bianco=smoothstep(.24,.62,N(W.mul(21).add(9)).add(f.mul(.55)).sub(n.mul(.25))),buchi=smoothstep(.36,.60,f.add(N(W.mul(26)).mul(.6))),verde=smoothstep(.34,.10,y.add(n2.mul(.10)).add(n.mul(.06))).mul(smoothstep(-.2,.3,n2.add(f.mul(.5)))),caldo=smoothstep(.15,.6,N(W.mul(2.1).add(31)).add(n2.mul(.35)));

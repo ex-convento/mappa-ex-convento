@@ -22,11 +22,11 @@ Il pavimento vero sale di 10 cm verso est; nella mappa è in piano, come tutti g
 | Archi | sud sei, ovest e est quattro; quelli da passare alti 2,70–2,77 m, gli altri 1,96–2,30 m con il davanzale a 40 cm |
 | Muri | spessore 55–57 cm a ovest ed est, 60–92 a sud; non sono in squadra |
 
-## Lampade (giro 208, dalle foto raddrizzate)
+## Lampade (giro 209, dalle foto raddrizzate)
 
 Riquadri di vetro incassati, 18 cm con cornice bianca da 25. Muro di fondo sud: x −1,51 (a 60 cm da terra) e 5,25 (53 cm, dietro la panca); ponente: z 2,06 (55 cm, dietro la panca); levante: z −4,42 (69 cm) e 2,46 (70 cm); corridoio: x −7,08 (70 cm). Placche cieche di metallo sui pilastri di fronte: sud x 0,81; ponente z −3,46; levante z 1,19.
 
-## Facciate alte e terrazzo (giro 208)
+## Facciate alte e terrazzo (giro 209)
 
 Levante a x = 8,85 e sud a z = 5,08 (triangolate, errore sotto i 10 cm vicino, di più in cima); ponente a x = −3,62. Davanti a levante e sud il terrazzo a L sopra il portico, a 3,98 m, con il torrino della scala nell'angolo. In cima le facciate arrivano ai tetti misurati dal drone (13,1 e 13,6 m); le foto da terra ne darebbero circa uno in più.
 

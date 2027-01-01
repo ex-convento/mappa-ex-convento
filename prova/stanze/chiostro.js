@@ -1,15 +1,15 @@
-/* Chiostro realistico (giri 206 e 208): muri, archi, volte, portali di pietra, scala, facciate alte, terrazzino e luce. Gli oggetti sono in chiostro_arredi.js.
+/* Chiostro realistico (giri 206 e 209): muri, archi, volte, portali di pietra, scala, facciate alte, terrazzino e luce. Gli oggetti sono in chiostro_arredi.js.
    Misure dallo scan di Francesco (3D Model Anything, 30 dicembre 2026), raddrizzate: stanno in chiostro_luce.js, le stesse del calcolo della luce. Le foto sono servite solo come
    riferimento: pavimento, intonaco, pietra e lastre sono quelli delle altre stanze. Coordinate e porte in stanze/chiostro.js, stime in docs/stanze/chiostro.md */
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 const LUCE=await import('./chiostro_luce.js'+new URL(import.meta.url).search),{uvLuce}=await import('./carte_luce.js'+new URL(import.meta.url).search),
   arredi=(await import('./chiostro_arredi.js'+new URL(import.meta.url).search)).default;
 const {OE,OI,OM,EE,EI,EM,SE,SI,SM,CH,CO,CS,IMP,TERR,AO,ASX,AE,AS,HC,HO,HE,VE,SC,ARCHI,PORT1,PORT2,quota,quotaV}=LUCE;
-/* le lampade vere (giro 208): quadrati di vetro incassati nel muro in fondo al portico, a mezzo metro da terra, trovati raddrizzando le foto dello scan: x, z (7 cm dentro il muro: il conto le porta
+/* le lampade vere (giro 209): quadrati di vetro incassati nel muro in fondo al portico, a mezzo metro da terra, trovati raddrizzando le foto dello scan: x, z (7 cm dentro il muro: il conto le porta
    3 cm fuori), direzione, forza, altezza. Due stanno dietro le panche. L'ultima è la plafoniera del vestibolo. Le legge da qui anche tools/luce_sala.js */
 export const FARETTI=[[-1.51,3.17,-Math.PI/2,0,1,.60],[5.25,3.17,-Math.PI/2,0,1,.53],[-5.67,2.06,0,-Math.PI/2,1,.55],[8.87,-4.42,0,Math.PI/2,1,.69],[8.87,2.46,0,Math.PI/2,1,.70],[-7.08,-3.93,-Math.PI/2,0,1,.70],[1.02,4.45,0,-Math.PI/2,.3,2.42]];
 export default {id:'chiostro',soloLuci:['sole'],titolo:'Chiostro',tieni:['oggetti'],viste:{occhio:{p:[-2.9,1.6,.2],t:[5,2,-2.5]}},costruisci,
-  /* spaccato (giro 208): girandoci attorno sparisce il lato da cui si guarda, con il suo pezzo di portico, di tetto e di facciata alta; gli archi verso il cortile restano sempre.
+  /* spaccato (giro 209): girandoci attorno sparisce il lato da cui si guarda, con il suo pezzo di portico, di tetto e di facciata alta; gli archi verso il cortile restano sempre.
      banda [1, 0]: niente per posizione, ogni pezzo dice da sé il suo lato */
   lati:[{id:'chiesa',asse:'z',piano:-5.47,s:-1},{id:'ovest',asse:'x',piano:-5.65,s:-1},{id:'est',asse:'x',piano:8.84,s:1},{id:'sud',asse:'z',piano:3.14,s:1},{id:'ovestA',asse:'x',piano:-3.66,s:-1},{id:'sudA',asse:'z',piano:.8,s:1}].map(l=>({...l,banda:[1,0]}))};
 
@@ -63,8 +63,8 @@ const sagoma=([p,q,cima,f],y0,n=28)=>{const r=(q-p)/2,c=(p+q)/2;return[[p,y0],[q
 /* le facce piane che hanno una carta di luce da una parte, tutto il resto (sguinci, spigoli) dall'altra */
 function dividi(g,m,asse){const P=g.attributes.position,Q=g.attributes.normal,A=[[],[]],x=new THREE.Vector3(),y=new THREE.Vector3(),z=new THREE.Vector3();
   const n=new THREE.Vector3();for(let i=0;i<P.count;i+=3){x.fromBufferAttribute(P,i);y.fromBufferAttribute(P,i+1);z.fromBufferAttribute(P,i+2);n.copy(y).sub(x).cross(z.sub(x)).normalize();const piana=Math.abs(asse==='z'?n.x:n.z)>.9995;
-    /* conta la faccia, non le normali ai vertici: accanto ai vani lo spigolo tondo le piegava, e mezza parete finiva senza carta, con righe e ombre sporche attorno agli archi (giro 208) */
-    if(piana)for(let k=0;k<3;k++)Q.setXYZ(i+k,n.x,n.y,n.z);A[piana?0:1].push(i)}   /* i fianchi dritti dei vani non hanno una carta: con la luce media della sala si staccavano di netto dalla curva dell'arco (giro 208) */
+    /* conta la faccia, non le normali ai vertici: accanto ai vani lo spigolo tondo le piegava, e mezza parete finiva senza carta, con righe e ombre sporche attorno agli archi (giro 209) */
+    if(piana)for(let k=0;k<3;k++)Q.setXYZ(i+k,n.x,n.y,n.z);A[piana?0:1].push(i)}   /* i fianchi dritti dei vani non hanno una carta: con la luce media della sala si staccavano di netto dalla curva dell'arco (giro 209) */
   return A.map((L,j)=>{if(!L.length)return;const k=new THREE.BufferGeometry();for(const a in g.attributes){const s=g.attributes[a],n=s.itemSize,o=new Float32Array(L.length*3*n);L.forEach((i,t)=>o.set(s.array.subarray(i*n,(i+3)*n),t*3*n));k.setAttribute(a,new THREE.BufferAttribute(o,n))}return metti(S,k,j?m===MURO?MUROV:m:m)})}
 /* asse 'x': il muro corre lungo x, tra z0 e z1; asse 'z': corre lungo z, tra x0 e x1. tondo: raggio degli spigoli dei vani */
 function muro(asse,a0,a1,y0,y1,d0,d1,fori=[],{m=MURO,tondo=.035}={}){const t=fori.length?tondo:0,e=t,sotto=fori.some(f=>f.some(q=>q[1]<y0))?.3:0,s=new THREE.Shape(rett(a0-e,a1+e,y0-e-sotto,y1+e).map(V2));   /* i vani che arrivano a terra passano sotto il pavimento, e il muro con loro */
@@ -98,7 +98,7 @@ lato('sud',()=>muro('x',CO-.3,OM,0,2.85,CS,CS+.3));lato('ovest',()=>muro('z',CH,
 /* muro della chiesa: bianco sotto il portico, pietra all'aperto */
 lato('chiesa',()=>{muro('x',CO-.35,OE,0,2.95,CH-.4,CH,[rett(-7.10,-6.33,-.1,1.80)],{tondo:.02});muro('x',EE,EM+.3,0,3.9,CH-.4,CH,[rett(7.50,8.42,-.1,2.16)],{tondo:.02});muro('x',EE,AE+.3,3.9,HC,CH-.45,CH,[],{m:FACCIATA,tondo:0})});
 const NIC=[.87,1.75,3.10,.44];
-/* il foro nel muro è 5 cm più largo della nicchia e lo copre la cornice: due facce nello stesso piano sfarfallavano girando la mappa (giro 208) */
+/* il foro nel muro è 5 cm più largo della nicchia e lo copre la cornice: due facce nello stesso piano sfarfallavano girando la mappa (giro 209) */
 lato('chiesa',()=>muro('x',OE,EE,0,HC,CH-.45,CH,[sagoma([NIC[0]-.05,NIC[1]+.05,NIC[2]+.05,NIC[3]+.05],1.37),rett(4.63,5.38,1.95,3.22),rett(-.83,.40,4.86,6.88)],{m:FACCIATA,tondo:0}));
 /* vestibolo della porta antincendio */
 lato('sud',()=>{
@@ -123,7 +123,7 @@ volta('sud',(u,v)=>{const d=cos(v)*P,x=OM+d+(EM-OM-2*d)*u,z=SM-d;return[x,quota(
 volta('ovest',(u,v)=>{const d=cos(v)*P,z=CH+(SM-d-CH)*u,x=OM+d;return[x,quota(x,z),z,z]},110,24);volta('est',(u,v)=>{const d=cos(v)*P,z=CH+(SM-d-CH)*u,x=EM-d;return[x,quota(x,z),z,z]},110,24);
 volta('ovest',(u,v)=>{const x=CO+(OM+.0-CO)*u,z=CH+(CS-CH)*cos(v);return[x,quota(Math.min(x,OM-.001),z),z,x]},30,24);
 volta('sud',(u,v)=>{const x=VE.x0+(VE.x1-VE.x0)*u,z=VE.z0+(VE.z1-VE.z0)*v;return[x,quotaV(x,z),z,x]},36,40);
-/* sottarco degli archi alti (rifatto al giro 208 sulle foto 64, 92, 163, 164, 278): davanti 15 cm di intonaco, poi i conci a vista che continuano senza stacco nella volta; sotto l'imposta è tutto
+/* sottarco degli archi alti (rifatto al giro 209 sulle foto 64, 92, 163, 164, 278): davanti 15 cm di intonaco, poi i conci a vista che continuano senza stacco nella volta; sotto l'imposta è tutto
    intonaco. Un foglio 6 mm davanti all'intonaco: i bordi rientrano nel muro, e all'angolo verso il portico segue lo spigolo tondo */
 {const US=[0,.008,.02,.05,.12,.20,.28,.35,.40,.43,.45,.46,.47],NV=34,T0=.035;
   for(const [asse,A,f0,f1] of [['x',ARCHI.sud[3],SE,SI],['x',ARCHI.sud[5],SE,SI],['z',ARCHI.est[0],EE,EI],['z',ARCHI.ovest[0],OE,OI]]){const [p,q,cima,f]=A,c=(p+q)/2,s=Math.sign(f1-f0),D=Math.abs(f1-f0)-.15,t0=Math.asin(Math.max(0,Math.min(1,(IMP+.005-(cima-f))/f)));
@@ -147,7 +147,7 @@ portale(PORT2,(a,y,e)=>[VE.x1-e,y,a],MOD(.22).map(([d,e])=>[d*.85,e*.8]),-1);
   const c=(PORT1[0]+PORT1[1])/2;b(c-.085,c+.085,PORT1[2]-.03,PORT1[2]+.235,SM-.105,SM+.02)}});
 
 /* ---------- facciate alte, terrazzo chiuso, cornice ---------- */
-/* levante e sud stanno dietro il terrazzo, sopra i muri di fondo del portico (giro 208: foto triangolate e dronata). Le file basse a levante non si vedono dal cortile: dalla dronata */
+/* levante e sud stanno dietro il terrazzo, sopra i muri di fondo del portico (giro 209: foto triangolate e dronata). Le file basse a levante non si vedono dal cortile: dalla dronata */
 const FIN={ovest:[[-1.53,-.83,5.02,6.24],[-3.05,-2.2,8.9,10.2]],sud:[[-2.09,-1.40,4.44,5.96]],est:[[-4.47,-3.53,6.15,7.42],[-.6,.34,6.15,7.42],[-4.45,-3.55,11.2,12.5],[-.6,.3,11.2,12.5],[-4.35,-3.65,4.55,5.15],[-.5,.2,4.55,5.15]],sudA:[[.0,.96,7.9,9.9],[5.41,6.37,7.9,9.9]]};
 const fr=L=>L.map(f=>rett(...f)),F0={m:FACCIATA,tondo:0};
 lato('ovestA',()=>muro('z',CH-.1,AS,3.9,HO,AO-.3,AO,fr(FIN.ovest),F0));lato(['sudA','ovestA'],()=>muro('x',AO,ASX,3.9,HO,SE+.02,SE+.32,fr(FIN.sud),F0));lato(['sudA','ovestA'],()=>muro('z',SE+.02,AS,3.9,HO,ASX-.3,ASX,[],F0));
@@ -168,7 +168,7 @@ const FUORI=new THREE.MeshStandardNodeMaterial({roughness:.95}),COPPI=M.std(0x8a
   const fa=(f,a0,a1)=>{const n=60,p=[],ix=[],m=pr.length;for(let i=0;i<=n;i++)pr.forEach(([d,y],j)=>{const k=.006*Math.sin(i*1.7+j)*(j&&j<m-1?1:0);p.push(...f(a0(d)+(a1(d)-a0(d))*i/n,TERR+y+k,d+k))});
       for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;ix.push(a,b,a+1,a+1,b,b+1)}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g=toCreasedNormals(uvMetri(g),.5);metti(S,g,C)};
   C.side=THREE.DoubleSide;fa((a,y,d)=>[a,y,SE-d],()=>ASX,d=>EE-d);fa((a,y,d)=>[EE-d,y,a],()=>CH,d=>SE-d)}
-/* nicchia scavata nel muro della chiesa (rifatta al giro 208 sulle foto 21, 24, 38): fondo curvo e catino, smalto rosso bruno steso a pennello, consumato sugli spigoli; un filo scuro dove comincia il catino */
+/* nicchia scavata nel muro della chiesa (rifatta al giro 209 sulle foto 21, 24, 38): fondo curvo e catino, smalto rosso bruno steso a pennello, consumato sugli spigoli; un filo scuro dove comincia il catino */
 const ROSSO=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide});
 {const n=N(W.mul(3.1)).toVar(),cola=N(vec3(L3.x.mul(26),L3.y.mul(1.7),L3.z.mul(26))).toVar(),f=N(W.mul(58)).toVar(),davanti=smoothstep(CH-.02,CH+.01,L3.z),basso=smoothstep(1.75,1.2,L3.y),su=smoothstep(2.55,3.1,L3.y).mul(davanti.oneMinus()),
     via=smoothstep(.40,.60,N(W.mul(31)).mul(.62).add(N(W.mul(9)).mul(.30)).add(f.mul(.30)).add(davanti.mul(.06)).add(basso.mul(.08)));
@@ -196,7 +196,7 @@ const SACRO=[];
 const piano=(x0,x1,z0,z1,y,m)=>{const g=new THREE.PlaneGeometry(x1-x0,z1-z0);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,y,(z0+z1)/2);return metti(S,uvMetri(g),m,false)};
 piano(OE,EE,CH,SE,0,TERRA);piano(OM,EM,SI,SM,.002,PAV);piano(OM-.35,OI,CS,SI,.002,PAV);piano(CO-.7,OI,CH,CS,.002,PAV);piano(EI,EM+.3,CH,SI,.002,PAV);piano(PORT1[0]-.02,PORT1[1]+.02,SM,VE.z0,.002,PAV);piano(VE.x0,VE.x1+.2,VE.z0,7.45,.002,PAV);
 
-/* sotto la chiesa e i palazzi, quando si aprono, c'è un piano di terra battuta: prima si vedeva il prato (giro 208) */
+/* sotto la chiesa e i palazzi, quando si aprono, c'è un piano di terra battuta: prima si vedeva il prato (giro 209) */
 const SUOLO=new THREE.MeshStandardNodeMaterial({roughness:1});SUOLO.colorNode=T.vec4(vec3(.235,.205,.165).mul(N(W.mul(.8)).mul(.12).add(N(W.mul(6)).mul(.10)).add(1)),1);
 {const o=piano(-9.9,17.4,-11.5,10.8,-.014,SUOLO);o.castShadow=false;o.userData.senzaLuce=true}
 

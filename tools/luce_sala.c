@@ -34,7 +34,7 @@ static inline V sfera(U*s){float z=1-2*rn(s),a=6.2831853f*rn(s),r=sqrtf(fmaxf(0,
 static inline V coseno(V n,U*s){V d=add(n,mul(sfera(s),.9999f));return norm(d);}
 typedef struct{V p,d;float I;int solo;}Faro;   /* solo: 1 tutta nel calcolo (la pagina non la ricalcola); 2 faretto di una sala accanto: la sua luce diretta va a parte, nel nono numero (giro 154) */
 static V LUNGO;   /* mezza lunghezza del tubo delle applique */typedef struct{V o,u,v,n;float A;}Ap;
-static Faro*F;static int nF;static Ap*W;static int nW;static V SOLE;static float C0=.5816831f,C1=.9553365f,LENTE=0;static const float PIG=3.14159265f;   /* FASCIO e LENTE (giro 208): lampade quadrate incassate nel muro, mezzo lato in metri */
+static Faro*F;static int nF;static Ap*W;static int nW;static V SOLE;static float C0=.5816831f,C1=.9553365f,LENTE=0;static const float PIG=3.14159265f;   /* FASCIO e LENTE (giro 209): lampade quadrate incassate nel muro, mezzo lato in metri */
 static const V CIELO={.86f,.97f,1.16f},TSOLE={1.9f,1.62f,1.27f},VETRO={.88f,.97f,1.08f};static V ALTRAG,ALTRAS;static int SOLARE;   /* giro 206, chiostro: il sole batte anche dentro la sala, che è un cortile aperto, e da lì rimbalza sotto il portico */
 static inline V per(V a,V b){return v(a.x*b.x,a.y*b.y,a.z*b.z);}
 /* il raggio passa da un'apertura prima di fermarsi? */

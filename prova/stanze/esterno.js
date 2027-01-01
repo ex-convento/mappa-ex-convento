@@ -301,7 +301,7 @@ B(g,FW+.16,.07,.3,leccese,XC,FY-.07,ZE-.02);
    giro 116) e un'ala lunga che torna indietro fino al filo del retro (z = 9,35), larga 7,5 m. Tra l'ala, la chiesa e il corpo dietro resta il chiostro, aperto. Intonaco arancio bruciato, consumato;
    La gronda è in piano (giro 121, Francesco): inclinata di 60 cm, come sembrava dalla foto, metteva di traverso la scritta. PE = quanto sale verso la chiesa.
    Finestre alte con la cornice chiara, la fascia della scritta, sul tetto le volte a cuscino con i canali scuri in mezzo. */
-/* giro 208: il fianco dell'ala verso il chiostro è a x = -29,25 e il corpo dietro la chiesa comincia a z = 0,73 (prima -27,3 e -1,5): dalle foto dello scan, davanti c'è il terrazzo sopra il portico.
+/* giro 209: il fianco dell'ala verso il chiostro è a x = -29,25 e il corpo dietro la chiesa comincia a z = 0,73 (prima -27,3 e -1,5): dalle foto dello scan, davanti c'è il terrazzo sopra il portico.
    Fronte, ala e corpi dietro sono gruppi separati: guardando il chiostro si apre solo quello che copre */
 let FRONTE;
 {const g=new THREE.Group();G.add(g);const x0=-17.7,x1=-34.75,HI=13.15,PE=0,ZF=-13.45,XI=-29.25;
@@ -371,14 +371,14 @@ let FRONTE;
   B(O,xa-XS,.07,.4,leccese,(xa+XS)/2,HR,ZT+3.72);B(O,XS-XI,.07,.44,leccese,(XS+XI)/2,H,ZC+.15);
   const fs=new THREE.Group();fs.rotation.y=Math.PI;fs.position.set(0,0,ZT-.26);O.add(fs);finestre(M,fs,[[14.35,.9,9.05,1.05]],TINTE,-.08);
   B(O,1.25,1.9,.85,M.std(0xc9ccce,{roughness:.6}),-14.2,11.4,ZT+1.5);
-  /* le finestre verso il chiostro, qui e sull'ala degli Istituti, sono nella sua stanza (chiostro_arredi.js, giro 208) */
+  /* le finestre verso il chiostro, qui e sull'ala degli Istituti, sono nella sua stanza (chiostro_arredi.js, giro 209) */
   const fronte=FRONTE=dividi(M,g,b=>b.max.z<ZF+.6),scala=dividi(M,O,b=>b.min.x>XS-.4);G.add(fronte);M.S.add(scala);fronte.userData.chiesa=g.userData.chiesa=true;
   [g,O,scala].forEach(q=>fondi(M,q));[O,scala].forEach(q=>aFianco(M,q,'laboratorio',['deposito','patio','studio'],[-3.7,9.3]))}
 
 /* --- campanile (rifatto al giro 115 sulle foto di Francesco, solo riferimento): sta sul tetto degli Istituti, vicino allo spigolo verso la
    chiesa. Fusto di tufo 1,05 × 1,80 m attraversato da un arco alto e stretto che guarda a est e a ovest; verso la piazzetta e verso il retro
    è pieno. Cornicetta all'imposta, gronda sporgente, tetto a quattro falde incurvate. Posto e misure: camera calcolata dalla foto del fronte --- */
-{const g=FRONTE,x=-18.27,z=-14.6,LX=1.02   /* sta sugli Istituti, e si apre con il loro fronte (giro 208) */,LZ=1.78,H=15.88,w=.62,ys=13.3,ya=15.52,yi=ya-w/2,tufo=conci(0xa58c70),l=(LZ-w)/2;   /* ys, yi, ya: soglia, imposta e cima dell'arco */
+{const g=FRONTE,x=-18.27,z=-14.6,LX=1.02   /* sta sugli Istituti, e si apre con il loro fronte (giro 209) */,LZ=1.78,H=15.88,w=.62,ys=13.3,ya=15.52,yi=ya-w/2,tufo=conci(0xa58c70),l=(LZ-w)/2;   /* ys, yi, ya: soglia, imposta e cima dell'arco */
   M.parete({da:[x,z-LZ/2],a:[x,z+LZ/2],h:H,base:12.6,sp:LX,mat:tufo,padre:g,fori:[{u:LZ/2,w,y0:ys,h:ya-ys,arco:true}]});
   [-1,1].forEach(k=>{B(g,LX+.07,.06,.035,tufo,x,yi,z+k*(LZ/2+.017));[-1,1].forEach(q=>B(g,.035,.06,l,tufo,x+k*(LX/2+.017),yi,z+q*(w+l)/2))});
   B(g,.07,.09,.04,buio,x-.12,yi-.5,z-LZ/2);

@@ -179,7 +179,7 @@ async function avvia(api){G=api;cam=api.cam;ctl=api.ctl;cam.near=.05;cam.updateP
   const [{default:sterpaglie},{g0}]=await Promise.all([import('./sterpaglie.js?v='+V),import('../prova/stanze/giardino_muri.js?v='+V)]),gia=G.AMB.giardino;let ln=null;gia.grp.traverse(o=>{ln??=o.material?.lightsNode});
   sterpaglie({S:gia.grp,A:gia.A,quando:(x,y,z)=>quando('giardino',x,y,z,O),SPARISCE,lightsNode:ln,telefono:G.telefono,g0});await tuttoArrivato(G.AT);
   TEMPO.value=0}
-/* il Chiostro non fa parte del racconto: senza questo elenco la pagina si fermava (giro 208) */
+/* il Chiostro non fa parte del racconto: senza questo elenco la pagina si fermava (giro 209) */
 window.GIOCO={storia:true,ambienti:['laboratorio','patio','zona-forni','deposito','studio','giardino','esterno'],luce,riquadro:4,avvia,passo,fov:(w,h)=>w<h?72:58};
 window.storia={vai,ferma,metti(t){ora=t;ultimo=null},get TOT(){return TOT},get ora(){return ora},ARRIVO,VUOTO,ORDINE,uDi,vista};
 TESTI.then(d=>{document.title=d.titolo;$('invito').querySelector('h1').textContent=d.titolo;$('data').children[0].textContent=d.prima;$('data').children[1].textContent=d.dopo;$('nota').textContent=d.nota;

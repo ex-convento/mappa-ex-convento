@@ -992,7 +992,10 @@ Francesco: «un'applicazione che mi dia la possibilità di arredarlo io o gli al
 - **Piante:** solo specie non tossiche per i gatti, per Totore.
 - **La sala è una copia** di `cotta/laboratorio` (giro 205): se il Laboratorio cambia nella mappa, qui non si aggiorna da solo.
 
-## Giro 208 — il Chiostro più curato: archi, lampade vere, facciate al loro posto, spaccato (1/1/2027)
+## Giro 208 — le proposte della sala Lab si salvano da sole (1/1/2027)
+Francesco: «ho paura che il link si perda». Ora ogni proposta si salva da sola anche in un Foglio Google, e con «Manda ai soci» entra in un elenco dentro la pagina. Il link resta, ma non serve più. Le proposte fatte prima entrano nell'archivio alla prima riapertura della pagina. Come funziona: `docs/PROPOSTE-LAB.md`.
+
+## Giro 209 — il Chiostro più curato: archi, lampade vere, facciate al loro posto, spaccato (1/1/2027)
 Francesco, con quattro schermate: «problemi con tipo dei piani, delle texture sotto gli archi», via «quella tavola mezzo rosa», «la base della nicchia flickera», migliorare nicchia, colonne e porte, la luce di notte «viene da quei quadrati che vedi sotto il porticato», «le mura intorno al chiostro mi pare che non scompaiano bene». Solo nella mappa completa: la leggera dopo.
 - **Archi, le cause vere:** (1) accanto ai vani le normali dello spigolo tondo piegavano anche la faccia piatta, e mezza parete finiva senza carta di luce; ora decide la faccia, non il vertice. (2) I fianchi dritti dei vani prendevano la luce media fissa della sala e si staccavano dalla curva; ora tutto il vano legge il volume, e l'intonaco ha una grana sola lungo la curva (`rivesti`). (3) Il sottarco di conci è un foglio a filo, con i bordi che rientrano nel muro, e continua nella volta. Anche pavimenti, scala e terrazzo non avevano carte.
 - **Lampade:** sei riquadri di vetro incassati a 53-70 cm da terra, trovati raddrizzando le foto su tutti i muri; sui pilastri di fronte ci sono tre placche cieche. Nel calcolo e nella pagina: `fascio` (luce larga) e altezza per lampada in `luceFaretti`, `lente` in `luce_sala.c`. Dietro il lastrone e il divano altre potrebbero essere nascoste.

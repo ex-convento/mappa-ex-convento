@@ -1,5 +1,5 @@
 # Rifà da sola la mappa leggera (cotta/, giro 201) quando cambia l'aspetto di una stanza (giro 205): una macchina per stanza, tutte insieme.
-# In pausa finché esiste cotta/ferma.txt (giro 208): le pubblicazioni non la rifanno, e le stanze cambiate nel frattempo si recuperano togliendo il file o lanciandola a mano.
+# In pausa finché esiste cotta/ferma.txt (giro 209): le pubblicazioni non la rifanno, e le stanze cambiate nel frattempo si recuperano togliendo il file o lanciandola a mano.
 # A mano: Actions › Mappa leggera › Run workflow, con le stanze separate da virgole oppure «tutte».
 name: Mappa leggera
 run-name: Mappa leggera ${{ inputs.stanze }}

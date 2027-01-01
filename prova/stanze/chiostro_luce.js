@@ -4,7 +4,7 @@ const {piano,impacca}=await import('./carte_luce.js'+new URL(import.meta.url).se
 export const LATO=[1024,1024],FILE='chiostro_luce.webp';
 /* cortile: facce dei tre muri ad archi e della chiesa; *I: la faccia dalla parte del portico; *M: il muro in fondo al portico */
 export const OE=-3.45,OI=-4,OM=-5.6,EE=6.62,EI=7.2,EM=8.8,SE=.75,SI=1.5,SM=3.1,CH=-5.42,CO=-8.6,CS=-4,IMP=2.05,VOL=.68,TERR=3.98;
-/* facciate alte sopra il portico: ponente, sud-ovest, levante, sud; in cima. Levante e sud (giro 208): triangolate su cinque foto dello scan e ricontrollate confrontando le foto a varie profondità;
+/* facciate alte sopra il portico: ponente, sud-ovest, levante, sud; in cima. Levante e sud (giro 209): triangolate su cinque foto dello scan e ricontrollate confrontando le foto a varie profondità;
    stanno 2,2 e 4,3 m dietro il cornicione, e davanti c'è il terrazzo a L. In cima arrivano ai tetti degli Istituti e del corpo dietro la chiesa (misure dal drone) */
 export const AO=-3.62,ASX=-.58,AE=8.85,AS=5.08,HC=9.63,HO=13.1,HE=13.6;
 /* vestibolo della porta antincendio e scala */

@@ -313,7 +313,7 @@ function sulMuro(a,obj,c){obj.traverse(o=>{if(o.isMesh){trasparente(o);a.walls.p
    userData.senzaOmbra = il pezzo non fa ombra (terreno, vetri) */
 function esterno(a,obj,copre=[],tetto=false,altro={}){const insieme=altro.es&&altro.davanti?[]:null;obj.traverse(o=>{if(!o.isMesh)return;trasparente(o);o.castShadow=!o.userData.senzaOmbra;
   let w=a.walls.find(w=>w.me===o);if(!w)a.walls.push(w={me:o,c:new THREE.Vector3()});Object.assign(w,{copre:[].concat(copre),tetto,es:altro.es,davanti:altro.davanti,appeso:altro.appeso,soffitto:altro.soffitto,insieme});insieme?.push(w)})}
-/* stanza a cielo aperto con i palazzi attorno (def.cortile: [x0, x1, z0, z1], giro 208, Chiostro): un pezzo dell'esterno la copre se il suo ingombro sta tra la camera e uno dei cinque punti
+/* stanza a cielo aperto con i palazzi attorno (def.cortile: [x0, x1, z0, z1], giro 209, Chiostro): un pezzo dell'esterno la copre se il suo ingombro sta tra la camera e uno dei cinque punti
    del cortile (centro e angoli). Così si apre sempre la parte da cui si guarda, e solo quella, da qualunque angolo */
 let nFrame=0;const RG=new THREE.Ray(),pG=new THREE.Vector3(),qG=new THREE.Vector3();
 function ingombra(w,a){const [x0,x1,z0,z1]=a.def.cortile,P=a.cortileM??=[[(x0+x1)/2,(z0+z1)/2],[x0,z0],[x1,z0],[x0,z1],[x1,z1]].map(([x,z])=>a.grp.localToWorld(new THREE.Vector3(x,1,z)));
@@ -604,7 +604,7 @@ function frame(t){nFrame++;
     const cx=lc.x-ox,cz=lc.z-oz,cl=Math.hypot(cx,cz)||1,within=a.def.dentro?a.def.dentro(lc):false;let aperta=false;
     a.walls.forEach(w=>{
       if(w.copre){let op;
-        /* soffitto (giro 208): il pezzo resta, e si apre solo guardando la sua stanza da più in alto di tanti metri */
+        /* soffitto (giro 209): il pezzo resta, e si apre solo guardando la sua stanza da più in alto di tanti metri */
         if(w.tetto==='soffitto')op=!inside&&w.copre.includes(cur.id)&&cam.position.y>w.soffitto?kMio:1;
         else if(inside)op=w.tetto!=='muro'&&w.copre.includes(cur.id)?0.04:1;
         else if(w.tetto==='muro'&&w.copre.length>1&&CONFINI.length)op=confineDi(w).k;
